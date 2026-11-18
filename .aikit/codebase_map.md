@@ -10,7 +10,7 @@
 - **Total Classes**: `366`
 - **Total Top-Level Functions**: `598`
 - **Total Class Methods**: `2324`
-- **Total Source Lines**: `57181`
+- **Total Source Lines**: `57190`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`210` module(s))
@@ -1665,7 +1665,7 @@
 ### [`keystone/project.py`](keystone/project.py)
 > *Project manifests and one-command scaffolding for external Keystone games.*
 
-**Size**: `823` lines
+**Size**: `832` lines
 
 **Classes:**
 - `class ProjectManifest` - *Versioned, JSON-safe project metadata.*
@@ -1685,7 +1685,7 @@
 - `def project_asset_id(value)` - *Return the deterministic registry id for one manifest asset path.*
 - `def resolve_project_asset(context, value)` - *Resolve one asset path and prove it stays inside the project.*
 - `def resolve_project_target(context, value)` - *Resolve one writable target path inside the project without requiring it.*
-- `def import_project_assets(context, registry, component_types)` - *Load every manifest asset into an existing registry.*
+- `def import_project_assets(context, registry, component_types, *, replace)` - *Load every manifest asset into an existing registry.*
 - `def import_project_asset(context, registry, value, component_types)` - *Import one editor-selected file and append it to the project manifest.*
 - `def forget_project_asset(context, registry, value)` - *Remove one project asset path from the manifest and registry.*
 - `def _restore_registry_records(registry, before)` - *Restore every record replaced or added by a failed import.*

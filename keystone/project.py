@@ -257,8 +257,16 @@ def import_project_assets(
     context: ProjectContext,
     registry: AssetRegistry,
     component_types: Mapping[str, type] | None = None,
+    *,
+    replace: bool = False,
 ) -> tuple[AssetRecord, ...]:
-    """Load every manifest asset into an existing registry."""
+    """Load every manifest asset into an existing registry.
+
+    ``replace`` controls the registration policy shared by the attach and
+    validate paths: attach starts from a fresh registry and must reject a
+    duplicate id, while validate starts from a copy of the game's already
+    attached assets and must refresh those records instead of colliding.
+    """
     if not isinstance(context, ProjectContext):
         raise TypeError("project context must be a ProjectContext")
     if not isinstance(registry, AssetRegistry):
@@ -280,6 +288,7 @@ def import_project_assets(
             target,
             kind=kind,
             component_types=component_types if kind == "prefab" else None,
+            replace=replace,
         )
     return tuple(
         records[project_asset_id(value)]
@@ -573,7 +582,7 @@ def validate_project(
         getattr(game, "component_types", None) if game is not None else None
     )
     try:
-        import_project_assets(context, registry, component_types)
+        import_project_assets(context, registry, component_types, replace=True)
     except Exception as exc:  # noqa: BLE001
         errors.append(
             {"kind": "assets", "message": f"{type(exc).__name__}: {exc}"}

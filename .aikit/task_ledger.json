@@ -1,117 +1,22 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-tree-audio-spatial-entry-v1",
+    "task_id": "keystone-g1-project-export-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795030852.1777034,
-    "owner": "kilo:goal",
-    "started_by": "kilo:goal",
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795039482.1501708,
+    "owner": "opencode:1",
+    "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
       {
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795030852.772942,
-    "completed_head": "63c38b6c9a2c2ffdb5c6747ad94867c3de5b4618",
-    "completed_tree": "7d21a9aa6ac9f4bfc70af1a5b16efa622804497a"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-camera-path-evidence-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-camera-path-evidence-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795018095.1857207,
-      "timestamp_str": "2026-11-18 19:08:15",
-      "agent": "kilo:goal",
-      "head": "77b60fd9d5580813ff11983c5eeec689b1104c4f",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-camera-pose-blend-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/3] Plan: blend two camera poses for cutscene transitions and close the camera path discovery gap - CameraPose.blend(other, factor) lerps position and lens and slerps orientation with strict validation, capabilities gain camera_pose_blend and the already-shipped camera_path_route evidence helper, plus tests, docs and ADR",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795019078.3786557,
-      "timestamp_str": "2026-11-18 19:24:38",
-      "agent": "kilo:goal",
-      "impact_assessment": {
-        "why": "Cutscenes need to move smoothly between two authored camera states, and the engine could only snap: CameraShaker composes offsets but nothing interpolates between poses. The camera path evidence helper also shipped without a discovery flag, so AI clients cannot see it from --describe.",
-        "benefits": "Games get a tested, deterministic pose transition that composes with camera paths, rigs and the shaker, and the capability block now names both the blend primitive and the camera-path evidence route.",
-        "risks": "contract: one new method and two capability flags, no format change; dependency: camera_path only; concurrency: none; state: none",
-        "mitigation": "Validate the other pose and factor strictly, pin endpoints, midpoint position, orientation and lens, wrap and mirrored-quaternion behaviour, and the two discovery flags, then verify the canonical hash and reference PNG unchanged"
-      },
-      "plan_digest": "7031c75c2ffedcf52d74ed5e4af838fcac0993d2e60058c8c23a60bac61bdd41",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-camera-pose-blend-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/3] Implemented and verified - CameraPose.blend(other, factor) validates a CameraPose target and a finite factor in [0,1], lerps position and fov, slerps normalized orientations through the shortest arc and returns a new frozen pose; capabilities gain camera_pose_blend and the missing camera_path_route flag; README, FEATURES, ARCHITECTURE, CHANGELOG and ADR-269 updated; five blend tests pin endpoints, midpoint position/lens/heading, mirrored quaternions, validation and camera composition plus immutability, and the two discovery tests pin the new flags; full pytest and ruff pass, canonical hash 772cac5232a0947b8f6d1914a5cf0cde and 4899-byte reference PNG unchanged",
-      "files_affected": [
-        "keystone/camera_path.py",
-        "keystone/plugin.py",
-        "tests/test_camera_path.py",
-        "tests/test_evidence.py",
-        "README.md",
-        "docs/FEATURES.md",
-        "docs/ARCHITECTURE.md",
-        "CHANGELOG.md",
-        ".aikit/decisions.md",
-        ".aikit/codebase_map.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795020189.869319,
-      "timestamp_str": "2026-11-18 19:43:09",
-      "agent": "kilo:goal",
-      "measurements": [
-        {
-          "drift": "+5",
-          "artifact": "stdout",
-          "unit": "tests",
-          "baseline": 1462.0,
-          "candidate": 1467.0,
-          "command": "python -m pytest --collect-only -q",
-          "metric": "collected_tests",
-          "qualified": "no"
-        },
-        {
-          "drift": "unchanged",
-          "artifact": "temp PNG",
-          "unit": "bytes",
-          "baseline": 4899.0,
-          "candidate": 4899.0,
-          "command": "python -m keystone --headless --frames 1 --size 96x64 --no-ui --out ref.png",
-          "metric": "reference_png_bytes",
-          "qualified": "no"
-        }
-      ],
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-camera-pose-blend-v1",
       "phase": "completed",
@@ -580,6 +485,72 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-g1-project-export-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Unify manifest asset registration policy and cover attach->validate with an asset-bearing project",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795038237.2781184,
+      "timestamp_str": "2026-11-19 00:43:57",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "validate_project re-imports manifest assets already attached by load_project_game, so export_project rejects every project that declares an asset; the suite stayed green because the two-step test used an asset-less fixture.",
+        "benefits": "Project export becomes usable and the existing contract test becomes a real guard against the collision.",
+        "risks": "contract: validate path registration policy changes to replace=True while editor single-file import stays unchanged; dependency: none; concurrency: none; state: validate uses a cloned registry and must not mutate game.assets.",
+        "mitigation": "Share one helper with an explicit replace flag, keep import_project_asset untouched, add a real PNG asset to the existing two-step test, then re-run the reproducer and both suites."
+      },
+      "plan_digest": "4ef96861d35b7f5209cca9686d90cc934fd9015584a10ce82e87be720c581633",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-g1-project-export-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Pre-step: declare backend_paths in .aikit/ui.json so the backend-only UI task can bound edits to project.py and its test",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795038295.73652,
+      "timestamp_str": "2026-11-19 00:44:55",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "keystone requires a UI contract before ui begin; backend work needs an explicit backend_paths key.",
+        "benefits": "ui begin --backend-only can open from a clean tree.",
+        "risks": "contract: ui.json gains an allowance; dependency: none; concurrency: none; state: none.",
+        "mitigation": "Limit the allowance to the two files M1 edits."
+      },
+      "plan_digest": "594e9180f449412925bf8eb9bd8377647b485e33c95e777899907512ac142060",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-g1-project-export-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/6] Verified - asset-bearing validate_project test now passes, reproducer exits 0, export of a manifest-asset project succeeds, shooter export guards self-clear, and aikit check keystone --all-gates passes 10/10",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795039482.1501708,
+      "timestamp_str": "2026-11-19 01:04:42",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

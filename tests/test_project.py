@@ -556,7 +556,7 @@ class ProjectScaffoldTest(unittest.TestCase):
     def test_validate_project_reports_clean_and_broken_content(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "project"
-            context = create_project(root, name=self._name())
+            context = self._project_with_assets(root, self._name())
             game = load_project_game(context)
             report = validate_project(context, game)
             self.assertTrue(report["ok"], report["errors"])

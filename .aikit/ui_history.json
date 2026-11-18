@@ -159,5 +159,33 @@
     "final_snapshot_entries": 0,
     "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
     "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "backend",
+    "visual_change": false,
+    "changed_paths": [
+      "keystone/project.py",
+      "tests/test_project.py"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "e2b5056b52708030cde47e81cf1bdbbef77b8387",
+    "contract_hash": "a96ab939d46ac8fcd68b85ec5ed1c45ba5a6f50aff1bdbf2d5b53741483925a2",
+    "started_at": 1795038366.3638628,
+    "finished_at": 1795039308.7162259,
+    "strikes": 0,
+    "reviewer": "",
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/test_project.py",
+        "reason": "G1 failing-first contract test: add an asset to the existing two-step validate fixture"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+    "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
   }
 ]
