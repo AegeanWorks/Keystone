@@ -10,6 +10,10 @@
   "protected": [
     "tests/**"
   ],
+  "backend_paths": [
+    "keystone/project.py",
+    "tests/test_project.py"
+  ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
     "fast_timeout": 240,
