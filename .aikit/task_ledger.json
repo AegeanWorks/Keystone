@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-selection-split-v1",
+    "task_id": "keystone-web-history-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795081641.0726626,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795082571.683594,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,47 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795081649.6914003,
-    "completed_head": "8057724eaca5a8fa97e21b666ccc884f89deb7f4",
-    "completed_tree": "761bc13e7d56e0704fbe0d6493832dbcc990d5d6"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-project-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - project actions routed through the mixin, server.py 3,176 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795076609.4270353,
-      "timestamp_str": "2026-11-19 11:23:29",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-project-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-project-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795076619.022581,
-      "timestamp_str": "2026-11-19 11:23:39",
-      "agent": "opencode:1",
-      "head": "b4b630b4617f3925a60541f11fce1b88d4e0c34b",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-asset-actions-split-v1",
       "phase": "phase 2",
@@ -403,6 +365,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-history-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Extract the bounded scene history class into its own resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795082570.8719118,
+      "timestamp_str": "2026-11-19 13:02:50",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The undo/redo history class is a cohesive part of the 2,691-line web/editor.py and needs its own module.",
+        "benefits": "The history resource is isolated while preserving the public editor import path.",
+        "risks": "contract: verbatim extraction with public helper injection; dependency: no editor import so no cycle; concurrency: none; state: history stacks move with the class.",
+        "mitigation": "Keep all 121 web tests green and run all 11 gates before commit."
+      },
+      "plan_digest": "bebe67c4c73bce110513dddfb9d6f7303638b9123954e5de12f1155ccddc8a07",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-history-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - history_routes.py added, editor.py 2,594 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795082571.683594,
+      "timestamp_str": "2026-11-19 13:02:51",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

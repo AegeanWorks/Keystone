@@ -115,6 +115,7 @@ keystone/
 │   │   ├── prefab_override_routes.py <- prefab override path and field helpers
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
+│   │   ├── history_routes.py       <- bounded scene undo/redo history
 │   │   ├── server.py         <- stdlib JSON API and static server
 │   │   └── static/
 │   │       ├── index.html    <- console shell

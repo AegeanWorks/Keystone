@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `224`
+- **Total Python Modules**: `225`
 - **Total Classes**: `377`
 - **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58188`
+- **Total Source Lines**: `58222`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`224` module(s))
+- **Indexed**: python (`225` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2341,22 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2691` lines
-
-**Classes:**
-- `class _HistoryEntry`
-- `class EditorHistory` - *Bounded, named in-memory undo/redo for scene and environment edits.*
-  - Method `.__init__(limit)`
-  - Method `.describe()`
-  - Method `.apply(scene, operation, label)` - *Run one scene mutation and push its labeled pre-edit snapshot.*
-  - Method `.undo(scene, steps)` - *Restore up to `steps` earlier states and return how many were undone.*
-  - Method `.redo(scene, steps)` - *Restore up to `steps` redone states and return how many were redone.*
-  - Method `.clear()`
-  - Method `.rebind_assets(replacements)` - *Swap reloaded asset payloads in every undo and redo snapshot.*
-  - Method `.clear_payloads(payload_ids)` - *Remove forgotten payloads from every undo and redo snapshot.*
-  - Method `.count_payloads(payload_ids)` - *Count payload references held by undo and redo snapshots.*
-  - Method `._push(entry)`
-  - Method `._append_undo(entry)`
+**Size**: `2594` lines
 
 **Functions:**
 - `def _finite_array(value, length, label)`
@@ -2441,6 +2426,28 @@
 - `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
 - `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
 - `def delete_selection(scene, ids)` - *Delete all top-level selected nodes and return a surviving parent.*
+
+---
+
+### [`keystone/web/history_routes.py`](keystone/web/history_routes.py)
+> *Bounded scene-edit history for the local web console.*
+
+**Size**: `131` lines
+
+**Classes:**
+- `class _HistoryEntry`
+- `class EditorHistory` - *Bounded, named in-memory undo/redo for scene and environment edits.*
+  - Method `.__init__(limit)`
+  - Method `.describe()`
+  - Method `.apply(scene, operation, label)` - *Run one scene mutation and push its labeled pre-edit snapshot.*
+  - Method `.undo(scene, steps)` - *Restore up to `steps` earlier states and return how many were undone.*
+  - Method `.redo(scene, steps)` - *Restore up to `steps` redone states and return how many were redone.*
+  - Method `.clear()`
+  - Method `.rebind_assets(replacements)` - *Swap reloaded asset payloads in every undo and redo snapshot.*
+  - Method `.clear_payloads(payload_ids)` - *Remove forgotten payloads from every undo and redo snapshot.*
+  - Method `.count_payloads(payload_ids)` - *Count payload references held by undo and redo snapshots.*
+  - Method `._push(entry)`
+  - Method `._append_undo(entry)`
 
 ---
 

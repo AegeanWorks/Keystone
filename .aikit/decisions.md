@@ -2301,3 +2301,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The selection resolution, property/transform setters and summary helpers are a cohesive part of the 2,799-line web/editor.py and need their own reviewable module.
 - **Decision**: Add keystone.web.selection_routes with the selection helpers and re-export the public setters and summary from editor.py; editor helpers are imported lazily inside the two setters to avoid a module import cycle.
 - **Consequences**: The resource is isolated while preserving the public editor API; all 121 web tests remain the behaviour gate.
+
+### ADR-288: Extract the scene history resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The bounded undo/redo history class is a cohesive part of the 2,691-line web/editor.py and needs its own reviewable module.
+- **Decision**: Add keystone.web.history_routes with EditorHistory and its entry type; inject the snapshot helpers from editor.py after import to avoid a module cycle.
+- **Consequences**: The history resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.
