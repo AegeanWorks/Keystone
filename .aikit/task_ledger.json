@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795110458.5683405,
+    "updated_at": 1795111090.8661835,
     "owner": "opencode:1",
-    "lease_until": 1795117658.5683405,
+    "lease_until": 1795118290.8661835,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,30 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-scene-history-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the scene snapshot/history resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795099615.5983763,
-      "timestamp_str": "2026-11-19 17:46:55",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The scene snapshot/restore and history label helpers are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction; dependency: imports component snapshot primitives; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "3b15adc5fe6dd2b7f4375dabccb6c5ce3f4ef90110094fa6172c53afbab083bc",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-scene-history-split-v1",
       "phase": "phase 4",
@@ -395,6 +371,24 @@
       "status": "in_progress",
       "timestamp": 1795110458.5683405,
       "timestamp_str": "2026-11-19 20:47:38",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-editor-final-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py now a 249-line re-export surface, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795111090.8661835,
+      "timestamp_str": "2026-11-19 20:58:10",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

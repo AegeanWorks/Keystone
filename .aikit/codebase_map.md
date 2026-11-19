@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `239`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `614`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58730`
+- **Total Source Lines**: `58540`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`239` module(s))
@@ -2373,11 +2373,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `426` lines
-
-**Functions:**
-- `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
-- `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
+**Size**: `236` lines
 
 ---
 
