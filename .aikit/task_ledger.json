@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-structured-errors-ui-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795067996.8322814,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,26 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795068016.163906,
+    "completed_head": "66b4538e1ed95c79dd2ef167d2faabfd54a83ac6",
+    "completed_tree": "e3c5bc2b8eba437dd4a2c4388559f1483b00df0f"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-canonical-hash-pin-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-canonical-hash-pin-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795026019.5648067,
-      "timestamp_str": "2026-11-18 21:20:19",
-      "agent": "kilo:goal",
-      "head": "5d873cb924dde2a3df4c37de5815a29fc5ef8300",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-map-format-refresh-v1",
       "phase": "phase 2",
@@ -468,6 +454,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-structured-errors-ui-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-structured-errors-ui-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795068016.3412335,
+      "timestamp_str": "2026-11-19 09:00:16",
+      "agent": "opencode:1",
+      "head": "66b4538e1ed95c79dd2ef167d2faabfd54a83ac6",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
