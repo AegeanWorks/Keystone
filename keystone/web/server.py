@@ -41,6 +41,7 @@ from keystone.scene_library import SceneLibrary
 from keystone.scene_snapshot import restore_scene, scene_to_dict
 from keystone.state_machine_library import StateMachineLibrary
 from keystone.tilemap import TileMap, tilemap_report
+from keystone.web.animation_library_routes import AnimationLibraryRoutesMixin
 from keystone.web.asset_actions_routes import AssetActionsRoutesMixin
 from keystone.web.camera_path_routes import CameraPathRoutesMixin
 from keystone.web.editor import (
@@ -50,7 +51,6 @@ from keystone.web.editor import (
     apply_prefab_override,
     asset_entries,
     assign_assets,
-    clip_key_count,
     component_schemas,
     count_prefab_payloads,
     create_node,
@@ -62,7 +62,6 @@ from keystone.web.editor import (
     insert_prefab,
     normalize_prefab_edit_ids,
     refresh_prefab_instances,
-    remove_clip_key,
     remove_component,
     rename_prefab_links,
     reparent_node,
@@ -71,7 +70,6 @@ from keystone.web.editor import (
     save_prefab,
     save_prefab_nodes,
     seed_prefab_instance_baselines,
-    set_clip_key,
     set_component,
     set_node_properties,
     set_scene,
@@ -306,7 +304,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -1787,85 +1785,11 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
                             "reached": bool(report["done"]),
                             "report": report,
                         }
-                elif action == "save_animation":
-                    if self.animation_library is None:
-                        raise ValueError("no animation library is configured")
-                    name = payload.get("name")
-                    if not isinstance(name, str) or not name.strip():
-                        raise ValueError(
-                            "animation name must be a non-blank string"
-                        )
-                    clip_payload = payload.get("clip")
-                    if not isinstance(clip_payload, dict):
-                        raise TypeError("save_animation clip must be a JSON object")
-                    data = dict(clip_payload)
-                    data["name"] = name
-                    clip = AnimationClip.from_dict(data)
-                    self.animation_library.save(name, clip)
-                elif action == "delete_animation":
-                    if self.animation_library is None:
-                        raise ValueError("no animation library is configured")
-                    self.animation_library.delete(payload.get("name"))
-                elif action == "restore_animation":
-                    if self.animation_library is None:
-                        raise ValueError("no animation library is configured")
-                    self.animation_library.restore(payload.get("trash"))
-                elif action in ("set_animation_key", "remove_animation_key"):
-                    if self.animation_library is None:
-                        raise ValueError("no animation library is configured")
-                    name = payload.get("name")
-                    if not isinstance(name, str) or not name.strip():
-                        raise ValueError(
-                            "animation name must be a non-blank string"
-                        )
-                    node_id = payload.get("id") or self.selected_id
-                    if node_id is None:
-                        raise ValueError(
-                            "select a node before editing animation keys"
-                        )
-                    node = find_node(scene, node_id)
-                    channel = payload.get("channel")
-                    if channel not in ("position", "rotation", "scale"):
-                        raise ValueError(
-                            "animation channel must be position, rotation or scale"
-                        )
-                    time = payload.get("time")
-                    if (
-                        isinstance(time, bool)
-                        or not isinstance(time, (int, float))
-                        or not math.isfinite(time)
-                        or time < 0.0
-                    ):
-                        raise ValueError(
-                            "animation key time must be a finite non-negative number"
-                        )
-                    clip = self.animation_library.load(name)
-                    if action == "set_animation_key":
-                        value = payload.get("value")
-                        if value is None:
-                            value = getattr(node.transform, channel)
-                        updated = set_clip_key(
-                            clip, node.id, channel, float(time), value
-                        )
-                        removed = 0
-                    else:
-                        updated, removed = remove_clip_key(
-                            clip, node.id, channel, float(time)
-                        )
-                    self.animation_library.save(name, updated)
-                    self.last_animation_key = {
-                        "action": action,
-                        "name": name,
-                        "node": node.id,
-                        "channel": channel,
-                        "time": round(float(time), 6),
-                        "keys": clip_key_count(updated, node.id, channel),
-                        "removed": removed,
-                    }
-                elif (
+                elif self.animation_library_action(action, payload, scene, WebProblem) or (
                     self.camera_path_action(action, payload, scene, WebProblem)
                     or self.state_machine_action(action, payload, scene, WebProblem)
-                ) or self.material_action(action, payload, scene, WebProblem):
+                    or self.material_action(action, payload, scene, WebProblem)
+                ):
                     pass
                 elif action == "set_component":
                     node = find_node(scene, payload.get("id"))
@@ -2531,3 +2455,8 @@ _material_routes.find_node = find_node
 import keystone.web.scene_library_routes as _scene_library_routes
 
 _scene_library_routes.find_node = find_node
+
+# Bind the node lookup the extracted animation library module needs.
+import keystone.web.animation_library_routes as _animation_library_routes
+
+_animation_library_routes.find_node = find_node
