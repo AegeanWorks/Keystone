@@ -21,23 +21,6 @@
   },
   "checkpoints": [
     {
-      "task_id": "keystone-camera-path-scrub-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-camera-path-scrub-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795021876.9741495,
-      "timestamp_str": "2026-11-18 20:11:16",
-      "agent": "kilo:goal",
-      "head": "cfb68c3f7df504e949d55b3b3e82b6c67ecac488",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
       "task_id": "keystone-canonical-hash-pin-v1",
       "phase": "phase 2",
       "phase_num": 2,
@@ -508,6 +491,16 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-evidence-determinism-v1",
+      "phase": "delivered_after",
+      "phase_num": 5,
+      "description": "docs/TREE.md listed the new cross-process test, committed as 93e7217 after the strict gate caught the omission",
+      "status": "completed",
+      "timestamp": 1795066677.6494064,
+      "timestamp_str": "2026-11-19 08:37:57",
+      "agent": "opencode:1"
     }
   ]
 }
