@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `228`
+- **Total Python Modules**: `229`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `622`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58329`
+- **Total Source Lines**: `58495`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`228` module(s))
+- **Indexed**: python (`229` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2527,6 +2527,25 @@
 
 **Functions:**
 - `def _enabled(value)`
+
+---
+
+### [`keystone/web/scene_settings_routes.py`](keystone/web/scene_settings_routes.py)
+> *Scene-settings validation and document helpers for the web console.*
+
+**Size**: `166` lines
+
+**Functions:**
+- `def _finite_array(value, length, label)`
+- `def _node_name(value, default)`
+- `def _node_id(value)`
+- `def _node_tags(value)`
+- `def _transform_from_payload(payload, current)`
+- `def _finite_number(value, label)`
+- `def _payload_vec3(value, label)`
+- `def _unknown_keys(payload, allowed, label)`
+- `def _vec3_list(value)`
+- `def scene_settings_document(scene)` - *Return JSON-safe camera and environment settings for the editor.*
 
 ---
 

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-transform-math-split-v1",
+    "task_id": "keystone-web-scene-settings-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795086058.7518106,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795087037.475306,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,47 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795086069.061134,
-    "completed_head": "7f2aa17ee6f2ebccf968c9f31ad084ac28d841e1",
-    "completed_tree": "65e017b59679416fe5dc3b3c7f14a73af23b8652"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-scene-group-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py re-exports scene group helpers, editor.py 2,798 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795080651.1353495,
-      "timestamp_str": "2026-11-19 12:30:51",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-scene-group-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-scene-group-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795080660.2605555,
-      "timestamp_str": "2026-11-19 12:31:00",
-      "agent": "opencode:1",
-      "head": "5309062af919d72e9c17f0bf18de3a1e90835b0b",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-selection-split-v1",
       "phase": "phase 2",
@@ -403,6 +365,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-scene-settings-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the scene settings validation resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795087035.1090946,
+      "timestamp_str": "2026-11-19 14:17:15",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The scene settings helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction; dependency: imports only math, math3d and scene; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "a54e1b355664a78dfe4413c188aa46cd1104825ae4ba86bcf1cb12ea73588d8b",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-settings-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - scene_settings_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795087037.475306,
+      "timestamp_str": "2026-11-19 14:17:17",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

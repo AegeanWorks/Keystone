@@ -2329,3 +2329,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The parent-inverse and group-transform math helpers are a cohesive part of the 2,181-line web/editor.py and need their own module.
 - **Decision**: Add keystone.web.transform_math_routes with the pure transform math helpers and have the remaining selection transform code import them.
 - **Consequences**: The resource is isolated without an editor import cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-292: Extract scene settings validation helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The scene-settings validation and document helpers are a cohesive part of the 2,037-line web/editor.py and need their own module.
+- **Decision**: Add keystone.web.scene_settings_routes with the finite-array, transform, camera and scene-settings document helpers, then rewire editor.py in a following commit.
+- **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
