@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-component-snapshot-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795098383.0965204,
     "owner": "opencode:1",
     "lease_until": 1795105583.0965204,
@@ -15,27 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795098398.6242254,
+    "completed_head": "4a0f234fac57e0fb4f27175651bb068e020b83a5",
+    "completed_tree": "508186dadcddbc88fa650994ea52dfc32e525276"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-prefab-verdict-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py re-exports prefab verdict helpers, editor.py 2,177 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795084862.3579493,
-      "timestamp_str": "2026-11-19 13:41:02",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-prefab-verdict-split-v1",
       "phase": "completed",
@@ -402,6 +387,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-component-snapshot-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-component-snapshot-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795098398.6869624,
+      "timestamp_str": "2026-11-19 17:26:38",
+      "agent": "opencode:1",
+      "head": "4a0f234fac57e0fb4f27175651bb068e020b83a5",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
