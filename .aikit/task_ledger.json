@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795077199.9267597,
+    "updated_at": 1795077668.6621854,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-state-hash-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-state-hash-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795069938.0143523,
-      "timestamp_str": "2026-11-19 09:32:18",
-      "agent": "opencode:1",
-      "head": "23555cad70e4cf0852efe0890f75f910b9be88d1",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-split-v1",
       "phase": "phase 2",
@@ -392,6 +375,24 @@
       "status": "in_progress",
       "timestamp": 1795077199.9267597,
       "timestamp_str": "2026-11-19 11:33:19",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-asset-actions-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - asset actions routed through the mixin, server.py 2,950 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795077668.6621854,
+      "timestamp_str": "2026-11-19 11:41:08",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
