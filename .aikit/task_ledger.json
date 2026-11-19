@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-state-hash-v1",
-    "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795069922.7824068,
+    "task_id": "keystone-web-split-v1",
+    "last_phase": "phase 2",
+    "active_phase": 2,
+    "status": "in_progress",
+    "updated_at": 1795069939.380489,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -15,35 +15,14 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795069937.945006,
-    "completed_head": "23555cad70e4cf0852efe0890f75f910b9be88d1",
-    "completed_tree": "dd94902f03fb2af1c17728ab23bae4845a352833"
+    "impact_assessment": {
+      "why": "Two 3k-line web modules account for roughly 22 percent of the engine and make changes hard to localise, but they are role-named so the structure gate does not flag them.",
+      "benefits": "Resource-scoped modules make web changes reviewable and keep the 120 web tests as the single behaviour gate.",
+      "risks": "contract: no route, JSON shape or error message may change; dependency: imports must avoid cycles; concurrency: none; state: route registration order must stay pinned.",
+      "mitigation": "Add a route-order test, move one resource per commit with the full web suite green, use non-colliding *_routes.py names, and never edit an assertion to accommodate a refactor."
+    }
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-tree-audio-spatial-entry-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Remove the duplicate audio_spatial.py line from the tests section of docs/TREE.md - the module belongs in the modules section, which already lists it at line 21, and the tests section only needs test_audio_spatial.py",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795030522.3333993,
-      "timestamp_str": "2026-11-18 22:35:22",
-      "agent": "kilo:goal",
-      "impact_assessment": {
-        "why": "docs/TREE.md listed the audio_spatial module among test files, so the tree claimed a test module that does not exist and duplicated the real module entry.",
-        "benefits": "The documented tree matches the filesystem and the modules section names audio_spatial once.",
-        "risks": "contract: docs only; dependency: none; concurrency: none; state: none",
-        "mitigation": "Verify the module remains listed in the modules section and the check passes before pushing"
-      },
-      "plan_digest": "391c4b51bea1069b810bf735be15a7e865b37fe14c6feee71c896bfe882331fb",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-tree-audio-spatial-entry-v1",
       "phase": "phase 4",
@@ -418,6 +397,29 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[6/6] Split web/server.py and web/editor.py by resource while preserving routes, JSON shapes and error messages",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795069939.380489,
+      "timestamp_str": "2026-11-19 09:32:19",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Two 3k-line web modules account for roughly 22 percent of the engine and make changes hard to localise, but they are role-named so the structure gate does not flag them.",
+        "benefits": "Resource-scoped modules make web changes reviewable and keep the 120 web tests as the single behaviour gate.",
+        "risks": "contract: no route, JSON shape or error message may change; dependency: imports must avoid cycles; concurrency: none; state: route registration order must stay pinned.",
+        "mitigation": "Add a route-order test, move one resource per commit with the full web suite green, use non-colliding *_routes.py names, and never edit an assertion to accommodate a refactor."
+      },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
