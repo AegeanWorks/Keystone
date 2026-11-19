@@ -227,5 +227,48 @@
     "final_snapshot_entries": 0,
     "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
     "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "backend",
+    "visual_change": false,
+    "changed_paths": [
+      "README.md",
+      "keystone/plugin.py",
+      "keystone/testing.py",
+      "tests/test_state_hash.py"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "da130aa3f441a20c06987e5404ccb155d4b932d3",
+    "contract_hash": "353c0c3a3dff208e5939ff88bfa3fe47d8a712ca2f6a749f84ca657c389ac5f0",
+    "started_at": 1795069203.484053,
+    "finished_at": 1795069565.050932,
+    "strikes": 1,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795069565.0509336
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/test_state_hash.py",
+        "reason": "M5 failing-first tests for the opt-in full-state hash"
+      },
+      {
+        "path": "tests/test_testing.py",
+        "reason": "M5 optional hook and snapshot pin coverage"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+    "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
   }
 ]

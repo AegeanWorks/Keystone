@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `214`
-- **Total Classes**: `371`
-- **Total Top-Level Functions**: `607`
-- **Total Class Methods**: `2340`
-- **Total Source Lines**: `57700`
+- **Total Python Modules**: `215`
+- **Total Classes**: `373`
+- **Total Top-Level Functions**: `611`
+- **Total Class Methods**: `2350`
+- **Total Source Lines**: `57908`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`214` module(s))
+- **Indexed**: python (`215` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -1569,7 +1569,7 @@
 ### [`keystone/plugin.py`](keystone/plugin.py)
 > *Game-agnostic module contract and loader.*
 
-**Size**: `165` lines
+**Size**: `171` lines
 
 **Classes:**
 - `class GameModule` - *The five operations an external game exposes to the engine.*
@@ -2074,13 +2074,17 @@
 ### [`keystone/testing.py`](keystone/testing.py)
 > *Deterministic scenario helpers for AI and CI tests.*
 
-**Size**: `246` lines
+**Size**: `340` lines
 
 **Functions:**
 - `def run_script(game, actions, frames, step, trace, scene_loader)`
 - `def verify_determinism(factory, actions, frames, step, scene_loader)` - *Run one scenario twice from a factory and compare final hashes.*
 - `def assert_deterministic(factory, actions, frames, step, scene_loader)`
 - `def verify_determinism_across_processes(target, args, *, seeds, timeout, cwd)` - *Run a JSON-hash-producing entry point under several hash seeds.*
+- `def _canonical_state(value)` - *Convert a state fragment to deterministic, JSON-safe data.*
+- `def state_hash(state)` - *Hash the four hidden state sections, ignoring presentation-only fields.*
+- `def full_state_hash(game)` - *Hash a game's optional ``full_state()`` hook without touching snapshot().*
+- `def assert_full_state_deterministic(factory, actions, frames, step, scene_loader)` - *Run a scenario twice and compare the games' full-state hashes.*
 - `def scene_fingerprint(scene)` - *Return a stable digest of a scene's structure for snapshot assertions.*
 - `def assert_scene_budget(scene, max_nodes, max_triangles, max_draw_calls)` - *Assert a scene stays within coarse budgets and return what was measured.*
 - `def _vec(value)`
@@ -4973,6 +4977,27 @@
   - Method `.test_compare_accepts_legacy_without_color()`
   - Method `.test_snapshot_round_trips_color_flag()`
   - Method `.test_scene_document_and_snapshot_expose_color()`
+
+---
+
+### [`tests/test_state_hash.py`](tests/test_state_hash.py)
+> *Opt-in full-state hashing, separate from the public progress snapshot.*
+
+**Size**: `108` lines
+
+**Classes:**
+- `class StateCube`
+  - Method `.__init__(seed)`
+  - Method `.full_state()`
+- `class StateHashTest`
+  - Method `.state()`
+  - Method `.test_sections_are_the_documented_hidden_fields()`
+  - Method `.test_hash_is_stable_and_ignores_extra_fields()`
+  - Method `.test_hash_detects_every_hidden_section()`
+  - Method `.test_missing_section_is_actionable()`
+  - Method `.test_full_state_hash_is_opt_in()`
+  - Method `.test_public_snapshot_does_not_expose_hidden_state()`
+  - Method `.test_deterministic_factory_passes_and_divergent_one_fails()`
 
 ---
 

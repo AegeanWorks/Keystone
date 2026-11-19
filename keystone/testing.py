@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
 from keystone.headless import run_simulation
@@ -17,6 +18,9 @@ from keystone.replay import FIXED_STEP
 from keystone.scene import Scene
 
 SceneLoader = Callable[[GameModule, Scene], None]
+
+#: Hidden simulation fields the public snapshot deliberately leaves out.
+STATE_SECTIONS = ("rng", "spawn_queue", "velocity", "cooldowns")
 
 
 def run_script(
@@ -144,6 +148,96 @@ def verify_determinism_across_processes(
         "hashes": hashes,
         "seeds": list(seeds),
     }
+
+
+def _canonical_state(value: object) -> object:
+    """Convert a state fragment to deterministic, JSON-safe data."""
+    if value is None or isinstance(value, (bool, int, str)):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError("full state cannot contain a non-finite float")
+        return value
+    if isinstance(value, bytes):
+        return value.hex()
+    if isinstance(value, Mapping):
+        return {str(key): _canonical_state(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_canonical_state(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        encoded = [repr(_canonical_state(item)) for item in value]
+        return sorted(encoded)
+    to_dict = getattr(value, "to_dict", None)
+    if callable(to_dict):
+        return _canonical_state(to_dict())
+    raise TypeError(
+        f"full state cannot encode {type(value).__name__}; expose JSON-safe data"
+    )
+
+
+def state_hash(state: Mapping[str, object]) -> str:
+    """Hash the four hidden state sections, ignoring presentation-only fields.
+
+    This is opt-in and deliberately separate from ``snapshot()``: the public
+    snapshot is a progress record for consumers, while this digest is a replay
+    proof over the state that actually drives the simulation.
+    """
+    if not isinstance(state, Mapping):
+        raise TypeError("state_hash needs a mapping")
+    missing = [section for section in STATE_SECTIONS if section not in state]
+    if missing:
+        raise ValueError(
+            "full state is missing "
+            + ", ".join(missing)
+            + ".\nWhy: a replay proof must cover every hidden simulation field.\n"
+            + "Fix: include all four STATE_SECTIONS keys in the game's full_state()."
+        )
+    payload = {section: state[section] for section in STATE_SECTIONS}
+    encoded = json.dumps(
+        _canonical_state(payload),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=True,
+        allow_nan=False,
+    )
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def full_state_hash(game: GameModule) -> str:
+    """Hash a game's optional ``full_state()`` hook without touching snapshot()."""
+    hook = getattr(game, "full_state", None)
+    if not callable(hook):
+        raise TypeError(
+            "the game has no full_state() hook.\n"
+            "Why: full-state hashing is opt-in and the public snapshot omits hidden state.\n"
+            "Fix: add full_state() returning the four STATE_SECTIONS, or do not assert on it."
+        )
+    return state_hash(hook())
+
+
+def assert_full_state_deterministic(
+    factory: Callable[[], GameModule],
+    actions: Iterable[ActionState],
+    frames: int | None = None,
+    step: float = FIXED_STEP,
+    scene_loader: SceneLoader | None = None,
+) -> dict:
+    """Run a scenario twice and compare the games' full-state hashes."""
+    script = list(actions)
+    games = (factory(), factory())
+    hashes: list[str] = []
+    for game in games:
+        run_script(game, script, frames, step, scene_loader=scene_loader)
+        hashes.append(full_state_hash(game))
+    result = {
+        "ok": hashes[0] == hashes[1],
+        "hashes": tuple(hashes),
+        "first": games[0].snapshot(),
+        "second": games[1].snapshot(),
+    }
+    if not result["ok"]:
+        raise AssertionError(f"full state diverged: {hashes[0]} != {hashes[1]}")
+    return result
 
 
 def scene_fingerprint(scene: Scene) -> str:

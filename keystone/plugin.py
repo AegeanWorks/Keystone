@@ -36,6 +36,12 @@ class GameModule(Protocol):
     # handler are dispatched by Engine.apply_ui_action after the built-ins.
     # def ui_actions(self) -> tuple[MenuItem, ...]: ...
 
+    # Optional: expose the hidden state a replay must reproduce (RNG state,
+    # spawn queue, controller velocity and enemy cooldowns). The returned
+    # mapping is hashed by keystone.testing.full_state_hash, separately from
+    # the public snapshot() progress record.
+    # def full_state(self) -> dict: ...
+
 
 def describe_game(game: GameModule) -> dict[str, object]:
     """Return a machine-readable capability/action/snapshot description."""

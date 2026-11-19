@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-schema-diff-v1",
+    "task_id": "keystone-state-hash-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795068894.209259,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795069922.7824068,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,91 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795068913.896856,
-    "completed_head": "1edd93133641569de34567bc632ecc149784e40f",
-    "completed_tree": "cf7807bda93157ec1d53996a7bfd99d46c2a6e71"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-canonical-gates-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Plan: gate the documented canonical commands - add three no-GL gates to .aikit/project.json: describe, determinism (--verify-determinism --frames 120) and golden_hash (--simulate --frames 120 --expect-hash 772cac...), so contract introspection, two-run determinism and the pinned canonical hash are enforced by aikit check rather than only by tests and manual runs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795027286.989252,
-      "timestamp_str": "2026-11-18 21:41:26",
-      "agent": "kilo:goal",
-      "impact_assessment": {
-        "why": "The kit warns that documented commands are not covered by any gate. Three of them need no GPU and run in about three seconds total, while headless rendering is already exercised by the test suite through the Engine.",
-        "benefits": "Contract drift, non-determinism and canonical hash changes now fail check directly, the advisories shrink to the genuinely GPU-bound headless commands, and the CLI surface agents are told to use is continuously exercised.",
-        "risks": "contract: project gate config gains three commands and check grows by roughly three seconds; dependency: none; concurrency: gates run sequentially as before; state: none",
-        "mitigation": "Verify each command exits 0 before registering it, keep the hash in one place by reading it from the pinned test constant when updating, confirm the gate count and remaining advisories after the change, and keep the reference PNG untouched"
-      },
-      "plan_digest": "dc91c8c4ac93d5502ef119405905f9de7cba46dc72b25da1cb0ae8055125d2dc",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-canonical-gates-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Implemented and verified - .aikit/project.json adds describe, determinism, golden_hash and headless gates; each command was run manually first (1.5s, 0.9s, 0.6s, 1.4s, all exit 0), the golden hash matches the CANONICAL_CUBE_HASH pinned in tests/test_headless.py, and the headless gate writes only to .git/keystone-gate-frame.png; aikit check now reports 10/10 gates passing (describe 1.0s, determinism 0.4s, golden_hash 0.4s, headless 1.2s) with the advisory list reduced from 10 to the single expected uncommitted-change notice; ARCHITECTURE, CHANGELOG and ADR-272 updated; full pytest and ruff pass, canonical hash and 4899-byte reference PNG unchanged",
-      "files_affected": [
-        ".aikit/project.json",
-        "docs/ARCHITECTURE.md",
-        "CHANGELOG.md",
-        ".aikit/decisions.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795029146.7247071,
-      "timestamp_str": "2026-11-18 22:12:26",
-      "agent": "kilo:goal",
-      "measurements": [
-        {
-          "drift": "+4",
-          "candidate": 10.0,
-          "command": "python aikit.py check keystone",
-          "metric": "project_gates",
-          "baseline": 6.0,
-          "unit": "gates",
-          "artifact": "stdout",
-          "qualified": "no"
-        },
-        {
-          "drift": "-10",
-          "candidate": 0.0,
-          "command": "python aikit.py check keystone --verbose",
-          "metric": "documented_command_advisories",
-          "baseline": 10.0,
-          "unit": "advisories",
-          "artifact": "stdout",
-          "qualified": "no"
-        },
-        {
-          "drift": "+3",
-          "candidate": 3.0,
-          "command": "python aikit.py check keystone",
-          "metric": "check_seconds_added",
-          "baseline": 0.0,
-          "unit": "seconds",
-          "artifact": "stdout",
-          "qualified": "no"
-        }
-      ],
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-canonical-gates-v1",
       "phase": "completed",
@@ -456,6 +374,47 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-state-hash-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[5/6] Add an opt-in full-state hash covering RNG state, spawn queue, controller velocity and enemy cooldowns, separate from the public snapshot",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795069125.1739204,
+      "timestamp_str": "2026-11-19 09:18:45",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The public snapshot is a progress record that deliberately omits RNG state, spawn queue, controller velocity and enemy cooldowns, so replay hashes cannot prove those fields reproduce across sessions.",
+        "benefits": "Games can opt into a stronger replay proof without changing the public snapshot contract or existing pinned hashes.",
+        "risks": "contract: additive helper and optional duck-typed hook, no required GameModule method; dependency: stdlib json/hashlib only; concurrency: pure functions; state: snapshot and existing determinism hashes must stay byte-identical.",
+        "mitigation": "Test-first on each covered field and on presentation-only changes, keep the hook optional, pin the existing snapshot keys, and run all gates before commit."
+      },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-state-hash-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[5/6] Verified - opt-in full-state hash covers rng/spawn/velocity/cooldowns, 7 new tests, suite 1486, and aikit check keystone --all-gates passes 11/11",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795069922.7824068,
+      "timestamp_str": "2026-11-19 09:32:02",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

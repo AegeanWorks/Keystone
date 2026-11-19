@@ -2224,3 +2224,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: A consumer pinning EDITOR_SCHEMA_VERSION broke four times in under fifteen hours as camera-path actions were added. The versioning was correct but there was no generated data showing which actions or commits a pin change spans.
 - **Decision**: Add keystone.schema_diff, which reads literal assignments from schema.py across git history and produces records of (version, previous, commit, date, added/removed actions); expose it as the schema --diff FROM TO subcommand and test the four historical bumps 63 to 66.
 - **Consequences**: Consumers can update pins from a JSON report, a bump without an accurate table fails the contract test, and the diff range is exclusive of FROM and inclusive of TO so it reports exactly the bumps a pinned consumer must absorb. No existing schema version changes.
+
+### ADR-277: Opt-in full-state replay hash
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The public GameModule snapshot is a progress record that deliberately omits RNG state, spawn queue, controller velocity and enemy cooldowns, so hash equality over snapshots cannot prove a replay reproduces the state that drives the simulation.
+- **Decision**: Add keystone.testing.STATE_SECTIONS, state_hash(state), full_state_hash(game) and assert_full_state_deterministic. A game opts in by exposing full_state() with the four sections; only those sections are canonicalised and hashed, and presentation-only fields are ignored. snapshot() and existing hashes are unchanged.
+- **Consequences**: Games gain a stronger, opt-in replay proof without breaking public snapshot pins. A missing section or an unencodable value fails loudly with Why:/Fix:, and a divergent full state raises AssertionError.

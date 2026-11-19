@@ -171,6 +171,7 @@ keystone/
 │   ├── test_broadphase.py    <- spatial-grid queries, updates and pairs
 │   ├── test_project.py      <- manifest, scaffold and --project workflow
 │   ├── test_schema_diff.py <- schema history and pin-impact contract
+│   ├── test_state_hash.py   <- opt-in full-state replay proofs
 │   ├── test_export.py       <- export bundle structure, hashes and launcher
 │   ├── test_prefab.py       <- prefab capture, IDs and isolation
 │   ├── test_prefab_library.py <- prefab library save, load and errors

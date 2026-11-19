@@ -528,6 +528,8 @@ python -m keystone --playtest --policy random --seed 7 --frames 120 --out report
 
 Seeded `random`/`greedy`/`scripted` bots play headlessly through the five operations; `--expect-hash` pins the transcript, and an `unfair` configuration exits 1 with reasons.
 
+For a stronger replay proof, a game can opt into `full_state()` returning the four hidden sections (`rng`, `spawn_queue`, `velocity`, `cooldowns`). `keystone.testing.full_state_hash(game)` hashes only those sections, and `assert_full_state_deterministic(factory, actions)` compares two runs. The public `snapshot()` is untouched, so existing pins and hashes stay stable.
+
 A consumer pinning an editor schema number can get the exact bumps and added actions from git history instead of re-reading `schema.py`:
 
 ```bash
