@@ -2308,3 +2308,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The bounded undo/redo history class is a cohesive part of the 2,691-line web/editor.py and needs its own reviewable module.
 - **Decision**: Add keystone.web.history_routes with EditorHistory and its entry type; inject the snapshot helpers from editor.py after import to avoid a module cycle.
 - **Consequences**: The history resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.
+
+### ADR-289: Extract prefab override apply helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The override capture/apply helpers are a cohesive part of the 2,594-line web/editor.py and need their own reviewable module.
+- **Decision**: Add keystone.web.prefab_apply_routes with the capture, apply and baseline-field helpers; inject editor helpers as public names to avoid a module cycle.
+- **Consequences**: The resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.

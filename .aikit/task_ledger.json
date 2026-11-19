@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-history-split-v1",
+    "task_id": "keystone-web-prefab-apply-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795082571.683594,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795083249.7032642,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,48 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795082581.145143,
-    "completed_head": "746502e548509200af6a590cec4a9ee50c26e508",
-    "completed_tree": "e94a6c1a1fa060059569b653bb38b6c42347f547"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-asset-actions-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - asset_actions_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795077199.9267597,
-      "timestamp_str": "2026-11-19 11:33:19",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-asset-actions-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - asset actions routed through the mixin, server.py 2,950 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795077668.6621854,
-      "timestamp_str": "2026-11-19 11:41:08",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-asset-actions-split-v1",
       "phase": "completed",
@@ -403,6 +364,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-prefab-apply-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the prefab override capture/apply resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795083248.7654893,
+      "timestamp_str": "2026-11-19 13:14:08",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The override capture/apply helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction with public helper injection; dependency: no editor import so no cycle; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "d7b8746d6850985f60f8297fcc7e687b302dcc7b15754f46de33d649e8079270",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-apply-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - prefab_apply_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795083249.7032642,
+      "timestamp_str": "2026-11-19 13:14:09",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `225`
+- **Total Python Modules**: `226`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `616`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58222`
+- **Total Source Lines**: `58426`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`225` module(s))
+- **Indexed**: python (`226` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2448,6 +2448,19 @@
   - Method `.count_payloads(payload_ids)` - *Count payload references held by undo and redo snapshots.*
   - Method `._push(entry)`
   - Method `._append_undo(entry)`
+
+---
+
+### [`keystone/web/prefab_apply_routes.py`](keystone/web/prefab_apply_routes.py)
+> *Capture and apply prefab overrides for the local web console.*
+
+**Size**: `204` lines
+
+**Functions:**
+- `def _capture_instance_overrides(roots, registry)` - *Capture field values that differ from each node's stored baseline.*
+- `def _apply_override_value(node, field, value, component, registry)` - *Apply one captured override field to a freshly instantiated node.*
+- `def _apply_instance_overrides(nodes_by_id, captured, registry)` - *Reapply captured overrides after a refresh; return preserved/dropped.*
+- `def _update_baseline_field(scene, prefab_name, template_id, field, value)` - *Move affected instance baselines to the value just applied to a prefab.*
 
 ---
 
