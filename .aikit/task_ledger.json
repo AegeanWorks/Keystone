@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-selection-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795081641.0726626,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,27 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795081649.6914003,
+    "completed_head": "8057724eaca5a8fa97e21b666ccc884f89deb7f4",
+    "completed_tree": "761bc13e7d56e0704fbe0d6493832dbcc990d5d6"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-project-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - project_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795076063.8390915,
-      "timestamp_str": "2026-11-19 11:14:23",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-project-split-v1",
       "phase": "phase 4",
@@ -401,6 +386,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-selection-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-selection-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795081649.7560263,
+      "timestamp_str": "2026-11-19 12:47:29",
+      "agent": "opencode:1",
+      "head": "8057724eaca5a8fa97e21b666ccc884f89deb7f4",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
