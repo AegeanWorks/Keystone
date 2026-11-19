@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-prefab-apply-split-v1",
+    "task_id": "keystone-web-prefab-verdict-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795083577.8025577,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795084311.8026283,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,48 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795083604.939396,
-    "completed_head": "309b953804f6539e3a32da58b9360b65e1273a88",
-    "completed_tree": "67e8407c51f048576c812900b20ed9e4e497bf19"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-animation-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - animation_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795078234.0826874,
-      "timestamp_str": "2026-11-19 11:50:34",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-animation-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py re-exports animation helpers, editor.py 3,058 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795078695.8078763,
-      "timestamp_str": "2026-11-19 11:58:15",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-animation-split-v1",
       "phase": "completed",
@@ -403,6 +364,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-prefab-verdict-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the prefab override document/verdict resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795084310.5125556,
+      "timestamp_str": "2026-11-19 13:31:50",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The override document/verdict helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction with public helper injection; dependency: no editor import so no cycle; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "f995536d33fa6094dcee0cd2a063061571105bb97878beac549ea330c4c31a6e",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-verdict-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - prefab_verdict_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795084311.8026283,
+      "timestamp_str": "2026-11-19 13:31:51",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

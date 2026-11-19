@@ -2315,3 +2315,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The override capture/apply helpers are a cohesive part of the 2,594-line web/editor.py and need their own reviewable module.
 - **Decision**: Add keystone.web.prefab_apply_routes with the capture, apply and baseline-field helpers; inject editor helpers as public names to avoid a module cycle.
 - **Consequences**: The resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.
+
+### ADR-290: Extract prefab override document and verdict helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The override document, refresh and apply/revert functions are a cohesive part of the 2,423-line web/editor.py and need their own module.
+- **Decision**: Add keystone.web.prefab_verdict_routes with the override document, refresh and verdict helpers; inject lookup/apply helpers from editor.py after import to avoid a module cycle.
+- **Consequences**: The resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.

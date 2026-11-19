@@ -114,6 +114,7 @@ keystone/
 │   │   ├── animation_routes.py   <- animation key authoring helpers
 │   │   ├── prefab_override_routes.py <- prefab override path and field helpers
 │   │   ├── prefab_apply_routes.py    <- prefab override capture/apply helpers
+│   │   ├── prefab_verdict_routes.py <- prefab override document/refresh/verdict
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history
