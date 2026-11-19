@@ -2322,3 +2322,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The override document, refresh and apply/revert functions are a cohesive part of the 2,423-line web/editor.py and need their own module.
 - **Decision**: Add keystone.web.prefab_verdict_routes with the override document, refresh and verdict helpers; inject lookup/apply helpers from editor.py after import to avoid a module cycle.
 - **Consequences**: The resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.
+
+### ADR-291: Extract transform math helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The parent-inverse and group-transform math helpers are a cohesive part of the 2,181-line web/editor.py and need their own module.
+- **Decision**: Add keystone.web.transform_math_routes with the pure transform math helpers and have the remaining selection transform code import them.
+- **Consequences**: The resource is isolated without an editor import cycle; all 121 web tests remain the behaviour gate.

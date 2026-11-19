@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `227`
+- **Total Python Modules**: `228`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `618`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58313`
+- **Total Source Lines**: `58473`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`227` module(s))
+- **Indexed**: python (`228` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2627,6 +2627,21 @@
 - `def _action_fix(message)` - *Turn one editor-action failure into the fix that actually applies.*
 - `def create_server(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Create a bound server; port 0 asks the OS for a free port.*
 - `def serve(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Run the local console until interrupted.*
+
+---
+
+### [`keystone/web/transform_math_routes.py`](keystone/web/transform_math_routes.py)
+> *Transform math helpers for the local web console.*
+
+**Size**: `160` lines
+
+**Functions:**
+- `def _parent_linear_inverse(node)`
+- `def _world_position(node)`
+- `def _quat_from_basis(x, y, z)`
+- `def _parent_rotation(node)`
+- `def _world_to_local_position(node, position)`
+- `def _apply_group_transform(node, pivot, rotation, scale)`
 
 ---
 
