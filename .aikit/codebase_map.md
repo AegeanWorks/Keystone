@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `216`
 - **Total Classes**: `374`
-- **Total Top-Level Functions**: `612`
-- **Total Class Methods**: `2352`
-- **Total Source Lines**: `58204`
+- **Total Top-Level Functions**: `611`
+- **Total Class Methods**: `2351`
+- **Total Source Lines**: `57968`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`216` module(s))
@@ -2453,7 +2453,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `3752` lines
+**Size**: `3516` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*
@@ -2493,7 +2493,6 @@
   - Method `._editor_locked(scene)`
   - Method `.editor()`
   - Method `.editor_action(payload)`
-  - Method `.inspector()`
 - `class KeystoneHTTPServer` - *Threaded server carrying one game session for the request handler.*
   - Method `.__init__(address, session)`
   - Method `.handle_error(request, client_address)`
@@ -2518,7 +2517,6 @@
 
 **Functions:**
 - `def _copy_scene_settings(source, target)` - *Copy camera and environment settings without copying scene nodes.*
-- `def _enabled(value)`
 - `def _camera_key_from_pose(moment, pose)` - *Build a key from a viewport pose: position plus quat or yaw/pitch.*
 - `def _action_fix(message)` - *Turn one editor-action failure into the fix that actually applies.*
 - `def create_server(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Create a bound server; port 0 asks the OS for a free port.*
