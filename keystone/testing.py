@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable, Iterable
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Callable, Iterable, Sequence
+from pathlib import Path
 
 from keystone.headless import run_simulation
 from keystone.input import ActionState
@@ -49,7 +54,13 @@ def verify_determinism(
     step: float = FIXED_STEP,
     scene_loader: SceneLoader | None = None,
 ) -> dict:
-    """Run one scenario twice from a factory and compare final hashes."""
+    """Run one scenario twice from a factory and compare final hashes.
+
+    Both passes share one interpreter and therefore one ``PYTHONHASHSEED``.
+    Ordering derived from set or dict-of-strings iteration is identical in the
+    two passes, so this gate cannot detect a replay that diverges between
+    sessions. Use :func:`verify_determinism_across_processes` when that matters.
+    """
     script = list(actions)
     first = run_script(factory(), script, frames, step, scene_loader=scene_loader)
     second = run_script(factory(), script, frames, step, scene_loader=scene_loader)
@@ -74,6 +85,65 @@ def assert_deterministic(
     if not result["ok"]:
         raise AssertionError("the scenario produced different hashes on two runs")
     return result
+
+
+def verify_determinism_across_processes(
+    target: str | Path | Sequence[str],
+    args: Sequence[str] = (),
+    *,
+    seeds: Sequence[str] = ("0", "1", "424242"),
+    timeout: float = 60.0,
+    cwd: str | Path | None = None,
+) -> dict:
+    """Run a JSON-hash-producing entry point under several hash seeds.
+
+    ``target`` is either a script path (a ``str`` or ``Path``) or a sequence of
+    interpreter arguments such as ``("-m", "keystone")``; ``args`` are appended
+    to it. Each pass runs in a fresh interpreter with ``PYTHONHASHSEED`` set in
+    a copied environment, so ordering derived from string hashing is exercised
+    the way a replay in a new session would exercise it. The command must print
+    a JSON object with a ``hash`` field.
+
+    This is the cross-process complement to the fast in-process
+    :func:`verify_determinism`; it is deliberately not part of the unit tier.
+    """
+    if isinstance(target, (str, Path)):
+        prefix = [str(target)]
+    else:
+        prefix = [str(token) for token in target]
+    command = [sys.executable, *prefix, *[str(arg) for arg in args]]
+    if not seeds:
+        raise ValueError("at least one hash seed is required")
+    hashes: dict[str, str] = {}
+    for seed in seeds:
+        env = dict(os.environ)
+        env["PYTHONHASHSEED"] = seed
+        result = subprocess.run(
+            command,
+            cwd=str(cwd) if cwd is not None else None,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"determinism probe failed with seed {seed!r}: "
+                f"{result.stdout}{result.stderr}"
+            )
+        try:
+            payload = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"determinism probe did not emit JSON with seed {seed!r}"
+            ) from exc
+        hashes[seed] = payload["hash"]
+    return {
+        "ok": len(set(hashes.values())) == 1,
+        "hashes": hashes,
+        "seeds": list(seeds),
+    }
 
 
 def scene_fingerprint(scene: Scene) -> str:

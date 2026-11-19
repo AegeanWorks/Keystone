@@ -506,6 +506,18 @@ result = run_script(CubeDemo(), [ActionState(forward=1.0)], frames=120)
 assert_deterministic(lambda: CubeDemo(), [ActionState(forward=1.0)], frames=120)
 ```
 
+`--verify-determinism` and `assert_deterministic` compare two runs in **one** interpreter, so they share a `PYTHONHASHSEED` and cannot detect ordering derived from string hashing. For a cross-session guarantee, spawn fresh interpreters:
+
+```python
+from keystone.testing import verify_determinism_across_processes
+
+result = verify_determinism_across_processes(
+    ("-m", "keystone"), ("--simulate", "--frames", "120"),
+    seeds=("0", "1", "424242"),
+)
+assert result["ok"], result["hashes"]
+```
+
 ### Bot-playtest a game
 
 ```bash
@@ -531,6 +543,8 @@ The report contains:
 - camera plus per-node world/screen box, visibility and triangles;
 - material color/specular/shininess/checker plus texture metadata;
 - when `--ui` is active: `ui.visible`, `ui.paused`, every label's text/position/scale/color and every button's label, action, rect, selection and hover state. `ui` is `null` for clean captures.
+
+The report `hash` is artifact identity: it covers the image block **including its `path`**, so the same pixels written under a different filename produce a different report hash. `png_sha256` and `rgba_sha256` are filename-independent; use `same_image` or those digests when comparing pixel content across renamed files.
 
 AI clients diff frames/scenes/sim/UI via `compare_reports(before, after)` (image/report equality, stat/node/label deltas; no visual-quality claim).
 

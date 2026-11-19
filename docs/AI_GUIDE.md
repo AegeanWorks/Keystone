@@ -181,6 +181,8 @@ The schema-11 report contains:
 - `ui` metadata (`visible`, `paused`, labels and buttons) or `null` for clean captures;
 - a stable report hash.
 
+The report hash is an artifact identity: the hashed image block includes `path`, so saving the same frame under a new filename changes the report hash even though `png_sha256` and `rgba_sha256` stay identical. Compare those digests (or `same_image`) when you need pixel equality across renamed files.
+
 ### Reading `bbox` and resolving overlaps
 
 `bbox` is `[min_x, min_y, max_x, max_y]` in top-left pixels, clamped to the

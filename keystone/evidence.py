@@ -198,10 +198,12 @@ def write_evidence(path: str | Path, summary: dict) -> None:
 
 
 def _delta(before: object, after: object) -> float | None:
+    # bool is a subclass of int and carries .real, so it must be rejected on
+    # the raw values before .real turns True/False into 1/0.
+    if isinstance(before, bool) or isinstance(after, bool):
+        return None
     left = getattr(before, "real", before)
     right = getattr(after, "real", after)
-    if isinstance(left, bool) or isinstance(right, bool):
-        return None
     if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
         return None
     if not math.isfinite(left) or not math.isfinite(right):

@@ -9,6 +9,7 @@ from keystone.camera_path import CameraKey, CameraPath
 from keystone.evidence import (
     Checkpoint,
     Route,
+    _delta,
     camera_path_route,
     capture_route,
     diff_evidence,
@@ -18,6 +19,19 @@ from keystone.math3d import Vec3
 from keystone.plugin import describe_game
 from keystone.samples import CubeDemo
 from keystone.scene import Scene
+
+
+class DeltaTest(unittest.TestCase):
+    def test_booleans_are_not_numeric(self):
+        for before, after in ((40.0, True), (True, False), (True, 1.0), (0, False)):
+            with self.subTest(before=before, after=after):
+                self.assertIsNone(_delta(before, after))
+
+    def test_numeric_and_non_numeric_controls(self):
+        self.assertEqual(_delta(40.0, 1.0), -39.0)
+        self.assertEqual(_delta(1, 1), 0.0)
+        self.assertIsNone(_delta("a", "b"))
+        self.assertIsNone(_delta(float("nan"), 1.0))
 
 
 class RouteValidationTest(unittest.TestCase):

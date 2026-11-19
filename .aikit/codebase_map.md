@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `210`
-- **Total Classes**: `366`
-- **Total Top-Level Functions**: `598`
-- **Total Class Methods**: `2324`
-- **Total Source Lines**: `57190`
+- **Total Python Modules**: `211`
+- **Total Classes**: `368`
+- **Total Top-Level Functions**: `599`
+- **Total Class Methods**: `2330`
+- **Total Source Lines**: `57341`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`210` module(s))
+- **Indexed**: python (`211` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -652,7 +652,7 @@
 ### [`keystone/evidence.py`](keystone/evidence.py)
 > *Deterministic capture routes and evidence diffs.*
 
-**Size**: `285` lines
+**Size**: `287` lines
 
 **Classes:**
 - `class Checkpoint` - *One frame to capture, under a label that survives report diffs.*
@@ -2046,12 +2046,13 @@
 ### [`keystone/testing.py`](keystone/testing.py)
 > *Deterministic scenario helpers for AI and CI tests.*
 
-**Size**: `176` lines
+**Size**: `246` lines
 
 **Functions:**
 - `def run_script(game, actions, frames, step, trace, scene_loader)`
 - `def verify_determinism(factory, actions, frames, step, scene_loader)` - *Run one scenario twice from a factory and compare final hashes.*
 - `def assert_deterministic(factory, actions, frames, step, scene_loader)`
+- `def verify_determinism_across_processes(target, args, *, seeds, timeout, cwd)` - *Run a JSON-hash-producing entry point under several hash seeds.*
 - `def scene_fingerprint(scene)` - *Return a stable digest of a scene's structure for snapshot assertions.*
 - `def assert_scene_budget(scene, max_nodes, max_triangles, max_draw_calls)` - *Assert a scene stays within coarse budgets and return what was measured.*
 - `def _vec(value)`
@@ -3287,6 +3288,20 @@
 
 ---
 
+### [`tests/test_cross_process_determinism.py`](tests/test_cross_process_determinism.py)
+> *Cross-process determinism proof for the public testing helper.*
+
+**Size**: `65` lines
+
+**Classes:**
+- `class CrossProcessDeterminismTest`
+  - Method `._probe(directory, body)`
+  - Method `.test_stable_target_is_ok_across_seeds()`
+  - Method `.test_hash_seed_dependent_target_is_detected()`
+  - Method `.test_module_target()`
+
+---
+
 ### [`tests/test_culling.py`](tests/test_culling.py)
 > *Tests for deterministic CPU view-frustum culling (color pass only).*
 
@@ -3326,9 +3341,12 @@
 ### [`tests/test_evidence.py`](tests/test_evidence.py)
 > *Tests for deterministic capture routes and evidence diffs.*
 
-**Size**: `291` lines
+**Size**: `305` lines
 
 **Classes:**
+- `class DeltaTest`
+  - Method `.test_booleans_are_not_numeric()`
+  - Method `.test_numeric_and_non_numeric_controls()`
 - `class RouteValidationTest`
   - Method `.test_default_route_is_one_frame()`
   - Method `.test_checkpoints_must_be_ordered_and_inside_the_route()`

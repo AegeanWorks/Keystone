@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-g1-project-export-v1",
+    "task_id": "keystone-evidence-determinism-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795039482.1501708,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795066520.0781553,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,85 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795039518.3748362,
-    "completed_head": "dae49002636798e9ed313d3ea5042079ca9f9c00",
-    "completed_tree": "0d53ef4acaf1f7015faa0387abed3cbf8c347693"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-camera-path-scrub-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/3] Plan: scrub camera paths on a console timeline - a range input mirroring the animation timeline that follows the preview time, sets its max from the previewed path duration, stops playback while dragging and previews the chosen time on release",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795020928.1205769,
-      "timestamp_str": "2026-11-18 19:55:28",
-      "agent": "kilo:goal",
-      "impact_assessment": {
-        "why": "The animation panel has a timeline slider, but camera paths only accept a typed time, so reviewing a cutscene move means repeated typing while the authored duration is invisible.",
-        "benefits": "Authors drag through the move and see each pose in the viewport, looped and one-shot durations are explicit in the slider range, and playback, the time field and the slider stay in sync.",
-        "risks": "contract: console-only, no API or schema change; dependency: reuses preview_camera_path; concurrency: unchanged single tick loop; state: none",
-        "mitigation": "Mirror the proven animation scrub wiring, keep the slider read-only during playback, pin the control and sync handler in the static console test, smoke dragging in a browser, and keep the canonical hash and reference PNG unchanged"
-      },
-      "plan_digest": "3dbf3471e79bcf16f282f3d5ad139e3ab87219e36a8e2798bbef1f715f43ffc4",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-camera-path-scrub-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/3] Implemented and verified - the camera path panel gains a Timeline range input (camera-path-scrub) whose max follows camera_path_preview.path.duration and whose value follows the preview time; dragging stops playback and writes the time field, release previews the chosen time through preview_camera_path, and playback moves the slider with the clock; syncCameraPathTimeline is called from renderCameraPathState; README, AI_GUIDE, CHANGELOG and ADR-270 updated; the static console test pins the slider id and sync handler; browser smoke previewed a two-key two-second path (max 2) and scrubbed to 1, previewing the midpoint pose 2.00, 1.50, 6.00; full pytest and ruff pass, canonical hash 772cac5232a0947b8f6d1914a5cf0cde and 4899-byte reference PNG unchanged",
-      "files_affected": [
-        "keystone/web/static/app.js",
-        "keystone/web/static/index.html",
-        "tests/test_web.py",
-        "README.md",
-        "docs/AI_GUIDE.md",
-        "CHANGELOG.md",
-        ".aikit/decisions.md",
-        ".aikit/codebase_map.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795021602.0686774,
-      "timestamp_str": "2026-11-18 20:06:42",
-      "agent": "kilo:goal",
-      "measurements": [
-        {
-          "unit": "tests",
-          "artifact": "stdout",
-          "metric": "collected_tests",
-          "drift": "unchanged",
-          "candidate": 1467.0,
-          "baseline": 1467.0,
-          "command": "python -m pytest --collect-only -q",
-          "qualified": "no"
-        },
-        {
-          "unit": "bytes",
-          "artifact": "temp PNG",
-          "metric": "reference_png_bytes",
-          "drift": "unchanged",
-          "candidate": 4899.0,
-          "baseline": 4899.0,
-          "command": "python -m keystone --headless --frames 1 --size 96x64 --no-ui --out ref.png",
-          "qualified": "no"
-        }
-      ],
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-camera-path-scrub-v1",
       "phase": "phase 4",
@@ -554,6 +478,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-evidence-determinism-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Fix the dead bool guard in evidence._delta, add a cross-process determinism helper, and document the single-process limit and frame-report hash path",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795065624.7525744,
+      "timestamp_str": "2026-11-19 08:20:24",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The bool guard runs after .real extraction so _delta reports numeric deltas for booleans; verify_determinism runs both passes in one process so it cannot detect PYTHONHASHSEED ordering; and the frame-report hash includes the artifact path without user-facing documentation.",
+        "benefits": "Evidence diffs honour the boolean contract, replay guarantees become honest across processes, and consumers can predict artifact-hash changes.",
+        "risks": "contract: a new public helper in testing.py and docstring clarifications; dependency: stdlib subprocess/json only; concurrency: spawned interpreters are isolated; state: PYTHONHASHSEED is set in a copied env, never in the caller's process.",
+        "mitigation": "Test-first on _delta, port Shooter's spawn pattern with timeout and sys.executable, keep spawns in the integration tier, and run all 10 gates before commit."
+      },
+      "plan_digest": "6769e05310ac4643827a33acd00804a0cc61740dc47f41f30745f37302d9d3e2",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-evidence-determinism-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/6] Verified - _delta rejects booleans, cross-process helper detects seed variance, 5 new tests pass, suite now 1473, and aikit check keystone --all-gates passes 11/11",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795066520.0781553,
+      "timestamp_str": "2026-11-19 08:35:20",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

@@ -2203,3 +2203,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: validate_project copied the game's already-attached assets into a fresh registry, then import_project_assets registered the same manifest ids again without replace=True, so every project with assets failed validation and export_project rejected it. The two-step test stayed green because its fixture declared no assets.
 - **Decision**: import_project_assets takes a keyword-only replace flag, default False; attach keeps the duplicate-rejecting default and validate passes replace=True to refresh the copied records. import_project_asset (singular editor path) is unchanged.
 - **Consequences**: Asset-bearing projects validate and export; the existing two-step test now uses an asset-bearing fixture and genuinely guards the collision. Intra-manifest duplicate ids are still rejected on the attach path; validate's clone still reports broken assets through its error loop.
+
+### ADR-274: Cross-process determinism and honest evidence diffs
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: evidence._delta checked bool after bool.real had already converted True/False to 1/0, so boolean comparisons produced numeric deltas. verify_determinism ran both passes in one interpreter with a shared PYTHONHASHSEED, so hash-order dependence between sessions was invisible. The frame-report hash includes the image path but only internal ADRs recorded that.
+- **Decision**: Reject bool on raw _delta inputs before extracting .real; add verify_determinism_across_processes(target, args, seeds) that spawns sys.executable with PYTHONHASHSEED in a copied env and compares JSON hashes; document the in-process limit and the artifact-path hash in README and AI_GUIDE.
+- **Consequences**: Evidence diffs honour the boolean contract, replay guarantees can be checked across sessions, and the new helper is an integration-tier API with timeout and isolated environments. It is additive: verify_determinism and assert_deterministic keep their signatures and fast in-process behaviour.
