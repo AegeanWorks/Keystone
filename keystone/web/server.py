@@ -38,7 +38,6 @@ from keystone.project import (
     import_project_gltf,
     load_project,
     project_asset_id,
-    resolve_project_target,
     set_project_startup_scene,
 )
 from keystone.replay import FIXED_STEP
@@ -93,6 +92,7 @@ from keystone.web.editor import (
     unload_scene,
     validate_scene,
 )
+from keystone.web.project_routes import ProjectRoutesMixin
 from keystone.web.scene import scene_document
 from keystone.web.scene_routes import SceneRoutesMixin
 from keystone.web.schema import EDITOR_SCHEMA, SCENE_SCHEMA, WEB_API_VERSION
@@ -313,7 +313,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -2596,51 +2596,8 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin):
                     self.last_validation = validate_scene(
                         scene, self.prefabs, self._registry_locked()
                     )
-                elif action == "set_startup_scene":
-                    if self.project_dir is None:
-                        raise WebProblem(
-                            400,
-                            "startup scene needs a project directory",
-                            "start the console with python -m keystone --project <dir> --serve",
-                        )
-                    name = payload.get("name")
-                    if name is not None and (
-                        not isinstance(name, str) or not name.strip()
-                    ):
-                        raise ValueError(
-                            "startup scene name must be a non-blank string or null"
-                        )
-                    if name is not None:
-                        if self.scene_library is None:
-                            raise WebProblem(
-                                400,
-                                "startup scene needs a scene library",
-                                "start with --project or pass --scene-dir <dir>",
-                            )
-                        try:
-                            path = self.scene_library.path_for(name)
-                        except ValueError as exc:
-                            raise WebProblem(
-                                400,
-                                str(exc),
-                                "use letters, digits, '.', '_' and '-' only",
-                            ) from exc
-                        if not path.is_file():
-                            raise WebProblem(
-                                400,
-                                f"scene {name!r} is not saved",
-                                "save the scene before setting it as startup",
-                            )
-                    try:
-                        context = load_project(self.project_dir)
-                    except (OSError, TypeError, ValueError) as exc:
-                        raise WebProblem(
-                            400,
-                            f"could not load the project manifest: {exc}",
-                            "check keystone.json and restore a valid manifest",
-                        ) from exc
-                    manifest = set_project_startup_scene(context, name)
-                    self.startup_scene = manifest.startup_scene
+                elif self.project_action(action, payload, WebProblem):
+                    pass
                 elif action == "import_asset":
                     if self.project_dir is None:
                         raise WebProblem(
@@ -2869,57 +2826,6 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin):
                     self.last_asset_usages = self._asset_usage_report_locked(
                         scene, registry, asset_id
                     )
-                elif action == "build_project":
-                    if self.project_dir is None:
-                        raise WebProblem(
-                            400,
-                            "build needs a project directory",
-                            "start the console with python -m keystone --project <dir> --serve",
-                        )
-                    target = payload.get("target", "build")
-                    if not isinstance(target, str) or not target.strip():
-                        raise ValueError(
-                            "build target must be a non-blank project-relative string"
-                        )
-                    force = payload.get("force", False)
-                    if not isinstance(force, bool):
-                        raise TypeError("build force must be a boolean")
-                    try:
-                        context = load_project(self.project_dir)
-                        destination = resolve_project_target(context, target)
-                    except (OSError, TypeError, ValueError) as exc:
-                        raise WebProblem(
-                            400,
-                            str(exc),
-                            "use a project-relative build target such as 'build'",
-                        ) from exc
-                    from keystone.export import export_project
-
-                    try:
-                        manifest = export_project(
-                            context.directory, destination, force=force
-                        )
-                    except FileExistsError as exc:
-                        raise WebProblem(
-                            400,
-                            str(exc),
-                            "pass force=true or choose an empty target",
-                        ) from exc
-                    except (OSError, TypeError, ValueError) as exc:
-                        raise WebProblem(
-                            400,
-                            str(exc),
-                            "fix project validation errors or choose another target",
-                        ) from exc
-                    relative_target = destination.relative_to(
-                        context.directory.resolve()
-                    ).as_posix()
-                    self.last_build = {
-                        "schema": manifest["schema"],
-                        "target": relative_target,
-                        "manifest": f"{relative_target}/BUILD.json",
-                        "summary": manifest["summary"],
-                    }
                 elif action == "undo":
                     steps = payload.get("steps", 1)
                     if (

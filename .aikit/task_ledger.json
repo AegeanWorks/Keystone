@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795076063.8390915,
+    "updated_at": 1795076609.4270353,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,24 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-schema-diff-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[4/6] Verified - schema --diff reports the four bumps, 4 new tests, suite 1479, and aikit check keystone --all-gates passes 11/11",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795068894.209259,
-      "timestamp_str": "2026-11-19 09:14:54",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-schema-diff-v1",
       "phase": "completed",
@@ -391,6 +373,24 @@
       "status": "in_progress",
       "timestamp": 1795076063.8390915,
       "timestamp_str": "2026-11-19 11:14:23",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-project-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - project actions routed through the mixin, server.py 3,176 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795076609.4270353,
+      "timestamp_str": "2026-11-19 11:23:29",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
