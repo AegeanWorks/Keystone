@@ -61,13 +61,9 @@ from keystone.web.editor import (
     find_node,
     insert_prefab,
     normalize_prefab_edit_ids,
-    refresh_prefab_instances,
     remove_component,
-    rename_prefab_links,
     reparent_node,
-    revert_prefab_instance,
     revert_prefab_override,
-    save_prefab,
     save_prefab_nodes,
     seed_prefab_instance_baselines,
     set_component,
@@ -81,6 +77,7 @@ from keystone.web.editor import (
     validate_scene,
 )
 from keystone.web.material_routes import MaterialRoutesMixin
+from keystone.web.prefab_library_routes import PrefabLibraryRoutesMixin
 from keystone.web.project_routes import ProjectRoutesMixin
 from keystone.web.scene import scene_document
 from keystone.web.scene_library_routes import SceneLibraryRoutesMixin
@@ -304,7 +301,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin, PrefabLibraryRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -1099,6 +1096,7 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
         self.last_build = None
         self.last_state_machine_preview = None
         self.last_state_machine_document = None
+        self._action_scene = None
         self.last_camera_path_preview = None
         self.last_camera_path_document = None
         self.last_camera_path_key = None
@@ -1876,175 +1874,8 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
                     parent = self._parent_locked(scene, payload.get("parent"))
                     self._apply_history(scene, lambda: reparent_node(scene, node, parent))
                     self.selected_id = node.id
-                elif self.scene_library_action(action, payload, scene, WebProblem):
-                    pass
-                elif action == "edit_prefab":
-                    scene = self._edit_prefab_locked(payload.get("name"))
-                elif action == "save_prefab_edit":
-                    self._save_prefab_edit_locked(scene)
-                elif action == "close_prefab_edit":
-                    save = payload.get("save", False)
-                    if not isinstance(save, bool):
-                        raise TypeError("close_prefab_edit save must be a boolean")
-                    scene = self._close_prefab_edit_locked(scene, save)
-                elif action == "refresh_prefab_instances":
-                    name = payload.get("name")
-                    keep_overrides = payload.get("keep_overrides", False)
-                    if not isinstance(keep_overrides, bool):
-                        raise TypeError(
-                            "refresh_prefab_instances keep_overrides must be a boolean"
-                        )
-                    self._ensure_prefab_locked(name)
-                    result = self._apply_history(
-                        scene,
-                        lambda: refresh_prefab_instances(
-                            scene,
-                            self.prefabs,
-                            name,
-                            self._registry_locked(),
-                            keep_overrides=keep_overrides,
-                            is_locked=self._node_locked_locked,
-                        ),
-                    )
-                    self.last_prefab_refresh = result
-                elif action == "save_prefab":
-                    ids = payload.get("ids")
-                    if ids is not None:
-                        if not isinstance(ids, list) or not ids:
-                            raise ValueError(
-                                "save_prefab ids must be a non-empty list"
-                            )
-                        if any(
-                            not isinstance(item, str) or not item.strip()
-                            for item in ids
-                        ):
-                            raise ValueError(
-                                "save_prefab ids must be non-blank strings"
-                            )
-                        nodes: list[Node] = []
-                        seen: set[str] = set()
-                        for node_id in ids:
-                            node = find_node(scene, node_id)
-                            if node.id not in seen:
-                                seen.add(node.id)
-                                nodes.append(node)
-                        name = payload.get("name") or nodes[0].id or nodes[0].name
-                        previous = (
-                            self.prefabs.get(name)
-                            if isinstance(name, str)
-                            else None
-                        )
-                        prefab, roots = save_prefab_nodes(
-                            nodes, name, self.prefabs
-                        )
-                        self._persist_prefab_locked(name, prefab, previous)
-                        self._set_selected_ids([root.id for root in roots])
-                    else:
-                        node_id = payload.get("id") or self.selected_id
-                        if node_id is None:
-                            raise ValueError(
-                                "select a node before saving a prefab"
-                            )
-                        node = find_node(scene, node_id)
-                        name = payload.get("name") or node.id or node.name
-                        previous = (
-                            self.prefabs.get(name)
-                            if isinstance(name, str)
-                            else None
-                        )
-                        prefab = save_prefab(scene, node, name, self.prefabs)
-                        self._persist_prefab_locked(name, prefab, previous)
-                        self.selected_id = node.id
-                elif action == "rename_prefab":
-                    if self.prefab_library is None:
-                        raise ValueError("no prefab library is configured")
-                    old = payload.get("name")
-                    entry = self.prefab_library.rename(old, payload.get("new_name"))
-                    self.prefabs.pop(old, None)
-                    self.prefabs.pop(entry.name, None)
-                    self.prefabs[entry.name] = self.prefab_library.load(entry.name)
-                    rename_prefab_links(scene, old, entry.name)
-                elif action == "duplicate_prefab":
-                    if self.prefab_library is None:
-                        raise ValueError("no prefab library is configured")
-                    entry = self.prefab_library.duplicate(
-                        payload.get("name"), payload.get("new_name")
-                    )
-                    self.prefabs.pop(entry.name, None)
-                    self.prefabs[entry.name] = self.prefab_library.load(entry.name)
-                elif action == "delete_prefab":
-                    if self.prefab_library is None:
-                        raise ValueError("no prefab library is configured")
-                    name = payload.get("name")
-                    self.prefab_library.delete(name)
-                    self.prefabs.pop(name, None)
-                elif action == "restore_prefab":
-                    if self.prefab_library is None:
-                        raise ValueError("no prefab library is configured")
-                    entry = self.prefab_library.restore(payload.get("trash"))
-                    self.prefabs.pop(entry.name, None)
-                    self.prefabs[entry.name] = self.prefab_library.load(entry.name)
-                elif action == "insert_prefab":
-                    name = payload.get("name")
-                    self._ensure_prefab_locked(name)
-                    parent = self._parent_locked(scene, payload.get("parent"))
-                    roots = self._apply_history(
-                        scene,
-                        lambda: insert_prefab(
-                            scene,
-                            self.prefabs,
-                            name,
-                            parent,
-                            payload.get("instance"),
-                            self._registry_locked(),
-                        ),
-                    )
-                    if roots:
-                        self.selected_id = roots[0].id
-                elif action == "revert_prefab":
-                    node = find_node(scene, payload.get("id") or self.selected_id)
-                    self._ensure_subtree_unlocked_locked([node])
-                    link = node.prefab_link
-                    if link is None:
-                        raise ValueError("node is not a prefab instance")
-                    if self.prefab_library is not None:
-                        try:
-                            self.prefabs[link.name] = self.prefab_library.load(link.name)
-                        except KeyError:
-                            self._ensure_prefab_locked(link.name)
-                    else:
-                        self._ensure_prefab_locked(link.name)
-                    root = self._apply_history(
-                        scene,
-                        lambda: revert_prefab_instance(
-                            scene, node, self.prefabs, self._registry_locked()
-                        ),
-                    )
-                    if root:
-                        self.selected_id = root[0].id
-                elif action == "apply_prefab":
-                    node = find_node(scene, payload.get("id") or self.selected_id)
-                    self._ensure_subtree_unlocked_locked([node])
-                    link = node.prefab_link
-                    if link is None:
-                        raise ValueError("node is not a prefab instance")
-                    previous = self.prefabs.get(link.name)
-                    prefab = apply_prefab_instance(
-                        scene, node, self.prefabs, self._registry_locked()
-                    )
-                    if self.prefab_library is not None:
-                        try:
-                            self.prefab_library.save(link.name, prefab)
-                        except Exception:
-                            if previous is None:
-                                self.prefabs.pop(link.name, None)
-                            else:
-                                self.prefabs[link.name] = previous
-                            raise
-                    seed_prefab_instance_baselines(
-                        scene, node, self._registry_locked()
-                    )
-                    self.selected_id = node.id
+                elif self.scene_library_action(action, payload, scene, WebProblem) or self.prefab_library_action(action, payload, scene, WebProblem):
+                    scene = getattr(self, "_action_scene", None) or scene
                 elif action == "revert_prefab_override":
                     node_id = payload.get("id") or self.selected_id
                     if node_id is None:
@@ -2460,3 +2291,8 @@ _scene_library_routes.find_node = find_node
 import keystone.web.animation_library_routes as _animation_library_routes
 
 _animation_library_routes.find_node = find_node
+
+# Bind the node lookup the extracted prefab library module needs.
+import keystone.web.prefab_library_routes as _prefab_library_routes
+
+_prefab_library_routes.find_node = find_node

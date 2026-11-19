@@ -10,7 +10,7 @@
 - **Total Classes**: `382`
 - **Total Top-Level Functions**: `613`
 - **Total Class Methods**: `2359`
-- **Total Source Lines**: `58900`
+- **Total Source Lines**: `58738`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`244` module(s))
@@ -2505,7 +2505,7 @@
 ### [`keystone/web/prefab_library_routes.py`](keystone/web/prefab_library_routes.py)
 > *Prefab-library editor actions for the local web console.*
 
-**Size**: `210` lines
+**Size**: `212` lines
 
 **Classes:**
 - `class PrefabLibraryRoutesMixin` - *Handles prefab-library editor actions for a GameSession.*
@@ -2696,7 +2696,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `2462` lines
+**Size**: `2298` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*

@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795124095.0279038,
+    "updated_at": 1795126920.6167128,
     "owner": "opencode:1",
-    "lease_until": 1795131295.0279038,
+    "lease_until": 1795134120.6167128,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,24 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-editor-final-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py now a 249-line re-export surface, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795111090.8661835,
-      "timestamp_str": "2026-11-19 20:58:10",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-editor-final-split-v1",
       "phase": "completed",
@@ -394,6 +376,24 @@
       "status": "in_progress",
       "timestamp": 1795124095.0279038,
       "timestamp_str": "2026-11-20 00:34:55",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-library-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor_action routes through prefab library mixin, scene propagation wired, server.py 2,303 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795126920.6167128,
+      "timestamp_str": "2026-11-20 01:22:00",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

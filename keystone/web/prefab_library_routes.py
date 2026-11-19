@@ -42,6 +42,7 @@ class PrefabLibraryRoutesMixin:
     ) -> bool:
         if action == "edit_prefab":
             scene = self._edit_prefab_locked(payload.get("name"))
+            self._action_scene = scene
         elif action == "save_prefab_edit":
             self._save_prefab_edit_locked(scene)
         elif action == "close_prefab_edit":
@@ -49,6 +50,7 @@ class PrefabLibraryRoutesMixin:
             if not isinstance(save, bool):
                 raise TypeError("close_prefab_edit save must be a boolean")
             scene = self._close_prefab_edit_locked(scene, save)
+            self._action_scene = scene
         elif action == "refresh_prefab_instances":
             name = payload.get("name")
             keep_overrides = payload.get("keep_overrides", False)
