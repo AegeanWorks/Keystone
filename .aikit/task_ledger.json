@@ -3,11 +3,11 @@
   "active_task": {
     "task_id": "keystone-web-animation-library-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
-    "updated_at": 1795120089.6482549,
+    "active_phase": 5,
+    "status": "completed",
+    "updated_at": 1795121879.206609,
     "owner": "opencode:1",
-    "lease_until": 1795127289.6482549,
+    "lease_until": 1795129079.206609,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,44 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795121880.3353176,
+    "completed_head": "330055a315fd009160b7d914c17c9d0de82c8b59",
+    "completed_tree": "6eca96a5b08ad081c5f1c5018d604b3547c5edef"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-selection-edit-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py re-exports selection edit actions, editor.py 432 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795108966.9681163,
-      "timestamp_str": "2026-11-19 20:22:46",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-selection-edit-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-selection-edit-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795108980.8843844,
-      "timestamp_str": "2026-11-19 20:23:00",
-      "agent": "opencode:1",
-      "head": "13a5e045463b518b685cd19aa03017b041243ac7",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-editor-final-split-v1",
       "phase": "phase 2",
@@ -402,6 +370,41 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-animation-library-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor_action routes through animation library mixin, server.py 2,461 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795121879.206609,
+      "timestamp_str": "2026-11-19 23:57:59",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-animation-library-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-animation-library-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795121881.14174,
+      "timestamp_str": "2026-11-19 23:58:01",
+      "agent": "opencode:1",
+      "head": "330055a315fd009160b7d914c17c9d0de82c8b59",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
