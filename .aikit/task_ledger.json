@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-scene-library-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795118922.3189554,
     "owner": "opencode:1",
     "lease_until": 1795126122.3189554,
@@ -15,26 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795118935.1176496,
+    "completed_head": "678d5b322d69654c1f5024d4f718dcff60f28092",
+    "completed_tree": "fe9bbe508d181b5cace5a16a72ab16ab65652423"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-editor-document-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-editor-document-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795106696.002976,
-      "timestamp_str": "2026-11-19 19:44:56",
-      "agent": "opencode:1",
-      "head": "c1be554d2581d2eec4dc342a985e70bc0b8f7c88",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-selection-edit-split-v1",
       "phase": "phase 2",
@@ -402,6 +388,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-scene-library-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-scene-library-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795118935.2032764,
+      "timestamp_str": "2026-11-19 23:08:55",
+      "agent": "opencode:1",
+      "head": "678d5b322d69654c1f5024d4f718dcff60f28092",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
