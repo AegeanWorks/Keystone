@@ -20,7 +20,15 @@
     "tests/test_cross_process_determinism.py",
     "README.md",
     "docs/AI_GUIDE.md",
-    "docs/ARCHITECTURE.md"
+    "docs/ARCHITECTURE.md",
+    "keystone/errors.py",
+    "keystone/__main__.py",
+    "keystone/plugin.py",
+    "keystone/app.py",
+    "keystone/ui/menu.py",
+    "keystone/ui/overlay.py",
+    "tests/test_app.py",
+    "tests/test_cli_failure_advice.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
