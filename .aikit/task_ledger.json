@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795087037.475306,
+    "updated_at": 1795088808.7523305,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,30 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-selection-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Extract the selection resolution and summary resource from web/editor.py",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795081640.2251806,
-      "timestamp_str": "2026-11-19 12:47:20",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The selection helpers are a cohesive resource inside the 2,799-line web/editor.py and need their own reviewable module.",
-        "benefits": "The resource is isolated while preserving the public editor API.",
-        "risks": "contract: verbatim extraction with public re-exports; dependency: editor helpers injected at runtime to avoid an import cycle; concurrency: none; state: none.",
-        "mitigation": "Keep all 121 web tests green and run all 11 gates before commit."
-      },
-      "plan_digest": "13032eaf3aec739847493d094f88aba7512ba2f441608f4ae5143f9b21ece14a",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-selection-split-v1",
       "phase": "phase 4",
@@ -399,6 +375,24 @@
       "status": "in_progress",
       "timestamp": 1795087037.475306,
       "timestamp_str": "2026-11-19 14:17:17",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-settings-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports scene settings helpers, editor.py 1,894 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795088808.7523305,
+      "timestamp_str": "2026-11-19 14:46:48",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

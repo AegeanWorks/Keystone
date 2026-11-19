@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `229`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `622`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58495`
+- **Total Source Lines**: `58352`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`229` module(s))
@@ -2341,19 +2341,9 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2037` lines
+**Size**: `1894` lines
 
 **Functions:**
-- `def _finite_array(value, length, label)`
-- `def _node_name(value, default)`
-- `def _node_id(value)`
-- `def _node_tags(value)`
-- `def _transform_from_payload(payload, current)`
-- `def _finite_number(value, label)`
-- `def _payload_vec3(value, label)`
-- `def _unknown_keys(payload, allowed, label)`
-- `def _vec3_list(value)`
-- `def scene_settings_document(scene)` - *Return JSON-safe camera and environment settings for the editor.*
 - `def set_scene(scene, payload)` - *Update camera and/or environment settings after full validation.*
 - `def _type_name(value)`
 - `def component_schemas(component_types)` - *Return JSON-safe field hints for every game component type.*
