@@ -9,7 +9,8 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 
-from keystone.animation import AnimationStateMachine, apply_pose
+from keystone.animation import apply_pose
+from keystone.animation_state import AnimationStateMachine
 from keystone.scene import Scene
 
 STATE_MACHINE_ACTIONS = frozenset(
