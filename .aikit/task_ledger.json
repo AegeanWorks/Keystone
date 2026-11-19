@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-history-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795082571.683594,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,33 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795082581.145143,
+    "completed_head": "746502e548509200af6a590cec4a9ee50c26e508",
+    "completed_tree": "e94a6c1a1fa060059569b653bb38b6c42347f547"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-asset-actions-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the asset-management actions resource module with unchanged handlers",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795077199.078324,
-      "timestamp_str": "2026-11-19 11:33:19",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The asset import/reload/forget/usage actions are a cohesive resource inside web/server.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing dispatch behaviour.",
-        "risks": "contract: verbatim extraction; dependency: WebProblem injected to avoid a cycle; concurrency: none; state: session fields stay in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "fee54e4135c845c937bb090edd6dde7dd1c600e26783f7aae831bc3d8e8a55a2",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-asset-actions-split-v1",
       "phase": "phase 4",
@@ -407,6 +386,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-history-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-history-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795082581.3083882,
+      "timestamp_str": "2026-11-19 13:03:01",
+      "agent": "opencode:1",
+      "head": "746502e548509200af6a590cec4a9ee50c26e508",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
