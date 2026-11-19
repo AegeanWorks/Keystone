@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-scene-history-split-v1",
+    "task_id": "keystone-web-prefab-instance-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795100552.2704394,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795101766.961883,
     "owner": "opencode:1",
-    "lease_until": 1795107752.2704394,
+    "lease_until": 1795108966.961883,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,53 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795100562.642751,
-    "completed_head": "83ff0e542dd36a0b686501e03720cae1fad8179e",
-    "completed_tree": "3a917b026e1ce65dd1993c34da841b0782f94799"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-transform-math-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-transform-math-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795086069.1428225,
-      "timestamp_str": "2026-11-19 14:01:09",
-      "agent": "opencode:1",
-      "head": "7f2aa17ee6f2ebccf968c9f31ad084ac28d841e1",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-scene-settings-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the scene settings validation resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795087035.1090946,
-      "timestamp_str": "2026-11-19 14:17:15",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The scene settings helpers are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction; dependency: imports only math, math3d and scene; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "a54e1b355664a78dfe4413c188aa46cd1104825ae4ba86bcf1cb12ea73588d8b",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-scene-settings-split-v1",
       "phase": "phase 4",
@@ -404,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-prefab-instance-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/3] Add the prefab save/instance authoring resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795101766.247215,
+      "timestamp_str": "2026-11-19 18:22:46",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The prefab save/instance helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction with one injected helper; dependency: imports prefab and scene modules; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "45802ae8ed97f433385ae29707af39e6e167b098c8c2f0d65a8df5f14a7b23b8",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-instance-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/3] Verified - prefab_instance_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795101766.961883,
+      "timestamp_str": "2026-11-19 18:22:46",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

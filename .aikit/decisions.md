@@ -2364,3 +2364,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The scene snapshot/restore and history label helpers are a cohesive part of web/editor.py and need their own module.
 - **Decision**: Add keystone.web.scene_history_routes with those helpers, reusing node snapshot primitives from component_snapshot_routes.
 - **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-297: Extract prefab save and instance authoring helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The prefab save/insert/revert/apply helpers are a cohesive part of web/editor.py and need their own module.
+- **Decision**: Add keystone.web.prefab_instance_routes with those helpers; inject seed_instance_baselines from editor.py after import.
+- **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.

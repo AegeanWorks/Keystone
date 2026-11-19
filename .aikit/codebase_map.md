@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `233`
+- **Total Python Modules**: `234`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `619`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58423`
+- **Total Source Lines**: `58582`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`233` module(s))
+- **Indexed**: python (`234` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2448,6 +2448,22 @@
 - `def _apply_override_value(node, field, value, component, registry)` - *Apply one captured override field to a freshly instantiated node.*
 - `def _apply_instance_overrides(nodes_by_id, captured, registry)` - *Reapply captured overrides after a refresh; return preserved/dropped.*
 - `def _update_baseline_field(scene, prefab_name, template_id, field, value)` - *Move affected instance baselines to the value just applied to a prefab.*
+
+---
+
+### [`keystone/web/prefab_instance_routes.py`](keystone/web/prefab_instance_routes.py)
+> *Prefab save and instance authoring helpers for the web console.*
+
+**Size**: `159` lines
+
+**Functions:**
+- `def save_prefab(scene, node, name, prefabs)`
+- `def save_prefab_nodes(nodes, name, prefabs)` - *Capture top-level selected roots as one multi-root prefab.*
+- `def _next_instance_prefix(scene, name)`
+- `def _prefab_instance_roots(scene, link)`
+- `def insert_prefab(scene, prefabs, name, parent, instance, registry)`
+- `def revert_prefab_instance(scene, node, prefabs, registry)` - *Replace the linked instance group with a fresh prefab template.*
+- `def apply_prefab_instance(scene, node, prefabs, registry)` - *Capture the linked instance group as the new prefab definition.*
 
 ---
 
