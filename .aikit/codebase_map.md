@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `231`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `623`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58616`
+- **Total Source Lines**: `58383`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`231` module(s))
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `1593` lines
+**Size**: `1360` lines
 
 **Functions:**
 - `def _type_name(value)`
@@ -2366,17 +2366,6 @@
 - `def _node_locked(node, locked_ids)` - *Whether a node or one of its ancestors is currently locked.*
 - `def node_document(node, selected_id, registry, selected_ids, locked_ids)`
 - `def editor_document(scene, selected_id, prefabs, history, prefab_entries, scene_entries, registry, assets, component_types, component_schema_documents, play_state, diff, trash, selected_ids, prefab_edit, locked_ids)`
-- `def find_node(scene, node_id)`
-- `def create_node(scene, payload, parent, registry)` - *Create, validate and attach one node from an editor payload.*
-- `def delete_node(scene, node)` - *Detach one node subtree or its whole prefab instance and return the parent.*
-- `def duplicate_node(scene, node, name)` - *Clone one node subtree as a sibling with fresh scene-allocated ids.*
-- `def reparent_node(scene, node, parent)` - *Move one node subtree or its whole prefab instance below a new parent.*
-- `def transform_from_payload(node, payload)`
-- `def _sprite_from_payload(value, base)` - *Build a Sprite from an editor payload, or None to clear it.*
-- `def set_node_properties(node, payload)` - *Update a node's name, visibility, tags, layer or sprite atomically.*
-- `def set_component(node, type_name, data, component_types)` - *Decode and add/replace one component on a node.*
-- `def remove_component(node, type_name, component_types)` - *Remove one named component from a node.*
-- `def assign_assets(node, payload, registry)` - *Assign or clear a node's mesh/material through registry asset ids.*
 - `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
 - `def save_prefab(scene, node, name, prefabs)`
 - `def save_prefab_nodes(nodes, name, prefabs)` - *Capture top-level selected roots as one multi-root prefab.*
