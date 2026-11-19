@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `222`
+- **Total Python Modules**: `223`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `619`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58135`
+- **Total Source Lines**: `58343`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`222` module(s))
+- **Indexed**: python (`223` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2490,6 +2490,22 @@
 - `def _mesh_document(mesh)`
 - `def _texture_document(texture)`
 - `def scene_document(scene, game)` - *Serialize one scene into a deterministic, viewer-ready document.*
+
+---
+
+### [`keystone/web/scene_group_routes.py`](keystone/web/scene_group_routes.py)
+> *Scene-group authoring helpers for the local web console.*
+
+**Size**: `208` lines
+
+**Functions:**
+- `def _clone_scene_node(node)`
+- `def scene_group_document(scene)` - *Return one JSON-safe entry for every additive scene group container.*
+- `def _rename_colliding_ids(node, used)`
+- `def add_scene(scene, name, library, parent)` - *Add one saved scene as a named child group of the current scene.*
+- `def unload_scene(scene, node)` - *Remove one scene group container and return its former parent.*
+- `def _copy_scene_settings(source, target)`
+- `def save_scene_group(scene, node, library, name)` - *Write one scene group's children, settings and transform back to a library scene.*
 
 ---
 

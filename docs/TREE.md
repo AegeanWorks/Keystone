@@ -113,6 +113,7 @@ keystone/
 │   │   ├── project_routes.py    <- project manifest editor actions
 │   │   ├── animation_routes.py   <- animation key authoring helpers
 │   │   ├── prefab_override_routes.py <- prefab override path and field helpers
+│   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── server.py         <- stdlib JSON API and static server
 │   │   └── static/
 │   │       ├── index.html    <- console shell

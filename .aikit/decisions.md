@@ -2287,3 +2287,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The prefab override path resolution and field-copy helpers are a self-contained part of the 3,057-line web/editor.py and depend only on Node and Transform.
 - **Decision**: Add keystone.web.prefab_override_routes with _node_path, _follow_path and _copy_node_field, and have editor.py import them for the remaining override resolution and apply/revert functions.
 - **Consequences**: The override resource is isolated without an editor import cycle; all 121 web tests remain the behaviour gate. The larger baseline/capture/apply override functions remain in editor.py for a later slice.
+
+### ADR-286: Extract the scene-group resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The scene-group clone, add, unload and save helpers are a cohesive part of the 2,985-line web/editor.py and need their own reviewable module.
+- **Decision**: Add keystone.web.scene_group_routes with the scene-group helpers, then re-export the four public names from editor.py in a following commit.
+- **Consequences**: The resource is isolated without an editor import cycle; all 121 web tests remain the behaviour gate.

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-prefab-override-split-v1",
+    "task_id": "keystone-web-scene-group-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795079451.6288905,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795080136.9265835,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,53 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795079462.4790118,
-    "completed_head": "1e9ba813b0cbfff5e2d999f17fd17b59f4f3ea20",
-    "completed_tree": "659d937fd7f38f9d8015cffd951c4b4fd670c2ca"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-asset-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-asset-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795073837.997099,
-      "timestamp_str": "2026-11-19 10:37:17",
-      "agent": "opencode:1",
-      "head": "69501abb948dd31f48995655abee60d85c514d49",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-camera-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the camera-path authoring resource module with unchanged action handlers",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795074448.9645228,
-      "timestamp_str": "2026-11-19 10:47:28",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The camera-path actions are a cohesive resource inside the 3,516-line web/server.py and need their own reviewable module.",
-        "benefits": "The resource becomes isolated and testable without changing dispatch behaviour.",
-        "risks": "contract: verbatim extraction; dependency: lazy WebProblem import avoids a cycle; concurrency: none; state: editor session state stays in server.",
-        "mitigation": "Extract verbatim, verify with 121 web tests, and rewire in a separate reviewed step."
-      },
-      "plan_digest": "02abb392a4e3095d63c28426887cbb3e4c1f734b26f2ab30a50d935698b7cb7a",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-camera-split-v1",
       "phase": "phase 4",
@@ -403,6 +359,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-scene-group-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the scene-group resource module with unchanged helpers",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795080136.1222558,
+      "timestamp_str": "2026-11-19 12:22:16",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The scene-group helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction; dependency: imports scene and snapshot modules only; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "4ad84e33f9d1430702b2884d11bcc2a4de083c4e5a673678753d9a02fe991793",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-group-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - scene_group_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795080136.9265835,
+      "timestamp_str": "2026-11-19 12:22:16",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
