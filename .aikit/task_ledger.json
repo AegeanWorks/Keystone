@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-prefab-apply-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795083577.8025577,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,33 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795083604.939396,
+    "completed_head": "309b953804f6539e3a32da58b9360b65e1273a88",
+    "completed_tree": "67e8407c51f048576c812900b20ed9e4e497bf19"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-animation-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the animation-key resource module with unchanged helpers",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795078233.1071754,
-      "timestamp_str": "2026-11-19 11:50:33",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The animation keyframe helpers are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction with a local finite-array validator; dependency: no editor import so no cycle; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "de32ea7acce47809f5bf28155a535fa2d5fca3c76c95ed52e9184a51fb3709cc",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-animation-split-v1",
       "phase": "phase 4",
@@ -407,6 +386,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-prefab-apply-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-prefab-apply-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795083605.112356,
+      "timestamp_str": "2026-11-19 13:20:05",
+      "agent": "opencode:1",
+      "head": "309b953804f6539e3a32da58b9360b65e1273a88",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
