@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `226`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `616`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58426`
+- **Total Source Lines**: `58255`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`226` module(s))
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2594` lines
+**Size**: `2423` lines
 
 **Functions:**
 - `def _finite_array(value, length, label)`
@@ -2407,10 +2407,6 @@
 - `def _map_prefab_templates(prefab, roots, link)` - *Map template and instance nodes by their stable id suffix.*
 - `def normalize_prefab_edit_ids(scene, link)` - *Give edit-mode nodes unique ids that survive template normalization.*
 - `def _ensure_prefab_baselines(scene, prefabs, registry)` - *Seed missing baselines for legacy or hand-built prefab instances.*
-- `def _capture_instance_overrides(roots, registry)` - *Capture field values that differ from each node's stored baseline.*
-- `def _apply_override_value(node, field, value, component, registry)` - *Apply one captured override field to a freshly instantiated node.*
-- `def _apply_instance_overrides(nodes_by_id, captured, registry)` - *Reapply captured overrides after a refresh; return preserved/dropped.*
-- `def _update_baseline_field(scene, prefab_name, template_id, field, value)` - *Move affected instance baselines to the value just applied to a prefab.*
 - `def prefab_override_document(scene, prefabs, registry)` - *Return field-level diffs for every linked scene instance group.*
 - `def refresh_prefab_instances(scene, prefabs, name, registry, keep_overrides, is_locked)` - *Replace top-level instance groups with the current template.*
 - `def _resolve_prefab_override(scene, node_id, field, prefabs, registry)`

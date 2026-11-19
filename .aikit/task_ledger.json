@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795083249.7032642,
+    "updated_at": 1795083577.8025577,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-asset-actions-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-asset-actions-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795077678.138268,
-      "timestamp_str": "2026-11-19 11:41:18",
-      "agent": "opencode:1",
-      "head": "1be3af17c387dd81cb11ad34c3075fbd6ff5fa28",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-animation-split-v1",
       "phase": "phase 2",
@@ -398,6 +381,24 @@
       "status": "in_progress",
       "timestamp": 1795083249.7032642,
       "timestamp_str": "2026-11-19 13:14:09",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-apply-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports override apply helpers, editor.py 2,423 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795083577.8025577,
+      "timestamp_str": "2026-11-19 13:19:37",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
