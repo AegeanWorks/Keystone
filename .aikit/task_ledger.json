@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795078234.0826874,
+    "updated_at": 1795078695.8078763,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,24 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[6/6] Verified - GameSession now inherits SceneRoutesMixin, duplicated inspector removed, 1487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795072592.400955,
-      "timestamp_str": "2026-11-19 10:16:32",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-split-v1",
       "phase": "completed",
@@ -393,6 +375,24 @@
       "status": "in_progress",
       "timestamp": 1795078234.0826874,
       "timestamp_str": "2026-11-19 11:50:34",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-animation-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports animation helpers, editor.py 3,058 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795078695.8078763,
+      "timestamp_str": "2026-11-19 11:58:15",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
