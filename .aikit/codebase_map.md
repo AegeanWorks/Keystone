@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `239`
-- **Total Classes**: `377`
+- **Total Python Modules**: `240`
+- **Total Classes**: `378`
 - **Total Top-Level Functions**: `612`
-- **Total Class Methods**: `2354`
-- **Total Source Lines**: `58540`
+- **Total Class Methods**: `2355`
+- **Total Source Lines**: `58728`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`239` module(s))
+- **Indexed**: python (`240` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2716,6 +2716,17 @@
 - `def _action_fix(message)` - *Turn one editor-action failure into the fix that actually applies.*
 - `def create_server(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Create a bound server; port 0 asks the OS for a free port.*
 - `def serve(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Run the local console until interrupted.*
+
+---
+
+### [`keystone/web/state_machine_routes.py`](keystone/web/state_machine_routes.py)
+> *State-machine editor actions for the local web console.*
+
+**Size**: `188` lines
+
+**Classes:**
+- `class StateMachineRoutesMixin` - *Handles state-machine editor actions for a GameSession.*
+  - Method `.state_machine_action(action, payload, scene, problem)`
 
 ---
 
