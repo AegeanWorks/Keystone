@@ -37,7 +37,8 @@
     "keystone/web/asset_routes.py",
     "keystone/web/camera_path_routes.py",
     "keystone/web/project_routes.py",
-    "keystone/web/asset_actions_routes.py"
+    "keystone/web/asset_actions_routes.py",
+    "keystone/web/animation_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
