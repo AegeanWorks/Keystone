@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-prefab-library-split-v1",
+    "task_id": "keystone-web-navigation-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795126920.6167128,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795128183.4896595,
     "owner": "opencode:1",
-    "lease_until": 1795134120.6167128,
+    "lease_until": 1795135383.4896595,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,54 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795126937.3057866,
-    "completed_head": "618d6ffb442d5e51daac3a4c08a4c5c462b88788",
-    "completed_tree": "e399a01001ecd7e1497c003d7185491d6d13b8ab"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-state-machine-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the state machine actions resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795111994.9957407,
-      "timestamp_str": "2026-11-19 21:13:14",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The state-machine action branches are a cohesive resource inside web/server.py and need their own mixin.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction with injected WebProblem and scene; dependency: imports animation modules only; concurrency: none; state: session state stays in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
-      },
-      "plan_digest": "4691ebc99165f0badbe066edd8a7e40edf6d0dd31fe730df4fbce7cd09333af8",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-state-machine-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - state_machine_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795111996.347105,
-      "timestamp_str": "2026-11-19 21:13:16",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-state-machine-split-v1",
       "phase": "phase 4",
@@ -405,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-navigation-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the tilemap/navgrid actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795128180.5767632,
+      "timestamp_str": "2026-11-20 01:43:00",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The tilemap/navgrid branches are a cohesive resource inside web/server.py and need their own mixin.",
+        "benefits": "The resource becomes reviewable in isolation.",
+        "risks": "contract: verbatim extraction with injected WebProblem/scene; dependency: imports navigation modules; concurrency: none; state: session state stays in server.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "8b5744b65a4b22ebde4a207ed4d6905f105a9ee18c7896229f34286c557339fd",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-navigation-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - navigation_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795128183.4896595,
+      "timestamp_str": "2026-11-20 01:43:03",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

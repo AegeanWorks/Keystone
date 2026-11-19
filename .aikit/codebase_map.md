@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `244`
-- **Total Classes**: `382`
+- **Total Python Modules**: `245`
+- **Total Classes**: `383`
 - **Total Top-Level Functions**: `613`
-- **Total Class Methods**: `2359`
-- **Total Source Lines**: `58738`
+- **Total Class Methods**: `2360`
+- **Total Source Lines**: `59006`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`244` module(s))
+- **Indexed**: python (`245` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2431,6 +2431,17 @@
 **Classes:**
 - `class MaterialRoutesMixin` - *Handles material editor actions for a GameSession.*
   - Method `.material_action(action, payload, scene, problem)`
+
+---
+
+### [`keystone/web/navigation_routes.py`](keystone/web/navigation_routes.py)
+> *Tilemap and navgrid editor actions for the local web console.*
+
+**Size**: `268` lines
+
+**Classes:**
+- `class NavigationRoutesMixin` - *Handles tilemap/navgrid editor actions for a GameSession.*
+  - Method `.navigation_action(action, payload, scene, problem)`
 
 ---
 
