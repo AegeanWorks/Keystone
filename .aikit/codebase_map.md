@@ -10,7 +10,7 @@
 - **Total Classes**: `379`
 - **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2356`
-- **Total Source Lines**: `58702`
+- **Total Source Lines**: `58607`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`241` module(s))
@@ -2660,7 +2660,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `2787` lines
+**Size**: `2692` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*

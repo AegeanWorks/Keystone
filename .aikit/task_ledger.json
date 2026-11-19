@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795114179.014589,
+    "updated_at": 1795115344.5256534,
     "owner": "opencode:1",
-    "lease_until": 1795121379.014589,
+    "lease_until": 1795122544.5256534,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,24 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-prefab-instance-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[4/4] Verified - editor.py re-exports prefab baseline helpers, editor.py 787 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795104428.2643,
-      "timestamp_str": "2026-11-19 19:07:08",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-prefab-instance-split-v1",
       "phase": "completed",
@@ -394,6 +376,24 @@
       "status": "in_progress",
       "timestamp": 1795114179.014589,
       "timestamp_str": "2026-11-19 21:49:39",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-material-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor_action routes through material mixin, server.py 2,694 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795115344.5256534,
+      "timestamp_str": "2026-11-19 22:09:04",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

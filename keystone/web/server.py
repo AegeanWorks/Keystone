@@ -22,7 +22,7 @@ from keystone.component_codec import validate_component_types
 from keystone.headless import run_simulation
 from keystone.input import ActionState
 from keystone.lifecycle import ComponentRuntime
-from keystone.material_library import MaterialLibrary, material_from_document
+from keystone.material_library import MaterialLibrary
 from keystone.math3d import Vec3
 from keystone.nav_agent import NavAgent, nav_agent_report
 from keystone.nav_authoring import grid_from_boxes, scene_boxes
@@ -86,6 +86,7 @@ from keystone.web.editor import (
     unload_scene,
     validate_scene,
 )
+from keystone.web.material_routes import MaterialRoutesMixin
 from keystone.web.project_routes import ProjectRoutesMixin
 from keystone.web.scene import scene_document
 from keystone.web.scene_routes import SceneRoutesMixin
@@ -308,7 +309,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -1867,109 +1868,8 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
                 elif (
                     self.camera_path_action(action, payload, scene, WebProblem)
                     or self.state_machine_action(action, payload, scene, WebProblem)
-                ):
+                ) or self.material_action(action, payload, scene, WebProblem):
                     pass
-                elif action == "save_material":
-                    if self.material_library is None:
-                        raise ValueError("no material library is configured")
-                    registry = self._registry_locked()
-                    if registry is None:
-                        raise ValueError("save_material needs an AssetRegistry")
-                    name = payload.get("name")
-                    if not isinstance(name, str) or not name.strip():
-                        raise ValueError(
-                            "material name must be a non-blank string"
-                        )
-                    data = dict(payload)
-                    data.pop("action", None)
-                    data["name"] = name
-                    material = material_from_document(data, registry)
-                    entry = self.material_library.save(name, material)
-                    registry.register(
-                        self.material_library.asset_id(name),
-                        material,
-                        kind="material",
-                        source=entry.path,
-                        replace=True,
-                    )
-                elif action == "assign_material":
-                    node_id = payload.get("id") or self.selected_id
-                    if node_id is None:
-                        raise ValueError(
-                            "select a node before assigning a material"
-                        )
-                    node = find_node(scene, node_id)
-                    name = payload.get("name")
-
-                    def apply_material() -> None:
-                        if name in (None, ""):
-                            node.material = None
-                            return
-                        if self.material_library is None:
-                            raise ValueError(
-                                "no material library is configured"
-                            )
-                        registry = self._registry_locked()
-                        if registry is None:
-                            raise ValueError(
-                                "assign_material needs an AssetRegistry"
-                            )
-                        record = registry.require(
-                            self.material_library.asset_id(name)
-                        )
-                        if record.kind != "material":
-                            raise ValueError(
-                                f"asset {record.id!r} is not a material"
-                            )
-                        node.material = record.payload
-
-                    self._apply_history(scene, apply_material)
-                    self.selected_id = node.id
-                elif action == "delete_material":
-                    if self.material_library is None:
-                        raise ValueError("no material library is configured")
-                    name = payload.get("name")
-                    if not isinstance(name, str) or not name.strip():
-                        raise ValueError(
-                            "material name must be a non-blank string"
-                        )
-                    asset_id = self.material_library.asset_id(name)
-                    registry = self._registry_locked()
-                    used_by: list[str] = []
-                    if registry is not None:
-                        record = registry.get(asset_id)
-                        if record is not None:
-                            used_by = [
-                                node.id
-                                for node in scene.traverse()
-                                if node.material is record.payload
-                            ]
-                    if used_by:
-                        raise ValueError(
-                            f"material {name!r} is used by nodes: "
-                            + ", ".join(used_by)
-                        )
-                    self.material_library.delete(name)
-                    if registry is not None:
-                        try:
-                            registry.remove(asset_id)
-                        # hygiene: allow registry may already be absent
-                        except KeyError:
-                            pass
-                elif action == "restore_material":
-                    if self.material_library is None:
-                        raise ValueError("no material library is configured")
-                    entry = self.material_library.restore(payload.get("trash"))
-                    registry = self._registry_locked()
-                    if registry is not None:
-                        material = self.material_library.load(entry.name)
-                        registry.register(
-                            self.material_library.asset_id(entry.name),
-                            material,
-                            kind="material",
-                            source=entry.path,
-                            replace=True,
-                        )
                 elif action == "set_component":
                     node = find_node(scene, payload.get("id"))
                     self._ensure_unlocked_locked([node])
@@ -2785,3 +2685,8 @@ def serve(
     finally:
         server.server_close()
     return 0
+
+# Bind the node lookup the extracted material module needs.
+import keystone.web.material_routes as _material_routes
+
+_material_routes.find_node = find_node
