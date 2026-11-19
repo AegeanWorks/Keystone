@@ -32,7 +32,9 @@
     "tests/test_state_hash.py",
     "keystone/web/server.py",
     "keystone/web/scene_routes.py",
-    "tests/test_web.py"
+    "tests/test_web.py",
+    "keystone/web/editor.py",
+    "keystone/web/asset_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
