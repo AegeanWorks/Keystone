@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-prefab-instance-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795104428.2643,
     "owner": "opencode:1",
     "lease_until": 1795111628.2643,
@@ -15,33 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795104443.1850953,
+    "completed_head": "5e279f3d24c4dc034b451491b59c8a45b79db7b7",
+    "completed_tree": "072d75e93fee65239017f866a6e04322dd654402"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-scene-mutation-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the set_scene mutation resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795090536.1178098,
-      "timestamp_str": "2026-11-19 15:15:36",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "set_scene is a large, cohesive mutation helper inside web/editor.py and needs its own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction with a compacted key constant; dependency: imports only scene and validation helpers; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "c79ad4f606890cce46b206a4ed3149faa43384dc0401d6f5c6bfbe89dda78929",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-scene-mutation-split-v1",
       "phase": "phase 4",
@@ -403,6 +382,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-prefab-instance-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-prefab-instance-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795104443.2737215,
+      "timestamp_str": "2026-11-19 19:07:23",
+      "agent": "opencode:1",
+      "head": "5e279f3d24c4dc034b451491b59c8a45b79db7b7",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
