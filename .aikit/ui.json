@@ -47,7 +47,8 @@
     "keystone/web/prefab_verdict_routes.py",
     "keystone/web/transform_math_routes.py",
     "keystone/web/scene_settings_routes.py",
-    "keystone/web/scene_mutation_routes.py"
+    "keystone/web/scene_mutation_routes.py",
+    "keystone/web/node_authoring_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
