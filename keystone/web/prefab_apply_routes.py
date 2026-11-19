@@ -1,4 +1,4 @@
-﻿"""Capture and apply prefab overrides for the local web console.
+"""Capture and apply prefab overrides for the local web console.
 
 These helpers compare an instance with its template and apply field-level
 overrides. ``node_override_values`` is injected by keystone.web.editor after
