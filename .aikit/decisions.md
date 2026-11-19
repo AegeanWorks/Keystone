@@ -2413,3 +2413,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The material action branches are a cohesive part of the large editor_action chain and need their own mixin.
 - **Decision**: Add keystone.web.material_routes with MaterialRoutesMixin; WebProblem and scene passed by caller, find_node injected.
 - **Consequences**: Resource isolated without cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-304: Extract scene library editor actions
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The scene-library action branches are a cohesive part of the large editor_action chain and need their own mixin.
+- **Decision**: Add keystone.web.scene_library_routes with SceneLibraryRoutesMixin; WebProblem and scene passed by caller, find_node injected.
+- **Consequences**: Resource isolated without cycle; all 121 web tests remain the behaviour gate.

@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `241`
-- **Total Classes**: `379`
+- **Total Python Modules**: `242`
+- **Total Classes**: `380`
 - **Total Top-Level Functions**: `612`
-- **Total Class Methods**: `2356`
-- **Total Source Lines**: `58607`
+- **Total Class Methods**: `2357`
+- **Total Source Lines**: `58804`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`241` module(s))
+- **Indexed**: python (`242` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2569,6 +2569,17 @@
 - `def _restore_scene_state(scene, snapshot)`
 - `def _history_label(label)`
 - `def _history_steps(steps)`
+
+---
+
+### [`keystone/web/scene_library_routes.py`](keystone/web/scene_library_routes.py)
+> *Scene-library editor actions for the local web console.*
+
+**Size**: `197` lines
+
+**Classes:**
+- `class SceneLibraryRoutesMixin` - *Handles scene-library editor actions for a GameSession.*
+  - Method `.scene_library_action(action, payload, scene, problem)`
 
 ---
 

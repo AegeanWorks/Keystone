@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-material-split-v1",
+    "task_id": "keystone-web-scene-library-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795115344.5256534,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795117465.7187812,
     "owner": "opencode:1",
-    "lease_until": 1795122544.5256534,
+    "lease_until": 1795124665.7187812,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,54 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795115357.753369,
-    "completed_head": "e0ea55eb971ba9d7c9d09555363c6fe2640257d3",
-    "completed_tree": "f724720d2869c32f11cb51e04f071f483b4c541f"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-editor-document-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the editor document builders resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105626.596232,
-      "timestamp_str": "2026-11-19 19:27:06",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The editor hierarchy document builders are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction; dependency: imports document helpers from other resource modules; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "a1e87ab55e9b32d72a4c3f0eeed65f8341a15f7eb72efafad63e123055a924f3",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-editor-document-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - editor_document_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105628.1075041,
-      "timestamp_str": "2026-11-19 19:27:08",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-editor-document-split-v1",
       "phase": "phase 4",
@@ -405,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-scene-library-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the scene library actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795117464.5062618,
+      "timestamp_str": "2026-11-19 22:44:24",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The scene-library action branches are a cohesive resource inside web/server.py and need their own mixin.",
+        "benefits": "The resource becomes reviewable in isolation.",
+        "risks": "contract: verbatim extraction with injected WebProblem/scene/find_node; dependency: imports project/scene modules; concurrency: none; state: session state stays in server.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "11a03999e6fd85f34dba8b70f047efea97456c136b06fc08d98d6950f69c8757",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-library-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - scene_library_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795117465.7187812,
+      "timestamp_str": "2026-11-19 22:44:25",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
