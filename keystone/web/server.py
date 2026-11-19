@@ -32,7 +32,6 @@ from keystone.project import (
 from keystone.replay import FIXED_STEP
 from keystone.scene import Node, Scene
 from keystone.scene_library import SceneLibrary
-from keystone.scene_snapshot import restore_scene, scene_to_dict
 from keystone.state_machine_library import StateMachineLibrary
 from keystone.web.animation_library_routes import AnimationLibraryRoutesMixin
 from keystone.web.asset_actions_routes import AssetActionsRoutesMixin
@@ -71,6 +70,7 @@ from keystone.web.editor import (
 )
 from keystone.web.material_routes import MaterialRoutesMixin
 from keystone.web.navigation_routes import NavigationRoutesMixin
+from keystone.web.play_mode_routes import PlayModeRoutesMixin
 from keystone.web.prefab_library_routes import PrefabLibraryRoutesMixin
 from keystone.web.project_routes import ProjectRoutesMixin
 from keystone.web.scene import scene_document
@@ -295,7 +295,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin, PrefabLibraryRoutesMixin, NavigationRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin, PrefabLibraryRoutesMixin, NavigationRoutesMixin, PlayModeRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -1306,83 +1306,8 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
                             for node in nodes
                         ],
                     )
-                elif action == "play_start":
-                    if self.playing:
-                        raise ValueError("play mode is already active")
-                    registry = self._registry_locked()
-                    snapshot = scene_to_dict(scene, registry)
-                    lifecycle = ComponentRuntime(scene)
-                    try:
-                        lifecycle.start()
-                    except Exception:
-                        restore_scene(
-                            scene, snapshot, registry, self.component_types
-                        )
-                        raise
-                    self._play_snapshot = snapshot
-                    self.lifecycle = lifecycle
-                    self.playing = True
-                    self.play_frames = 0
-                    self.play_paused = False
-                    self.history.clear()
-                elif action == "play_step":
-                    if not self.playing:
-                        raise ValueError("play mode is not active")
-                    frames = payload.get("frames", 1)
-                    if (
-                        isinstance(frames, bool)
-                        or not isinstance(frames, int)
-                        or frames < 1
-                        or frames > 10_000
-                    ):
-                        raise ValueError("play frames must be an integer between 1 and 10000")
-                    actions = payload.get("actions", [])
-                    if not isinstance(actions, list):
-                        raise TypeError("play actions must be a list")
-                    script = [ActionState.from_dict(item) for item in actions]
-                    for index in range(frames):
-                        if script:
-                            state = (
-                                script[index]
-                                if index < len(script)
-                                else script[-1].without_pressed()
-                            )
-                        else:
-                            state = ActionState()
-                        if self.lifecycle is not None:
-                            self.lifecycle.update(FIXED_STEP)
-                        self.game.update(FIXED_STEP, state)
-                    self.play_frames += frames
-                elif action == "play_pause":
-                    if not self.playing:
-                        raise ValueError("play mode is not active")
-                    self.play_paused = True
-                elif action == "play_resume":
-                    if not self.playing:
-                        raise ValueError("play mode is not active")
-                    self.play_paused = False
-                elif action == "play_stop":
-                    if not self.playing:
-                        raise ValueError("play mode is not active")
-                    lifecycle = self.lifecycle
-                    self.lifecycle = None
-                    try:
-                        if lifecycle is not None:
-                            lifecycle.stop()
-                    finally:
-                        if self._play_snapshot is not None:
-                            restore_scene(
-                                scene,
-                                self._play_snapshot,
-                                self._registry_locked(),
-                                self.component_types,
-                            )
-                        self.playing = False
-                        self.play_frames = 0
-                        self.play_paused = False
-                        self._play_snapshot = None
-                        self.history.clear()
-                        self.selected_id = None
+                elif self.play_mode_action(action, payload, scene):
+                    pass
                 elif action == "preview_animation":
                     name = payload.get("name")
                     clip_payload = payload.get("clip")

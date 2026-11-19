@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795129849.6912172,
+    "updated_at": 1795130696.3585627,
     "owner": "opencode:1",
-    "lease_until": 1795137049.6912172,
+    "lease_until": 1795137896.3585627,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,24 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-material-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor_action routes through material mixin, server.py 2,694 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795115344.5256534,
-      "timestamp_str": "2026-11-19 22:09:04",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-material-split-v1",
       "phase": "completed",
@@ -394,6 +376,24 @@
       "status": "in_progress",
       "timestamp": 1795129849.6912172,
       "timestamp_str": "2026-11-20 02:10:49",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-play-mode-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor_action routes through play mode mixin, server.py 1,985 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795130696.3585627,
+      "timestamp_str": "2026-11-20 02:24:56",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
