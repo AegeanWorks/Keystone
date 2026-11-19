@@ -200,6 +200,7 @@ keystone/
 │   ├── test_camera_path_library.py <- path documents, .kpath lifecycle and trash recovery
 │   ├── test_content.py        <- mesh and material digest cache
 │   ├── test_evidence.py       <- capture routes, reruns and evidence diffs
+│   ├── test_cross_process_determinism.py <- cross-process hash-seed proofs
 │   ├── test_feature_composition.py <- rig routes and overlay instancing seams
 │   ├── test_overlay.py        <- overlay pass, depth clear and metric split
 │   ├── test_material_graph.py <- declarative material graph evaluation
