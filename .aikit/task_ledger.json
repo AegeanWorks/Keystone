@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795073200.0437095,
+    "updated_at": 1795073829.1940908,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,30 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-evidence-determinism-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Fix the dead bool guard in evidence._delta, add a cross-process determinism helper, and document the single-process limit and frame-report hash path",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795065624.7525744,
-      "timestamp_str": "2026-11-19 08:20:24",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The bool guard runs after .real extraction so _delta reports numeric deltas for booleans; verify_determinism runs both passes in one process so it cannot detect PYTHONHASHSEED ordering; and the frame-report hash includes the artifact path without user-facing documentation.",
-        "benefits": "Evidence diffs honour the boolean contract, replay guarantees become honest across processes, and consumers can predict artifact-hash changes.",
-        "risks": "contract: a new public helper in testing.py and docstring clarifications; dependency: stdlib subprocess/json only; concurrency: spawned interpreters are isolated; state: PYTHONHASHSEED is set in a copied env, never in the caller's process.",
-        "mitigation": "Test-first on _delta, port Shooter's spawn pattern with timeout and sys.executable, keep spawns in the integration tier, and run all 10 gates before commit."
-      },
-      "plan_digest": "6769e05310ac4643827a33acd00804a0cc61740dc47f41f30745f37302d9d3e2",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-evidence-determinism-v1",
       "phase": "phase 4",
@@ -387,6 +363,24 @@
       "status": "in_progress",
       "timestamp": 1795073200.0437095,
       "timestamp_str": "2026-11-19 10:26:40",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-asset-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports the asset resource helpers, editor.py is 3,194 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795073829.1940908,
+      "timestamp_str": "2026-11-19 10:37:09",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

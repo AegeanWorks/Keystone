@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `217`
 - **Total Classes**: `374`
-- **Total Top-Level Functions**: `617`
+- **Total Top-Level Functions**: `611`
 - **Total Class Methods**: `2351`
-- **Total Source Lines**: `58130`
+- **Total Source Lines**: `57987`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`217` module(s))
@@ -2298,7 +2298,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `3338` lines
+**Size**: `3195` lines
 
 **Classes:**
 - `class _HistoryEntry`
@@ -2329,12 +2329,6 @@
 - `def set_scene(scene, payload)` - *Update camera and/or environment settings after full validation.*
 - `def _type_name(value)`
 - `def component_schemas(component_types)` - *Return JSON-safe field hints for every game component type.*
-- `def _texture_preview(texture, max_size)`
-- `def _texture_metadata(texture)`
-- `def _asset_metadata(registry, kind, payload)`
-- `def asset_entries(registry)` - *Return the registry's JSON-safe asset inventory for the editor.*
-- `def _payload_id(registry, payload, kind)`
-- `def _asset_payload(registry, value, kind, label)`
 - `def _node_snapshot(node)`
 - `def _snapshot_nodes(scene)`
 - `def _node_from_snapshot(data)`
