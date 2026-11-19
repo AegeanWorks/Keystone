@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-project-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795076609.4270353,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,26 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795076618.9500444,
+    "completed_head": "b4b630b4617f3925a60541f11fce1b88d4e0c34b",
+    "completed_tree": "ebb400d318f3694c1968e7c62efbd28b0726de55"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-schema-diff-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-schema-diff-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795068913.9820862,
-      "timestamp_str": "2026-11-19 09:15:13",
-      "agent": "opencode:1",
-      "head": "1edd93133641569de34567bc632ecc149784e40f",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-state-hash-v1",
       "phase": "phase 2",
@@ -399,6 +385,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-project-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-project-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795076619.022581,
+      "timestamp_str": "2026-11-19 11:23:39",
+      "agent": "opencode:1",
+      "head": "b4b630b4617f3925a60541f11fce1b88d4e0c34b",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
