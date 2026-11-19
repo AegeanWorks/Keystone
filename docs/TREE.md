@@ -107,6 +107,7 @@ keystone/
 │   │   ├── schema.py         <- web API and scene document schemas
 │   │   ├── scene.py          <- scene-to-JSON export for the viewer
 │   │   ├── scene_routes.py   <- scene inspector resource mixin
+│   │   ├── asset_routes.py    <- asset inventory and payload helpers
 │   │   ├── server.py         <- stdlib JSON API and static server
 │   │   └── static/
 │   │       ├── index.html    <- console shell

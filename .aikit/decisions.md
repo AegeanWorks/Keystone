@@ -2245,3 +2245,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The /api/inspector handler is a self-contained scene-report resource inside the 3,616-line web/server.py, and a monolithic move would exceed the UI diff budget and hide a behaviour regression.
 - **Decision**: Add keystone.web.scene_routes with SceneRoutesMixin and the unchanged inspector implementation plus its _enabled helper, as a first resource module. Wire it into GameSession in a following commit.
 - **Consequences**: The resource is reviewable in isolation; the mixin has no server imports so no cycle is introduced. The 121 web tests remain the behaviour gate for the move.
+
+### ADR-280: Extract the asset inventory resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The asset inventory and payload helpers are a cohesive resource inside the 3,338-line web/editor.py, but moving them together with their call-site rewiring exceeds the UI diff budget for one reviewed step.
+- **Decision**: Add keystone.web.asset_routes with the unchanged texture-preview, asset-metadata, asset_entries, payload-id and payload helpers, then re-export them from editor.py in a following commit.
+- **Consequences**: The asset resource is reviewable in isolation and adds no cycle: it imports only geometry, texture, prefab and png helpers. All 121 web tests remain the behaviour gate.

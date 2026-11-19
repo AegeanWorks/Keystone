@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-split-v1",
+    "task_id": "keystone-web-asset-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795072592.400955,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795073200.0437095,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,47 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795072607.8691344,
-    "completed_head": "94dd69fc712a406f3233462eb10e235a0ec63477",
-    "completed_tree": "2dadbec69e92117dadd18f63c1b82a7d849d23b3"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-g1-project-export-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/6] Verified - asset-bearing validate_project test now passes, reproducer exits 0, export of a manifest-asset project succeeds, shooter export guards self-clear, and aikit check keystone --all-gates passes 10/10",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795039482.1501708,
-      "timestamp_str": "2026-11-19 01:04:42",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-g1-project-export-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-g1-project-export-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795039518.601109,
-      "timestamp_str": "2026-11-19 01:05:18",
-      "agent": "opencode:1",
-      "head": "dae49002636798e9ed313d3ea5042079ca9f9c00",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-evidence-determinism-v1",
       "phase": "phase 2",
@@ -391,6 +353,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-asset-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the asset inventory resource module with the unchanged editor helpers",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795073199.05709,
+      "timestamp_str": "2026-11-19 10:26:39",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "web/editor.py is a 3,338-line module and the asset inventory helpers are a cohesive resource that can be extracted independently.",
+        "benefits": "The asset resource becomes reviewable in isolation without changing any call site.",
+        "risks": "contract: no function behaviour or signature changes; dependency: new module imports only geometry/texture/prefab/png; concurrency: none; state: none.",
+        "mitigation": "Extract verbatim, pin with the 121 web tests, and rewire in a separate reviewed step."
+      },
+      "plan_digest": "66c3afb09b80fa96645bbe06e9a674b048fd4949daedf0e243b5d3e769452c0c",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-asset-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - asset_routes.py added verbatim, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795073200.0437095,
+      "timestamp_str": "2026-11-19 10:26:40",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

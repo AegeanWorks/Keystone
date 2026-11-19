@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `216`
+- **Total Python Modules**: `217`
 - **Total Classes**: `374`
-- **Total Top-Level Functions**: `611`
+- **Total Top-Level Functions**: `617`
 - **Total Class Methods**: `2351`
-- **Total Source Lines**: `57968`
+- **Total Source Lines**: `58130`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`216` module(s))
+- **Indexed**: python (`217` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2277,6 +2277,21 @@
 
 **Functions:**
 - `def __getattr__(name)`
+
+---
+
+### [`keystone/web/asset_routes.py`](keystone/web/asset_routes.py)
+> *Asset-inventory and payload helpers for the local web console.*
+
+**Size**: `162` lines
+
+**Functions:**
+- `def _texture_preview(texture, max_size)`
+- `def _texture_metadata(texture)`
+- `def _asset_metadata(registry, kind, payload)`
+- `def asset_entries(registry)` - *Return the registry's JSON-safe asset inventory for the editor.*
+- `def _payload_id(registry, payload, kind)`
+- `def _asset_payload(registry, value, kind, label)`
 
 ---
 
