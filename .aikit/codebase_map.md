@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `230`
+- **Total Python Modules**: `231`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `623`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58350`
+- **Total Source Lines**: `58616`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`230` module(s))
+- **Indexed**: python (`231` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2421,6 +2421,26 @@
   - Method `.count_payloads(payload_ids)` - *Count payload references held by undo and redo snapshots.*
   - Method `._push(entry)`
   - Method `._append_undo(entry)`
+
+---
+
+### [`keystone/web/node_authoring_routes.py`](keystone/web/node_authoring_routes.py)
+> *Node-authoring helpers for the local web console.*
+
+**Size**: `266` lines
+
+**Functions:**
+- `def find_node(scene, node_id)`
+- `def create_node(scene, payload, parent, registry)` - *Create, validate and attach one node from an editor payload.*
+- `def delete_node(scene, node)` - *Detach one node subtree or its whole prefab instance and return the parent.*
+- `def duplicate_node(scene, node, name)` - *Clone one node subtree as a sibling with fresh scene-allocated ids.*
+- `def reparent_node(scene, node, parent)` - *Move one node subtree or its whole prefab instance below a new parent.*
+- `def transform_from_payload(node, payload)`
+- `def _sprite_from_payload(value, base)` - *Build a Sprite from an editor payload, or None to clear it.*
+- `def set_node_properties(node, payload)` - *Update a node's name, visibility, tags, layer or sprite atomically.*
+- `def set_component(node, type_name, data, component_types)` - *Decode and add/replace one component on a node.*
+- `def remove_component(node, type_name, component_types)` - *Remove one named component from a node.*
+- `def assign_assets(node, payload, registry)` - *Assign or clear a node's mesh/material through registry asset ids.*
 
 ---
 

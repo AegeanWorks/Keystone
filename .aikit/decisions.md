@@ -2343,3 +2343,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The set_scene mutation helper is a 290-line function inside web/editor.py and needs its own reviewable module.
 - **Decision**: Add keystone.web.scene_mutation_routes with set_scene and a compact environment-key constant, importing validation helpers from scene_settings_routes.
 - **Consequences**: The mutation resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-294: Extract the node authoring resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The node create/edit/component helpers are a cohesive 241-line part of web/editor.py and need their own module.
+- **Decision**: Add keystone.web.node_authoring_routes with the node authoring helpers; inject prefab_instance_roots from editor.py to avoid a cycle.
+- **Consequences**: The resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.
