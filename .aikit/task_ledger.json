@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-schema-diff-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795068894.209259,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,26 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795068913.896856,
+    "completed_head": "1edd93133641569de34567bc632ecc149784e40f",
+    "completed_tree": "cf7807bda93157ec1d53996a7bfd99d46c2a6e71"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-map-format-refresh-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-map-format-refresh-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795026440.6119642,
-      "timestamp_str": "2026-11-18 21:27:20",
-      "agent": "kilo:goal",
-      "head": "fffed3ad4af77eda966751df5289a7e4e4a727b4",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-canonical-gates-v1",
       "phase": "phase 2",
@@ -453,6 +439,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-schema-diff-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-schema-diff-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795068913.9820862,
+      "timestamp_str": "2026-11-19 09:15:13",
+      "agent": "opencode:1",
+      "head": "1edd93133641569de34567bc632ecc149784e40f",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
