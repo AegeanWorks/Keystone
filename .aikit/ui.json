@@ -61,7 +61,8 @@
     "keystone/web/material_routes.py",
     "keystone/web/scene_library_routes.py",
     "keystone/web/animation_library_routes.py",
-    "keystone/web/prefab_library_routes.py"
+    "keystone/web/prefab_library_routes.py",
+    "keystone/web/navigation_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
