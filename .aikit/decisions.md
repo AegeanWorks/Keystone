@@ -2371,3 +2371,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The prefab save/insert/revert/apply helpers are a cohesive part of web/editor.py and need their own module.
 - **Decision**: Add keystone.web.prefab_instance_routes with those helpers; inject seed_instance_baselines from editor.py after import.
 - **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-298: Extract prefab baseline helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The prefab baseline and override-id helpers are a cohesive part of web/editor.py and need their own module.
+- **Decision**: Add keystone.web.prefab_baseline_routes with those helpers; inject prefab_instance_roots from editor.py after import.
+- **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.

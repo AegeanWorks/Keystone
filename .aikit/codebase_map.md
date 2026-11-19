@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `234`
+- **Total Python Modules**: `235`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `619`
+- **Total Top-Level Functions**: `629`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58582`
+- **Total Source Lines**: `58765`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`234` module(s))
+- **Indexed**: python (`235` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2448,6 +2448,25 @@
 - `def _apply_override_value(node, field, value, component, registry)` - *Apply one captured override field to a freshly instantiated node.*
 - `def _apply_instance_overrides(nodes_by_id, captured, registry)` - *Reapply captured overrides after a refresh; return preserved/dropped.*
 - `def _update_baseline_field(scene, prefab_name, template_id, field, value)` - *Move affected instance baselines to the value just applied to a prefab.*
+
+---
+
+### [`keystone/web/prefab_baseline_routes.py`](keystone/web/prefab_baseline_routes.py)
+> *Prefab baseline and override-id helpers for the web console.*
+
+**Size**: `183` lines
+
+**Functions:**
+- `def seed_prefab_instance_baselines(scene, node, registry)` - *Rebase one applied group after its prefab write succeeds.*
+- `def rename_prefab_links(scene, old, new)` - *Point every instance link at a renamed prefab; return the updates made.*
+- `def _instance_groups(scene)`
+- `def _containing_instance_link(node)`
+- `def _node_override_values(node, registry)`
+- `def _seed_node_baselines(nodes, registry)` - *Record each supplied node's current values as its override baseline.*
+- `def _seed_instance_baselines(roots, registry)` - *Record a fresh instance subtree, including nested groups, as its baseline.*
+- `def _instance_nodes(roots)` - *Return instance nodes without descending into nested prefab groups.*
+- `def _map_prefab_templates(prefab, roots, link)` - *Map template and instance nodes by their stable id suffix.*
+- `def normalize_prefab_edit_ids(scene, link)` - *Give edit-mode nodes unique ids that survive template normalization.*
 
 ---
 
