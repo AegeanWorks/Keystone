@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795105628.1075041,
+    "updated_at": 1795106668.8066883,
     "owner": "opencode:1",
-    "lease_until": 1795112828.1075041,
+    "lease_until": 1795113868.8066883,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,30 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-node-authoring-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the node authoring resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795093884.018738,
-      "timestamp_str": "2026-11-19 16:11:24",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The node create/edit/component helpers are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction with one injected helper; dependency: imports project modules only; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "d747eeee5491e039285f614798ea79dadd9be4d9bbce2652e39020359f99aa0d",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-node-authoring-split-v1",
       "phase": "phase 4",
@@ -395,6 +371,24 @@
       "status": "in_progress",
       "timestamp": 1795105628.1075041,
       "timestamp_str": "2026-11-19 19:27:08",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-editor-document-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports document builders, editor.py 618 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106668.8066883,
+      "timestamp_str": "2026-11-19 19:44:28",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

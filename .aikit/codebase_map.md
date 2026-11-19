@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `236`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `616`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58675`
+- **Total Source Lines**: `58502`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`236` module(s))
@@ -2363,14 +2363,10 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `785` lines
+**Size**: `612` lines
 
 **Functions:**
 - `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
-- `def _component_documents(node)`
-- `def _node_locked(node, locked_ids)` - *Whether a node or one of its ancestors is currently locked.*
-- `def node_document(node, selected_id, registry, selected_ids, locked_ids)`
-- `def editor_document(scene, selected_id, prefabs, history, prefab_entries, scene_entries, registry, assets, component_types, component_schema_documents, play_state, diff, trash, selected_ids, prefab_edit, locked_ids)`
 - `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
 - `def _top_level_selected(scene, ids)`
 - `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
