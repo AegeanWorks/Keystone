@@ -2259,3 +2259,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The camera-path actions and their pose validation are a cohesive resource inside the 3,516-line web/server.py, and a combined move would exceed the UI diff budget.
 - **Decision**: Add keystone.web.camera_path_routes with the camera-key helper and a CameraPathRoutesMixin.camera_path_action method, then wire it into editor_action in a following commit.
 - **Consequences**: The resource is reviewable in isolation; WebProblem is imported lazily inside the method to avoid a server import cycle. All 121 web tests remain the behaviour gate.
+
+### ADR-282: Extract the project manifest resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The startup-scene and build actions are a cohesive project-manifest resource inside the 3,269-line web/server.py and need their own reviewable module.
+- **Decision**: Add keystone.web.project_routes with ProjectRoutesMixin.project_action for set_startup_scene and build_project; wire it into editor_action in a following commit.
+- **Consequences**: The project resource is isolated without a server import cycle: WebProblem is injected by the caller. All 121 web tests remain the behaviour gate.

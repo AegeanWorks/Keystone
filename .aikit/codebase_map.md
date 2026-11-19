@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `218`
-- **Total Classes**: `375`
+- **Total Python Modules**: `219`
+- **Total Classes**: `376`
 - **Total Top-Level Functions**: `611`
-- **Total Class Methods**: `2352`
-- **Total Source Lines**: `58025`
+- **Total Class Methods**: `2353`
+- **Total Source Lines**: `58147`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`218` module(s))
+- **Indexed**: python (`219` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2435,6 +2435,17 @@
 - `def set_selection_transform(scene, ids, payload)` - *Apply the same absolute local transform values to every selected node.*
 - `def _shared_field(values)`
 - `def selection_summary(scene, ids)` - *Return shared versus mixed inspector values for the selection set.*
+
+---
+
+### [`keystone/web/project_routes.py`](keystone/web/project_routes.py)
+> *Project manifest actions for the local web console.*
+
+**Size**: `122` lines
+
+**Classes:**
+- `class ProjectRoutesMixin` - *Handles project manifest editor actions for a GameSession.*
+  - Method `.project_action(action, payload, problem)`
 
 ---
 
