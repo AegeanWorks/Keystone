@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `243`
-- **Total Classes**: `381`
+- **Total Python Modules**: `244`
+- **Total Classes**: `382`
 - **Total Top-Level Functions**: `613`
-- **Total Class Methods**: `2358`
-- **Total Source Lines**: `58690`
+- **Total Class Methods**: `2359`
+- **Total Source Lines**: `58900`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`243` module(s))
+- **Indexed**: python (`244` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2499,6 +2499,17 @@
 - `def insert_prefab(scene, prefabs, name, parent, instance, registry)`
 - `def revert_prefab_instance(scene, node, prefabs, registry)` - *Replace the linked instance group with a fresh prefab template.*
 - `def apply_prefab_instance(scene, node, prefabs, registry)` - *Capture the linked instance group as the new prefab definition.*
+
+---
+
+### [`keystone/web/prefab_library_routes.py`](keystone/web/prefab_library_routes.py)
+> *Prefab-library editor actions for the local web console.*
+
+**Size**: `210` lines
+
+**Classes:**
+- `class PrefabLibraryRoutesMixin` - *Handles prefab-library editor actions for a GameSession.*
+  - Method `.prefab_library_action(action, payload, scene, problem)`
 
 ---
 

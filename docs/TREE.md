@@ -131,6 +131,7 @@ keystone/
 │   │   ├── material_routes.py        <- material editor actions
 │   │   ├── scene_library_routes.py   <- scene library editor actions
 │   │   ├── animation_library_routes.py <- animation library actions
+│   │   ├── prefab_library_routes.py  <- prefab library editor actions
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history

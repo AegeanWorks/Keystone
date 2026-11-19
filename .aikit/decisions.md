@@ -2427,3 +2427,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The animation-library branches are a cohesive part of editor_action and need their own mixin.
 - **Decision**: Add keystone.web.animation_library_routes with AnimationLibraryRoutesMixin; WebProblem/scene passed, find_node injected.
 - **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.
+
+### ADR-306: Extract prefab library editor actions
+- **Date**: 2026-11-20
+- **Status**: Accepted
+- **Context**: The prefab-library branches are a cohesive part of editor_action and need their own mixin.
+- **Decision**: Add keystone.web.prefab_library_routes with PrefabLibraryRoutesMixin; WebProblem and scene passed, find_node injected.
+- **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.
