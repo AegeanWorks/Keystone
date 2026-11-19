@@ -2385,3 +2385,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The editor hierarchy document builders are a cohesive part of web/editor.py and need their own module.
 - **Decision**: Add keystone.web.editor_document_routes with the component/node/editor document builders.
 - **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-300: Extract selection edit actions
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The selection transform/toggle/delete functions are a cohesive part of web/editor.py and need their own module.
+- **Decision**: Add keystone.web.selection_edit_routes with those functions; inject lookup and math helpers from editor.py after import.
+- **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.

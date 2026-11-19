@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `236`
+- **Total Python Modules**: `237`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `616`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58502`
+- **Total Source Lines**: `58718`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`236` module(s))
+- **Indexed**: python (`237` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2604,6 +2604,19 @@
 > *Versioned schemas shared by the web API, AI clients and the browser viewer.*
 
 **Size**: `831` lines
+
+---
+
+### [`keystone/web/selection_edit_routes.py`](keystone/web/selection_edit_routes.py)
+> *Selection edit actions for the local web console.*
+
+**Size**: `216` lines
+
+**Functions:**
+- `def _top_level_selected(scene, ids)`
+- `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
+- `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
+- `def delete_selection(scene, ids)` - *Delete all top-level selected nodes and return a surviving parent.*
 
 ---
 

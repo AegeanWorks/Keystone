@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-editor-document-split-v1",
+    "task_id": "keystone-web-selection-edit-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795106668.8066883,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795107780.8104162,
     "owner": "opencode:1",
-    "lease_until": 1795113868.8066883,
+    "lease_until": 1795114980.8104162,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,47 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795106695.7542992,
-    "completed_head": "c1be554d2581d2eec4dc342a985e70bc0b8f7c88",
-    "completed_tree": "98cb4ada2a320cb74b629d9837ff72b5b198f8c5"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-node-authoring-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py re-exports node authoring helpers, editor.py 1,379 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795095117.6017008,
-      "timestamp_str": "2026-11-19 16:31:57",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-node-authoring-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-node-authoring-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795095128.6432738,
-      "timestamp_str": "2026-11-19 16:32:08",
-      "agent": "opencode:1",
-      "head": "a0b33c0623a4a5aaf5203c6e83fcb65eebacc496",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-component-snapshot-split-v1",
       "phase": "phase 2",
@@ -399,6 +361,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-selection-edit-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the selection edit actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795107778.8963556,
+      "timestamp_str": "2026-11-19 20:02:58",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The selection transform/toggle/delete functions are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction with injected helpers; dependency: imports math3d/scene modules; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "4b0945870ed583928cc75f42581917d8af0d4339d2606c829be839a3fc504da3",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-selection-edit-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - selection_edit_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795107780.8104162,
+      "timestamp_str": "2026-11-19 20:03:00",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
