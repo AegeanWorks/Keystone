@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `235`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `629`
+- **Total Top-Level Functions**: `622`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58765`
+- **Total Source Lines**: `58633`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`235` module(s))
@@ -2363,7 +2363,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `1068` lines
+**Size**: `936` lines
 
 **Functions:**
 - `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
@@ -2372,13 +2372,6 @@
 - `def node_document(node, selected_id, registry, selected_ids, locked_ids)`
 - `def editor_document(scene, selected_id, prefabs, history, prefab_entries, scene_entries, registry, assets, component_types, component_schema_documents, play_state, diff, trash, selected_ids, prefab_edit, locked_ids)`
 - `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
-- `def save_prefab(scene, node, name, prefabs)`
-- `def save_prefab_nodes(nodes, name, prefabs)` - *Capture top-level selected roots as one multi-root prefab.*
-- `def _next_instance_prefix(scene, name)`
-- `def _prefab_instance_roots(scene, link)`
-- `def insert_prefab(scene, prefabs, name, parent, instance, registry)`
-- `def revert_prefab_instance(scene, node, prefabs, registry)` - *Replace the linked instance group with a fresh prefab template.*
-- `def apply_prefab_instance(scene, node, prefabs, registry)` - *Capture the linked instance group as the new prefab definition.*
 - `def seed_prefab_instance_baselines(scene, node, registry)` - *Rebase one applied group after its prefab write succeeds.*
 - `def rename_prefab_links(scene, old, new)` - *Point every instance link at a renamed prefab; return the updates made.*
 - `def _instance_groups(scene)`
