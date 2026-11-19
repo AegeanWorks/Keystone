@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-camera-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795075443.914065,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,27 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795075453.3730006,
+    "completed_head": "0a25f26947f9d4d98e5f92e418a9c65c0d04d738",
+    "completed_tree": "af73e4d4b4507fae7ba896e5bf59483f47b3628a"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-structured-errors-ui-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[3/6] Verified - KeystoneError advice, game ui_actions pause-menu entries, 2 new tests, suite 1475, and aikit check keystone --all-gates passes 11/11",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795067996.8322814,
-      "timestamp_str": "2026-11-19 08:59:56",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-structured-errors-ui-v1",
       "phase": "completed",
@@ -398,6 +383,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-camera-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-camera-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795075453.5449896,
+      "timestamp_str": "2026-11-19 11:04:13",
+      "agent": "opencode:1",
+      "head": "0a25f26947f9d4d98e5f92e418a9c65c0d04d738",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
