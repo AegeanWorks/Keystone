@@ -1178,5 +1178,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
     "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "backend",
+    "visual_change": false,
+    "changed_paths": [
+      "keystone/web/component_snapshot_routes.py"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "9040706d923ddf01850e38b31b86b75eb50a8828",
+    "contract_hash": "647ed13a81535f72dfee819aa06ba4a6b57e3fcbbf2fc3487d314413ec7f3b6b",
+    "started_at": 1795095727.9817643,
+    "finished_at": 1795096105.5175622,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795096105.5175636
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+    "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "backend",
+    "visual_change": false,
+    "changed_paths": [
+      "keystone/web/editor.py"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "836eeaf7ce7be556094f83a34458f225877f818d",
+    "contract_hash": "647ed13a81535f72dfee819aa06ba4a6b57e3fcbbf2fc3487d314413ec7f3b6b",
+    "started_at": 1795096719.16502,
+    "finished_at": 1795097261.3279753,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795097261.327977
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
+    "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
   }
 ]
