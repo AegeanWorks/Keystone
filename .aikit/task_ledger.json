@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-node-authoring-split-v1",
+    "task_id": "keystone-web-component-snapshot-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795095117.6017008,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795096616.6991825,
     "owner": "opencode:1",
-    "lease_until": 1795102317.6017008,
+    "lease_until": 1795103816.6991825,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,53 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795095128.444629,
-    "completed_head": "a0b33c0623a4a5aaf5203c6e83fcb65eebacc496",
-    "completed_tree": "171999ffe65a3061a710357564ad2b08ef6273ea"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-prefab-apply-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-prefab-apply-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795083605.112356,
-      "timestamp_str": "2026-11-19 13:20:05",
-      "agent": "opencode:1",
-      "head": "309b953804f6539e3a32da58b9360b65e1273a88",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-prefab-verdict-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the prefab override document/verdict resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795084310.5125556,
-      "timestamp_str": "2026-11-19 13:31:50",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The override document/verdict helpers are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction with public helper injection; dependency: no editor import so no cycle; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "f995536d33fa6094dcee0cd2a063061571105bb97878beac549ea330c4c31a6e",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-prefab-verdict-split-v1",
       "phase": "phase 4",
@@ -404,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-component-snapshot-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the component schema and snapshot resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795096615.718843,
+      "timestamp_str": "2026-11-19 16:56:55",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The component-schema and node-snapshot helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction; dependency: imports codec, asset and scene modules only; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "534c3e78770e45b41f6a28a4566d9bbd17a29bc4efe69f15584e2cb010d55f44",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-component-snapshot-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - component_snapshot_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795096616.6991825,
+      "timestamp_str": "2026-11-19 16:56:56",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

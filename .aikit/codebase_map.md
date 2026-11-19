@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `231`
+- **Total Python Modules**: `232`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `625`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58383`
+- **Total Source Lines**: `58639`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`231` module(s))
+- **Indexed**: python (`232` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2335,6 +2335,28 @@
 
 **Functions:**
 - `def _camera_key_from_pose(moment, pose)` - *Build a key from a viewport pose: position plus quat or yaw/pitch.*
+
+---
+
+### [`keystone/web/component_snapshot_routes.py`](keystone/web/component_snapshot_routes.py)
+> *Component schema and node-snapshot helpers for the local web console.*
+
+**Size**: `256` lines
+
+**Functions:**
+- `def _type_name(value)`
+- `def component_schemas(component_types)` - *Return JSON-safe field hints for every game component type.*
+- `def _node_snapshot(node)`
+- `def _snapshot_nodes(scene)`
+- `def _node_from_snapshot(data)`
+- `def _restore_nodes(scene, snapshot)`
+- `def _clear_node_payloads(node, payload_ids)`
+- `def clear_clipboard_payloads(clipboard, payload_ids)` - *Remove forgotten payloads from the selection clipboard.*
+- `def _count_node_payloads(node, payload_ids)`
+- `def count_prefab_payloads(prefab, payload_ids)` - *Count matching payload references in one detached prefab or clipboard.*
+- `def _rebind_snapshot_nodes(nodes, replacements)`
+- `def _count_snapshot_payloads(nodes, payload_ids)`
+- `def _clear_snapshot_payloads(nodes, payload_ids)`
 
 ---
 

@@ -2350,3 +2350,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The node create/edit/component helpers are a cohesive 241-line part of web/editor.py and need their own module.
 - **Decision**: Add keystone.web.node_authoring_routes with the node authoring helpers; inject prefab_instance_roots from editor.py to avoid a cycle.
 - **Consequences**: The resource is isolated while preserving the editor import path; all 121 web tests remain the behaviour gate.
+
+### ADR-295: Extract component schema and node snapshot helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The component-schema and node-snapshot helpers are a cohesive part of web/editor.py and need their own module.
+- **Decision**: Add keystone.web.component_snapshot_routes with the schema description, payload clearing/counting/rebinding and node snapshot helpers.
+- **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
