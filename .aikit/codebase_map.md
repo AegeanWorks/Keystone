@@ -10,7 +10,7 @@
 - **Total Classes**: `378`
 - **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2355`
-- **Total Source Lines**: `58728`
+- **Total Source Lines**: `58574`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`240` module(s))
@@ -2649,7 +2649,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `2942` lines
+**Size**: `2787` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*
@@ -2722,7 +2722,7 @@
 ### [`keystone/web/state_machine_routes.py`](keystone/web/state_machine_routes.py)
 > *State-machine editor actions for the local web console.*
 
-**Size**: `188` lines
+**Size**: `189` lines
 
 **Classes:**
 - `class StateMachineRoutesMixin` - *Handles state-machine editor actions for a GameSession.*
