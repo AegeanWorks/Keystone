@@ -2252,3 +2252,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The asset inventory and payload helpers are a cohesive resource inside the 3,338-line web/editor.py, but moving them together with their call-site rewiring exceeds the UI diff budget for one reviewed step.
 - **Decision**: Add keystone.web.asset_routes with the unchanged texture-preview, asset-metadata, asset_entries, payload-id and payload helpers, then re-export them from editor.py in a following commit.
 - **Consequences**: The asset resource is reviewable in isolation and adds no cycle: it imports only geometry, texture, prefab and png helpers. All 121 web tests remain the behaviour gate.
+
+### ADR-281: Extract the camera-path authoring resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The camera-path actions and their pose validation are a cohesive resource inside the 3,516-line web/server.py, and a combined move would exceed the UI diff budget.
+- **Decision**: Add keystone.web.camera_path_routes with the camera-key helper and a CameraPathRoutesMixin.camera_path_action method, then wire it into editor_action in a following commit.
+- **Consequences**: The resource is reviewable in isolation; WebProblem is imported lazily inside the method to avoid a server import cycle. All 121 web tests remain the behaviour gate.

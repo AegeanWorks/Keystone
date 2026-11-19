@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `217`
-- **Total Classes**: `374`
-- **Total Top-Level Functions**: `611`
-- **Total Class Methods**: `2351`
-- **Total Source Lines**: `57987`
+- **Total Python Modules**: `218`
+- **Total Classes**: `375`
+- **Total Top-Level Functions**: `612`
+- **Total Class Methods**: `2352`
+- **Total Source Lines**: `58260`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`217` module(s))
+- **Indexed**: python (`218` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2292,6 +2292,20 @@
 - `def asset_entries(registry)` - *Return the registry's JSON-safe asset inventory for the editor.*
 - `def _payload_id(registry, payload, kind)`
 - `def _asset_payload(registry, value, kind, label)`
+
+---
+
+### [`keystone/web/camera_path_routes.py`](keystone/web/camera_path_routes.py)
+> *Camera-path authoring resource for the local web console.*
+
+**Size**: `273` lines
+
+**Classes:**
+- `class CameraPathRoutesMixin` - *Handles the camera-path editor actions for a GameSession.*
+  - Method `.camera_path_action(action, payload, scene)`
+
+**Functions:**
+- `def _camera_key_from_pose(moment, pose)` - *Build a key from a viewport pose: position plus quat or yaw/pitch.*
 
 ---
 
