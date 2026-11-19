@@ -8,7 +8,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from keystone.project import load_project, set_project_startup_scene
+from keystone.project import load_project
+
+
+def set_project_startup_scene(*args, **kwargs):
+    # Resolve lazily so tests patching keystone.web.server.set_project_startup_scene
+    # affect this call. A module-level import would create a cycle.
+    from keystone.web import server
+
+    return server.set_project_startup_scene(*args, **kwargs)
+
 from keystone.scene import Scene
 from keystone.scene_diff import diff_scene_documents
 from keystone.scene_snapshot import scene_to_dict

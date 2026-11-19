@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `242`
 - **Total Classes**: `380`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `613`
 - **Total Class Methods**: `2357`
-- **Total Source Lines**: `58804`
+- **Total Source Lines**: `58654`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`242` module(s))
@@ -2575,11 +2575,14 @@
 ### [`keystone/web/scene_library_routes.py`](keystone/web/scene_library_routes.py)
 > *Scene-library editor actions for the local web console.*
 
-**Size**: `197` lines
+**Size**: `206` lines
 
 **Classes:**
 - `class SceneLibraryRoutesMixin` - *Handles scene-library editor actions for a GameSession.*
   - Method `.scene_library_action(action, payload, scene, problem)`
+
+**Functions:**
+- `def set_project_startup_scene(*args, **kwargs)`
 
 ---
 
@@ -2671,7 +2674,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `2692` lines
+**Size**: `2533` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*

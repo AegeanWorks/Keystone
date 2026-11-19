@@ -33,11 +33,10 @@ from keystone.prefab import Prefab
 from keystone.prefab_library import PrefabLibrary
 from keystone.project import (
     load_project,
-    set_project_startup_scene,
+    set_project_startup_scene,  # noqa: F401 - patch target for the scene library mixin
 )
 from keystone.replay import FIXED_STEP
 from keystone.scene import Node, Scene
-from keystone.scene_diff import diff_scene_documents
 from keystone.scene_library import SceneLibrary
 from keystone.scene_snapshot import restore_scene, scene_to_dict
 from keystone.state_machine_library import StateMachineLibrary
@@ -47,7 +46,6 @@ from keystone.web.camera_path_routes import CameraPathRoutesMixin
 from keystone.web.editor import (
     EDITOR_ACTIONS,
     EditorHistory,
-    add_scene,
     apply_prefab_instance,
     apply_prefab_override,
     asset_entries,
@@ -72,7 +70,6 @@ from keystone.web.editor import (
     revert_prefab_override,
     save_prefab,
     save_prefab_nodes,
-    save_scene_group,
     seed_prefab_instance_baselines,
     set_clip_key,
     set_component,
@@ -83,12 +80,12 @@ from keystone.web.editor import (
     toggle_selection_visible,
     transform_from_payload,
     transform_selection,
-    unload_scene,
     validate_scene,
 )
 from keystone.web.material_routes import MaterialRoutesMixin
 from keystone.web.project_routes import ProjectRoutesMixin
 from keystone.web.scene import scene_document
+from keystone.web.scene_library_routes import SceneLibraryRoutesMixin
 from keystone.web.scene_routes import SceneRoutesMixin
 from keystone.web.schema import EDITOR_SCHEMA, SCENE_SCHEMA, WEB_API_VERSION
 from keystone.web.state_machine_routes import StateMachineRoutesMixin
@@ -309,7 +306,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -1955,169 +1952,8 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
                     parent = self._parent_locked(scene, payload.get("parent"))
                     self._apply_history(scene, lambda: reparent_node(scene, node, parent))
                     self.selected_id = node.id
-                elif action == "save_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    name = payload.get("name") or "scene"
-                    self.scene_library.save(name, scene)
-                    self.saved_scene = name
-                    self.scene_dirty = False
-                elif action == "load_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    name = payload.get("name")
-                    self.scene_library.load_into(name, scene)
-                    self.history.clear()
-                    self.selected_id = None
-                    self.last_diff = None
-                    self.saved_scene = name
-                    self.scene_dirty = False
-                elif action == "revert_scene":
-                    name = self.saved_scene or self.startup_scene
-                    if name is None:
-                        raise ValueError(
-                            "no saved scene to revert to; save the scene first"
-                        )
-                    if self.scene_library is None:
-                        raise WebProblem(
-                            400,
-                            "revert needs a scene library",
-                            "start with --project or pass --scene-dir <dir>",
-                        )
-                    try:
-                        self.scene_library.load_into(name, scene)
-                    except (KeyError, ValueError) as exc:
-                        raise WebProblem(
-                            400,
-                            f"could not revert to scene {name!r}: {exc}",
-                            "save the scene again or choose an existing startup scene",
-                        ) from exc
-                    self.history.clear()
-                    self.selected_id = None
-                    self.last_diff = None
-                    self.saved_scene = name
-                    self.scene_dirty = False
-                    self.last_revert = {
-                        "name": name,
-                        "node_count": len(list(scene.traverse())),
-                        "cleared_history": True,
-                    }
-                elif action == "add_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    parent = self._parent_locked(scene, payload.get("parent"))
-                    node = self._apply_history(
-                        scene,
-                        lambda: add_scene(
-                            scene,
-                            payload.get("name"),
-                            self.scene_library,
-                            parent,
-                        ),
-                    )
-                    self.selected_id = node.id
-                elif action == "unload_scene":
-                    node = find_node(scene, payload.get("id"))
-                    parent = self._apply_history(
-                        scene, lambda: unload_scene(scene, node)
-                    )
-                    self.selected_id = None if parent is scene.root else parent.id
-                elif action == "save_scene_group":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    node = find_node(scene, payload.get("id"))
-                    group = node.scene_group
-                    if group is None:
-                        raise ValueError("node is not a scene group")
-                    requested = payload.get("name")
-                    if requested is None or requested == group.name:
-                        save_scene_group(scene, node, self.scene_library)
-                    else:
-                        self._apply_history(
-                            scene,
-                            lambda: save_scene_group(
-                                scene,
-                                node,
-                                self.scene_library,
-                                requested,
-                            ),
-                        )
-                    self.selected_id = node.id
-                elif action == "diff_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    saved = self.scene_library.document(payload.get("name"))
-                    current = scene_to_dict(scene, self._registry_locked())
-                    self.last_diff = diff_scene_documents(saved, current)
-                elif action == "rename_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    old = payload.get("name")
-                    old_saved = self.saved_scene
-                    entry = self.scene_library.rename(
-                        old, payload.get("new_name")
-                    )
-                    if self.saved_scene == old:
-                        self.saved_scene = entry.name
-                    if (
-                        self.startup_scene == old
-                        and self.project_dir is not None
-                    ):
-                        try:
-                            context = load_project(self.project_dir)
-                            manifest = set_project_startup_scene(
-                                context, entry.name
-                            )
-                        except (OSError, TypeError, ValueError):
-                            self.saved_scene = old_saved
-                            try:
-                                self.scene_library.rename(
-                                    entry.name, old
-                                )
-                            # hygiene: allow best-effort rollback; the original error is re-raised
-                            except (KeyError, OSError, TypeError, ValueError):
-                                pass
-                            raise
-                        self.startup_scene = manifest.startup_scene
-                elif action == "duplicate_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    self.scene_library.duplicate(
-                        payload.get("name"), payload.get("new_name")
-                    )
-                elif action == "delete_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    name = payload.get("name")
-                    old_startup = self.startup_scene
-                    if old_startup == name and self.project_dir is not None:
-                        context = load_project(self.project_dir)
-                        manifest = set_project_startup_scene(context, None)
-                        self.startup_scene = manifest.startup_scene
-                    try:
-                        self.scene_library.delete(name)
-                    except Exception:
-                        if (
-                            old_startup == name
-                            and self.project_dir is not None
-                        ):
-                            try:
-                                context = load_project(self.project_dir)
-                                manifest = set_project_startup_scene(
-                                    context, old_startup
-                                )
-                                self.startup_scene = manifest.startup_scene
-                            # hygiene: allow best-effort rollback; the original error is re-raised
-                            except (OSError, TypeError, ValueError):
-                                pass
-                        raise
-                    if self.saved_scene == name:
-                        self.saved_scene = None
-                        self.scene_dirty = True
-                elif action == "restore_scene":
-                    if self.scene_library is None:
-                        raise ValueError("no scene library is configured")
-                    self.scene_library.restore(payload.get("trash"))
+                elif self.scene_library_action(action, payload, scene, WebProblem):
+                    pass
                 elif action == "edit_prefab":
                     scene = self._edit_prefab_locked(payload.get("name"))
                 elif action == "save_prefab_edit":
@@ -2690,3 +2526,8 @@ def serve(
 import keystone.web.material_routes as _material_routes
 
 _material_routes.find_node = find_node
+
+# Bind the node lookup the extracted scene library module needs.
+import keystone.web.scene_library_routes as _scene_library_routes
+
+_scene_library_routes.find_node = find_node
