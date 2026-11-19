@@ -2441,3 +2441,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The tilemap/navgrid branches are a cohesive part of editor_action and need their own mixin.
 - **Decision**: Add keystone.web.navigation_routes with NavigationRoutesMixin; WebProblem and scene passed by caller.
 - **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.
+
+### ADR-308: Extract play-mode editor actions
+- **Date**: 2026-11-20
+- **Status**: Accepted
+- **Context**: The play-mode branches are a cohesive part of editor_action and need their own mixin.
+- **Decision**: Add keystone.web.play_mode_routes with PlayModeRoutesMixin; scene passed by caller.
+- **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.

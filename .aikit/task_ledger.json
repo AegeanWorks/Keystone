@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-navigation-split-v1",
+    "task_id": "keystone-web-play-mode-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795129045.1800108,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795129849.6912172,
     "owner": "opencode:1",
-    "lease_until": 1795136245.1800108,
+    "lease_until": 1795137049.6912172,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,54 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795129056.986319,
-    "completed_head": "6162ad2d1d71afa1f608dd9e3f766475f2d0962d",
-    "completed_tree": "020f9f097e39c3f9aafa3d3b41887764a68435c5"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-material-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the material actions resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795114177.901747,
-      "timestamp_str": "2026-11-19 21:49:37",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The material action branches are a cohesive resource inside web/server.py and need their own mixin.",
-        "benefits": "The resource becomes reviewable in isolation.",
-        "risks": "contract: verbatim extraction with injected WebProblem/scene/find_node; dependency: imports material_library only; concurrency: none; state: session state stays in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
-      },
-      "plan_digest": "1c0eef6941532723c1f99b36e29ce4d77ba24b24f2ebfecd9fc36b281fe96976",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-material-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - material_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795114179.014589,
-      "timestamp_str": "2026-11-19 21:49:39",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-material-split-v1",
       "phase": "phase 4",
@@ -405,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-play-mode-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the play-mode actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795129848.6540854,
+      "timestamp_str": "2026-11-20 02:10:48",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The play-mode branches are a cohesive resource inside web/server.py and need their own mixin.",
+        "benefits": "The resource becomes reviewable in isolation.",
+        "risks": "contract: verbatim extraction with scene passed by caller; dependency: imports lifecycle/replay/scene modules; concurrency: none; state: play state stays in server.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "4f3936466babe88b8e00bfd46522e520c767105d39305c70086802669798ecd1",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-play-mode-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - play_mode_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795129849.6912172,
+      "timestamp_str": "2026-11-20 02:10:49",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

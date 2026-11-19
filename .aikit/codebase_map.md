@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `245`
-- **Total Classes**: `383`
+- **Total Python Modules**: `246`
+- **Total Classes**: `384`
 - **Total Top-Level Functions**: `613`
-- **Total Class Methods**: `2360`
-- **Total Source Lines**: `58767`
+- **Total Class Methods**: `2361`
+- **Total Source Lines**: `58869`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`245` module(s))
+- **Indexed**: python (`246` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2462,6 +2462,17 @@
 - `def set_component(node, type_name, data, component_types)` - *Decode and add/replace one component on a node.*
 - `def remove_component(node, type_name, component_types)` - *Remove one named component from a node.*
 - `def assign_assets(node, payload, registry)` - *Assign or clear a node's mesh/material through registry asset ids.*
+
+---
+
+### [`keystone/web/play_mode_routes.py`](keystone/web/play_mode_routes.py)
+> *Play-mode editor actions for the local web console.*
+
+**Size**: `102` lines
+
+**Classes:**
+- `class PlayModeRoutesMixin` - *Handles play-mode editor actions for a GameSession.*
+  - Method `.play_mode_action(action, payload, scene)`
 
 ---
 
