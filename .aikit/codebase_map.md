@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `223`
+- **Total Python Modules**: `224`
 - **Total Classes**: `377`
 - **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58157`
+- **Total Source Lines**: `58188`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`223` module(s))
+- **Indexed**: python (`224` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2799` lines
+**Size**: `2691` lines
 
 **Classes:**
 - `class _HistoryEntry`
@@ -2441,11 +2441,6 @@
 - `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
 - `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
 - `def delete_selection(scene, ids)` - *Delete all top-level selected nodes and return a surviving parent.*
-- `def _selected_nodes(scene, ids)`
-- `def set_selection_properties(scene, ids, payload)` - *Apply the same name/visible/tags/layer values to every selected node.*
-- `def set_selection_transform(scene, ids, payload)` - *Apply the same absolute local transform values to every selected node.*
-- `def _shared_field(values)`
-- `def selection_summary(scene, ids)` - *Return shared versus mixed inspector values for the selection set.*
 
 ---
 
@@ -2520,6 +2515,20 @@
 > *Versioned schemas shared by the web API, AI clients and the browser viewer.*
 
 **Size**: `831` lines
+
+---
+
+### [`keystone/web/selection_routes.py`](keystone/web/selection_routes.py)
+> *Selection-summary helpers for the local web console.*
+
+**Size**: `139` lines
+
+**Functions:**
+- `def _selected_nodes(scene, ids)`
+- `def set_selection_properties(scene, ids, payload)` - *Apply the same name/visible/tags/layer values to every selected node.*
+- `def set_selection_transform(scene, ids, payload)` - *Apply the same absolute local transform values to every selected node.*
+- `def _shared_field(values)`
+- `def selection_summary(scene, ids)` - *Return shared versus mixed inspector values for the selection set.*
 
 ---
 

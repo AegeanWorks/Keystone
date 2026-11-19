@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-scene-group-split-v1",
+    "task_id": "keystone-web-selection-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795080651.1353495,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795081641.0726626,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,53 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795080660.1950836,
-    "completed_head": "5309062af919d72e9c17f0bf18de3a1e90835b0b",
-    "completed_tree": "10ec946be00051bb96d61b91b2dba570f1e534b9"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-camera-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-camera-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795075453.5449896,
-      "timestamp_str": "2026-11-19 11:04:13",
-      "agent": "opencode:1",
-      "head": "0a25f26947f9d4d98e5f92e418a9c65c0d04d738",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-project-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the project manifest resource module with unchanged startup-scene and build handlers",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795076063.0386121,
-      "timestamp_str": "2026-11-19 11:14:23",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The project manifest actions are a cohesive resource inside web/server.py and need their own reviewable module.",
-        "benefits": "The project resource is isolated without changing dispatch behaviour.",
-        "risks": "contract: verbatim extraction; dependency: caller injects WebProblem so no cycle; concurrency: none; state: session fields stay in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "8aac6148325ead940bdba3d663e222e7a31dbaa9054df924f2d61971d075f5bd",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-project-split-v1",
       "phase": "phase 4",
@@ -403,6 +359,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-selection-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Extract the selection resolution and summary resource from web/editor.py",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795081640.2251806,
+      "timestamp_str": "2026-11-19 12:47:20",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The selection helpers are a cohesive resource inside the 2,799-line web/editor.py and need their own reviewable module.",
+        "benefits": "The resource is isolated while preserving the public editor API.",
+        "risks": "contract: verbatim extraction with public re-exports; dependency: editor helpers injected at runtime to avoid an import cycle; concurrency: none; state: none.",
+        "mitigation": "Keep all 121 web tests green and run all 11 gates before commit."
+      },
+      "plan_digest": "13032eaf3aec739847493d094f88aba7512ba2f441608f4ae5143f9b21ece14a",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-selection-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - selection_routes.py added, editor.py 2,678 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795081641.0726626,
+      "timestamp_str": "2026-11-19 12:47:21",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

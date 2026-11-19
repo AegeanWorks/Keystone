@@ -114,6 +114,7 @@ keystone/
 │   │   ├── animation_routes.py   <- animation key authoring helpers
 │   │   ├── prefab_override_routes.py <- prefab override path and field helpers
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
+│   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── server.py         <- stdlib JSON API and static server
 │   │   └── static/
 │   │       ├── index.html    <- console shell

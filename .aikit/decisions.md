@@ -2294,3 +2294,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The scene-group clone, add, unload and save helpers are a cohesive part of the 2,985-line web/editor.py and need their own reviewable module.
 - **Decision**: Add keystone.web.scene_group_routes with the scene-group helpers, then re-export the four public names from editor.py in a following commit.
 - **Consequences**: The resource is isolated without an editor import cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-287: Extract the selection resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The selection resolution, property/transform setters and summary helpers are a cohesive part of the 2,799-line web/editor.py and need their own reviewable module.
+- **Decision**: Add keystone.web.selection_routes with the selection helpers and re-export the public setters and summary from editor.py; editor helpers are imported lazily inside the two setters to avoid a module import cycle.
+- **Consequences**: The resource is isolated while preserving the public editor API; all 121 web tests remain the behaviour gate.
