@@ -2406,3 +2406,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The state-machine action branches are a cohesive part of the large GameSession.editor_action chain and need their own mixin.
 - **Decision**: Add keystone.web.state_machine_routes with StateMachineRoutesMixin; WebProblem and scene are passed by the caller.
 - **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-303: Extract material editor actions
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The material action branches are a cohesive part of the large editor_action chain and need their own mixin.
+- **Decision**: Add keystone.web.material_routes with MaterialRoutesMixin; WebProblem and scene passed by caller, find_node injected.
+- **Consequences**: Resource isolated without cycle; all 121 web tests remain the behaviour gate.

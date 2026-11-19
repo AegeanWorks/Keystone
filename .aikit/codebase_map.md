@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `240`
-- **Total Classes**: `378`
+- **Total Python Modules**: `241`
+- **Total Classes**: `379`
 - **Total Top-Level Functions**: `612`
-- **Total Class Methods**: `2355`
-- **Total Source Lines**: `58574`
+- **Total Class Methods**: `2356`
+- **Total Source Lines**: `58702`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`240` module(s))
+- **Indexed**: python (`241` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2409,6 +2409,17 @@
   - Method `.count_payloads(payload_ids)` - *Count payload references held by undo and redo snapshots.*
   - Method `._push(entry)`
   - Method `._append_undo(entry)`
+
+---
+
+### [`keystone/web/material_routes.py`](keystone/web/material_routes.py)
+> *Material editor actions for the local web console.*
+
+**Size**: `128` lines
+
+**Classes:**
+- `class MaterialRoutesMixin` - *Handles material editor actions for a GameSession.*
+  - Method `.material_action(action, payload, scene, problem)`
 
 ---
 

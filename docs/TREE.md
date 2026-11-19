@@ -128,6 +128,7 @@ keystone/
 │   │   ├── asset_reload_routes.py   <- file-backed asset reload helper
 │   │   ├── scene_validation_routes.py <- scene validation helper
 │   │   ├── state_machine_routes.py   <- state machine editor actions
+│   │   ├── material_routes.py        <- material editor actions
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history
