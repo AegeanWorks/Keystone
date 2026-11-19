@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-scene-mutation-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795090537.3146746,
     "owner": "opencode:1",
     "lease_until": 1795097737.3146746,
@@ -15,27 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795092078.1980684,
+    "completed_head": "bcb185f25136e51988a5b5f2cc988a3738a82c77",
+    "completed_tree": "623a38fbed08c05f411eeba54ba4a2217ab1c9e2"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-history-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - history_routes.py added, editor.py 2,594 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795082571.683594,
-      "timestamp_str": "2026-11-19 13:02:51",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-history-split-v1",
       "phase": "completed",
@@ -402,6 +387,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-scene-mutation-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-scene-mutation-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795092078.2676196,
+      "timestamp_str": "2026-11-19 15:41:18",
+      "agent": "opencode:1",
+      "head": "bcb185f25136e51988a5b5f2cc988a3738a82c77",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
