@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-selection-edit-split-v1",
+    "task_id": "keystone-web-editor-final-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795108966.9681163,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795110458.5683405,
     "owner": "opencode:1",
-    "lease_until": 1795116166.9681163,
+    "lease_until": 1795117658.5683405,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,47 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795108980.6766346,
-    "completed_head": "13a5e045463b518b685cd19aa03017b041243ac7",
-    "completed_tree": "43ed01f9e6f54b8b9268574f0d9738c2e0397adc"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-component-snapshot-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor.py re-exports component snapshot helpers, editor.py 1,139 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795098383.0965204,
-      "timestamp_str": "2026-11-19 17:26:23",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-component-snapshot-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-component-snapshot-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795098398.6869624,
-      "timestamp_str": "2026-11-19 17:26:38",
-      "agent": "opencode:1",
-      "head": "4a0f234fac57e0fb4f27175651bb068e020b83a5",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-scene-history-split-v1",
       "phase": "phase 2",
@@ -399,6 +361,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-editor-final-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add asset reload and scene validation resource modules",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795110457.5378103,
+      "timestamp_str": "2026-11-19 20:47:37",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The final two editor.py helpers are cohesive resources that need their own modules.",
+        "benefits": "editor.py becomes a thin re-export surface.",
+        "risks": "contract: verbatim extraction; dependency: imports existing resource modules; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "e4e27489419b1524704a58b28014ba8a6dd57a1e608c1da4750295a7a525acb6",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-editor-final-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - two resource modules added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795110458.5683405,
+      "timestamp_str": "2026-11-19 20:47:38",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

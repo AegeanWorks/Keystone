@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `237`
+- **Total Python Modules**: `239`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `614`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58532`
+- **Total Source Lines**: `58730`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`237` module(s))
+- **Indexed**: python (`239` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2309,6 +2309,16 @@
 
 ---
 
+### [`keystone/web/asset_reload_routes.py`](keystone/web/asset_reload_routes.py)
+> *Asset reload helper for the local web console.*
+
+**Size**: `95` lines
+
+**Functions:**
+- `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
+
+---
+
 ### [`keystone/web/asset_routes.py`](keystone/web/asset_routes.py)
 > *Asset-inventory and payload helpers for the local web console.*
 
@@ -2593,6 +2603,16 @@
 - `def _unknown_keys(payload, allowed, label)`
 - `def _vec3_list(value)`
 - `def scene_settings_document(scene)` - *Return JSON-safe camera and environment settings for the editor.*
+
+---
+
+### [`keystone/web/scene_validation_routes.py`](keystone/web/scene_validation_routes.py)
+> *Scene validation helper for the local web console.*
+
+**Size**: `103` lines
+
+**Functions:**
+- `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
 
 ---
 
