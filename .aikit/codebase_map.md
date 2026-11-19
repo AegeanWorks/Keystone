@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `228`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `618`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58473`
+- **Total Source Lines**: `58329`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`228` module(s))
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2181` lines
+**Size**: `2037` lines
 
 **Functions:**
 - `def _finite_array(value, length, label)`
@@ -2407,12 +2407,6 @@
 - `def _map_prefab_templates(prefab, roots, link)` - *Map template and instance nodes by their stable id suffix.*
 - `def normalize_prefab_edit_ids(scene, link)` - *Give edit-mode nodes unique ids that survive template normalization.*
 - `def _top_level_selected(scene, ids)`
-- `def _parent_linear_inverse(node)`
-- `def _world_position(node)`
-- `def _quat_from_basis(x, y, z)`
-- `def _parent_rotation(node)`
-- `def _world_to_local_position(node, position)`
-- `def _apply_group_transform(node, pivot, rotation, scale)`
 - `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
 - `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
 - `def delete_selection(scene, ids)` - *Delete all top-level selected nodes and return a surviving parent.*
