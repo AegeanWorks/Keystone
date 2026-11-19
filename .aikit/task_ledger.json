@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795103752.2987614,
+    "updated_at": 1795104428.2643,
     "owner": "opencode:1",
-    "lease_until": 1795110952.2987614,
+    "lease_until": 1795111628.2643,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,23 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-scene-settings-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-scene-settings-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795088819.505365,
-      "timestamp_str": "2026-11-19 14:46:59",
-      "agent": "opencode:1",
-      "head": "dfb2241ca758297be10252bb1c322a57520b2997",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-scene-mutation-split-v1",
       "phase": "phase 2",
@@ -394,6 +377,24 @@
       "status": "in_progress",
       "timestamp": 1795103752.2987614,
       "timestamp_str": "2026-11-19 18:55:52",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-instance-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[4/4] Verified - editor.py re-exports prefab baseline helpers, editor.py 787 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795104428.2643,
+      "timestamp_str": "2026-11-19 19:07:08",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

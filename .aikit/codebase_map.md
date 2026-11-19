@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `235`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `622`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58633`
+- **Total Source Lines**: `58482`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`235` module(s))
@@ -2363,7 +2363,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `936` lines
+**Size**: `785` lines
 
 **Functions:**
 - `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
@@ -2372,16 +2372,6 @@
 - `def node_document(node, selected_id, registry, selected_ids, locked_ids)`
 - `def editor_document(scene, selected_id, prefabs, history, prefab_entries, scene_entries, registry, assets, component_types, component_schema_documents, play_state, diff, trash, selected_ids, prefab_edit, locked_ids)`
 - `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
-- `def seed_prefab_instance_baselines(scene, node, registry)` - *Rebase one applied group after its prefab write succeeds.*
-- `def rename_prefab_links(scene, old, new)` - *Point every instance link at a renamed prefab; return the updates made.*
-- `def _instance_groups(scene)`
-- `def _containing_instance_link(node)`
-- `def _node_override_values(node, registry)`
-- `def _seed_node_baselines(nodes, registry)` - *Record each supplied node's current values as its override baseline.*
-- `def _seed_instance_baselines(roots, registry)` - *Record a fresh instance subtree, including nested groups, as its baseline.*
-- `def _instance_nodes(roots)` - *Return instance nodes without descending into nested prefab groups.*
-- `def _map_prefab_templates(prefab, roots, link)` - *Map template and instance nodes by their stable id suffix.*
-- `def normalize_prefab_edit_ids(scene, link)` - *Give edit-mode nodes unique ids that survive template normalization.*
 - `def _top_level_selected(scene, ids)`
 - `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
 - `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
