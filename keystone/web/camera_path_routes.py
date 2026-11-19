@@ -20,6 +20,20 @@ from keystone.camera_path import (
 )
 from keystone.scene import Scene
 
+CAMERA_PATH_ACTIONS = frozenset(
+    {
+        "save_camera_path",
+        "rename_camera_path",
+        "duplicate_camera_path",
+        "load_camera_path",
+        "delete_camera_path",
+        "restore_camera_path",
+        "preview_camera_path",
+        "set_camera_path_key",
+        "remove_camera_path_key",
+    }
+)
+
 
 def _camera_key_from_pose(moment: float, pose: object) -> CameraKey:
     """Build a key from a viewport pose: position plus quat or yaw/pitch.
@@ -66,10 +80,8 @@ class CameraPathRoutesMixin:
     """Handles the camera-path editor actions for a GameSession."""
 
     def camera_path_action(
-        self, action: str, payload: Mapping[str, object], scene: Scene
+        self, action: str, payload: Mapping[str, object], scene: Scene, problem: type[Exception]
     ) -> bool:
-        from keystone.web.server import WebProblem
-
         if action == "save_camera_path":
             if self.camera_path_library is None:
                 raise ValueError(
@@ -112,7 +124,7 @@ class CameraPathRoutesMixin:
                         name, new_name
                     )
             except FileExistsError as exc:
-                raise WebProblem(
+                raise problem(
                     400,
                     str(exc),
                     "choose a camera path name that does not exist",
@@ -153,7 +165,7 @@ class CameraPathRoutesMixin:
                     payload.get("trash")
                 )
             except FileExistsError as exc:
-                raise WebProblem(
+                raise problem(
                     400,
                     str(exc),
                     "rename or delete the live camera path before restoring",
@@ -270,4 +282,4 @@ class CameraPathRoutesMixin:
                 "name": name,
                 "path": camera_path_to_dict(updated),
             }
-        return False
+        return action in CAMERA_PATH_ACTIONS

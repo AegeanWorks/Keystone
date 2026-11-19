@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `218`
 - **Total Classes**: `375`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `611`
 - **Total Class Methods**: `2352`
-- **Total Source Lines**: `58260`
+- **Total Source Lines**: `58025`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`218` module(s))
@@ -2298,11 +2298,11 @@
 ### [`keystone/web/camera_path_routes.py`](keystone/web/camera_path_routes.py)
 > *Camera-path authoring resource for the local web console.*
 
-**Size**: `273` lines
+**Size**: `285` lines
 
 **Classes:**
 - `class CameraPathRoutesMixin` - *Handles the camera-path editor actions for a GameSession.*
-  - Method `.camera_path_action(action, payload, scene)`
+  - Method `.camera_path_action(action, payload, scene, problem)`
 
 **Functions:**
 - `def _camera_key_from_pose(moment, pose)` - *Build a key from a viewport pose: position plus quat or yaw/pitch.*
@@ -2476,7 +2476,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `3516` lines
+**Size**: `3269` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*
@@ -2540,7 +2540,6 @@
 
 **Functions:**
 - `def _copy_scene_settings(source, target)` - *Copy camera and environment settings without copying scene nodes.*
-- `def _camera_key_from_pose(moment, pose)` - *Build a key from a viewport pose: position plus quat or yaw/pitch.*
 - `def _action_fix(message)` - *Turn one editor-action failure into the fix that actually applies.*
 - `def create_server(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Create a bound server; port 0 asks the OS for a free port.*
 - `def serve(game, host, port, prefab_dir, scene_dir, animation_dir, camera_path_dir, material_dir, initial_scene, project_dir)` - *Run the local console until interrupted.*

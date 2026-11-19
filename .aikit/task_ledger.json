@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795074450.4546661,
+    "updated_at": 1795075443.914065,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,29 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-structured-errors-ui-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[3/6] Add KeystoneError(why, fix), defer _start_failure_hint to it, and add a duck-typed game ui_actions() hook consulted by apply_ui_action and PauseMenu",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795066716.187637,
-      "timestamp_str": "2026-11-19 08:38:36",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The CLI blames the game factory for every load failure, including corrupt data files, and the pause menu is engine-fixed, so games bypass it for actions like RESTART.",
-        "benefits": "Diagnostics name the right cause and games can extend the menu through the documented protocol instead of raw key bindings.",
-        "risks": "contract: additive KeystoneError and an optional duck-typed hook, no required GameModule method; dependency: none; concurrency: none; state: action dispatch precedence must be explicit.",
-        "mitigation": "Test-first on a corrupt-data CLI error and a game-supplied RESTART action, keep built-in actions and labels intact, and run all gates before commit."
-      },
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-structured-errors-ui-v1",
       "phase": "phase 4",
@@ -395,6 +372,24 @@
       "status": "in_progress",
       "timestamp": 1795074450.4546661,
       "timestamp_str": "2026-11-19 10:47:30",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-camera-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - camera path actions routed through the mixin, no import cycle, server.py 3,278 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795075443.914065,
+      "timestamp_str": "2026-11-19 11:04:03",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
