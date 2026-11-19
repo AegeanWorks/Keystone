@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `215`
-- **Total Classes**: `373`
-- **Total Top-Level Functions**: `611`
-- **Total Class Methods**: `2351`
-- **Total Source Lines**: `58067`
+- **Total Python Modules**: `216`
+- **Total Classes**: `374`
+- **Total Top-Level Functions**: `612`
+- **Total Class Methods**: `2352`
+- **Total Source Lines**: `58204`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`215` module(s))
+- **Indexed**: python (`216` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2426,6 +2426,20 @@
 - `def _mesh_document(mesh)`
 - `def _texture_document(texture)`
 - `def scene_document(scene, game)` - *Serialize one scene into a deterministic, viewer-ready document.*
+
+---
+
+### [`keystone/web/scene_routes.py`](keystone/web/scene_routes.py)
+> *Scene-inspection resource for the local web console.*
+
+**Size**: `137` lines
+
+**Classes:**
+- `class SceneRoutesMixin` - *Builds the scene inspector document for a locked game session.*
+  - Method `.inspector()`
+
+**Functions:**
+- `def _enabled(value)`
 
 ---
 

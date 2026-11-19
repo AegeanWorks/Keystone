@@ -106,6 +106,7 @@ keystone/
 │   │   ├── editor.py         <- hierarchy, transform and prefab edits
 │   │   ├── schema.py         <- web API and scene document schemas
 │   │   ├── scene.py          <- scene-to-JSON export for the viewer
+│   │   ├── scene_routes.py   <- scene inspector resource mixin
 │   │   ├── server.py         <- stdlib JSON API and static server
 │   │   └── static/
 │   │       ├── index.html    <- console shell

@@ -2238,3 +2238,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: web/server.py and web/editor.py are 22 percent of the engine in two modules, but a resource split can silently reorder path dispatch and change 404/405 behaviour.
 - **Decision**: Introduce ordered GET_ROUTES and POST_ROUTES tables, derive GET_PATHS from them, make ConsoleHandler consume the tables, and pin the exact order with a regression test.
 - **Consequences**: Route order is an explicit, tested contract before any handler moves. The 121 web tests stay green, and later resource modules must preserve the table order rather than relying on source layout.
+
+### ADR-279: Extract the scene inspector resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The /api/inspector handler is a self-contained scene-report resource inside the 3,616-line web/server.py, and a monolithic move would exceed the UI diff budget and hide a behaviour regression.
+- **Decision**: Add keystone.web.scene_routes with SceneRoutesMixin and the unchanged inspector implementation plus its _enabled helper, as a first resource module. Wire it into GameSession in a following commit.
+- **Consequences**: The resource is reviewable in isolation; the mixin has no server imports so no cycle is introduced. The 121 web tests remain the behaviour gate for the move.

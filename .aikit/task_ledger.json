@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795071348.7415266,
+    "updated_at": 1795071966.6454697,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-tree-audio-spatial-entry-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-tree-audio-spatial-entry-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795030852.8337693,
-      "timestamp_str": "2026-11-18 22:40:52",
-      "agent": "kilo:goal",
-      "head": "63c38b6c9a2c2ffdb5c6747ad94867c3de5b4618",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-g1-project-export-v1",
       "phase": "phase 2",
@@ -392,6 +375,24 @@
       "status": "in_progress",
       "timestamp": 1795071348.7415266,
       "timestamp_str": "2026-11-19 09:55:48",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[6b] Verified - scene inspector extracted into web/scene_routes.py as a mixin; 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795071966.6454697,
+      "timestamp_str": "2026-11-19 10:06:06",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
