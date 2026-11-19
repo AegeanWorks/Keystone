@@ -2,10 +2,10 @@
   "version": 1,
   "active_task": {
     "task_id": "keystone-schema-diff-v1",
-    "last_phase": "phase 2",
-    "active_phase": 2,
+    "last_phase": "phase 4",
+    "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795068108.66608,
+    "updated_at": 1795068894.209259,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,47 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "impact_assessment": {
-      "why": "EDITOR_SCHEMA_VERSION jumped 63 to 66 in under fifteen hours, and a consumer pinning the documented number breaks on every bump with no generated impact data.",
-      "benefits": "Downstream pins can be updated from a generated table instead of re-reading schema.py and git history, and a bump without a record fails the suite.",
-      "risks": "contract: new CLI subcommand and generated artefact, no existing schema number changes; dependency: git history and stdlib only; concurrency: read-only generation; state: generated output must be deterministic and LF.",
-      "mitigation": "Test against the four historical bumps, keep the artefact sorted, avoid a --diff flag on the main parser which already has --diff-out, and run all gates."
-    }
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-map-format-refresh-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - the map regenerated with the current kit generator, update_knowledge_base --workspace projects/keystone --check exits 0, and the only change is the generated map format",
-      "files_affected": [
-        ".aikit/codebase_map.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795026401.6851692,
-      "timestamp_str": "2026-11-18 21:26:41",
-      "agent": "kilo:goal",
-      "measurements": [
-        {
-          "drift": "resolved",
-          "artifact": "stdout",
-          "unit": "entries",
-          "candidate": 0.0,
-          "command": "python scripts/update_knowledge_base.py --workspace projects/keystone --check",
-          "baseline": 1.0,
-          "metric": "codebase_map_format_drift",
-          "qualified": "no"
-        }
-      ],
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-map-format-refresh-v1",
       "phase": "completed",
@@ -467,6 +429,24 @@
         "risks": "contract: new CLI subcommand and generated artefact, no existing schema number changes; dependency: git history and stdlib only; concurrency: read-only generation; state: generated output must be deterministic and LF.",
         "mitigation": "Test against the four historical bumps, keep the artefact sorted, avoid a --diff flag on the main parser which already has --diff-out, and run all gates."
       },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-schema-diff-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[4/6] Verified - schema --diff reports the four bumps, 4 new tests, suite 1479, and aikit check keystone --all-gates passes 11/11",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795068894.209259,
+      "timestamp_str": "2026-11-19 09:14:54",
+      "agent": "opencode:1",
+      "checklists": "passed",
       "workspaces": [
         {
           "name": "keystone",

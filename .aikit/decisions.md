@@ -2217,3 +2217,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The CLI blamed the game factory for every pre-start failure, so a corrupt data file was reported with factory advice. PauseMenu items were fixed to RESUME/HIDE HUD/QUIT and apply_ui_action returned False for anything else, forcing games to bind RESTART to a raw key.
 - **Decision**: Add KeystoneError(why, fix) in keystone.errors and let _start_failure_hint defer to it. Add an optional duck-typed game ui_actions() hook; Engine collects its MenuItem/2-tuple/3-tuple entries once at construction and appends them to DEFAULT_ITEMS, and apply_ui_action calls a game item's handler after the four built-ins.
 - **Consequences**: Loaders can name the real cause and games can extend the pause menu without new required GameModule methods. Built-in actions keep precedence; existing menus and games are unchanged when no hook is present.
+
+### ADR-276: Machine-diffable schema impact report
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: A consumer pinning EDITOR_SCHEMA_VERSION broke four times in under fifteen hours as camera-path actions were added. The versioning was correct but there was no generated data showing which actions or commits a pin change spans.
+- **Decision**: Add keystone.schema_diff, which reads literal assignments from schema.py across git history and produces records of (version, previous, commit, date, added/removed actions); expose it as the schema --diff FROM TO subcommand and test the four historical bumps 63 to 66.
+- **Consequences**: Consumers can update pins from a JSON report, a bump without an accurate table fails the contract test, and the diff range is exclusive of FROM and inclusive of TO so it reports exactly the bumps a pinned consumer must absorb. No existing schema version changes.

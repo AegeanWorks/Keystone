@@ -123,7 +123,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scene", default=None, metavar="NAME", help="open a saved scene from the editor library at startup (requires --serve)")
     parser.add_argument("--out", type=Path, default=None, help="PNG for rendering; JSON report for --simulate")
     parser.add_argument("--report", type=Path, default=None, help="machine-readable frame report (requires --headless)")
+    commands = parser.add_subparsers(dest="command")
+    schema_command = commands.add_parser("schema", help="inspect schema versions and consumer impact")
+    schema_command.add_argument(
+        "--diff",
+        nargs=2,
+        metavar=("FROM", "TO"),
+        help="print a machine-readable report of changes between two versions",
+    )
     args = parser.parse_args(argv)
+    if args.command == "schema":
+        if args.diff is None:
+            parser.error("schema needs --diff FROM TO")
+        from keystone.schema_diff import main as schema_main
+
+        return schema_main(args.diff[0], args.diff[1])
     if args.version:
         # --version is a standalone query; combining it with a run mode would
         # silently ignore the mode, which every other standalone flag rejects.

@@ -528,6 +528,14 @@ python -m keystone --playtest --policy random --seed 7 --frames 120 --out report
 
 Seeded `random`/`greedy`/`scripted` bots play headlessly through the five operations; `--expect-hash` pins the transcript, and an `unfair` configuration exits 1 with reasons.
 
+A consumer pinning an editor schema number can get the exact bumps and added actions from git history instead of re-reading `schema.py`:
+
+```bash
+python -m keystone schema --diff 63 66
+```
+
+The JSON report lists each bump's commit and date, the added/removed actions, and whether the change is additive or breaking for pins. `keystone.schema_diff.diff(from_version, to_version)` returns the same data in-process.
+
 ### Analyze a rendered frame
 
 `--report` writes a versioned JSON report next to the PNG:

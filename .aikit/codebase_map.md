@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `212`
-- **Total Classes**: `370`
-- **Total Top-Level Functions**: `600`
-- **Total Class Methods**: `2336`
-- **Total Source Lines**: `57494`
+- **Total Python Modules**: `214`
+- **Total Classes**: `371`
+- **Total Top-Level Functions**: `607`
+- **Total Class Methods**: `2340`
+- **Total Source Lines**: `57700`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`212` module(s))
+- **Indexed**: python (`214` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -35,7 +35,7 @@
 ### [`keystone/__main__.py`](keystone/__main__.py)
 > *Command-line entry point for the game-agnostic Keystone engine.*
 
-**Size**: `764` lines
+**Size**: `778` lines
 
 **Functions:**
 - `def _size(text)`
@@ -1980,6 +1980,22 @@
 > *Core-facing schema versions shared with optional adapters.*
 
 **Size**: `107` lines
+
+---
+
+### [`keystone/schema_diff.py`](keystone/schema_diff.py)
+> *Machine-diffable schema history for consumers that pin a version.*
+
+**Size**: `145` lines
+
+**Functions:**
+- `def _git(*args)`
+- `def _source(commit)`
+- `def _assignments(source)` - *Read literal module-level assignments without executing the source.*
+- `def current_versions()` - *Return the versions exported by the current source tree.*
+- `def history()` - *Return every recorded editor-schema bump, oldest last.*
+- `def diff(from_version, to_version)` - *Aggregate the schema bumps in ``(from_version, to_version]``.*
+- `def main(from_text, to_text)` - *CLI entry point for ``schema --diff FROM TO``; prints JSON.*
 
 ---
 
@@ -4775,6 +4791,20 @@
   - Method `.test_preserves_root_transform_visibility_and_next_id()`
   - Method `.test_clamps_camera_pitch_and_rejects_bad_framing()`
   - Method `.test_strict_snapshot_scalars()`
+
+---
+
+### [`tests/test_schema_diff.py`](tests/test_schema_diff.py)
+> *The schema impact table must match source and history.*
+
+**Size**: `47` lines
+
+**Classes:**
+- `class SchemaDiffTest`
+  - Method `.test_current_versions_match_the_source()`
+  - Method `.test_history_covers_the_four_recorded_bumps()`
+  - Method `.test_diff_aggregates_added_actions()`
+  - Method `.test_diff_rejects_an_inverted_range()`
 
 ---
 

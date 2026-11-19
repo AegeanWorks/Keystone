@@ -64,6 +64,7 @@ keystone/
 │   ├── component_codec.py    <- shared JSON codec for typed components
 │   ├── gltf_import.py        <- glTF/GLB scene to prefab import
 │   ├── schema.py             <- versioned core schema constants
+│   ├── schema_diff.py       <- machine-diffable schema history and consumer impact
 │   ├── math3d.py             <- Vec3, Mat4, Quat (column-major, OpenGL-ready)
 │   ├── camera.py             <- perspective camera
 │   ├── project.py           <- manifests, scaffolding and --project loading
@@ -169,6 +170,7 @@ keystone/
 │   ├── test_scene_boxes.py   <- scene collision boxes and route integration
 │   ├── test_broadphase.py    <- spatial-grid queries, updates and pairs
 │   ├── test_project.py      <- manifest, scaffold and --project workflow
+│   ├── test_schema_diff.py <- schema history and pin-impact contract
 │   ├── test_export.py       <- export bundle structure, hashes and launcher
 │   ├── test_prefab.py       <- prefab capture, IDs and isolation
 │   ├── test_prefab_library.py <- prefab library save, load and errors
