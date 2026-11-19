@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-evidence-determinism-v1",
-    "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795066520.0781553,
+    "task_id": "keystone-structured-errors-ui-v1",
+    "last_phase": "phase 2",
+    "active_phase": 2,
+    "status": "in_progress",
+    "updated_at": 1795066716.187637,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -15,35 +15,14 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795066555.0331044,
-    "completed_head": "5383bae799215aef9017ab49f10a02c14f0c220a",
-    "completed_tree": "2948cffb69c0e6540c15e244693a967ce783673d"
+    "impact_assessment": {
+      "why": "The CLI blames the game factory for every load failure, including corrupt data files, and the pause menu is engine-fixed, so games bypass it for actions like RESTART.",
+      "benefits": "Diagnostics name the right cause and games can extend the menu through the documented protocol instead of raw key bindings.",
+      "risks": "contract: additive KeystoneError and an optional duck-typed hook, no required GameModule method; dependency: none; concurrency: none; state: action dispatch precedence must be explicit.",
+      "mitigation": "Test-first on a corrupt-data CLI error and a game-supplied RESTART action, keep built-in actions and labels intact, and run all gates before commit."
+    }
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-canonical-hash-pin-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Plan: pin the canonical simulation hash in the test suite and correct stale capability claims - a golden test asserts the 120-frame CubeDemo run hashes to 772cac5232a0947b8f6d1914a5cf0cde so renderer or simulation drift fails the normal test gate, remove the duplicated basic Replay row from the architecture table, and fix the README roadmap sentence that still calls the shipped post chain remaining work",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795025324.2935526,
-      "timestamp_str": "2026-11-18 21:08:44",
-      "agent": "kilo:goal",
-      "impact_assessment": {
-        "why": "Every delivery cites the canonical 120-frame hash as evidence, but only manual runs verify it, and the architecture table still carries a stale basic Replay row while the README claims the post chain is unfinished on the same page that documents it as shipped.",
-        "benefits": "Determinism becomes a gate-enforced contract instead of a claim, cold-start readers stop seeing a finished feature listed as remaining, and the subsystem table names Replay once.",
-        "risks": "contract: one pinned test constant, no production change; dependency: none; concurrency: none; state: none",
-        "mitigation": "Pin the hash with a clear comment so an intentional change updates one constant, run the full suite and gates, and verify the canonical hash and reference PNG unchanged"
-      },
-      "plan_digest": "dbb172bad7a690bc3002fdd7c7e6e5c6969a5c1e5b636ea45051762c7eb71af3",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-canonical-hash-pin-v1",
       "phase": "phase 4",
@@ -501,6 +480,29 @@
       "timestamp": 1795066677.6494064,
       "timestamp_str": "2026-11-19 08:37:57",
       "agent": "opencode:1"
+    },
+    {
+      "task_id": "keystone-structured-errors-ui-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[3/6] Add KeystoneError(why, fix), defer _start_failure_hint to it, and add a duck-typed game ui_actions() hook consulted by apply_ui_action and PauseMenu",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795066716.187637,
+      "timestamp_str": "2026-11-19 08:38:36",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The CLI blames the game factory for every load failure, including corrupt data files, and the pause menu is engine-fixed, so games bypass it for actions like RESTART.",
+        "benefits": "Diagnostics name the right cause and games can extend the menu through the documented protocol instead of raw key bindings.",
+        "risks": "contract: additive KeystoneError and an optional duck-typed hook, no required GameModule method; dependency: none; concurrency: none; state: action dispatch precedence must be explicit.",
+        "mitigation": "Test-first on a corrupt-data CLI error and a game-supplied RESTART action, keep built-in actions and labels intact, and run all gates before commit."
+      },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
