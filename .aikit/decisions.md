@@ -2357,3 +2357,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The component-schema and node-snapshot helpers are a cohesive part of web/editor.py and need their own module.
 - **Decision**: Add keystone.web.component_snapshot_routes with the schema description, payload clearing/counting/rebinding and node snapshot helpers.
 - **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-296: Extract scene snapshot and history label helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The scene snapshot/restore and history label helpers are a cohesive part of web/editor.py and need their own module.
+- **Decision**: Add keystone.web.scene_history_routes with those helpers, reusing node snapshot primitives from component_snapshot_routes.
+- **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.

@@ -120,6 +120,7 @@ keystone/
 │   │   ├── scene_mutation_routes.py <- validated set_scene mutation
 │   │   ├── node_authoring_routes.py  <- node create/edit/component helpers
 │   │   ├── component_snapshot_routes.py <- component schema and node snapshots
+│   │   ├── scene_history_routes.py    <- scene snapshot/restore and history labels
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history

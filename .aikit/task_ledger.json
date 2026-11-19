@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-component-snapshot-split-v1",
+    "task_id": "keystone-web-scene-history-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795098383.0965204,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795099616.7227156,
     "owner": "opencode:1",
-    "lease_until": 1795105583.0965204,
+    "lease_until": 1795106816.7227156,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,53 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795098398.6242254,
-    "completed_head": "4a0f234fac57e0fb4f27175651bb068e020b83a5",
-    "completed_tree": "508186dadcddbc88fa650994ea52dfc32e525276"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-prefab-verdict-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-prefab-verdict-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795084904.4196658,
-      "timestamp_str": "2026-11-19 13:41:44",
-      "agent": "opencode:1",
-      "head": "9abd0369a9e70b412422292dd8fc3da9a9fa4270",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-transform-math-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the transform math resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795085476.3637657,
-      "timestamp_str": "2026-11-19 13:51:16",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The transform math helpers are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction of pure functions; dependency: imports only math and math3d/scene; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "54b0962fc8075529a70b57e44b4bcf14ae3b5ae56bd1a40b1930bef58399ff96",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-transform-math-split-v1",
       "phase": "phase 4",
@@ -404,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-scene-history-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the scene snapshot/history resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795099615.5983763,
+      "timestamp_str": "2026-11-19 17:46:55",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The scene snapshot/restore and history label helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction; dependency: imports component snapshot primitives; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "3b15adc5fe6dd2b7f4375dabccb6c5ce3f4ef90110094fa6172c53afbab083bc",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-history-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - scene_history_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795099616.7227156,
+      "timestamp_str": "2026-11-19 17:46:56",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

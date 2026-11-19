@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `232`
+- **Total Python Modules**: `233`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `616`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58407`
+- **Total Source Lines**: `58483`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`232` module(s))
+- **Indexed**: python (`233` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2520,6 +2520,19 @@
 - `def unload_scene(scene, node)` - *Remove one scene group container and return its former parent.*
 - `def _copy_scene_settings(source, target)`
 - `def save_scene_group(scene, node, library, name)` - *Write one scene group's children, settings and transform back to a library scene.*
+
+---
+
+### [`keystone/web/scene_history_routes.py`](keystone/web/scene_history_routes.py)
+> *Scene snapshot/restore and history label helpers for the web console.*
+
+**Size**: `76` lines
+
+**Functions:**
+- `def _scene_snapshot(scene)`
+- `def _restore_scene_state(scene, snapshot)`
+- `def _history_label(label)`
+- `def _history_steps(steps)`
 
 ---
 
