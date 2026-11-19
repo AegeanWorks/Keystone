@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-animation-split-v1",
+    "task_id": "keystone-web-prefab-override-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795078695.8078763,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795079451.6288905,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,54 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795078704.211402,
-    "completed_head": "0e5156c72ebb8b1f5bdb33fd21ad745b3d6e2bc2",
-    "completed_tree": "1d8d327bc817ab3e1bff4bd0de3bcd35ec7fb48c"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-asset-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the asset inventory resource module with the unchanged editor helpers",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795073199.05709,
-      "timestamp_str": "2026-11-19 10:26:39",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "web/editor.py is a 3,338-line module and the asset inventory helpers are a cohesive resource that can be extracted independently.",
-        "benefits": "The asset resource becomes reviewable in isolation without changing any call site.",
-        "risks": "contract: no function behaviour or signature changes; dependency: new module imports only geometry/texture/prefab/png; concurrency: none; state: none.",
-        "mitigation": "Extract verbatim, pin with the 121 web tests, and rewire in a separate reviewed step."
-      },
-      "plan_digest": "66c3afb09b80fa96645bbe06e9a674b048fd4949daedf0e243b5d3e769452c0c",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-asset-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - asset_routes.py added verbatim, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795073200.0437095,
-      "timestamp_str": "2026-11-19 10:26:40",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-asset-split-v1",
       "phase": "phase 4",
@@ -404,6 +359,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-prefab-override-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Extract prefab-override path and field-copy helpers into their own resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795079450.66027,
+      "timestamp_str": "2026-11-19 12:10:50",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "These helpers are a self-contained part of the 3,057-line web/editor.py and need their own reviewable module.",
+        "benefits": "The override path resource is isolated without changing behaviour or introducing an import cycle.",
+        "risks": "contract: verbatim extraction; dependency: imports only Node and Transform; concurrency: none; state: none.",
+        "mitigation": "Keep all 121 web tests green and run all 11 gates before commit."
+      },
+      "plan_digest": "49175d3fb03d197f0b2e208708363a7ee10f0f904f20217c9319906cd3810cff",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-override-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - prefab_override_routes.py added, editor.py 2,985 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795079451.6288905,
+      "timestamp_str": "2026-11-19 12:10:51",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

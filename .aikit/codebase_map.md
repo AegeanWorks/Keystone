@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `221`
+- **Total Python Modules**: `222`
 - **Total Classes**: `377`
 - **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58118`
+- **Total Source Lines**: `58135`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`221` module(s))
+- **Indexed**: python (`222` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `3057` lines
+**Size**: `2985` lines
 
 **Classes:**
 - `class _HistoryEntry`
@@ -2428,10 +2428,7 @@
 - `def _update_baseline_field(scene, prefab_name, template_id, field, value)` - *Move affected instance baselines to the value just applied to a prefab.*
 - `def prefab_override_document(scene, prefabs, registry)` - *Return field-level diffs for every linked scene instance group.*
 - `def refresh_prefab_instances(scene, prefabs, name, registry, keep_overrides, is_locked)` - *Replace top-level instance groups with the current template.*
-- `def _node_path(roots, target)`
-- `def _follow_path(roots, path)`
 - `def _resolve_prefab_override(scene, node_id, field, prefabs, registry)`
-- `def _copy_node_field(source, target, field)`
 - `def revert_prefab_override(scene, node_id, field, prefabs, registry)` - *Restore one field on a linked instance from its prefab template.*
 - `def apply_prefab_override(scene, node_id, field, prefabs, registry)` - *Return a template copy with one instance field applied to it.*
 - `def _clone_scene_node(node)`
@@ -2456,6 +2453,18 @@
 - `def set_selection_transform(scene, ids, payload)` - *Apply the same absolute local transform values to every selected node.*
 - `def _shared_field(values)`
 - `def selection_summary(scene, ids)` - *Return shared versus mixed inspector values for the selection set.*
+
+---
+
+### [`keystone/web/prefab_override_routes.py`](keystone/web/prefab_override_routes.py)
+> *Prefab-override path and field-copy helpers for the local web console.*
+
+**Size**: `89` lines
+
+**Functions:**
+- `def _node_path(roots, target)`
+- `def _follow_path(roots, path)`
+- `def _copy_node_field(source, target, field)`
 
 ---
 

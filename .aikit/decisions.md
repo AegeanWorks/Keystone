@@ -2280,3 +2280,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The animation keyframe helpers are a cohesive resource inside the 3,195-line web/editor.py and need their own reviewable module.
 - **Decision**: Add keystone.web.animation_routes with the keyframe validators and set/remove/count helpers, then re-export the three public helpers from editor.py in a following commit.
 - **Consequences**: The resource is isolated without a cycle; a local finite-array validator avoids importing editor.py back. All 121 web tests remain the behaviour gate.
+
+### ADR-285: Extract prefab-override path and field helpers
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The prefab override path resolution and field-copy helpers are a self-contained part of the 3,057-line web/editor.py and depend only on Node and Transform.
+- **Decision**: Add keystone.web.prefab_override_routes with _node_path, _follow_path and _copy_node_field, and have editor.py import them for the remaining override resolution and apply/revert functions.
+- **Consequences**: The override resource is isolated without an editor import cycle; all 121 web tests remain the behaviour gate. The larger baseline/capture/apply override functions remain in editor.py for a later slice.
