@@ -58,7 +58,8 @@
     "keystone/web/asset_reload_routes.py",
     "keystone/web/scene_validation_routes.py",
     "keystone/web/state_machine_routes.py",
-    "keystone/web/material_routes.py"
+    "keystone/web/material_routes.py",
+    "keystone/web/scene_library_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
