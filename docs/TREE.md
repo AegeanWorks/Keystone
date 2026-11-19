@@ -28,6 +28,7 @@ keystone/
 │   ├── camera_shaker.py      <- shake offsets composed onto a base camera
 │   ├── content.py             <- content digests for batching, instancing and assets
 │   ├── evidence.py            <- deterministic capture routes and checkpoint evidence diffs
+│   ├── errors.py            <- structured why/fix errors for loaders
 │   ├── culling.py            <- frustum culling
 │   ├── input.py              <- ActionState and InputMap
 │   ├── lifecycle.py          <- deterministic component start/update/stop
