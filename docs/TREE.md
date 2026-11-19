@@ -108,6 +108,7 @@ keystone/
 │   │   ├── scene.py          <- scene-to-JSON export for the viewer
 │   │   ├── scene_routes.py   <- scene inspector resource mixin
 │   │   ├── asset_routes.py    <- asset inventory and payload helpers
+│   │   ├── asset_actions_routes.py <- asset import/reload/forget actions
 │   │   ├── camera_path_routes.py <- camera path authoring actions
 │   │   ├── project_routes.py    <- project manifest editor actions
 │   │   ├── server.py         <- stdlib JSON API and static server

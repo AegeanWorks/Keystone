@@ -2266,3 +2266,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The startup-scene and build actions are a cohesive project-manifest resource inside the 3,269-line web/server.py and need their own reviewable module.
 - **Decision**: Add keystone.web.project_routes with ProjectRoutesMixin.project_action for set_startup_scene and build_project; wire it into editor_action in a following commit.
 - **Consequences**: The project resource is isolated without a server import cycle: WebProblem is injected by the caller. All 121 web tests remain the behaviour gate.
+
+### ADR-283: Extract asset-management actions
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The import, reload, forget and usage-report actions are a cohesive resource inside the 3,175-line web/server.py and need their own reviewable module.
+- **Decision**: Add keystone.web.asset_actions_routes with AssetActionsRoutesMixin.asset_action and wire it into editor_action in a following commit; WebProblem is injected by the caller.
+- **Consequences**: The resource is isolated without a server import cycle, and all 121 web tests remain the behaviour gate.

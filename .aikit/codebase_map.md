@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `219`
-- **Total Classes**: `376`
+- **Total Python Modules**: `220`
+- **Total Classes**: `377`
 - **Total Top-Level Functions**: `611`
-- **Total Class Methods**: `2353`
-- **Total Source Lines**: `58053`
+- **Total Class Methods**: `2354`
+- **Total Source Lines**: `58320`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`219` module(s))
+- **Indexed**: python (`220` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2277,6 +2277,17 @@
 
 **Functions:**
 - `def __getattr__(name)`
+
+---
+
+### [`keystone/web/asset_actions_routes.py`](keystone/web/asset_actions_routes.py)
+> *Asset-management actions for the local web console.*
+
+**Size**: `267` lines
+
+**Classes:**
+- `class AssetActionsRoutesMixin` - *Handles project asset editor actions for a GameSession.*
+  - Method `.asset_action(action, payload, scene, problem)`
 
 ---
 
