@@ -44,7 +44,8 @@
     "keystone/web/selection_routes.py",
     "keystone/web/history_routes.py",
     "keystone/web/prefab_apply_routes.py",
-    "keystone/web/prefab_verdict_routes.py"
+    "keystone/web/prefab_verdict_routes.py",
+    "keystone/web/transform_math_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
