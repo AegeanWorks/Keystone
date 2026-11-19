@@ -41,7 +41,8 @@
     "keystone/web/animation_routes.py",
     "keystone/web/prefab_override_routes.py",
     "keystone/web/scene_group_routes.py",
-    "keystone/web/selection_routes.py"
+    "keystone/web/selection_routes.py",
+    "keystone/web/history_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
