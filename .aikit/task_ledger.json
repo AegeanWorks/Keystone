@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-structured-errors-ui-v1",
-    "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795067996.8322814,
+    "task_id": "keystone-schema-diff-v1",
+    "last_phase": "phase 2",
+    "active_phase": 2,
+    "status": "in_progress",
+    "updated_at": 1795068108.66608,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -15,35 +15,14 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795068016.163906,
-    "completed_head": "66b4538e1ed95c79dd2ef167d2faabfd54a83ac6",
-    "completed_tree": "e3c5bc2b8eba437dd4a2c4388559f1483b00df0f"
+    "impact_assessment": {
+      "why": "EDITOR_SCHEMA_VERSION jumped 63 to 66 in under fifteen hours, and a consumer pinning the documented number breaks on every bump with no generated impact data.",
+      "benefits": "Downstream pins can be updated from a generated table instead of re-reading schema.py and git history, and a bump without a record fails the suite.",
+      "risks": "contract: new CLI subcommand and generated artefact, no existing schema number changes; dependency: git history and stdlib only; concurrency: read-only generation; state: generated output must be deterministic and LF.",
+      "mitigation": "Test against the four historical bumps, keep the artefact sorted, avoid a --diff flag on the main parser which already has --diff-out, and run all gates."
+    }
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-map-format-refresh-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Regenerate the codebase map for the current knowledge-base generator - the generator now writes line counts without byte counts, so the committed map stopped matching its own output and the guidelines gate failed with a stale-map error after an otherwise green delivery",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795026400.5712333,
-      "timestamp_str": "2026-11-18 21:26:40",
-      "agent": "kilo:goal",
-      "impact_assessment": {
-        "why": "The shared kit updated scripts/update_knowledge_base.py to omit byte counts; keystone's committed map was produced by the previous format, so the freshness check failed even though no keystone source drifted.",
-        "benefits": "The map matches the current generator, the guidelines gate passes again, and the format change is recorded against keystone rather than silently carried as uncommitted state.",
-        "risks": "contract: generated map only; dependency: the kit generator format; concurrency: another session owns that generator; state: no source or config change",
-        "mitigation": "Regenerate with the current script, verify update_knowledge_base --check passes, commit the map alone and complete this task at that commit"
-      },
-      "plan_digest": "1ba27d081cc2a6f12d2f6daa667eb6e2f0b21195c311af3e09cc8360322b6a63",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-map-format-refresh-v1",
       "phase": "phase 4",
@@ -471,6 +450,29 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-schema-diff-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[4/6] Add a machine-diffable schema change report with a schema --diff subcommand and a contract test tying it to the current constants",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795068108.66608,
+      "timestamp_str": "2026-11-19 09:01:48",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "EDITOR_SCHEMA_VERSION jumped 63 to 66 in under fifteen hours, and a consumer pinning the documented number breaks on every bump with no generated impact data.",
+        "benefits": "Downstream pins can be updated from a generated table instead of re-reading schema.py and git history, and a bump without a record fails the suite.",
+        "risks": "contract: new CLI subcommand and generated artefact, no existing schema number changes; dependency: git history and stdlib only; concurrency: read-only generation; state: generated output must be deterministic and LF.",
+        "mitigation": "Test against the four historical bumps, keep the artefact sorted, avoid a --diff flag on the main parser which already has --diff-out, and run all gates."
+      },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
