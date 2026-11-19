@@ -53,7 +53,8 @@
     "keystone/web/scene_history_routes.py",
     "keystone/web/prefab_instance_routes.py",
     "keystone/web/prefab_baseline_routes.py",
-    "keystone/web/editor_document_routes.py"
+    "keystone/web/editor_document_routes.py",
+    "keystone/web/selection_edit_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
