@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-scene-library-split-v1",
+    "task_id": "keystone-web-animation-library-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795118922.3189554,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795120089.6482549,
     "owner": "opencode:1",
-    "lease_until": 1795126122.3189554,
+    "lease_until": 1795127289.6482549,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,54 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795118935.1176496,
-    "completed_head": "678d5b322d69654c1f5024d4f718dcff60f28092",
-    "completed_tree": "fe9bbe508d181b5cace5a16a72ab16ab65652423"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-selection-edit-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the selection edit actions resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107778.8963556,
-      "timestamp_str": "2026-11-19 20:02:58",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The selection transform/toggle/delete functions are a cohesive resource inside web/editor.py and need their own module.",
-        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
-        "risks": "contract: verbatim extraction with injected helpers; dependency: imports math3d/scene modules; concurrency: none; state: none.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
-      },
-      "plan_digest": "4b0945870ed583928cc75f42581917d8af0d4339d2606c829be839a3fc504da3",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-selection-edit-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - selection_edit_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107780.8104162,
-      "timestamp_str": "2026-11-19 20:03:00",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-selection-edit-split-v1",
       "phase": "phase 4",
@@ -405,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-animation-library-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the animation library actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795120087.8937714,
+      "timestamp_str": "2026-11-19 23:28:07",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The animation-library branches are a cohesive resource inside web/server.py and need their own mixin.",
+        "benefits": "The resource becomes reviewable in isolation.",
+        "risks": "contract: verbatim extraction with injected WebProblem/scene/find_node; dependency: imports animation modules; concurrency: none; state: session state stays in server.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "fc2ac5354a79325a5bb33d1f5b2ffa88716d85872442959de56ad80140060f28",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-animation-library-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - animation_library_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795120089.6482549,
+      "timestamp_str": "2026-11-19 23:28:09",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

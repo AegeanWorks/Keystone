@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `242`
-- **Total Classes**: `380`
+- **Total Python Modules**: `243`
+- **Total Classes**: `381`
 - **Total Top-Level Functions**: `613`
-- **Total Class Methods**: `2357`
-- **Total Source Lines**: `58654`
+- **Total Class Methods**: `2358`
+- **Total Source Lines**: `58761`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`242` module(s))
+- **Indexed**: python (`243` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2277,6 +2277,17 @@
 
 **Functions:**
 - `def __getattr__(name)`
+
+---
+
+### [`keystone/web/animation_library_routes.py`](keystone/web/animation_library_routes.py)
+> *Animation-library editor actions for the local web console.*
+
+**Size**: `107` lines
+
+**Classes:**
+- `class AnimationLibraryRoutesMixin` - *Handles animation-library editor actions for a GameSession.*
+  - Method `.animation_library_action(action, payload, scene, problem)`
 
 ---
 
