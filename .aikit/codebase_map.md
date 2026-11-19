@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `237`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `616`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58718`
+- **Total Source Lines**: `58532`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`237` module(s))
@@ -2363,15 +2363,11 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `612` lines
+**Size**: `426` lines
 
 **Functions:**
 - `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
 - `def validate_scene(scene, prefabs, registry)` - *Return structured errors and warnings for one authored scene.*
-- `def _top_level_selected(scene, ids)`
-- `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
-- `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
-- `def delete_selection(scene, ids)` - *Delete all top-level selected nodes and return a surviving parent.*
 
 ---
 
