@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795072592.400955,
     "owner": "opencode:1",
     "started_by": "opencode:1",
@@ -14,33 +14,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795072607.8691344,
+    "completed_head": "94dd69fc712a406f3233462eb10e235a0ec63477",
+    "completed_tree": "2dadbec69e92117dadd18f63c1b82a7d849d23b3"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-g1-project-export-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Pre-step: declare backend_paths in .aikit/ui.json so the backend-only UI task can bound edits to project.py and its test",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795038295.73652,
-      "timestamp_str": "2026-11-19 00:44:55",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "keystone requires a UI contract before ui begin; backend work needs an explicit backend_paths key.",
-        "benefits": "ui begin --backend-only can open from a clean tree.",
-        "risks": "contract: ui.json gains an allowance; dependency: none; concurrency: none; state: none.",
-        "mitigation": "Limit the allowance to the two files M1 edits."
-      },
-      "plan_digest": "594e9180f449412925bf8eb9bd8377647b485e33c95e777899907512ac142060",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-g1-project-export-v1",
       "phase": "phase 4",
@@ -395,6 +374,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795072607.9357016,
+      "timestamp_str": "2026-11-19 10:16:47",
+      "agent": "opencode:1",
+      "head": "94dd69fc712a406f3233462eb10e235a0ec63477",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
