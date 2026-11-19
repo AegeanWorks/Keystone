@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795080136.9265835,
+    "updated_at": 1795080651.1353495,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,24 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-camera-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - camera_path_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795074450.4546661,
-      "timestamp_str": "2026-11-19 10:47:30",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-camera-split-v1",
       "phase": "phase 4",
@@ -393,6 +375,24 @@
       "status": "in_progress",
       "timestamp": 1795080136.9265835,
       "timestamp_str": "2026-11-19 12:22:16",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-group-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports scene group helpers, editor.py 2,798 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795080651.1353495,
+      "timestamp_str": "2026-11-19 12:30:51",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

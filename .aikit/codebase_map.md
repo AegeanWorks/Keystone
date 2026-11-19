@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `223`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `619`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58343`
+- **Total Source Lines**: `58157`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`223` module(s))
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2985` lines
+**Size**: `2799` lines
 
 **Classes:**
 - `class _HistoryEntry`
@@ -2431,13 +2431,6 @@
 - `def _resolve_prefab_override(scene, node_id, field, prefabs, registry)`
 - `def revert_prefab_override(scene, node_id, field, prefabs, registry)` - *Restore one field on a linked instance from its prefab template.*
 - `def apply_prefab_override(scene, node_id, field, prefabs, registry)` - *Return a template copy with one instance field applied to it.*
-- `def _clone_scene_node(node)`
-- `def scene_group_document(scene)` - *Return one JSON-safe entry for every additive scene group container.*
-- `def _rename_colliding_ids(node, used)`
-- `def add_scene(scene, name, library, parent)` - *Add one saved scene as a named child group of the current scene.*
-- `def unload_scene(scene, node)` - *Remove one scene group container and return its former parent.*
-- `def _copy_scene_settings(source, target)`
-- `def save_scene_group(scene, node, library, name)` - *Write one scene group's children, settings and transform back to a library scene.*
 - `def _top_level_selected(scene, ids)`
 - `def _parent_linear_inverse(node)`
 - `def _world_position(node)`
