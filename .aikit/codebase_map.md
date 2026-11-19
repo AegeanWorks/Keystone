@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `233`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `616`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58483`
+- **Total Source Lines**: `58423`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`233` module(s))
@@ -2363,14 +2363,10 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `1128` lines
+**Size**: `1068` lines
 
 **Functions:**
-- `def _scene_snapshot(scene)`
-- `def _restore_scene_state(scene, snapshot)`
 - `def reload_scene_assets(scene, registry, history, prefabs, clipboard)` - *Reload file-backed assets and rebind scene, history, prefab and clipboard payloads.*
-- `def _history_label(label)`
-- `def _history_steps(steps)`
 - `def _component_documents(node)`
 - `def _node_locked(node, locked_ids)` - *Whether a node or one of its ancestors is currently locked.*
 - `def node_document(node, selected_id, registry, selected_ids, locked_ids)`

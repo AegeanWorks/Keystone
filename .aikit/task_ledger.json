@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795099616.7227156,
+    "updated_at": 1795100552.2704394,
     "owner": "opencode:1",
-    "lease_until": 1795106816.7227156,
+    "lease_until": 1795107752.2704394,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,24 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-transform-math-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - transform_math_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795085477.350727,
-      "timestamp_str": "2026-11-19 13:51:17",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-transform-math-split-v1",
       "phase": "phase 4",
@@ -394,6 +376,24 @@
       "status": "in_progress",
       "timestamp": 1795099616.7227156,
       "timestamp_str": "2026-11-19 17:46:56",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-scene-history-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports scene history helpers, editor.py 1,070 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795100552.2704394,
+      "timestamp_str": "2026-11-19 18:02:32",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [
