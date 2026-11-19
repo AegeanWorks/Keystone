@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `235`
+- **Total Python Modules**: `236`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `616`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58482`
+- **Total Source Lines**: `58675`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`235` module(s))
+- **Indexed**: python (`236` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2376,6 +2376,19 @@
 - `def transform_selection(scene, ids, payload)` - *Apply world position delta, local deltas, or a centroid group transform.*
 - `def toggle_selection_visible(scene, ids)` - *Flip the visibility of every selected node in one operation.*
 - `def delete_selection(scene, ids)` - *Delete all top-level selected nodes and return a surviving parent.*
+
+---
+
+### [`keystone/web/editor_document_routes.py`](keystone/web/editor_document_routes.py)
+> *Editor document builders for the local web console.*
+
+**Size**: `193` lines
+
+**Functions:**
+- `def _component_documents(node)`
+- `def _node_locked(node, locked_ids)` - *Whether a node or one of its ancestors is currently locked.*
+- `def node_document(node, selected_id, registry, selected_ids, locked_ids)`
+- `def editor_document(scene, selected_id, prefabs, history, prefab_entries, scene_entries, registry, assets, component_types, component_schema_documents, play_state, diff, trash, selected_ids, prefab_edit, locked_ids)`
 
 ---
 

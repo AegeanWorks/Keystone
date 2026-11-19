@@ -123,6 +123,7 @@ keystone/
 │   │   ├── scene_history_routes.py    <- scene snapshot/restore and history labels
 │   │   ├── prefab_instance_routes.py   <- prefab save and instance authoring
 │   │   ├── prefab_baseline_routes.py  <- prefab baseline and override id helpers
+│   │   ├── editor_document_routes.py <- editor hierarchy document builders
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history
