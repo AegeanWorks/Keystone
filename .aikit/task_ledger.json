@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795084311.8026283,
+    "updated_at": 1795084862.3579493,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-animation-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-animation-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795078704.2784173,
-      "timestamp_str": "2026-11-19 11:58:24",
-      "agent": "opencode:1",
-      "head": "0e5156c72ebb8b1f5bdb33fd21ad745b3d6e2bc2",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-prefab-override-split-v1",
       "phase": "phase 2",
@@ -398,6 +381,24 @@
       "status": "in_progress",
       "timestamp": 1795084311.8026283,
       "timestamp_str": "2026-11-19 13:31:51",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-prefab-verdict-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor.py re-exports prefab verdict helpers, editor.py 2,177 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795084862.3579493,
+      "timestamp_str": "2026-11-19 13:41:02",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

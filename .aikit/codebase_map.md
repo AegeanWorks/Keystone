@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `227`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `618`
+- **Total Top-Level Functions**: `612`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58555`
+- **Total Source Lines**: `58313`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`227` module(s))
@@ -2341,7 +2341,7 @@
 ### [`keystone/web/editor.py`](keystone/web/editor.py)
 > *Scene-editor helpers for the local web console.*
 
-**Size**: `2423` lines
+**Size**: `2181` lines
 
 **Functions:**
 - `def _finite_array(value, length, label)`
@@ -2406,12 +2406,6 @@
 - `def _instance_nodes(roots)` - *Return instance nodes without descending into nested prefab groups.*
 - `def _map_prefab_templates(prefab, roots, link)` - *Map template and instance nodes by their stable id suffix.*
 - `def normalize_prefab_edit_ids(scene, link)` - *Give edit-mode nodes unique ids that survive template normalization.*
-- `def _ensure_prefab_baselines(scene, prefabs, registry)` - *Seed missing baselines for legacy or hand-built prefab instances.*
-- `def prefab_override_document(scene, prefabs, registry)` - *Return field-level diffs for every linked scene instance group.*
-- `def refresh_prefab_instances(scene, prefabs, name, registry, keep_overrides, is_locked)` - *Replace top-level instance groups with the current template.*
-- `def _resolve_prefab_override(scene, node_id, field, prefabs, registry)`
-- `def revert_prefab_override(scene, node_id, field, prefabs, registry)` - *Restore one field on a linked instance from its prefab template.*
-- `def apply_prefab_override(scene, node_id, field, prefabs, registry)` - *Return a template copy with one instance field applied to it.*
 - `def _top_level_selected(scene, ids)`
 - `def _parent_linear_inverse(node)`
 - `def _world_position(node)`

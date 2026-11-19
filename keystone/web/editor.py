@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import copy
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import MISSING, fields, is_dataclass, replace
 from typing import TypeVar
 
@@ -68,6 +68,12 @@ from keystone.web.prefab_override_routes import (
     _follow_path,
     _node_path,
 )
+from keystone.web.prefab_verdict_routes import (
+    apply_prefab_override,
+    prefab_override_document,
+    refresh_prefab_instances,
+    revert_prefab_override,
+)
 from keystone.web.scene_group_routes import (
     add_scene,
     save_scene_group,
@@ -84,6 +90,7 @@ __all__ = [
     "EDITOR_ACTIONS",
     "EditorHistory",
     "add_scene",
+    "apply_prefab_override",
     "asset_entries",
     "assign_assets",
     "clear_clipboard_payloads",
@@ -97,10 +104,13 @@ __all__ = [
     "find_node",
     "insert_prefab",
     "normalize_prefab_edit_ids",
+    "prefab_override_document",
+    "refresh_prefab_instances",
     "reload_scene_assets",
     "remove_clip_key",
     "remove_component",
     "reparent_node",
+    "revert_prefab_override",
     "save_prefab",
     "save_prefab_nodes",
     "save_scene_group",
@@ -1780,279 +1790,6 @@ def normalize_prefab_edit_ids(scene: Scene, link: PrefabLink) -> int:
     return changed
 
 
-def _ensure_prefab_baselines(
-    scene: Scene,
-    prefabs: Mapping[str, Prefab],
-    registry: object | None,
-) -> int:
-    """Seed missing baselines for legacy or hand-built prefab instances."""
-    seeded = 0
-    for link, roots in _instance_groups(scene).items():
-        prefab = prefabs.get(link.name)
-        template_values: dict[str, dict[str, object]] = {}
-        if prefab is not None:
-            for template, instance in _map_prefab_templates(prefab, roots, link):
-                template_values[instance.id] = _node_override_values(
-                    template, registry
-                )
-        for node in _instance_nodes(roots):
-            if node.prefab_base is None:
-                node.prefab_base = template_values.get(
-                    node.id, _node_override_values(node, registry)
-                )
-                seeded += 1
-                continue
-            if registry is None:
-                continue
-            values = _node_override_values(node, registry)
-            for field in ("mesh", "material"):
-                if field not in node.prefab_base:
-                    node.prefab_base[field] = values.get(field)
-                    seeded += 1
-    return seeded
-
-
-def prefab_override_document(
-    scene: Scene,
-    prefabs: dict[str, Prefab],
-    registry: object | None = None,
-) -> list[dict[str, object]]:
-    """Return field-level diffs for every linked scene instance group."""
-    reports: list[dict[str, object]] = []
-    groups = _instance_groups(scene)
-    for link, roots in sorted(
-        groups.items(), key=lambda item: (item[0].name, item[0].instance)
-    ):
-        report: dict[str, object] = {
-            "prefab": link.name,
-            "instance": link.instance,
-            "roots": [root.id for root in roots],
-            "nodes": [],
-        }
-        prefab = prefabs.get(link.name)
-        if prefab is None:
-            report["error"] = f"no saved prefab {link.name!r}"
-            reports.append(report)
-            continue
-        if roots[0].parent is None or any(
-            root.parent is not roots[0].parent for root in roots
-        ):
-            report["error"] = "prefab instance roots must share a parent"
-            reports.append(report)
-            continue
-        if len(prefab.roots) != len(roots):
-            report["error"] = "prefab instance root count does not match prefab"
-            reports.append(report)
-            continue
-        node_reports: list[dict[str, object]] = []
-        for template, instance in _map_prefab_templates(prefab, roots, link):
-            before = (
-                copy.deepcopy(instance.prefab_base)
-                if instance.prefab_base is not None
-                else _node_override_values(template, registry)
-            )
-            after = _node_override_values(instance, registry)
-            if registry is None:
-                for field in ("mesh", "material"):
-                    before.pop(field, None)
-            fields: dict[str, dict[str, object]] = {}
-            for field in sorted(set(before) | set(after)):
-                if (
-                    field not in before
-                    or field not in after
-                    or before[field] != after[field]
-                ):
-                    fields[field] = {
-                        "template": before.get(field),
-                        "instance": after.get(field),
-                    }
-            if fields:
-                node_reports.append(
-                    {
-                        "id": instance.id,
-                        "template_id": template.id,
-                        "fields": fields,
-                    }
-                )
-        report["nodes"] = node_reports
-        if node_reports:
-            reports.append(report)
-    return reports
-
-
-def refresh_prefab_instances(
-    scene: Scene,
-    prefabs: dict[str, Prefab],
-    name: str,
-    registry: object | None = None,
-    keep_overrides: bool = False,
-    is_locked: Callable[[Node], bool] | None = None,
-) -> dict[str, int]:
-    """Replace top-level instance groups with the current template.
-
-    With ``keep_overrides`` set, field values that differ from each node's
-    stored instance baseline are reapplied to the fresh template copy, so
-    template-owned changes propagate while authored overrides survive.
-    ``is_locked`` skips groups whose nodes are protected by the editor.
-    """
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("prefab name must be a non-blank string")
-    if name not in prefabs:
-        raise KeyError(f"no saved prefab {name!r}")
-    if is_locked is not None and not callable(is_locked):
-        raise TypeError("is_locked must be callable or None")
-    groups = [
-        (link, roots)
-        for link, roots in _instance_groups(scene).items()
-        if link.name == name
-    ]
-    if not groups:
-        raise ValueError(f"no instances of prefab {name!r} in the scene")
-    refreshable: list[tuple[PrefabLink, list[Node]]] = []
-    skipped_nested = 0
-    skipped_invalid = 0
-    skipped_locked = 0
-    for link, roots in groups:
-        parent = roots[0].parent
-        if parent is None or any(root.parent is not parent for root in roots):
-            skipped_invalid += 1
-            continue
-        ancestor: Node | None = parent
-        nested = False
-        while ancestor is not None:
-            if ancestor.prefab_link is not None:
-                nested = True
-                break
-            ancestor = ancestor.parent
-        if nested:
-            skipped_nested += 1
-            continue
-        if is_locked is not None and any(
-            is_locked(node) for root in roots for node in root.traverse()
-        ):
-            skipped_locked += 1
-            continue
-        refreshable.append((link, roots))
-    captured: dict[str, tuple[dict[str, object], dict[str, object]]] = {}
-    if keep_overrides:
-        _ensure_prefab_baselines(scene, prefabs, registry)
-        for _, roots in refreshable:
-            captured.update(_capture_instance_overrides(roots, registry))
-    refreshed = 0
-    preserved = 0
-    dropped = 0
-    for _, roots in refreshable:
-        revert_prefab_instance(scene, roots[0], prefabs, registry)
-        refreshed += 1
-    if captured:
-        nodes_by_id = {node.id: node for node in scene.traverse()}
-        preserved, dropped = _apply_instance_overrides(
-            nodes_by_id, captured, registry
-        )
-    list(scene.traverse())
-    return {
-        "refreshed": refreshed,
-        "preserved_overrides": preserved,
-        "dropped_overrides": dropped,
-        "skipped_nested": skipped_nested,
-        "skipped_invalid": skipped_invalid,
-        "skipped_locked": skipped_locked,
-        "total": len(groups),
-    }
-
-
-def _resolve_prefab_override(
-    scene: Scene,
-    node_id: str,
-    field: object,
-    prefabs: dict[str, Prefab],
-    registry: object | None,
-) -> tuple[Prefab, Node, Node]:
-    if not isinstance(field, str) or not field.strip():
-        raise ValueError("override field must be a non-blank string")
-    node = find_node(scene, node_id)
-    link = _containing_instance_link(node)
-    if link is None:
-        raise ValueError("node is not part of a prefab instance")
-    prefab = prefabs.get(link.name)
-    if prefab is None:
-        raise KeyError(f"no saved prefab {link.name!r}")
-    roots = _prefab_instance_roots(scene, link)
-    pairs = _map_prefab_templates(prefab, roots, link)
-    pair = next(
-        (
-            (template, instance)
-            for template, instance in pairs
-            if instance is node
-        ),
-        None,
-    )
-    if pair is None:
-        raise ValueError("node is not mapped to the prefab template")
-    template, instance = pair
-    before = (
-        copy.deepcopy(instance.prefab_base)
-        if instance.prefab_base is not None
-        else _node_override_values(template, registry)
-    )
-    after = _node_override_values(instance, registry)
-    if registry is None:
-        for field_name in ("mesh", "material"):
-            before.pop(field_name, None)
-    if field not in before and field not in after:
-        raise ValueError(f"unknown override field {field!r}")
-    if field in before and field in after and before[field] == after[field]:
-        raise ValueError(f"field {field!r} has no prefab override")
-    return prefab, template, instance
-
-
-def revert_prefab_override(
-    scene: Scene,
-    node_id: str,
-    field: object,
-    prefabs: dict[str, Prefab],
-    registry: object | None = None,
-) -> Node:
-    """Restore one field on a linked instance from its prefab template."""
-    _, template, instance = _resolve_prefab_override(
-        scene, node_id, field, prefabs, registry
-    )
-    _copy_node_field(template, instance, field)  # type: ignore[arg-type]
-    return instance
-
-
-def apply_prefab_override(
-    scene: Scene,
-    node_id: str,
-    field: object,
-    prefabs: dict[str, Prefab],
-    registry: object | None = None,
-) -> Prefab:
-    """Return a template copy with one instance field applied to it."""
-    prefab, template, instance = _resolve_prefab_override(
-        scene, node_id, field, prefabs, registry
-    )
-    path = _node_path(prefab.roots, template)
-    if path is None:
-        raise ValueError("prefab template node is not reachable")
-    updated = prefab.copy()
-    _copy_node_field(
-        instance,
-        _follow_path(updated.roots, path),
-        field,  # type: ignore[arg-type]
-    )
-    field_name = str(field)
-    after = _node_override_values(instance, registry)
-    _update_baseline_field(
-        scene,
-        prefab.name,
-        template.id,
-        field_name,
-        after.get(field_name, _MISSING),
-    )
-    return updated
-
-
 def _top_level_selected(scene: Scene, ids: list[str]) -> list[Node]:
     wanted = set(ids)
     selected_nodes: list[Node] = []
@@ -2421,3 +2158,24 @@ import keystone.web.prefab_apply_routes as _prefab_apply_routes
 _prefab_apply_routes.node_override_values = _node_override_values
 _prefab_apply_routes.finite_array = _finite_array
 _prefab_apply_routes.instance_groups = _instance_groups
+
+
+# Bind the lookup helpers the extracted verdict module needs without importing back.
+import keystone.web.prefab_verdict_routes as _prefab_verdict_routes
+
+_prefab_verdict_routes.find_node = find_node
+_prefab_verdict_routes.containing_instance_link = _containing_instance_link
+_prefab_verdict_routes.prefab_instance_roots = _prefab_instance_roots
+_prefab_verdict_routes.instance_nodes = _instance_nodes
+_prefab_verdict_routes.map_prefab_templates = _map_prefab_templates
+_prefab_verdict_routes.seed_node_baselines = _seed_node_baselines
+_prefab_verdict_routes.seed_instance_baselines = _seed_instance_baselines
+_prefab_verdict_routes.capture_instance_overrides = _capture_instance_overrides
+_prefab_verdict_routes.apply_instance_overrides = _apply_instance_overrides
+_prefab_verdict_routes.update_baseline_field = _update_baseline_field
+_prefab_verdict_routes.instance_groups = _instance_groups
+_prefab_verdict_routes.node_override_values = _node_override_values
+_prefab_verdict_routes.revert_prefab_instance = revert_prefab_instance
+_prefab_verdict_routes.copy_node_field = _copy_node_field
+_prefab_verdict_routes.node_path = _node_path
+_prefab_verdict_routes.follow_path = _follow_path
