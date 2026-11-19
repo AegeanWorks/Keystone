@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-asset-actions-split-v1",
+    "task_id": "keystone-web-animation-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795077668.6621854,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795078234.0826874,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,48 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795077677.967935,
-    "completed_head": "1be3af17c387dd81cb11ad34c3075fbd6ff5fa28",
-    "completed_tree": "6b5dc6fde32360075f174cab412fc119b4b0e2d8"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[6a] Verified - ordered GET/POST route tables are consumed by dispatch and pinned by a new test; 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795071348.7415266,
-      "timestamp_str": "2026-11-19 09:55:48",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[6b] Verified - scene inspector extracted into web/scene_routes.py as a mixin; 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795071966.6454697,
-      "timestamp_str": "2026-11-19 10:06:06",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-split-v1",
       "phase": "phase 4",
@@ -398,6 +359,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-animation-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the animation-key resource module with unchanged helpers",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795078233.1071754,
+      "timestamp_str": "2026-11-19 11:50:33",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The animation keyframe helpers are a cohesive resource inside web/editor.py and need their own module.",
+        "benefits": "The resource becomes reviewable in isolation without changing behaviour.",
+        "risks": "contract: verbatim extraction with a local finite-array validator; dependency: no editor import so no cycle; concurrency: none; state: none.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate reviewed step."
+      },
+      "plan_digest": "de32ea7acce47809f5bf28155a535fa2d5fca3c76c95ed52e9184a51fb3709cc",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-animation-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - animation_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795078234.0826874,
+      "timestamp_str": "2026-11-19 11:50:34",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

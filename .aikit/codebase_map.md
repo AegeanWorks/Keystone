@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `220`
+- **Total Python Modules**: `221`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `611`
+- **Total Top-Level Functions**: `620`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58087`
+- **Total Source Lines**: `58256`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`220` module(s))
+- **Indexed**: python (`221` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2277,6 +2277,24 @@
 
 **Functions:**
 - `def __getattr__(name)`
+
+---
+
+### [`keystone/web/animation_routes.py`](keystone/web/animation_routes.py)
+> *Animation-clip key authoring helpers for the local web console.*
+
+**Size**: `169` lines
+
+**Functions:**
+- `def _finite_array(value, length, label)`
+- `def _key_time(value)`
+- `def _key_value(channel, value)`
+- `def _channel_tracks(clip, channel)`
+- `def _replace_channel(clip, channel, tracks)`
+- `def _validate_clip_key(clip, node_id, channel, time)`
+- `def set_clip_key(clip, node_id, channel, time, value)` - *Insert or replace one keyframe in a clip and return the new clip.*
+- `def remove_clip_key(clip, node_id, channel, time)` - *Remove one keyframe within epsilon and return the clip and removal count.*
+- `def clip_key_count(clip, node_id, channel)` - *Return the number of keys on one node/channel track.*
 
 ---
 

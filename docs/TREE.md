@@ -111,6 +111,7 @@ keystone/
 │   │   ├── asset_actions_routes.py <- asset import/reload/forget actions
 │   │   ├── camera_path_routes.py <- camera path authoring actions
 │   │   ├── project_routes.py    <- project manifest editor actions
+│   │   ├── animation_routes.py   <- animation key authoring helpers
 │   │   ├── server.py         <- stdlib JSON API and static server
 │   │   └── static/
 │   │       ├── index.html    <- console shell

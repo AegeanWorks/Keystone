@@ -2273,3 +2273,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The import, reload, forget and usage-report actions are a cohesive resource inside the 3,175-line web/server.py and need their own reviewable module.
 - **Decision**: Add keystone.web.asset_actions_routes with AssetActionsRoutesMixin.asset_action and wire it into editor_action in a following commit; WebProblem is injected by the caller.
 - **Consequences**: The resource is isolated without a server import cycle, and all 121 web tests remain the behaviour gate.
+
+### ADR-284: Extract the animation-key resource
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The animation keyframe helpers are a cohesive resource inside the 3,195-line web/editor.py and need their own reviewable module.
+- **Decision**: Add keystone.web.animation_routes with the keyframe validators and set/remove/count helpers, then re-export the three public helpers from editor.py in a following commit.
+- **Consequences**: The resource is isolated without a cycle; a local finite-array validator avoids importing editor.py back. All 121 web tests remain the behaviour gate.
