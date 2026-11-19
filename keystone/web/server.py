@@ -10,7 +10,6 @@ import threading
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import ClassVar
 from urllib.parse import urlparse
 
 from keystone.animation import AnimationClip, apply_pose
@@ -108,6 +107,26 @@ from keystone.web.schema import EDITOR_SCHEMA, SCENE_SCHEMA, WEB_API_VERSION
 MAX_BODY = 1_000_000
 MAX_FRAMES = 1_000_000
 MAX_BATCH_ACTIONS = 100
+
+# Dispatch order is part of the web contract: a pinned consumer relies on the
+# same path resolving to the same resource after a module split. Groups in a
+# table share one handler; the tuple order is the dispatch order.
+GET_ROUTES: tuple[tuple[str, ...], ...] = (
+    ("/", "/index.html"),
+    ("/app.js", "/viewer.js", "/style.css"),
+    ("/api",),
+    ("/api/health",),
+    ("/api/describe",),
+    ("/api/scene",),
+    ("/api/inspector",),
+    ("/api/editor",),
+    ("/api/simulate",),
+)
+POST_ROUTES: tuple[tuple[str, ...], ...] = (
+    ("/api/simulate",),
+    ("/api/editor",),
+)
+GET_PATHS = frozenset(path for group in GET_ROUTES for path in group)
 PREFAB_EDIT_BLOCKED = frozenset(
     {
         "play_start",
@@ -3197,120 +3216,235 @@ class GameSession:
             return self._editor_locked(scene)
 
     def inspector(self) -> dict:
+
         from keystone.batch import merge_batches, plan_batches
 
+
+
         with self.lock:
+
             scene = self._scene_locked()
+
             document = scene_document(scene, game=self.name)
+
             try:
+
                 batches = plan_batches(scene)
+
             except (AttributeError, TypeError, ValueError):
+
                 batches = {"schema": 1, "groups": 0, "draw_calls": 0, "batched_calls": 0, "saved_calls": 0, "triangles": 0, "batches": []}
+
             try:
+
                 merged = merge_batches(scene)
+
                 merged_summary = {
+
                     "groups": merged["groups"],
+
                     "merged_calls": merged["merged_calls"],
+
                     "saved_calls": merged["saved_calls"],
+
                     "triangles": merged["triangles"],
+
                     "skin_merged_calls": merged["skin_merged_calls"],
+
                     "skin_saved_calls": merged["skin_saved_calls"],
+
                 }
+
             except (AttributeError, TypeError, ValueError):
+
                 merged_summary = None
+
             try:
+
                 from keystone.gpu.instancing import plan_instanced
 
+
+
                 instanced = plan_instanced(scene)
+
                 instancing_summary = {
+
                     "groups": instanced["groups"],
+
                     "instanced_calls": instanced["instanced_calls"],
+
                     "saved_calls": instanced["saved_calls"],
+
                     "instances": instanced["instances"],
+
                     "triangles": instanced["triangles"],
+
                 }
+
             except (AttributeError, TypeError, ValueError):
+
                 instancing_summary = None
+
             mixer = getattr(self.game, "mixer", None)
+
             audio = None
+
             if mixer is not None and hasattr(mixer, "voice_count"):
+
                 try:
+
                     from keystone.audio import audio_report
 
+
+
                     clip = mixer.render() if hasattr(mixer, "render") else None
+
                     voices = mixer.voice_count() if callable(mixer.voice_count) else 0
+
                     buses = dict(mixer.buses) if isinstance(getattr(mixer, "buses", None), dict) else {}
+
                     audio = audio_report(clip, voices=voices, buses=buses) if clip is not None else {"voices": voices, "buses": buses}
+
                 except (AttributeError, TypeError, ValueError):
+
                     audio = None
+
             animation = None
+
             for attribute in ("animations", "animator", "controller"):
+
                 try:
+
                     controller = getattr(self.game, attribute, None)
+
                     clips = getattr(controller, "clips", None) if controller is not None else None
+
                     if not isinstance(clips, dict):
+
                         continue
+
                     from keystone.animation import animation_report
 
+
+
                     animation = animation_report(controller)
+
                 except (AttributeError, TypeError, ValueError, KeyError):
+
                     animation = None
+
                     continue
+
                 break
+
             particles = None
+
             for attribute in ("particles", "fx", "particle_system"):
+
                 try:
+
                     system = getattr(self.game, attribute, None)
+
                     if system is None or not hasattr(system, "alive_count"):
+
                         continue
+
                     from keystone.particles import particles_report
 
+
+
                     particles = particles_report(system)
+
                 except (AttributeError, TypeError, ValueError):
+
                     particles = None
+
                     continue
+
                 break
+
             assets = None
+
             registry = getattr(self.game, "assets", None)
+
             if registry is not None and hasattr(registry, "describe"):
+
                 try:
+
                     inventory = registry.describe()
+
                     counts = inventory.get("stats", {}) if isinstance(inventory, dict) else {}
+
                     items = inventory.get("assets", []) if isinstance(inventory, dict) else []
+
                     assets = {
+
                         "total": counts.get("total", len(items) if isinstance(items, list) else 0),
+
                         "kinds": counts.get("kinds", {}),
+
                         "ids": sorted(item.get("id", "") for item in items if isinstance(item, dict))[:64],
+
                         "truncated": isinstance(items, list) and len(items) > 64,
+
                     }
+
                 except (AttributeError, TypeError, ValueError):
+
                     assets = None
+
             shadow = getattr(scene, "shadow", None)
+
             color = getattr(scene, "color", None)
+
             post = getattr(scene, "post", None)
+
             bloom = getattr(scene, "bloom", None)
+
             sprite = getattr(scene, "sprite", None)
+
             culling = getattr(scene, "culling", None)
+
             return {
+
                 "schema": 1,
+
                 "game": self.name,
+
                 "node_count": document["node_count"],
+
                 "mesh_count": document["mesh_count"],
+
                 "texture_count": document["texture_count"],
+
                 "batches": batches,
+
                 "merged": merged_summary,
+
                 "instancing": instancing_summary,
+
                 "shadows": {"enabled": _enabled(shadow), "size": 1024 if _enabled(shadow) else 0},
+
                 "color": {"enabled": _enabled(color)},
+
                 "post": {"enabled": _enabled(post)},
+
                 "bloom": {"enabled": _enabled(bloom)},
+
                 "sprites": {"enabled": _enabled(sprite)},
+
                 "culling": {"enabled": _enabled(culling)},
+
                 "audio": audio,
+
                 "animation": animation,
+
                 "particles": particles,
+
                 "assets": assets,
+
                 "scene_schema": SCENE_SCHEMA["version"],
+
             }
 
 
@@ -3340,16 +3474,12 @@ class ConsoleHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:
         return
 
-    _GET_PATHS: ClassVar[frozenset[str]] = frozenset(
-        {"/", "/index.html", "/app.js", "/viewer.js", "/style.css", "/api", "/api/health", "/api/describe", "/api/scene", "/api/inspector", "/api/editor"}
-    )
-
     def do_OPTIONS(self) -> None:
         self._send(204, b"", None)
 
     def do_HEAD(self) -> None:
         path = urlparse(self.path).path
-        if path in self._GET_PATHS:
+        if path in GET_PATHS:
             content_type = "application/json; charset=utf-8" if path.startswith("/api") else STATIC_FILES.get(path.lstrip("/"))
             self._send(200, b"", content_type)
         else:
@@ -3358,26 +3488,29 @@ class ConsoleHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         try:
-            if path == "/" or path == "/index.html":
-                self._send_file("index.html")
-            elif path in ("/app.js", "/viewer.js", "/style.css"):
-                self._send_file(path.lstrip("/"))
-            elif path == "/api":
-                self._send_json(200, self._index())
-            elif path == "/api/health":
-                self._send_json(200, self._health())
-            elif path == "/api/describe":
-                self._send_json(200, self.session.describe())
-            elif path == "/api/scene":
-                self._send_json(200, self.session.scene())
-            elif path == "/api/inspector":
-                self._send_json(200, self.session.inspector())
-            elif path == "/api/editor":
-                self._send_json(200, self.session.editor())
-            elif path == "/api/simulate":
-                raise WebProblem(405, "method not allowed", "use POST /api/simulate")
-            else:
-                raise WebProblem(404, f"no route for {path}", "use /, /api, /api/describe, /api/scene, /api/inspector or /api/simulate")
+            for index, group in enumerate(GET_ROUTES):
+                if path not in group:
+                    continue
+                if index == 0:
+                    self._send_file("index.html")
+                elif index == 1:
+                    self._send_file(path.lstrip("/"))
+                elif index == 2:
+                    self._send_json(200, self._index())
+                elif index == 3:
+                    self._send_json(200, self._health())
+                elif index == 4:
+                    self._send_json(200, self.session.describe())
+                elif index == 5:
+                    self._send_json(200, self.session.scene())
+                elif index == 6:
+                    self._send_json(200, self.session.inspector())
+                elif index == 7:
+                    self._send_json(200, self.session.editor())
+                elif index == 8:
+                    raise WebProblem(405, "method not allowed", "use POST /api/simulate")
+                return
+            raise WebProblem(404, f"no route for {path}", "use /, /api, /api/describe, /api/scene, /api/inspector or /api/simulate")
         except WebProblem as exc:
             self._send_problem(exc)
         except Exception as exc:  # noqa: BLE001 - HTTP must never leak a traceback
@@ -3386,22 +3519,25 @@ class ConsoleHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         path = urlparse(self.path).path
         try:
-            if path == "/api/simulate":
-                payload = self._read_json()
-                if not isinstance(payload, dict):
-                    raise WebProblem(400, "request body must be a JSON object", 'send {"frames": 1}')
-                actions = payload.get("actions", [])
-                frames = payload.get("frames")
-                if frames is None:
-                    frames = len(actions) if isinstance(actions, list) and actions else 1
-                step = payload.get("step", FIXED_STEP)
-                trace = payload.get("trace", False)
-                self._send_json(200, self.session.simulate(frames, actions, step, trace))
-            elif path == "/api/editor":
-                self._send_json(200, self.session.editor_action(self._read_json()))
-            else:
-                status = 405 if path in self._GET_PATHS else 404
-                raise WebProblem(status, f"method not allowed for {path}" if status == 405 else f"no route for {path}", "POST /api/simulate or /api/editor")
+            for index, group in enumerate(POST_ROUTES):
+                if path not in group:
+                    continue
+                if index == 0:
+                    payload = self._read_json()
+                    if not isinstance(payload, dict):
+                        raise WebProblem(400, "request body must be a JSON object", 'send {"frames": 1}')
+                    actions = payload.get("actions", [])
+                    frames = payload.get("frames")
+                    if frames is None:
+                        frames = len(actions) if isinstance(actions, list) and actions else 1
+                    step = payload.get("step", FIXED_STEP)
+                    trace = payload.get("trace", False)
+                    self._send_json(200, self.session.simulate(frames, actions, step, trace))
+                elif index == 1:
+                    self._send_json(200, self.session.editor_action(self._read_json()))
+                return
+            status = 405 if path in GET_PATHS else 404
+            raise WebProblem(status, f"method not allowed for {path}" if status == 405 else f"no route for {path}", "POST /api/simulate or /api/editor")
         except WebProblem as exc:
             self._send_problem(exc)
         except Exception as exc:  # noqa: BLE001 - HTTP must never leak a traceback

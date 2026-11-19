@@ -9,8 +9,8 @@
 - **Total Python Modules**: `215`
 - **Total Classes**: `373`
 - **Total Top-Level Functions**: `611`
-- **Total Class Methods**: `2350`
-- **Total Source Lines**: `57908`
+- **Total Class Methods**: `2351`
+- **Total Source Lines**: `58067`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`215` module(s))
@@ -2439,7 +2439,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `3616` lines
+**Size**: `3752` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*
@@ -5315,7 +5315,7 @@
 ### [`tests/test_web.py`](tests/test_web.py)
 > *Tests for scene export, the local JSON API and the browser console assets.*
 
-**Size**: `7033` lines
+**Size**: `7056` lines
 
 **Classes:**
 - `class Health`
@@ -5445,6 +5445,7 @@
   - Method `.test_editor_static_controls_and_index()`
   - Method `.test_step_button_documents_its_reset_semantics()`
   - Method `.test_options_preflight_and_static_assets()`
+  - Method `.test_route_tables_pin_dispatch_order()`
   - Method `.test_api_index_and_errors_are_json()`
   - Method `.test_simulate_rejects_non_finite_step()`
   - Method `.test_non_finite_action_is_400_without_poisoning_the_session()`

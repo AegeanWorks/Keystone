@@ -2,10 +2,10 @@
   "version": 1,
   "active_task": {
     "task_id": "keystone-web-split-v1",
-    "last_phase": "phase 2",
-    "active_phase": 2,
+    "last_phase": "phase 4",
+    "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795069939.380489,
+    "updated_at": 1795071348.7415266,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,47 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "impact_assessment": {
-      "why": "Two 3k-line web modules account for roughly 22 percent of the engine and make changes hard to localise, but they are role-named so the structure gate does not flag them.",
-      "benefits": "Resource-scoped modules make web changes reviewable and keep the 120 web tests as the single behaviour gate.",
-      "risks": "contract: no route, JSON shape or error message may change; dependency: imports must avoid cycles; concurrency: none; state: route registration order must stay pinned.",
-      "mitigation": "Add a route-order test, move one resource per commit with the full web suite green, use non-colliding *_routes.py names, and never edit an assertion to accommodate a refactor."
-    }
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-tree-audio-spatial-entry-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - docs/TREE.md now lists audio_spatial only in the modules section with test_audio_spatial.py under tests, committed as 63c38b6, and aikit check keystone --strict passes 10/10 gates on the clean tree before push",
-      "files_affected": [
-        "docs/TREE.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795030852.1777034,
-      "timestamp_str": "2026-11-18 22:40:52",
-      "agent": "kilo:goal",
-      "measurements": [
-        {
-          "command": "python aikit.py check keystone --strict",
-          "candidate": 10.0,
-          "artifact": "stdout",
-          "baseline": 10.0,
-          "unit": "gates",
-          "metric": "strict_gates_passed",
-          "drift": "unchanged",
-          "qualified": "no"
-        }
-      ],
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-tree-audio-spatial-entry-v1",
       "phase": "completed",
@@ -414,6 +376,24 @@
         "risks": "contract: no route, JSON shape or error message may change; dependency: imports must avoid cycles; concurrency: none; state: route registration order must stay pinned.",
         "mitigation": "Add a route-order test, move one resource per commit with the full web suite green, use non-colliding *_routes.py names, and never edit an assertion to accommodate a refactor."
       },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[6a] Verified - ordered GET/POST route tables are consumed by dispatch and pinned by a new test; 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795071348.7415266,
+      "timestamp_str": "2026-11-19 09:55:48",
+      "agent": "opencode:1",
+      "checklists": "passed",
       "workspaces": [
         {
           "name": "keystone",

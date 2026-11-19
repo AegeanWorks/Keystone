@@ -42,7 +42,13 @@ from keystone.schema import EDITOR_ACTIONS, EDITOR_SCHEMA_VERSION
 from keystone.web.editor import reload_scene_assets
 from keystone.web.scene import SCENE_SCHEMA, scene_document
 from keystone.web.schema import EDITOR_SCHEMA
-from keystone.web.server import GameSession, WebProblem, create_server
+from keystone.web.server import (
+    GET_ROUTES,
+    POST_ROUTES,
+    GameSession,
+    WebProblem,
+    create_server,
+)
 
 
 def _triangle_gltf():
@@ -6939,6 +6945,23 @@ class WebServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("class SceneViewer", body.decode("utf-8"))
         self.assertIn("javascript", headers["Content-Type"])
+
+    def test_route_tables_pin_dispatch_order(self):
+        self.assertEqual(
+            GET_ROUTES,
+            (
+                ("/", "/index.html"),
+                ("/app.js", "/viewer.js", "/style.css"),
+                ("/api",),
+                ("/api/health",),
+                ("/api/describe",),
+                ("/api/scene",),
+                ("/api/inspector",),
+                ("/api/editor",),
+                ("/api/simulate",),
+            ),
+        )
+        self.assertEqual(POST_ROUTES, (("/api/simulate",), ("/api/editor",)))
 
     def test_api_index_and_errors_are_json(self):
         status, _, payload = self._json("/api")

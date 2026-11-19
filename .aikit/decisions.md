@@ -2231,3 +2231,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The public GameModule snapshot is a progress record that deliberately omits RNG state, spawn queue, controller velocity and enemy cooldowns, so hash equality over snapshots cannot prove a replay reproduces the state that drives the simulation.
 - **Decision**: Add keystone.testing.STATE_SECTIONS, state_hash(state), full_state_hash(game) and assert_full_state_deterministic. A game opts in by exposing full_state() with the four sections; only those sections are canonicalised and hashed, and presentation-only fields are ignored. snapshot() and existing hashes are unchanged.
 - **Consequences**: Games gain a stronger, opt-in replay proof without breaking public snapshot pins. A missing section or an unencodable value fails loudly with Why:/Fix:, and a divergent full state raises AssertionError.
+
+### ADR-278: Pin web dispatch order before splitting the monoliths
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: web/server.py and web/editor.py are 22 percent of the engine in two modules, but a resource split can silently reorder path dispatch and change 404/405 behaviour.
+- **Decision**: Introduce ordered GET_ROUTES and POST_ROUTES tables, derive GET_PATHS from them, make ConsoleHandler consume the tables, and pin the exact order with a regression test.
+- **Consequences**: Route order is an explicit, tested contract before any handler moves. The 121 web tests stay green, and later resource modules must preserve the table order rather than relying on source layout.
