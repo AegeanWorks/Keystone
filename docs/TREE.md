@@ -117,6 +117,7 @@ keystone/
 │   │   ├── prefab_verdict_routes.py <- prefab override document/refresh/verdict
 │   │   ├── transform_math_routes.py   <- parent inverse and group transform math
 │   │   ├── scene_settings_routes.py  <- scene settings validation and documents
+│   │   ├── scene_mutation_routes.py <- validated set_scene mutation
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history

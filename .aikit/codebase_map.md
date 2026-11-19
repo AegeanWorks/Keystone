@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `229`
+- **Total Python Modules**: `230`
 - **Total Classes**: `377`
-- **Total Top-Level Functions**: `612`
+- **Total Top-Level Functions**: `613`
 - **Total Class Methods**: `2354`
-- **Total Source Lines**: `58352`
+- **Total Source Lines**: `58651`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`229` module(s))
+- **Indexed**: python (`230` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2503,6 +2503,14 @@
 - `def unload_scene(scene, node)` - *Remove one scene group container and return its former parent.*
 - `def _copy_scene_settings(source, target)`
 - `def save_scene_group(scene, node, library, name)` - *Write one scene group's children, settings and transform back to a library scene.*
+
+---
+
+### [`keystone/web/scene_mutation_routes.py`](keystone/web/scene_mutation_routes.py)
+**Size**: `299` lines
+
+**Functions:**
+- `def set_scene(scene, payload)` - *Update camera and/or environment settings after full validation.*
 
 ---
 

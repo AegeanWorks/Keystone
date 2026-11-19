@@ -2336,3 +2336,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The scene-settings validation and document helpers are a cohesive part of the 2,037-line web/editor.py and need their own module.
 - **Decision**: Add keystone.web.scene_settings_routes with the finite-array, transform, camera and scene-settings document helpers, then rewire editor.py in a following commit.
 - **Consequences**: The resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
+
+### ADR-293: Extract the set_scene mutation helper
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The set_scene mutation helper is a 290-line function inside web/editor.py and needs its own reviewable module.
+- **Decision**: Add keystone.web.scene_mutation_routes with set_scene and a compact environment-key constant, importing validation helpers from scene_settings_routes.
+- **Consequences**: The mutation resource is isolated without a cycle; all 121 web tests remain the behaviour gate.
