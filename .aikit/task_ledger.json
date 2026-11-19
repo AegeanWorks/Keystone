@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-material-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795115344.5256534,
     "owner": "opencode:1",
     "lease_until": 1795122544.5256534,
@@ -15,26 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795115357.753369,
+    "completed_head": "e0ea55eb971ba9d7c9d09555363c6fe2640257d3",
+    "completed_tree": "f724720d2869c32f11cb51e04f071f483b4c541f"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-prefab-instance-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-prefab-instance-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795104443.2737215,
-      "timestamp_str": "2026-11-19 19:07:23",
-      "agent": "opencode:1",
-      "head": "5e279f3d24c4dc034b451491b59c8a45b79db7b7",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-editor-document-split-v1",
       "phase": "phase 2",
@@ -402,6 +388,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-material-split-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-material-split-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795115357.8587878,
+      "timestamp_str": "2026-11-19 22:09:17",
+      "agent": "opencode:1",
+      "head": "e0ea55eb971ba9d7c9d09555363c6fe2640257d3",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
