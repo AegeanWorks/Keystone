@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from keystone.ui.canvas import Canvas
 from keystone.ui.font import line_height, text_width, truncate_text
-from keystone.ui.menu import PauseMenu
+from keystone.ui.menu import DEFAULT_ITEMS, MenuItem, PauseMenu
 from keystone.ui.widgets import ACCENT, ALERT, DIM, TEXT, button, panel
 
 SCALE = 2
@@ -42,9 +42,9 @@ class HudState:
 class HumanOverlay:
     """Builds the pixel UI, pause menu and button hitboxes."""
 
-    def __init__(self) -> None:
+    def __init__(self, items: tuple[MenuItem, ...] | None = None) -> None:
         self.visible = True
-        self.menu = PauseMenu()
+        self.menu = PauseMenu(DEFAULT_ITEMS if items is None else items)
         self.hits: list[tuple[float, float, float, float, str]] = []
 
     def toggle(self) -> None:

@@ -518,6 +518,8 @@ result = verify_determinism_across_processes(
 assert result["ok"], result["hashes"]
 ```
 
+A game loader that knows what went wrong can raise `KeystoneError(why, fix)` from `keystone.errors`; the CLI prints that `fix` instead of guessing the factory is broken. Games can also add pause-menu entries with an optional `ui_actions()` hook, returning `MenuItem` objects or `(label, action)` / `(label, action, handler)` tuples. Built-in actions (`pause`, `resume`, `toggle_ui`, `quit`) always take precedence.
+
 ### Bot-playtest a game
 
 ```bash

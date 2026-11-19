@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+from keystone.errors import KeystoneError
+
 
 def _size(text: str) -> tuple[int, int]:
     try:
@@ -683,7 +685,7 @@ def main(argv: list[str] | None = None) -> int:
             print(message, file=sys.stderr)
         elif not started:
             print(f"Why: {message}", file=sys.stderr)
-            print(f"Fix: {_start_failure_hint(args)}", file=sys.stderr)
+            print(f"Fix: {_start_failure_hint(args, exc)}", file=sys.stderr)
         else:
             print(f"Why: {message}", file=sys.stderr)
             print(f"Fix: {_run_failure_hint(args)}", file=sys.stderr)
@@ -693,8 +695,17 @@ def main(argv: list[str] | None = None) -> int:
             engine.close()
 
 
-def _start_failure_hint(args: argparse.Namespace) -> str:
-    """Name the fix for a failure that happened while loading the game."""
+def _start_failure_hint(
+    args: argparse.Namespace,
+    exc: BaseException | None = None,
+) -> str:
+    """Name the fix for a failure that happened while loading the game.
+
+    A loader that knows the cause raises ``KeystoneError``; its ``fix`` wins
+    over the generic guesses, which remain for genuine factory/spec failures.
+    """
+    if isinstance(exc, KeystoneError):
+        return exc.fix
     project = getattr(args, "project", None)
     if project is not None:
         # The spec came from keystone.json, so pointing at --game would be

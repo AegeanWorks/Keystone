@@ -13,6 +13,7 @@ from keystone.input import ActionState, InputMap
 from keystone.plugin import GameModule
 from keystone.scene import Scene
 from keystone.ui.canvas import Canvas
+from keystone.ui.menu import DEFAULT_ITEMS, MenuItem, coerce_menu_items
 from keystone.ui.overlay import HudState, HumanOverlay
 from keystone.ui.report import describe_canvas
 
@@ -39,7 +40,10 @@ class Engine:
             self.context.close()
             raise
         self.ui_renderer: UiRenderer | None = None
-        self.overlay: HumanOverlay | None = HumanOverlay() if ui else None
+        self._game_items = self._collect_game_items()
+        self.overlay: HumanOverlay | None = (
+            HumanOverlay(DEFAULT_ITEMS + self._game_items) if ui else None
+        )
         try:
             if ui:
                 self.ui_renderer = UiRenderer()
@@ -82,6 +86,16 @@ class Engine:
             self.context.set_cursor_captured(True)
         else:
             self.input.set_mouse_enabled(False)
+
+    def _collect_game_items(self) -> tuple[MenuItem, ...]:
+        """Read the game's optional ui_actions() hook once, at construction."""
+        hook = getattr(self.game, "ui_actions", None)
+        if not callable(hook):
+            return ()
+        values = hook()
+        if isinstance(values, (str, bytes)) or not hasattr(values, "__iter__"):
+            raise TypeError("game ui_actions() must return an iterable of menu items")
+        return coerce_menu_items(values)
 
     def _apply_game_bindings(self) -> None:
         """Let the game extend the default bindings through an optional hook.
@@ -154,6 +168,11 @@ class Engine:
         if action == "quit":
             self.context.request_close()
             return True
+        # Built-ins take precedence; a game cannot shadow pause/resume/quit.
+        for item in self._game_items:
+            if item.action == action and item.handler is not None:
+                item.handler()
+                return True
         return False
 
     def _game_particles(self) -> object | None:

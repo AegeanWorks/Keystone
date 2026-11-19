@@ -2,10 +2,10 @@
   "version": 1,
   "active_task": {
     "task_id": "keystone-structured-errors-ui-v1",
-    "last_phase": "phase 2",
-    "active_phase": 2,
+    "last_phase": "phase 4",
+    "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795066716.187637,
+    "updated_at": 1795067996.8322814,
     "owner": "opencode:1",
     "started_by": "opencode:1",
     "continuations": [],
@@ -14,62 +14,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "impact_assessment": {
-      "why": "The CLI blames the game factory for every load failure, including corrupt data files, and the pause menu is engine-fixed, so games bypass it for actions like RESTART.",
-      "benefits": "Diagnostics name the right cause and games can extend the menu through the documented protocol instead of raw key bindings.",
-      "risks": "contract: additive KeystoneError and an optional duck-typed hook, no required GameModule method; dependency: none; concurrency: none; state: action dispatch precedence must be explicit.",
-      "mitigation": "Test-first on a corrupt-data CLI error and a game-supplied RESTART action, keep built-in actions and labels intact, and run all gates before commit."
-    }
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-canonical-hash-pin-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Implemented and verified - tests/test_headless.py pins CANONICAL_CUBE_HASH = 772cac5232a0947b8f6d1914a5cf0cde and asserts the 120-frame CubeDemo run returns it, with a comment directing intentional changes to update the constant and changelog; the architecture testing note documents the pin, the duplicate basic Replay row is removed, the README roadmap now says the post chain shipped after v0.45.0, and CHANGELOG plus ADR-271 record the change; full pytest and ruff pass, canonical hash and 4899-byte reference PNG unchanged",
-      "files_affected": [
-        "tests/test_headless.py",
-        "docs/ARCHITECTURE.md",
-        "README.md",
-        "CHANGELOG.md",
-        ".aikit/decisions.md",
-        ".aikit/codebase_map.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795025949.5914562,
-      "timestamp_str": "2026-11-18 21:19:09",
-      "agent": "kilo:goal",
-      "measurements": [
-        {
-          "candidate": 1468.0,
-          "command": "python -m pytest --collect-only -q",
-          "metric": "collected_tests",
-          "artifact": "stdout",
-          "baseline": 1467.0,
-          "unit": "tests",
-          "drift": "+1",
-          "qualified": "no"
-        },
-        {
-          "candidate": 1.0,
-          "command": "python -m pytest tests/test_headless.py -q",
-          "metric": "canonical_hash_pin_coverage",
-          "artifact": "stdout",
-          "baseline": 0.0,
-          "unit": "tests",
-          "drift": "pinned",
-          "qualified": "no"
-        }
-      ],
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-canonical-hash-pin-v1",
       "phase": "completed",
@@ -497,6 +444,24 @@
         "risks": "contract: additive KeystoneError and an optional duck-typed hook, no required GameModule method; dependency: none; concurrency: none; state: action dispatch precedence must be explicit.",
         "mitigation": "Test-first on a corrupt-data CLI error and a game-supplied RESTART action, keep built-in actions and labels intact, and run all gates before commit."
       },
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-structured-errors-ui-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[3/6] Verified - KeystoneError advice, game ui_actions pause-menu entries, 2 new tests, suite 1475, and aikit check keystone --all-gates passes 11/11",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795067996.8322814,
+      "timestamp_str": "2026-11-19 08:59:56",
+      "agent": "opencode:1",
+      "checklists": "passed",
       "workspaces": [
         {
           "name": "keystone",

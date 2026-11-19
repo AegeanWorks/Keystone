@@ -2210,3 +2210,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: evidence._delta checked bool after bool.real had already converted True/False to 1/0, so boolean comparisons produced numeric deltas. verify_determinism ran both passes in one interpreter with a shared PYTHONHASHSEED, so hash-order dependence between sessions was invisible. The frame-report hash includes the image path but only internal ADRs recorded that.
 - **Decision**: Reject bool on raw _delta inputs before extracting .real; add verify_determinism_across_processes(target, args, seeds) that spawns sys.executable with PYTHONHASHSEED in a copied env and compares JSON hashes; document the in-process limit and the artifact-path hash in README and AI_GUIDE.
 - **Consequences**: Evidence diffs honour the boolean contract, replay guarantees can be checked across sessions, and the new helper is an integration-tier API with timeout and isolated environments. It is additive: verify_determinism and assert_deterministic keep their signatures and fast in-process behaviour.
+
+### ADR-275: Structured errors and game-supplied pause-menu actions
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: The CLI blamed the game factory for every pre-start failure, so a corrupt data file was reported with factory advice. PauseMenu items were fixed to RESUME/HIDE HUD/QUIT and apply_ui_action returned False for anything else, forcing games to bind RESTART to a raw key.
+- **Decision**: Add KeystoneError(why, fix) in keystone.errors and let _start_failure_hint defer to it. Add an optional duck-typed game ui_actions() hook; Engine collects its MenuItem/2-tuple/3-tuple entries once at construction and appends them to DEFAULT_ITEMS, and apply_ui_action calls a game item's handler after the four built-ins.
+- **Consequences**: Loaders can name the real cause and games can extend the pause menu without new required GameModule methods. Built-in actions keep precedence; existing menus and games are unchanged when no hook is present.

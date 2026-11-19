@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `211`
-- **Total Classes**: `368`
-- **Total Top-Level Functions**: `599`
-- **Total Class Methods**: `2330`
-- **Total Source Lines**: `57341`
+- **Total Python Modules**: `212`
+- **Total Classes**: `370`
+- **Total Top-Level Functions**: `600`
+- **Total Class Methods**: `2336`
+- **Total Source Lines**: `57494`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`211` module(s))
+- **Indexed**: python (`212` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -35,7 +35,7 @@
 ### [`keystone/__main__.py`](keystone/__main__.py)
 > *Command-line entry point for the game-agnostic Keystone engine.*
 
-**Size**: `753` lines
+**Size**: `764` lines
 
 **Functions:**
 - `def _size(text)`
@@ -44,7 +44,7 @@
 - `def _port(text)`
 - `def _seed(text)`
 - `def main(argv)`
-- `def _start_failure_hint(args)` - *Name the fix for a failure that happened while loading the game.*
+- `def _start_failure_hint(args, exc)` - *Name the fix for a failure that happened while loading the game.*
 - `def _read_comparison_report(path, role)` - *Read one side of a baseline comparison with actionable guidance.*
 - `def _run_failure_hint(args)` - *Name the fix for a failure that happened after the game loaded.*
 
@@ -246,11 +246,12 @@
 ### [`keystone/app.py`](keystone/app.py)
 > *Game-agnostic engine runtime: window, fixed step, input, render and capture.*
 
-**Size**: `356` lines
+**Size**: `375` lines
 
 **Classes:**
 - `class Engine` - *Owns the runtime around one external GameModule.*
   - Method `.__init__(game, width, height, visible, msaa, title, ui, scene)`
+  - Method `._collect_game_items()` - *Read the game's optional ui_actions() hook once, at construction.*
   - Method `._apply_game_bindings()` - *Let the game extend the default bindings through an optional hook.*
   - Method `.__enter__()`
   - Method `.__exit__(*exc_info)`
@@ -646,6 +647,17 @@
 - `def model_visible(mesh, model, planes)` - *Return True when a mesh under an affine model matrix survives culling.*
 - `def node_visible(node, planes)` - *Return True when a scene node survives frustum culling.*
 - `def cull_scene(scene, width, height)` - *Return python ``id()`` values of frustum-visible nodes.*
+
+---
+
+### [`keystone/errors.py`](keystone/errors.py)
+> *Structured, actionable errors for games and adapters.*
+
+**Size**: `25` lines
+
+**Classes:**
+- `class KeystoneError` - *An error carrying a cause and an action the caller can actually take.*
+  - Method `.__init__(why, fix)`
 
 ---
 
@@ -1557,7 +1569,7 @@
 ### [`keystone/plugin.py`](keystone/plugin.py)
 > *Game-agnostic module contract and loader.*
 
-**Size**: `160` lines
+**Size**: `165` lines
 
 **Classes:**
 - `class GameModule` - *The five operations an external game exposes to the engine.*
@@ -2182,7 +2194,7 @@
 ### [`keystone/ui/menu.py`](keystone/ui/menu.py)
 > *Game-agnostic pause menu state: items, selection and activation.*
 
-**Size**: `41` lines
+**Size**: `78` lines
 
 **Classes:**
 - `class MenuItem` - *One labelled action the human can choose.*
@@ -2190,6 +2202,9 @@
   - Method `.__init__(items)`
   - Method `.move(delta)` - *Move the selection by delta, wrapping at both ends.*
   - Method `.action()` - *Return the action of the selected item.*
+
+**Functions:**
+- `def coerce_menu_items(values)` - *Normalise a game's optional ``ui_actions()`` result to ``MenuItem``s.*
 
 ---
 
@@ -2201,7 +2216,7 @@
 **Classes:**
 - `class HudState` - *Presentation-only snapshot the overlay needs for one frame.*
 - `class HumanOverlay` - *Builds the pixel UI, pause menu and button hitboxes.*
-  - Method `.__init__()`
+  - Method `.__init__(items)`
   - Method `.toggle()`
   - Method `.hit_test(x, y)` - *Return the action of the button under the pointer, if any.*
   - Method `._menu(canvas, state, scale, line)`
@@ -2755,7 +2770,7 @@
 ### [`tests/test_app.py`](tests/test_app.py)
 > *Tests for the game-agnostic engine loop and CLI.*
 
-**Size**: `658` lines
+**Size**: `687` lines
 
 **Classes:**
 - `class HudCube`
@@ -2763,6 +2778,9 @@
 - `class BindCube`
   - Method `.__init__()`
   - Method `.bind_input(mapping)`
+- `class RestartCube`
+  - Method `.__init__()`
+  - Method `.ui_actions()`
 - `class BadBindCube`
   - Method `.bind_input(mapping)`
 - `class SlotCube`
@@ -2782,6 +2800,7 @@
   - Method `.test_ui_overlay_changes_the_captured_frame()`
   - Method `.test_pause_stops_updates_but_keeps_rendering()`
   - Method `.test_ui_actions_are_drivable_without_real_input()`
+  - Method `.test_game_can_extend_the_pause_menu()`
   - Method `.test_game_ui_hook_adds_pixels_to_the_capture()`
   - Method `.test_bad_size_is_a_usage_error()`
   - Method `.test_out_requires_headless()`
@@ -3215,7 +3234,7 @@
 ### [`tests/test_cli_failure_advice.py`](tests/test_cli_failure_advice.py)
 > *A CLI failure must name the action that actually failed.*
 
-**Size**: `157` lines
+**Size**: `184` lines
 
 **Classes:**
 - `class CliFailureAdviceTest`
@@ -3227,6 +3246,7 @@
   - Method `.test_mismatched_diff_dimensions_advise_matching_sizes()`
   - Method `.test_baseline_gate_still_keys_on_pixels()`
   - Method `.test_a_real_change_fails_the_gate_and_writes_a_diff()`
+  - Method `.test_structured_error_names_the_data_file()` - *A game that raises KeystoneError gets its own why/fix, not factory advice.*
 
 **Functions:**
 - `def run(args, timeout, cwd)`

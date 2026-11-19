@@ -153,5 +153,32 @@ class CliFailureAdviceTest(unittest.TestCase):
         self.assertTrue(diff_image.is_file(), "--diff-out must write the image")
 
 
+    def test_structured_error_names_the_data_file(self):
+        """A game that raises KeystoneError gets its own why/fix, not factory advice."""
+        with tempfile.TemporaryDirectory() as directory:
+            module = Path(directory) / "broken_data_game.py"
+            module.write_text(
+                "from keystone.errors import KeystoneError\n"
+                "def make_game():\n"
+                "    raise KeystoneError('weapons.json is malformed', "
+                "'restore weapons.json from a fresh clone')\n",
+                encoding="utf-8",
+            )
+            environment = dict(os.environ)
+            environment["PYTHONPATH"] = str(ROOT) + os.pathsep + directory
+            result = subprocess.run(
+                [
+                    sys.executable, "-m", "keystone",
+                    "--game", "broken_data_game:make_game",
+                ],
+                cwd=ROOT, capture_output=True, text=True, timeout=300,
+                check=False, env=environment,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("weapons.json is malformed", result.stderr)
+        self.assertIn("restore weapons.json from a fresh clone", result.stderr)
+        self.assertNotIn("package.module:Factory", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

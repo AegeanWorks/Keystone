@@ -31,6 +31,11 @@ class GameModule(Protocol):
     # actions. The engine calls it once, after building its InputMap.
     # def bind_input(self, mapping: InputMap) -> None: ...
 
+    # Optional: add entries to the pause menu. Each entry is a MenuItem, a
+    # (label, action) pair or a (label, action, handler) triple; entries with a
+    # handler are dispatched by Engine.apply_ui_action after the built-ins.
+    # def ui_actions(self) -> tuple[MenuItem, ...]: ...
+
 
 def describe_game(game: GameModule) -> dict[str, object]:
     """Return a machine-readable capability/action/snapshot description."""

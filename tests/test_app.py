@@ -36,6 +36,23 @@ class BindCube(CubeDemo):
         mapping.bind("jump", "space")
 
 
+class RestartCube(CubeDemo):
+    name = "restart-cube"
+
+    def __init__(self):
+        super().__init__()
+        self.restarts = 0
+
+    def ui_actions(self):
+        return (
+            (
+                "RESTART",
+                "restart",
+                lambda: setattr(self, "restarts", self.restarts + 1),
+            ),
+        )
+
+
 class BadBindCube(CubeDemo):
     name = "bad-bind-cube"
 
@@ -171,6 +188,18 @@ class EngineTest(unittest.TestCase):
         self.assertTrue(engine.apply_ui_action("resume"))
         self.assertFalse(engine.paused)
         self.assertFalse(engine.apply_ui_action("missing"))
+
+    def test_game_can_extend_the_pause_menu(self):
+        game = RestartCube()
+        engine = Engine(game, 48, 32, visible=False, ui=True)
+        self.addCleanup(engine.close)
+        labels = [item.label for item in engine.overlay.menu.items]
+        self.assertEqual(labels[:3], ["RESUME", "HIDE HUD", "QUIT"])
+        self.assertIn("RESTART", labels)
+        self.assertTrue(engine.apply_ui_action("restart"))
+        self.assertEqual(game.restarts, 1)
+        self.assertTrue(engine.apply_ui_action("resume"))
+        self.assertFalse(engine.apply_ui_action("unknown"))
 
     def test_game_ui_hook_adds_pixels_to_the_capture(self):
         with tempfile.TemporaryDirectory() as directory:
