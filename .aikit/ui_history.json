@@ -2988,5 +2988,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "160f04aea7789250adf4e61b943f3db787d0afc079bea3dc9e2ba4eec0970cd4",
     "baseline_digest": "160f04aea7789250adf4e61b943f3db787d0afc079bea3dc9e2ba4eec0970cd4"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed group header badges and focus rings",
+    "no_change_reason": "review of committed group header badges and focus rings",
+    "baseline_commit": "805c2a116eb12fa5ec3830e7a07e325351b85496",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795204593.717862,
+    "finished_at": 1795204666.1476042,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "0d64561335b8be6d0b9d7f81240f5b42c89d174aa4312be6e3beded0d93507b7",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795204666.1476054
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "0d64561335b8be6d0b9d7f81240f5b42c89d174aa4312be6e3beded0d93507b7",
+    "baseline_digest": "0d64561335b8be6d0b9d7f81240f5b42c89d174aa4312be6e3beded0d93507b7"
   }
 ]
