@@ -6,6 +6,7 @@ const elements = {
   sectionFilter: document.getElementById("section-filter"),
   editorExpandAll: document.getElementById("editor-expand-all"),
   editorCollapseAll: document.getElementById("editor-collapse-all"),
+  editorResetPanel: document.getElementById("editor-reset-panel"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
   game: document.getElementById("game"),
   status: document.getElementById("status"),
@@ -3736,6 +3737,24 @@ function filterEditorSections() {
 elements.sectionFilter.addEventListener("input", filterEditorSections);
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
 elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));
+elements.editorResetPanel.addEventListener("click", () => {
+  try {
+    window.localStorage.removeItem(PANEL_STATE_KEY);
+  } catch {
+    // Storage can be disabled; resetting this session still works.
+  }
+  document.body.classList.remove("sidebar-collapsed");
+  elements.sidebarToggle.setAttribute("aria-label", "Hide sidebar");
+  elements.sidebarToggle.title = "Hide sidebar to maximize the viewport";
+  elements.sectionFilter.value = "";
+  const defaults = new Set(["Hierarchy & layers", "Playback", "Gizmos & transform"]);
+  for (const section of document.querySelectorAll(".editor-section")) {
+    section.hidden = false;
+    section.open = defaults.has(sectionKey(section));
+  }
+  savePanelState();
+  requestAnimationFrame(() => viewer?.resize());
+});
 for (const section of document.querySelectorAll(".editor-section")) {
   section.addEventListener("toggle", savePanelState);
 }
