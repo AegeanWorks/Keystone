@@ -228,7 +228,6 @@ const elements = {
   editorState: document.getElementById("editor-state"),
   selectionSummary: document.getElementById("selection-summary"),
 
-  output: document.getElementById("output"),
   canvas: document.getElementById("canvas"),
   viewerStatus: document.getElementById("viewer-status"),
   viewReset: document.getElementById("view-reset"),
@@ -351,7 +350,6 @@ function setStatus(message, kind = "") {
 
 function show(value) {
   const text = JSON.stringify(value, null, 2);
-  elements.output.textContent = text;
   elements.drawerOutput.textContent = text;
 }
 

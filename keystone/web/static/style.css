@@ -491,25 +491,6 @@ code {
   line-height: 1.6;
 }
 
-.output-card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 160px;
-}
-
-#output {
-  flex: 1;
-  min-height: 140px;
-  margin: 0;
-  overflow: auto;
-  color: #c6d4e6;
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
 .viewport {
   position: relative;
   min-width: 0;
