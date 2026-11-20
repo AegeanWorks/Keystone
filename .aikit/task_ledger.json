@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-task-guide-v1",
+    "task_id": "keystone-web-group-sections-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795200491.0209427,
+    "updated_at": 1795202446.6292164,
     "owner": "opencode:1",
-    "lease_until": 1795207691.0209427,
+    "lease_until": 1795209646.6292164,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795200492.1538308,
-    "completed_head": "9e3e41b4e93803e7666e5a44f8118cfacb666e5f",
-    "completed_tree": "32575fc04377e60fb52c8798aad6172d5e60d1c5"
+    "completed_at": 1795202447.764196,
+    "completed_head": "baeb8d52e37cb6a7201fef512fff4d783098724a",
+    "completed_tree": "e4962e46c6adc6d89ead8e890a0040580c9fd576"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-frame-presets-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - presets set 600 and highlight correctly, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795192269.4266272,
-      "timestamp_str": "2026-11-20 19:31:09",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-frame-presets-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-frame-presets-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795192272.4754455,
-      "timestamp_str": "2026-11-20 19:31:12",
-      "agent": "opencode:1",
-      "head": "580c20f8e632c691fdd9f8eced56c2cfd1102611",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-quick-stats-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a four-stat strip at the top of the sidebar",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795194045.2293458,
-      "timestamp_str": "2026-11-20 20:00:45",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Scene statistics lived in a card far down the scroll, invisible while editing.",
-        "benefits": "Nodes, meshes, textures and triangles are visible at a glance at the top of the panel.",
-        "risks": "contract: four new value ids; dependency: fed by existing showScene; concurrency: none; state: none.",
-        "mitigation": "Browser-verified values 6/3/1/710 match the summary, before/after screenshots, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "8abacdf431fd6646f6e67daa43406dc18abb0da5abc805f4796197d124ac4e79",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-quick-stats-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-20 21:48:12",
       "agent": "opencode:1",
       "head": "9e3e41b4e93803e7666e5a44f8118cfacb666e5f",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-group-sections-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Group 18 editor sections into persistent Build/Animate/Play/Publish details groups",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795202444.2455034,
+      "timestamp_str": "2026-11-20 22:20:44",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "18 flat sections remained overwhelming; the task guide only filtered transiently without persistent structure.",
+        "benefits": "Persistent collapsible groups (Build 7, Animate 6, Play 2, Publish 3) with sticky headers; fixed acceptance bugs where Show all disappeared and tiles stayed highlighted after filtering.",
+        "risks": "contract: group containers added dynamically, section ids unchanged; dependency: reuses sectionKey and filter machinery; concurrency: none; state: disclosure and hidden flags only.",
+        "mitigation": "Browser-verified groups 7/6/2/3 totaling 18, acceptance bugs fixed, no page errors, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "2faf443094c2bc6cfd53778a2eaf37b858f90458fe820c4772a90aede7dd6c2f",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-group-sections-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - persistent groups and acceptance fixes, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795202446.6292164,
+      "timestamp_str": "2026-11-20 22:20:46",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-group-sections-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-group-sections-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795202447.8851333,
+      "timestamp_str": "2026-11-20 22:20:47",
+      "agent": "opencode:1",
+      "head": "baeb8d52e37cb6a7201fef512fff4d783098724a",
       "delivery": {
         "roots": [
           "."
