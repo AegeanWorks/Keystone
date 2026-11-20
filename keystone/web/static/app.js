@@ -1,6 +1,8 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  editorExpandAll: document.getElementById("editor-expand-all"),
+  editorCollapseAll: document.getElementById("editor-collapse-all"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
   game: document.getElementById("game"),
   status: document.getElementById("status"),
@@ -3666,6 +3668,15 @@ document.addEventListener("keydown", (event) => {
     run(() => selectNode(null));
   }
 });
+
+function setAllEditorSections(open) {
+  for (const section of document.querySelectorAll(".editor-section")) {
+    section.open = open;
+  }
+}
+
+elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
+elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));
 
 elements.sidebarToggle.addEventListener("click", () => {
   document.body.classList.toggle("sidebar-collapsed");
