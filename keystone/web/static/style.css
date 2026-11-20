@@ -623,11 +623,15 @@ code {
 }
 
 .editor-section > summary {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 6px;
   border-radius: 6px;
+  background: var(--panel-2);
   color: var(--muted);
   font-family: var(--mono);
   font-size: 11px;
@@ -653,7 +657,8 @@ code {
 
 .editor-section[open] > summary {
   color: var(--text);
-  background: rgba(118, 215, 196, 0.06);
+  background: #1a2636;
+  box-shadow: 0 1px 0 rgba(118, 215, 196, 0.14);
 }
 
 .editor-section[open] > summary::before {
@@ -661,7 +666,7 @@ code {
 }
 
 .editor-section > summary:hover {
-  background: rgba(118, 215, 196, 0.12);
+  background: #203047;
   color: var(--text);
 }
 
