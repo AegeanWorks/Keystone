@@ -92,10 +92,38 @@ body.sidebar-collapsed .topbar-toggle {
 }
 
 .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid rgba(118, 215, 196, 0.28);
+  border-radius: 999px;
+  background: rgba(118, 215, 196, 0.07);
   color: var(--accent);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.status[data-kind="busy"] {
+  border-color: rgba(255, 184, 107, 0.32);
+  background: rgba(255, 184, 107, 0.08);
+}
+
+.status[data-kind="error"] {
+  border-color: rgba(255, 123, 138, 0.32);
+  background: rgba(255, 123, 138, 0.08);
 }
 
 .status[data-kind="error"] {
