@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-guide-collapsed-v1",
+    "task_id": "keystone-web-selection-bar-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795215287.991739,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795217254.09477,
     "owner": "opencode:1",
-    "lease_until": 1795222487.991739,
+    "lease_until": 1795224454.09477,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,47 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795215289.4264145,
-    "completed_head": "600c43c246fa742916e7450c38ecca012f0164e6",
-    "completed_tree": "8bf94b85a354f124eae9decb822214125074b373"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-single-output-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - single output surface, drawer works, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795205670.7026505,
-      "timestamp_str": "2026-11-20 23:14:30",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-single-output-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-single-output-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795205671.6404607,
-      "timestamp_str": "2026-11-20 23:14:31",
-      "agent": "opencode:1",
-      "head": "56dde2ad1847f3ac1a01e9480dfe0816a1fc9855",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-transform-bar-v1",
       "phase": "phase 2",
@@ -409,6 +371,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-selection-bar-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add a persistent selection action bar with name, Focus/Vis/Dup/Del and Undo/Redo",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795217249.7937133,
+      "timestamp_str": "2026-11-21 02:27:29",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Core object actions were buried in collapsed sections, unlike a professional editor where selection actions are always available.",
+        "benefits": "Selected node name and six actions stay visible at the top of the editor; buttons disable when nothing is selected.",
+        "risks": "contract: new selection bar and action buttons; dependency: reuses existing button handlers; concurrency: none; state: label text and disabled flags.",
+        "mitigation": "Browser-verified bar, label cube-0, 4 disabled when empty, Vis/Undo actions work, no errors, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "96bf5becbd5f66f412deddf3e5a4ee24e0afb02b65a7ec3ce1b4e62d3f9cb8bb",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-selection-bar-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - selection bar and actions work, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795217254.09477,
+      "timestamp_str": "2026-11-21 02:27:34",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
