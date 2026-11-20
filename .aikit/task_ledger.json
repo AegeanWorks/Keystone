@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-ui-polish-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795160750.564292,
     "owner": "opencode:1",
     "lease_until": 1795167950.564292,
@@ -15,27 +15,12 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "completed_at": 1795160874.3858716,
+    "completed_head": "ef689a4750a1b466a15f96e8c6e965a71c8f7956",
+    "completed_tree": "eabeea41c8c74e80f9f6db6f243d29592acdf5b9"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-prefab-library-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor_action routes through prefab library mixin, scene propagation wired, server.py 2,303 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795126920.6167128,
-      "timestamp_str": "2026-11-20 01:22:00",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-prefab-library-split-v1",
       "phase": "completed",
@@ -402,6 +387,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-ui-polish-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-ui-polish-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795160874.4458113,
+      "timestamp_str": "2026-11-20 10:47:54",
+      "agent": "opencode:1",
+      "head": "ef689a4750a1b466a15f96e8c6e965a71c8f7956",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
