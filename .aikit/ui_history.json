@@ -2238,5 +2238,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "10acdba8c393c380b0643b175f82370901fd3bb465a6627fc36c908849a38544",
     "baseline_digest": "10acdba8c393c380b0643b175f82370901fd3bb465a6627fc36c908849a38544"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed sidebar toggle",
+    "no_change_reason": "review of committed sidebar toggle",
+    "baseline_commit": "053b1c4999a7f96b461b05d5e30d1d413b4c8e07",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795162158.6662683,
+    "finished_at": 1795162220.4392416,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "ef72382014223341d604cb77e3d5728db6ae54e361706cc9b9f4e5aae14a67c0",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795162220.4392436
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ef72382014223341d604cb77e3d5728db6ae54e361706cc9b9f4e5aae14a67c0",
+    "baseline_digest": "ef72382014223341d604cb77e3d5728db6ae54e361706cc9b9f4e5aae14a67c0"
   }
 ]
