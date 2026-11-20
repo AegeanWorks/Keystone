@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-transform-bar-v1",
+    "task_id": "keystone-web-responsive-controls-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795207053.5388453,
+    "updated_at": 1795208676.7701743,
     "owner": "opencode:1",
-    "lease_until": 1795214253.5388453,
+    "lease_until": 1795215876.7701743,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795207057.3474512,
-    "completed_head": "56f5778f0bf856361fcf4e92131c3293fc588544",
-    "completed_tree": "8bf5f1ca981c9bc6c61c3ffe8275a2fb96f5f7a2"
+    "completed_at": 1795208678.2165346,
+    "completed_head": "5c73ba2e1698e84a68e65216f638e71034a3bbb7",
+    "completed_tree": "3cd5bd4010dc365a6d2b6ad9aa0224ae7479883e"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-simplify-summary-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - redundant card gone, refresh works, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795198332.4882095,
-      "timestamp_str": "2026-11-20 21:12:12",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-simplify-summary-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-simplify-summary-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795198333.752913,
-      "timestamp_str": "2026-11-20 21:12:13",
-      "agent": "opencode:1",
-      "head": "4c6c4b76c655164e1fe2db20bf4753abf0c5d4e4",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-simple-sim-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Collapse the optional Actions JSON input by default",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795199371.079003,
-      "timestamp_str": "2026-11-20 21:29:31",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The advanced actions field dominated the Simulation card even though most runs do not need it.",
-        "benefits": "Common path shows only frames, presets and run buttons; card shrank from ~299px to 185px; advanced input one click away.",
-        "risks": "contract: element id preserved, wrapped in details; dependency: none; concurrency: none; state: disclosure only.",
-        "mitigation": "Browser-verified collapsed default, expansion works, actions value intact, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "217dee1c2a205e7ad80ab381267dee922e6c4ed916f9aa33f86ba71e2f729d95",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-simple-sim-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-20 23:37:38",
       "agent": "opencode:1",
       "head": "56f5778f0bf856361fcf4e92131c3293fc588544",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-responsive-controls-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Prevent viewport toolbar overlap at narrow widths and keep the help hint to one line",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795208674.8772423,
+      "timestamp_str": "2026-11-21 00:04:34",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The new transform bar overlapped the viewer toolbar below 1440px, and the help hint wrapped into it below 1024px.",
+        "benefits": "Transform bar moves to bottom-left under 1320px; help hint truncates with ellipsis; verified no overlap at 800/900/1024/1200/1320/1440px.",
+        "risks": "contract: CSS media query and hint overflow only; dependency: none; concurrency: none; state: none.",
+        "mitigation": "Browser-verified no top/status overlap at six widths with before/after screenshots, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "fdff457dc01e4dfd51fdd3f40172ba2f235416268d2e141a7ded83bae8703442",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-responsive-controls-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - no overlap at six widths, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795208676.7701743,
+      "timestamp_str": "2026-11-21 00:04:36",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-responsive-controls-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-responsive-controls-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795208678.4250677,
+      "timestamp_str": "2026-11-21 00:04:38",
+      "agent": "opencode:1",
+      "head": "5c73ba2e1698e84a68e65216f638e71034a3bbb7",
       "delivery": {
         "roots": [
           "."
