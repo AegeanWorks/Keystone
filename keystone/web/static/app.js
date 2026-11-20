@@ -3933,6 +3933,22 @@ elements.viewFocus.addEventListener("click", () => {
   }
 });
 elements.step.addEventListener("click", () => run(() => simulate(1)));
+function syncFramePresets() {
+  const current = elements.frames.value.trim();
+  for (const button of document.querySelectorAll(".frame-preset")) {
+    button.classList.toggle("active", button.dataset.frames === current);
+  }
+}
+
+for (const button of document.querySelectorAll(".frame-preset")) {
+  button.addEventListener("click", () => {
+    elements.frames.value = button.dataset.frames;
+    syncFramePresets();
+  });
+}
+elements.frames.addEventListener("input", syncFramePresets);
+syncFramePresets();
+
 elements.run.addEventListener("click", () => run(() => simulate(60)));
 elements.simulate.addEventListener("click", () => run(() => simulate()));
 elements.refresh.addEventListener("click", () => run(() => refreshScene(true)));

@@ -27,6 +27,12 @@
           <label for="frames">Frames</label>
           <input id="frames" type="number" min="0" max="100000" step="1" value="60">
         </div>
+        <div class="frame-presets" aria-label="Quick frame counts">
+          <button type="button" class="frame-preset" data-frames="1">1</button>
+          <button type="button" class="frame-preset" data-frames="60">60</button>
+          <button type="button" class="frame-preset" data-frames="600">600</button>
+          <button type="button" class="frame-preset" data-frames="1800">1800</button>
+        </div>
         <label class="stack" for="actions">Actions JSON</label>
         <textarea id="actions" spellcheck="false" rows="3" placeholder="[]">[]</textarea>
         <div class="buttons">

@@ -603,6 +603,35 @@ code {
   border-left: 1px solid var(--line);
 }
 
+.frame-presets {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0 2px;
+}
+
+.frame-preset {
+  flex: 1 1 auto;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.frame-preset:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.frame-preset.active {
+  border-color: #2b6b63;
+  background: #123b38;
+  color: var(--accent);
+}
+
 .section-tools {
   display: flex;
   flex-wrap: wrap;
