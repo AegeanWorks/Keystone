@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  sectionFilter: document.getElementById("section-filter"),
   editorExpandAll: document.getElementById("editor-expand-all"),
   editorCollapseAll: document.getElementById("editor-collapse-all"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
@@ -3670,11 +3671,22 @@ document.addEventListener("keydown", (event) => {
 });
 
 function setAllEditorSections(open) {
-  for (const section of document.querySelectorAll(".editor-section")) {
+  for (const section of document.querySelectorAll(".editor-section:not([hidden])")) {
     section.open = open;
   }
 }
 
+function filterEditorSections() {
+  const query = elements.sectionFilter.value.trim().toLowerCase();
+  for (const section of document.querySelectorAll(".editor-section")) {
+    const label = section.querySelector("summary")?.textContent?.toLowerCase() || "";
+    const matches = !query || label.includes(query);
+    section.hidden = !matches;
+    if (matches && query) section.open = true;
+  }
+}
+
+elements.sectionFilter.addEventListener("input", filterEditorSections);
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
 elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));
 

@@ -556,12 +556,40 @@ code {
 
 .section-tools {
   display: flex;
+  align-items: center;
   gap: 6px;
   margin: -2px 0 6px;
 }
 
+.section-filter {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0b111b;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.section-filter::placeholder {
+  color: var(--muted);
+}
+
+.section-filter:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(118, 215, 196, 0.18);
+}
+
+.editor-section[hidden] {
+  display: none;
+}
+
 .section-tool {
-  padding: 4px 8px;
+  flex: none;
+  padding: 5px 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: transparent;
@@ -569,6 +597,7 @@ code {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.04em;
+  white-space: nowrap;
   cursor: pointer;
 }
 
