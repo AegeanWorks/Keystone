@@ -636,6 +636,18 @@ code {
   border-left: 1px solid var(--line);
 }
 
+.selection-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selection-line input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .frame-presets {
   display: flex;
   gap: 5px;

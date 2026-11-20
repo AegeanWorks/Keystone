@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  selectionClear: document.getElementById("selection-clear"),
   quickNodes: document.getElementById("qs-nodes"),
   quickMeshes: document.getElementById("qs-meshes"),
   quickTextures: document.getElementById("qs-textures"),
@@ -3819,6 +3820,7 @@ function filterEditorSections() {
 }
 
 elements.sectionFilter.addEventListener("input", filterEditorSections);
+elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
 elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));
 elements.editorResetPanel.addEventListener("click", () => {

@@ -60,7 +60,10 @@
 <details class="editor-section" open>
   <summary>Hierarchy & layers</summary>
         <label class="stack" for="hierarchy">Hierarchy</label>
-        <input id="hierarchy-filter" type="text" placeholder="Filter hierarchy">
+        <div class="selection-line">
+          <input id="hierarchy-filter" type="text" placeholder="Filter hierarchy">
+          <button id="selection-clear" type="button" class="section-tool" title="Clear selection (Esc)">Clear</button>
+        </div>
         <div id="hierarchy" class="hierarchy" role="tree" aria-label="Scene hierarchy"></div>
         <label class="stack">Layers</label>
         <div id="layer-toggles" class="field-grid"></div>
