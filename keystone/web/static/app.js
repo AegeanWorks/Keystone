@@ -240,6 +240,7 @@ const elements = {
   snapScale: document.getElementById("snap-scale"),
   projectionMode: document.getElementById("projection-mode"),
   layoutReset: document.getElementById("layout-reset"),
+  simReadout: document.getElementById("sim-readout"),
   toolSpace: document.getElementById("tool-space"),
   gizmoMove: document.getElementById("gizmo-move"),
   gizmoRotate: document.getElementById("gizmo-rotate"),
@@ -3611,6 +3612,11 @@ async function simulate(frames) {
     hash: result.hash,
     final: result.final,
   });
+  const seconds = (result.frames * result.step).toFixed(2);
+  const hash = String(result.hash || "").slice(0, 7);
+  elements.simReadout.innerHTML =
+    `<b>${result.frames}f</b> · ${seconds}s · #${hash} · ${result.ok ? "ok" : "error"}`;
+  elements.simReadout.hidden = false;
   await refreshScene(false);
   await refreshEditor(false);
   setStatus("ready");
