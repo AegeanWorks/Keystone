@@ -2418,5 +2418,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "917627ed4b0768b0b6027973242ad8fa97982be302d58f92ef542b4cd929e6e8",
     "baseline_digest": "917627ed4b0768b0b6027973242ad8fa97982be302d58f92ef542b4cd929e6e8"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed keyboard shortcuts",
+    "no_change_reason": "review of committed keyboard shortcuts",
+    "baseline_commit": "faf058a56b4a87266b6765205386d9f124b1bbc8",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795173958.7144668,
+    "finished_at": 1795174021.114794,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "525ee61b7deadb00683371f437b4fa76d2c0be75049967e3a33898fb1afdce47",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795174021.1147954
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "525ee61b7deadb00683371f437b4fa76d2c0be75049967e3a33898fb1afdce47",
+    "baseline_digest": "525ee61b7deadb00683371f437b4fa76d2c0be75049967e3a33898fb1afdce47"
   }
 ]
