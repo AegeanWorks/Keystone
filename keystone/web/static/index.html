@@ -455,7 +455,15 @@
         <button id="snap-toggle" class="viewer-control viewer-control-secondary" type="button">Snap: off</button>
         <button id="projection-mode" class="viewer-control viewer-control-secondary" type="button">Proj: Persp</button>
         <button id="layout-reset" class="viewer-control viewer-control-secondary" type="button">Reset layout</button>
+        <button id="output-toggle" class="viewer-control viewer-control-secondary" type="button" aria-label="Toggle JSON output" title="Show last engine response">Output</button>
       </div>
+      <aside id="output-drawer" class="output-drawer" hidden aria-label="Last engine response">
+        <div class="output-drawer-head">
+          <span>Last response</span>
+          <button id="output-drawer-close" type="button" aria-label="Close output">×</button>
+        </div>
+        <pre id="drawer-output">Waiting for the engine.</pre>
+      </aside>
       <div id="viewer-status" class="viewer-status">WebGL2 viewer · W/E/R move/rotate/scale · X world/local · drag orbit · wheel zoom</div>
       <div id="hud" class="hud"></div>
     </section>

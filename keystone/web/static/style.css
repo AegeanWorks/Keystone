@@ -705,6 +705,65 @@ code {
   padding-bottom: 10px;
 }
 
+.output-drawer {
+  position: absolute;
+  top: 62px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100% - 28px));
+  max-height: calc(100% - 110px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.output-drawer[hidden] {
+  display: none;
+}
+
+.output-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.output-drawer-head button {
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.output-drawer-head button:hover {
+  color: var(--accent);
+}
+
+.output-drawer pre {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .toasts {
   position: fixed;
   right: 16px;

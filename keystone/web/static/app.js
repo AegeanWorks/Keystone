@@ -1,6 +1,10 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  outputToggle: document.getElementById("output-toggle"),
+  outputDrawer: document.getElementById("output-drawer"),
+  outputDrawerClose: document.getElementById("output-drawer-close"),
+  drawerOutput: document.getElementById("drawer-output"),
   toasts: document.getElementById("toasts"),
   shortcutHelpBtn: document.getElementById("shortcut-help-btn"),
   shortcutHelp: document.getElementById("shortcut-help"),
@@ -318,7 +322,9 @@ function setStatus(message, kind = "") {
 }
 
 function show(value) {
-  elements.output.textContent = JSON.stringify(value, null, 2);
+  const text = JSON.stringify(value, null, 2);
+  elements.output.textContent = text;
+  elements.drawerOutput.textContent = text;
 }
 
 function setBusy(value) {
@@ -3825,6 +3831,12 @@ document.addEventListener(
   true,
 );
 
+elements.outputToggle.addEventListener("click", () => {
+  elements.outputDrawer.hidden = !elements.outputDrawer.hidden;
+});
+elements.outputDrawerClose.addEventListener("click", () => {
+  elements.outputDrawer.hidden = true;
+});
 elements.shortcutHelpBtn.addEventListener("click", () => setShortcutHelp(true));
 elements.shortcutClose.addEventListener("click", () => setShortcutHelp(false));
 elements.shortcutHelp.addEventListener("click", (event) => {
