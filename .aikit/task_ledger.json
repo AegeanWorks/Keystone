@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-quick-stats-v1",
+    "task_id": "keystone-web-clear-selection-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795194046.70445,
+    "updated_at": 1795195629.445533,
     "owner": "opencode:1",
-    "lease_until": 1795201246.70445,
+    "lease_until": 1795202829.445533,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795194047.8869178,
-    "completed_head": "c8b40377a79f2c0aa01fb439cfceb3f2df404397",
-    "completed_tree": "ca5c2838bf79a4514c0783b6c0a0cd65ee56d236"
+    "completed_at": 1795195630.6073074,
+    "completed_head": "b55af2dc57388a711d846747551448856df844de",
+    "completed_tree": "db0220ef85176b4f328bd9bc1020e618a2de4bbb"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-filter-row-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - filter placeholder fully visible, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795182168.9058921,
-      "timestamp_str": "2026-11-20 16:42:48",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-filter-row-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-filter-row-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795182169.9044104,
-      "timestamp_str": "2026-11-20 16:42:49",
-      "agent": "opencode:1",
-      "head": "77aca4be4477d276b9cf5a7102f808ca4c511aa3",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-output-drawer-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add an Output button that opens a drawer with the last JSON response",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795182883.3141248,
-      "timestamp_str": "2026-11-20 16:54:43",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The JSON output card sat at the bottom of a long sidebar scroll, so results were hard to inspect while working in the viewport.",
-        "benefits": "One click shows the full last response in a scrollable overlay beside the scene; closing is one click.",
-        "risks": "contract: new button/container ids, existing ids unchanged; dependency: none; concurrency: none; state: drawer visibility only.",
-        "mitigation": "Browser-verified open/close and 9504-char response, before/after screenshots, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "ec33e234e44f1f6eba1124ec24403986c6b52cf7832400ad377534c01a2b2ab8",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-output-drawer-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-20 20:00:48",
       "agent": "opencode:1",
       "head": "c8b40377a79f2c0aa01fb439cfceb3f2df404397",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-clear-selection-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add a visible Clear button beside the hierarchy filter",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795195627.8583214,
+      "timestamp_str": "2026-11-20 20:27:07",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Deselecting required the undiscoverable Escape key; there was no visible affordance.",
+        "benefits": "One click clears the selection; button sits where selection happens and is visible by default.",
+        "risks": "contract: one new button id; dependency: reuses selectNode(null); concurrency: none; state: none.",
+        "mitigation": "Browser-verified selection 1 -> 0 and summary reset, before/after screenshots, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "2cec6041f0efecc9e1a92e6476a08ed3ed89477f3e671db864814b9449159820",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-clear-selection-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - Clear button visible and deselects, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795195629.445533,
+      "timestamp_str": "2026-11-20 20:27:09",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-clear-selection-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-clear-selection-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795195630.716911,
+      "timestamp_str": "2026-11-20 20:27:10",
+      "agent": "opencode:1",
+      "head": "b55af2dc57388a711d846747551448856df844de",
       "delivery": {
         "roots": [
           "."
