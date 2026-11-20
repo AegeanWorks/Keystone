@@ -3048,5 +3048,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "a4261c6578d949be2b4a3ab9ca1e835355993867994ce65eb3c6ba33be7e91c2",
     "baseline_digest": "a4261c6578d949be2b4a3ab9ca1e835355993867994ce65eb3c6ba33be7e91c2"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed viewport transform toolbar",
+    "no_change_reason": "review of committed viewport transform toolbar",
+    "baseline_commit": "add5897a51754f60ff2d0d1afed39260144f4062",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795207187.470674,
+    "finished_at": 1795207486.7937064,
+    "strikes": 2,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "37967a1a059b828ad4d245dcfe58e4f310f8c952f267621dc1d64c13a7455c97",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795207486.793709
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "37967a1a059b828ad4d245dcfe58e4f310f8c952f267621dc1d64c13a7455c97",
+    "baseline_digest": "37967a1a059b828ad4d245dcfe58e4f310f8c952f267621dc1d64c13a7455c97"
   }
 ]
