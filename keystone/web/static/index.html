@@ -70,7 +70,7 @@
           <button id="editor-reset-panel" type="button" class="section-tool" title="Restore the default panel layout">Reset</button>
         </div>
 <details class="editor-section" open>
-  <summary>Hierarchy & layers</summary>
+  <summary title="Scene graph, node tree and render layers">Hierarchy & layers</summary>
         <label class="stack" for="hierarchy">Hierarchy</label>
         <div class="selection-line">
           <input id="hierarchy-filter" type="text" placeholder="Filter hierarchy">
@@ -82,7 +82,7 @@
         <div id="layer-toggles" class="field-grid"></div>
 </details>
 <details class="editor-section" open>
-  <summary>Playback</summary>
+  <summary title="Run and step the simulation timeline">Playback</summary>
         <div class="buttons">
           <button id="play-start" type="button">Play</button>
           <button id="play-pause" type="button">Pause</button>
@@ -99,7 +99,7 @@
         <pre id="play-snapshot" class="hint">No play snapshot.</pre>
 </details>
 <details class="editor-section">
-  <summary>Animation clips</summary>
+  <summary title="Create and edit animation clips and keys">Animation clips</summary>
         <label class="stack" for="animation-clip">Animation clip JSON</label>
         <textarea id="animation-clip" spellcheck="false" rows="6">{}</textarea>
         <div class="field-grid">
@@ -131,7 +131,7 @@
         <div id="animation-state" class="hint">No animation preview.</div>
 </details>
 <details class="editor-section">
-  <summary>State machines</summary>
+  <summary title="Author animation state transitions">State machines</summary>
         <label class="stack" for="state-machine-json">Animation state machine JSON</label>
         <textarea id="state-machine-json" spellcheck="false" rows="6">{}</textarea>
         <div class="field-grid">
@@ -151,7 +151,7 @@
         <div id="state-machine-state" class="hint">No state machine preview.</div>
 </details>
 <details class="editor-section">
-  <summary>Camera paths</summary>
+  <summary title="Save, preview and scrub camera paths">Camera paths</summary>
         <label class="stack" for="camera-path-json">Camera path JSON</label>
         <textarea id="camera-path-json" spellcheck="false" rows="5">{}</textarea>
         <div class="field-grid">
@@ -179,7 +179,7 @@
         <div id="camera-path-state" class="hint">No camera path preview.</div>
 </details>
 <details class="editor-section">
-  <summary>Blend spaces</summary>
+  <summary title="Author 1D and 2D animation blend spaces">Blend spaces</summary>
         <label class="stack" for="blend-space-json">Blend space JSON</label>
         <textarea id="blend-space-json" spellcheck="false" rows="5">{"schema":1,"samples":[{"clip":{"schema":1,"name":"idle","position":{},"rotation":{},"scale":{},"events":[]},"threshold":0.0}]}</textarea>
         <div class="field-grid">
@@ -195,7 +195,7 @@
         <div id="blend-space-state" class="hint">No blend-space preview.</div>
 </details>
 <details class="editor-section">
-  <summary>Nodes & selection</summary>
+  <summary title="Select nodes and inspect multi-selection">Nodes & selection</summary>
         <div class="field-grid">
           <label>Node name <input id="node-name" type="text" value="node"></label>
           <label>Parent
@@ -219,7 +219,7 @@
         <div id="selection-summary" class="hint">No selection</div>
 </details>
 <details class="editor-section">
-  <summary>Properties & history</summary>
+  <summary title="Edit node properties and undo or redo changes">Properties & history</summary>
         <div class="field-grid">
           <label>Visible <input id="node-visible" type="checkbox" checked></label>
           <label>Tags (comma) <input id="node-tags" type="text" placeholder="player, enemy"></label>
@@ -240,7 +240,7 @@
         <div id="history-state" class="hint">No history</div>
 </details>
 <details class="editor-section">
-  <summary>Scenes</summary>
+  <summary title="Save, load, rename and diff scene documents">Scenes</summary>
         <div class="field-grid">
           <label>Scene name <input id="scene-name" type="text" value="scene" list="scene-names"></label>
           <label>New scene name <input id="scene-new-name" type="text" placeholder="renamed-scene"></label>
@@ -264,7 +264,7 @@
         <div id="startup-state" class="hint">No startup scene.</div>
 </details>
 <details class="editor-section">
-  <summary>Camera & environment</summary>
+  <summary title="Tune the camera, lights, fog and atmosphere">Camera & environment</summary>
         <label class="stack">Camera</label>
         <div class="field-grid">
           <label>Position <input id="camera-position" type="text" placeholder="0, 3.5, 9"></label>
@@ -288,7 +288,7 @@
         </div>
 </details>
 <details class="editor-section">
-  <summary>Render & validation</summary>
+  <summary title="Inspect batching, assets and validation results">Render & validation</summary>
         <label class="stack">Render toggles</label>
         <div class="field-grid">
           <label><input id="shadow-toggle" type="checkbox"> Shadows</label>
@@ -309,7 +309,7 @@
         <div id="validation-state" class="hint">Not validated.</div>
 </details>
 <details class="editor-section">
-  <summary>View bookmarks</summary>
+  <summary title="Save and recall named camera views">View bookmarks</summary>
         <label class="stack">View bookmarks</label>
         <div class="field-grid">
           <label>Name <input id="view-bookmark-name" type="text" placeholder="overview"></label>
@@ -323,7 +323,7 @@
         <div id="view-bookmark-state" class="hint">No view bookmarks (stored locally per game).</div>
 </details>
 <details class="editor-section">
-  <summary>Prefabs</summary>
+  <summary title="Create, instantiate and refresh prefabs">Prefabs</summary>
         <div class="field-grid">
           <label>Prefab name <input id="prefab-name" type="text" value="hero" list="prefab-names"></label>
           <label>New prefab name <input id="prefab-new-name" type="text" placeholder="renamed-prefab"></label>
@@ -356,7 +356,7 @@
         <div id="prefab-overrides" class="hint">No prefab overrides.</div>
 </details>
 <details class="editor-section" open>
-  <summary>Gizmos & transform</summary>
+  <summary title="Transform modes, space and snapping">Gizmos & transform</summary>
         <div class="buttons">
           <button id="gizmo-move" type="button">Move</button>
           <button id="gizmo-rotate" type="button">Rotate</button>
@@ -380,7 +380,7 @@
         </div>
 </details>
 <details class="editor-section">
-  <summary>Project assets</summary>
+  <summary title="Manage meshes, materials and textures">Project assets</summary>
         <input id="asset-filter" type="text" placeholder="Filter assets">
         <div class="field-grid">
           <label>Mesh asset <select id="mesh-asset"></select></label>
@@ -408,7 +408,7 @@
         <div id="reload-state" class="hint">No assets reloaded.</div>
 </details>
 <details class="editor-section">
-  <summary>Build project</summary>
+  <summary title="Export a distributable game bundle">Build project</summary>
         <label class="stack" for="build-target">Build project</label>
         <div class="field-grid">
           <label>Target <input id="build-target" type="text" value="build"></label>
@@ -420,7 +420,7 @@
         <div id="build-state" class="hint">No build yet.</div>
 </details>
 <details class="editor-section">
-  <summary>Material library</summary>
+  <summary title="Create and edit PBR materials">Material library</summary>
         <label class="stack">Material library</label>
         <div class="field-grid">
           <label>Name <input id="material-name" type="text" list="material-names"></label>
@@ -445,7 +445,7 @@
         <img id="material-texture-preview" class="asset-preview" alt="Material texture preview" hidden>
 </details>
 <details class="editor-section">
-  <summary>Components</summary>
+  <summary title="Attach and edit typed components">Components</summary>
         <div class="field-grid">
           <label>Component type <select id="component-type"></select></label>
         </div>
