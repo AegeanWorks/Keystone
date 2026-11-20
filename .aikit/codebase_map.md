@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `246`
-- **Total Classes**: `384`
+- **Total Python Modules**: `247`
+- **Total Classes**: `385`
 - **Total Top-Level Functions**: `613`
-- **Total Class Methods**: `2361`
-- **Total Source Lines**: `58794`
+- **Total Class Methods**: `2362`
+- **Total Source Lines**: `58982`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`246` module(s))
+- **Indexed**: python (`247` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2559,6 +2559,17 @@
 - `def _resolve_prefab_override(scene, node_id, field, prefabs, registry)`
 - `def revert_prefab_override(scene, node_id, field, prefabs, registry)` - *Restore one field on a linked instance from its prefab template.*
 - `def apply_prefab_override(scene, node_id, field, prefabs, registry)` - *Return a template copy with one instance field applied to it.*
+
+---
+
+### [`keystone/web/preview_routes.py`](keystone/web/preview_routes.py)
+> *Animation and blend-space preview actions for the local web console.*
+
+**Size**: `188` lines
+
+**Classes:**
+- `class PreviewRoutesMixin` - *Handles preview editor actions for a GameSession.*
+  - Method `.preview_action(action, payload, scene, problem)`
 
 ---
 

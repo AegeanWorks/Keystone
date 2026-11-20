@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-play-mode-split-v1",
+    "task_id": "keystone-web-preview-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795130696.3585627,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795155045.0772572,
     "owner": "opencode:1",
-    "lease_until": 1795137896.3585627,
+    "lease_until": 1795162245.0772572,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,54 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795130707.490245,
-    "completed_head": "b2b257a2b3c719d75828681744c7bfdba5d3191a",
-    "completed_tree": "c5c00afe95cbdfcf25bf9574689844389e700245"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-scene-library-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the scene library actions resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795117464.5062618,
-      "timestamp_str": "2026-11-19 22:44:24",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The scene-library action branches are a cohesive resource inside web/server.py and need their own mixin.",
-        "benefits": "The resource becomes reviewable in isolation.",
-        "risks": "contract: verbatim extraction with injected WebProblem/scene/find_node; dependency: imports project/scene modules; concurrency: none; state: session state stays in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
-      },
-      "plan_digest": "11a03999e6fd85f34dba8b70f047efea97456c136b06fc08d98d6950f69c8757",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-scene-library-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - scene_library_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795117465.7187812,
-      "timestamp_str": "2026-11-19 22:44:25",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-scene-library-split-v1",
       "phase": "phase 4",
@@ -405,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-preview-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the preview actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795155044.1428297,
+      "timestamp_str": "2026-11-20 09:10:44",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The preview branches are a cohesive resource inside web/server.py and need their own mixin.",
+        "benefits": "The resource becomes reviewable in isolation.",
+        "risks": "contract: verbatim extraction with injected WebProblem/scene; dependency: imports animation modules; concurrency: none; state: session state stays in server.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "55f879af269d65cbb1170b496ddb40b1c8df26269c6886d02165cf9d5fea91c0",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-preview-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - preview_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795155045.0772572,
+      "timestamp_str": "2026-11-20 09:10:45",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
