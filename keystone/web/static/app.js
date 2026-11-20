@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  shortcutHelpBtn: document.getElementById("shortcut-help-btn"),
   shortcutHelp: document.getElementById("shortcut-help"),
   shortcutClose: document.getElementById("shortcut-close"),
   sectionFilter: document.getElementById("section-filter"),
@@ -3790,6 +3791,7 @@ document.addEventListener(
   true,
 );
 
+elements.shortcutHelpBtn.addEventListener("click", () => setShortcutHelp(true));
 elements.shortcutClose.addEventListener("click", () => setShortcutHelp(false));
 elements.shortcutHelp.addEventListener("click", (event) => {
   if (event.target === elements.shortcutHelp) setShortcutHelp(false);

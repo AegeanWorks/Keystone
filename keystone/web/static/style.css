@@ -33,6 +33,12 @@ body {
   overflow: hidden;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .topbar-toggle {
   padding: 5px 9px;
   border: 1px solid var(--line);
