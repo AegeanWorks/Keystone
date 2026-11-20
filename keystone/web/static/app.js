@@ -226,7 +226,7 @@ const elements = {
   editorRefresh: document.getElementById("editor-refresh"),
   editorState: document.getElementById("editor-state"),
   selectionSummary: document.getElementById("selection-summary"),
-  summary: document.getElementById("summary"),
+
   output: document.getElementById("output"),
   canvas: document.getElementById("canvas"),
   viewerStatus: document.getElementById("viewer-status"),
@@ -440,9 +440,6 @@ function showScene(scene) {
     viewer.loadScene(scene);
   }
   const triangles = triangleCount(scene);
-  elements.summary.textContent =
-    `${scene.node_count} nodes · ${scene.mesh_count} meshes · ` +
-    `${scene.texture_count} textures · ${triangles} triangles`;
   elements.quickNodes.textContent = scene.node_count;
   elements.quickMeshes.textContent = scene.mesh_count;
   elements.quickTextures.textContent = scene.texture_count;
