@@ -460,7 +460,10 @@
       <aside id="output-drawer" class="output-drawer" hidden aria-label="Last engine response">
         <div class="output-drawer-head">
           <span>Last response</span>
-          <button id="output-drawer-close" type="button" aria-label="Close output">×</button>
+          <span class="output-drawer-actions">
+            <button id="output-copy" type="button" aria-label="Copy output">Copy</button>
+            <button id="output-drawer-close" type="button" aria-label="Close output">×</button>
+          </span>
         </div>
         <pre id="drawer-output">Waiting for the engine.</pre>
       </aside>
@@ -477,6 +480,7 @@
       <ul>
         <li><kbd>[</kbd> Toggle sidebar</li>
         <li><kbd>/</kbd> Focus section filter</li>
+        <li><kbd>J</kbd> Toggle JSON output drawer</li>
         <li><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> Move / rotate / scale gizmo</li>
         <li><kbd>X</kbd> World / local space</li>
         <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo editor</li>

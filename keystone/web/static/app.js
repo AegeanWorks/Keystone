@@ -4,6 +4,7 @@ const elements = {
   outputToggle: document.getElementById("output-toggle"),
   outputDrawer: document.getElementById("output-drawer"),
   outputDrawerClose: document.getElementById("output-drawer-close"),
+  outputCopy: document.getElementById("output-copy"),
   drawerOutput: document.getElementById("drawer-output"),
   toasts: document.getElementById("toasts"),
   shortcutHelpBtn: document.getElementById("shortcut-help-btn"),
@@ -3826,6 +3827,9 @@ document.addEventListener(
       event.preventDefault();
       elements.sectionFilter.focus();
       elements.sectionFilter.select();
+    } else if (event.key === "j") {
+      event.preventDefault();
+      elements.outputDrawer.hidden = !elements.outputDrawer.hidden;
     }
   },
   true,
@@ -3836,6 +3840,18 @@ elements.outputToggle.addEventListener("click", () => {
 });
 elements.outputDrawerClose.addEventListener("click", () => {
   elements.outputDrawer.hidden = true;
+});
+elements.outputCopy.addEventListener("click", async () => {
+  const original = elements.outputCopy.textContent;
+  try {
+    await navigator.clipboard.writeText(elements.drawerOutput.textContent);
+    elements.outputCopy.textContent = "Copied";
+  } catch {
+    elements.outputCopy.textContent = "Failed";
+  }
+  window.setTimeout(() => {
+    elements.outputCopy.textContent = original;
+  }, 1400);
 });
 elements.shortcutHelpBtn.addEventListener("click", () => setShortcutHelp(true));
 elements.shortcutClose.addEventListener("click", () => setShortcutHelp(false));
