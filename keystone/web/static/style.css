@@ -528,6 +528,9 @@ code {
   backdrop-filter: blur(6px);
   font-size: 12px;
   line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* All viewport controls share one horizontal toolbar. Previously every button
@@ -577,6 +580,13 @@ code {
   margin-left: 4px;
   border-left: 1px solid var(--line);
   padding-left: 10px;
+}
+
+@media (max-width: 1320px) {
+  .transform-bar {
+    top: auto;
+    bottom: 52px;
+  }
 }
 
 .viewer-toolbar {
