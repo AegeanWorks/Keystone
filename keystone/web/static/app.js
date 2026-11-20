@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  taskShowAll: document.getElementById("task-show-all"),
   selectionClear: document.getElementById("selection-clear"),
   quickNodes: document.getElementById("qs-nodes"),
   quickMeshes: document.getElementById("qs-meshes"),
@@ -3817,6 +3818,49 @@ function filterEditorSections() {
 }
 
 elements.sectionFilter.addEventListener("input", filterEditorSections);
+const TASK_SECTIONS = {
+  build: [
+    "Hierarchy & layers", "Nodes & selection", "Properties & history",
+    "Gizmos & transform", "Scenes", "Prefabs", "Project assets",
+    "Build project", "Components", "Material library",
+  ],
+  animate: [
+    "Animation clips", "State machines", "Camera paths", "Blend spaces",
+    "View bookmarks", "Camera & environment",
+  ],
+  play: ["Playback", "Render & validation"],
+  publish: ["Build project", "Project assets", "Material library"],
+};
+
+function showTask(task) {
+  const wanted = TASK_SECTIONS[task] || [];
+  for (const section of document.querySelectorAll(".editor-section")) {
+    const inTask = wanted.includes(sectionKey(section));
+    section.hidden = !inTask;
+    section.open = inTask;
+  }
+  for (const tile of document.querySelectorAll(".task-tile")) {
+    tile.classList.toggle("active", tile.dataset.task === task);
+  }
+  elements.sectionFilter.value = "";
+  document.getElementById("task-guide").open = false;
+  setStatus(`task: ${task}`, "");
+}
+
+for (const tile of document.querySelectorAll(".task-tile")) {
+  tile.addEventListener("click", () => showTask(tile.dataset.task));
+}
+elements.taskShowAll.addEventListener("click", () => {
+  for (const section of document.querySelectorAll(".editor-section")) {
+    section.hidden = false;
+  }
+  for (const tile of document.querySelectorAll(".task-tile")) {
+    tile.classList.remove("active");
+  }
+  elements.sectionFilter.value = "";
+  setStatus("all sections", "");
+});
+
 elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
 elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));

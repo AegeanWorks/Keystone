@@ -636,6 +636,67 @@ code {
   border-left: 1px solid var(--line);
 }
 
+.task-guide {
+  margin-bottom: 8px;
+  border: 1px solid rgba(118, 215, 196, 0.22);
+  border-radius: 9px;
+  background: rgba(118, 215, 196, 0.05);
+}
+
+.task-guide > summary {
+  padding: 8px 10px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.task-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-tile b {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.task-tile span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.task-tile:hover,
+.task-tile.active {
+  border-color: var(--accent);
+  background: #1a2636;
+}
+
+.task-guide > .section-tool {
+  display: block;
+  margin: 0 8px 8px;
+}
+
 .sim-advanced {
   margin-top: 8px;
   border-top: 1px solid var(--line);

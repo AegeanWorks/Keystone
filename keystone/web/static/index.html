@@ -53,6 +53,16 @@
 
       <section class="card editor-card">
         <h2>Scene editor</h2>
+        <details class="task-guide" id="task-guide" open>
+          <summary>Start here — pick a task</summary>
+          <div class="task-grid">
+            <button type="button" class="task-tile" data-task="build"><b>Build</b><span>Scene, nodes, transforms</span></button>
+            <button type="button" class="task-tile" data-task="animate"><b>Animate</b><span>Clips, states, cameras</span></button>
+            <button type="button" class="task-tile" data-task="play"><b>Play</b><span>Run, view, validate</span></button>
+            <button type="button" class="task-tile" data-task="publish"><b>Publish</b><span>Assets, build bundle</span></button>
+          </div>
+          <button id="task-show-all" type="button" class="section-tool">Show all sections</button>
+        </details>
         <div class="section-tools">
           <input id="section-filter" class="section-filter" type="search" placeholder="Filter sections" aria-label="Filter editor sections">
           <button id="editor-expand-all" type="button" class="section-tool">Expand all</button>
