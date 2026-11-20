@@ -370,7 +370,31 @@ button:disabled {
 }
 
 .hierarchy-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding-left: calc(var(--depth, 0) * 10px);
   white-space: nowrap;
+}
+
+.hierarchy-name {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hierarchy-id {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.hierarchy-prefab {
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 184, 107, 0.35);
+  border-radius: 4px;
+  color: var(--accent-2);
+  font-size: 9px;
 }
 
 .hierarchy-row.dragging {

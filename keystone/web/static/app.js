@@ -591,11 +591,24 @@ function renderHierarchy(editor) {
     row.append(toggle);
     const label = document.createElement("span");
     label.className = "hierarchy-label";
-    const badge = node.prefab_link
-      ? ` [prefab:${node.prefab_link.name}/${node.prefab_link.instance}]`
-      : "";
-    label.textContent =
-      `${"  ".repeat(nodeDepth(node, byId))}${node.name || "(root)"} · ${node.id}${badge}`;
+    label.style.setProperty("--depth", String(nodeDepth(node, byId)));
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "hierarchy-name";
+    nameSpan.textContent = node.name || "(root)";
+
+    const idSpan = document.createElement("span");
+    idSpan.className = "hierarchy-id";
+    idSpan.textContent = node.id;
+
+    label.append(nameSpan, idSpan);
+
+    if (node.prefab_link) {
+      const prefab = document.createElement("span");
+      prefab.className = "hierarchy-prefab";
+      prefab.textContent = `${node.prefab_link.name}/${node.prefab_link.instance}`;
+      label.append(prefab);
+    }
     row.append(label);
     row.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey) {
