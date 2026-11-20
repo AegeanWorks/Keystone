@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-responsive-controls-v1",
+    "task_id": "keystone-web-section-tooltips-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795208676.7701743,
+    "updated_at": 1795209451.0376527,
     "owner": "opencode:1",
-    "lease_until": 1795215876.7701743,
+    "lease_until": 1795216651.0376527,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795208678.2165346,
-    "completed_head": "5c73ba2e1698e84a68e65216f638e71034a3bbb7",
-    "completed_tree": "3cd5bd4010dc365a6d2b6ad9aa0224ae7479883e"
+    "completed_at": 1795209454.145691,
+    "completed_head": "4e65de23e29b1d8819f14f3ad8eac81086fd584a",
+    "completed_tree": "be4d0afbd6f21e46d1e19ab2f88ce273a203bf8f"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-simple-sim-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - card 185px, expandable actions, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795199372.4433906,
-      "timestamp_str": "2026-11-20 21:29:32",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-simple-sim-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-simple-sim-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795199373.5740912,
-      "timestamp_str": "2026-11-20 21:29:33",
-      "agent": "opencode:1",
-      "head": "3434d766e794acca29f42f4dc71cfc818607276a",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-task-guide-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a Build/Animate/Play/Publish guide that filters the 18 editor sections",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795200489.2619867,
-      "timestamp_str": "2026-11-20 21:48:09",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "18 flat sections offered no task orientation for new game developers.",
-        "benefits": "One-screen guide maps tasks to relevant sections; clicking a task narrows the editor to those sections; Show all restores the full list.",
-        "risks": "contract: new guide elements, section ids unchanged; dependency: reuses section filter machinery; concurrency: none; state: disclosure and hidden flags only.",
-        "mitigation": "Browser-verified 4 tiles, 18 sections, Play -> 2, Show all -> 18, no page errors, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "b45269a49cde0025e3f29313dd1ac39a14e4fc0c23d2130f3c5f4687e3eac45e",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-task-guide-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 00:04:38",
       "agent": "opencode:1",
       "head": "5c73ba2e1698e84a68e65216f638e71034a3bbb7",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-section-tooltips-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add plain-language title tooltips to all 18 editor section headers",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795209447.0637114,
+      "timestamp_str": "2026-11-21 00:17:27",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Technical section labels such as 'Blend spaces' and 'State machines' were unclear to new game developers.",
+        "benefits": "Every section header explains its purpose on hover, e.g. 'Author 1D and 2D animation blend spaces', without adding visible clutter.",
+        "risks": "contract: title attributes only; dependency: none; concurrency: none; state: none.",
+        "mitigation": "Browser-verified 18/18 summaries have titles, no page errors, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "42671a4f348094f68fb3bb9677419227ac0a3bfd96bf94cc26573ba9447dd137",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-section-tooltips-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - 18/18 section tooltips present, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795209451.0376527,
+      "timestamp_str": "2026-11-21 00:17:31",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-section-tooltips-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-section-tooltips-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795209454.4651423,
+      "timestamp_str": "2026-11-21 00:17:34",
+      "agent": "opencode:1",
+      "head": "4e65de23e29b1d8819f14f3ad8eac81086fd584a",
       "delivery": {
         "roots": [
           "."
