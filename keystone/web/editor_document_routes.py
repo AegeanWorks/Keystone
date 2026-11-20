@@ -149,6 +149,9 @@ def editor_document(
         "game": None,
         "roots": [node.id for node in scene.root.children],
         "selection": selection,
+        # ADR-1025 keeps selected_id as the primary node for backward compatibility;
+        # selected_ids is the ordered multi-selection set added alongside it.
+        "selected_id": selected_id,
         "selected_ids": ordered_ids,
         "selection_count": len(ordered_ids),
         "locked_ids": sorted(locked_ids or set()),

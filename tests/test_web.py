@@ -391,6 +391,8 @@ class WebServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(editor["schema"], EDITOR_SCHEMA_VERSION)
         self.assertIsNone(editor["selection"])
+        self.assertIsNone(editor["selected_id"])
+        self.assertEqual(editor["selected_ids"], [])
         self.assertIn("select", editor["actions"])
         self.assertEqual(editor["history"], {"undo": 0, "redo": 0, "limit": 50, "undo_stack": [], "redo_stack": []})
         cube = next(node for node in editor["nodes"] if node["name"] == "cube-0")
@@ -403,6 +405,9 @@ class WebServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertEqual(editor["selection"]["id"], cube["id"])
+        # ADR-1025 keeps selected_id as the primary node beside the ordered set.
+        self.assertEqual(editor["selected_id"], cube["id"])
+        self.assertEqual(editor["selected_ids"], [cube["id"]])
 
         status, _, editor = self._json(
             "/api/editor",
