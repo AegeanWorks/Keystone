@@ -2508,5 +2508,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "349ba20cbe9ad30fa1f1c1657dcd773c10ee5e7ee372fffb785da7cc347185ab",
     "baseline_digest": "349ba20cbe9ad30fa1f1c1657dcd773c10ee5e7ee372fffb785da7cc347185ab"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed help button",
+    "no_change_reason": "review of committed help button",
+    "baseline_commit": "848a6bd62b2ac4b83c1fa3f1cdc644981d508b54",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795176620.3160026,
+    "finished_at": 1795176686.2425275,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "1c081d808d57a111a7813964c76cf55f768763a383959f6820810168065b813e",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795176686.2425299
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "1c081d808d57a111a7813964c76cf55f768763a383959f6820810168065b813e",
+    "baseline_digest": "1c081d808d57a111a7813964c76cf55f768763a383959f6820810168065b813e"
   }
 ]
