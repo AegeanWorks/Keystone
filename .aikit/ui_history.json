@@ -2478,5 +2478,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "7addf72866929f9adb4d8c981e742aea1652411c046301d6085fb7dbe30c7b12",
     "baseline_digest": "7addf72866929f9adb4d8c981e742aea1652411c046301d6085fb7dbe30c7b12"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed simulation card compaction",
+    "no_change_reason": "review of committed simulation card compaction",
+    "baseline_commit": "529776bd0ee6a985834801ba9f7474fd84b148b0",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795175849.3315892,
+    "finished_at": 1795175912.4086738,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "349ba20cbe9ad30fa1f1c1657dcd773c10ee5e7ee372fffb785da7cc347185ab",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795175912.4086769
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "349ba20cbe9ad30fa1f1c1657dcd773c10ee5e7ee372fffb785da7cc347185ab",
+    "baseline_digest": "349ba20cbe9ad30fa1f1c1657dcd773c10ee5e7ee372fffb785da7cc347185ab"
   }
 ]
