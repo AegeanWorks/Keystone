@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-section-filter-v1",
+    "task_id": "keystone-web-sticky-sections-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795169406.3832169,
+    "updated_at": 1795170103.8529649,
     "owner": "opencode:1",
-    "lease_until": 1795176606.3832169,
+    "lease_until": 1795177303.8529649,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795169407.445776,
-    "completed_head": "05569d4d4a660ad6d44e332f2fe77de8dd2dbaac",
-    "completed_tree": "d9206d29dc85b5dbfa7d264f022319e325b546b3"
+    "completed_at": 1795170104.922578,
+    "completed_head": "8070e9b79865b74f551b57d07f5d3cdbcd053b6c",
+    "completed_tree": "6aefd3908f0666bf652970a61a8a7329981d4127"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-node-edit-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor_action routes through node edit mixin, server.py 1,744 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795158015.1227915,
-      "timestamp_str": "2026-11-20 10:00:15",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-node-edit-split-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-node-edit-split-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795158028.4418776,
-      "timestamp_str": "2026-11-20 10:00:28",
-      "agent": "opencode:1",
-      "head": "1a1c7fcfa8db0eba2aaa14b7ea38a6e13f57c294",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-ui-polish-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Improve web console UI: collapsible editor sections and typography/control polish",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795160749.8049998,
-      "timestamp_str": "2026-11-20 10:45:49",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The web console had a single 7,355px flat control list and tiny low-contrast controls, making it impractical and unaesthetic.",
-        "benefits": "Editor list reduced to 1,545px with 18 labelled collapsible sections; larger, clearer text and controls with focus states; all 224 element ids preserved.",
-        "risks": "contract: static assets only, no API or element ids changed; dependency: none; concurrency: none; state: none.",
-        "mitigation": "Captured before/after screenshots for each change, ran 121 web tests, 11/11 gates and strict check."
-      },
-      "plan_digest": "151d837775da1599a5ef50ee694f38985ac82e18807d4fe58a4cdf9728d82fa3",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-ui-polish-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-20 13:10:07",
       "agent": "opencode:1",
       "head": "05569d4d4a660ad6d44e332f2fe77de8dd2dbaac",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-sticky-sections-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Make collapsible section summaries sticky within the scrolling panel",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795170102.5422919,
+      "timestamp_str": "2026-11-20 13:21:42",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Scrolling a long expanded section hid its label, losing context about which control group was being edited.",
+        "benefits": "The active section header stays visible at the top of the panel while its content scrolls.",
+        "risks": "contract: static CSS only; dependency: none; concurrency: none; state: none.",
+        "mitigation": "Before/after scroll screenshots, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "185f3ac80b57d1fc2fbf4825789845b428f31f68a6e77281ea15b47d65eb1afe",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-sticky-sections-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - sticky header visible after 1113px scroll, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795170103.8529649,
+      "timestamp_str": "2026-11-20 13:21:43",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-sticky-sections-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-sticky-sections-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795170105.050813,
+      "timestamp_str": "2026-11-20 13:21:45",
+      "agent": "opencode:1",
+      "head": "8070e9b79865b74f551b57d07f5d3cdbcd053b6c",
       "delivery": {
         "roots": [
           "."
