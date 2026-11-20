@@ -64,7 +64,8 @@
     "keystone/web/prefab_library_routes.py",
     "keystone/web/navigation_routes.py",
     "keystone/web/play_mode_routes.py",
-    "keystone/web/preview_routes.py"
+    "keystone/web/preview_routes.py",
+    "keystone/web/node_edit_routes.py"
   ],
   "commands": {
     "fast": "python -m pytest -q tests/test_web.py",
