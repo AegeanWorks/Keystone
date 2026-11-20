@@ -746,6 +746,42 @@ code {
   margin: 6px;
 }
 
+.selection-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid rgba(118, 215, 196, 0.22);
+  border-radius: 9px;
+  background: rgba(118, 215, 196, 0.05);
+}
+
+.selection-bar-label {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selection-bar-label.empty {
+  color: var(--muted);
+}
+
+.selection-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.selection-bar-actions .section-tool {
+  flex: 1 1 auto;
+  padding: 5px 6px;
+  font-size: 10px;
+}
+
 .task-guide {
   margin-bottom: 8px;
   border: 1px solid rgba(118, 215, 196, 0.22);

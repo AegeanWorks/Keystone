@@ -53,6 +53,17 @@
 
       <section class="card editor-card">
         <h2>Scene editor</h2>
+        <div class="selection-bar" role="toolbar" aria-label="Selection actions">
+          <span id="selection-bar-label" class="selection-bar-label">No selection</span>
+          <span class="selection-bar-actions">
+            <button id="sel-focus" type="button" class="section-tool" title="Frame the selected node">Focus</button>
+            <button id="sel-visible" type="button" class="section-tool" title="Toggle visibility of the selected nodes">Vis</button>
+            <button id="sel-duplicate" type="button" class="section-tool" title="Duplicate the selected nodes">Dup</button>
+            <button id="sel-delete" type="button" class="section-tool" title="Delete the selected nodes">Del</button>
+            <button id="sel-undo" type="button" class="section-tool" title="Undo the last editor action">Undo</button>
+            <button id="sel-redo" type="button" class="section-tool" title="Redo the last editor action">Redo</button>
+          </span>
+        </div>
         <details class="task-guide" id="task-guide">
           <summary>Start here — pick a task</summary>
           <div class="task-grid">

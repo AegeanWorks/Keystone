@@ -10,7 +10,7 @@
 - **Total Classes**: `386`
 - **Total Top-Level Functions**: `613`
 - **Total Class Methods**: `2363`
-- **Total Source Lines**: `58856`
+- **Total Source Lines**: `58864`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`248` module(s))
@@ -2391,7 +2391,7 @@
 ### [`keystone/web/editor_document_routes.py`](keystone/web/editor_document_routes.py)
 > *Editor document builders for the local web console.*
 
-**Size**: `193` lines
+**Size**: `196` lines
 
 **Functions:**
 - `def _component_documents(node)`
@@ -5639,7 +5639,7 @@
 ### [`tests/test_web.py`](tests/test_web.py)
 > *Tests for scene export, the local JSON API and the browser console assets.*
 
-**Size**: `7056` lines
+**Size**: `7061` lines
 
 **Classes:**
 - `class Health`

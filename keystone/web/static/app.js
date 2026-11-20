@@ -227,6 +227,7 @@ const elements = {
   editorRefresh: document.getElementById("editor-refresh"),
   editorState: document.getElementById("editor-state"),
   selectionSummary: document.getElementById("selection-summary"),
+  selectionBarLabel: document.getElementById("selection-bar-label"),
 
   canvas: document.getElementById("canvas"),
   viewerStatus: document.getElementById("viewer-status"),
@@ -1242,6 +1243,16 @@ function showEditor(editor) {
     elements.selectionSummary.textContent = "Editing 1 node";
   } else {
     elements.selectionSummary.textContent = "No selection";
+  }
+  const selLabel =
+    selectionSummary.count > 1 ? `${selectionSummary.count} nodes selected`
+    : selectionSummary.count === 1
+      ? `${editor.selection?.name || editor.selection?.id || "1 node"}`
+      : "No selection";
+  elements.selectionBarLabel.textContent = selLabel;
+  elements.selectionBarLabel.classList.toggle("empty", !selectionSummary.count);
+  for (const id of ["sel-focus", "sel-visible", "sel-duplicate", "sel-delete"]) {
+    document.getElementById(id).disabled = !selectionSummary.count;
   }
   elements.editorState.textContent =
     `${editor.nodes.length} nodes · ${editor.prefabs.length} prefabs · ` +
@@ -3935,6 +3946,20 @@ function showAllSections() {
 }
 
 elements.taskShowAll.addEventListener("click", showAllSections);
+
+const SEL_ACTIONS = {
+  "sel-focus": "view-focus",
+  "sel-visible": "selection-toggle-visible",
+  "sel-duplicate": "node-duplicate",
+  "sel-delete": "node-delete",
+  "sel-undo": "editor-undo",
+  "sel-redo": "editor-redo",
+};
+for (const [from, to] of Object.entries(SEL_ACTIONS)) {
+  document.getElementById(from).addEventListener("click", () => {
+    document.getElementById(to).click();
+  });
+}
 
 elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
