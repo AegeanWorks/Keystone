@@ -1,6 +1,10 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  quickNodes: document.getElementById("qs-nodes"),
+  quickMeshes: document.getElementById("qs-meshes"),
+  quickTextures: document.getElementById("qs-textures"),
+  quickTris: document.getElementById("qs-tris"),
   outputToggle: document.getElementById("output-toggle"),
   outputDrawer: document.getElementById("output-drawer"),
   outputDrawerClose: document.getElementById("output-drawer-close"),
@@ -438,6 +442,10 @@ function showScene(scene) {
   elements.summary.textContent =
     `${scene.node_count} nodes · ${scene.mesh_count} meshes · ` +
     `${scene.texture_count} textures · ${triangles} triangles`;
+  elements.quickNodes.textContent = scene.node_count;
+  elements.quickMeshes.textContent = scene.mesh_count;
+  elements.quickTextures.textContent = scene.texture_count;
+  elements.quickTris.textContent = triangles;
   setHud(scene.game, scene.node_count, triangles);
 }
 
