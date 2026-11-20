@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `247`
-- **Total Classes**: `385`
+- **Total Python Modules**: `248`
+- **Total Classes**: `386`
 - **Total Top-Level Functions**: `613`
-- **Total Class Methods**: `2362`
-- **Total Source Lines**: `58818`
+- **Total Class Methods**: `2363`
+- **Total Source Lines**: `58945`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`247` module(s))
+- **Indexed**: python (`248` module(s))
 - **Not indexed by this map**: javascript (`2` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
@@ -2462,6 +2462,17 @@
 - `def set_component(node, type_name, data, component_types)` - *Decode and add/replace one component on a node.*
 - `def remove_component(node, type_name, component_types)` - *Remove one named component from a node.*
 - `def assign_assets(node, payload, registry)` - *Assign or clear a node's mesh/material through registry asset ids.*
+
+---
+
+### [`keystone/web/node_edit_routes.py`](keystone/web/node_edit_routes.py)
+> *Node-editing editor actions for the local web console.*
+
+**Size**: `127` lines
+
+**Classes:**
+- `class NodeEditRoutesMixin` - *Handles node-editing editor actions for a GameSession.*
+  - Method `.node_edit_action(action, payload, scene, problem)`
 
 ---
 

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-preview-split-v1",
+    "task_id": "keystone-web-node-edit-split-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795155608.6551971,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795157282.098998,
     "owner": "opencode:1",
-    "lease_until": 1795162808.6551971,
+    "lease_until": 1795164482.098998,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,54 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795155621.8673625,
-    "completed_head": "c42db539bd01a0b5ef6d3c3c58de8b16fb55a1cb",
-    "completed_tree": "ba184f461336e3e0b2f645a28a8e9ffcd2d1c5f5"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-animation-library-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the animation library actions resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795120087.8937714,
-      "timestamp_str": "2026-11-19 23:28:07",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The animation-library branches are a cohesive resource inside web/server.py and need their own mixin.",
-        "benefits": "The resource becomes reviewable in isolation.",
-        "risks": "contract: verbatim extraction with injected WebProblem/scene/find_node; dependency: imports animation modules; concurrency: none; state: session state stays in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
-      },
-      "plan_digest": "fc2ac5354a79325a5bb33d1f5b2ffa88716d85872442959de56ad80140060f28",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-animation-library-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - animation_library_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795120089.6482549,
-      "timestamp_str": "2026-11-19 23:28:09",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-animation-library-split-v1",
       "phase": "phase 4",
@@ -405,6 +360,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-node-edit-split-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add the node editing actions resource module",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795157280.4061115,
+      "timestamp_str": "2026-11-20 09:48:00",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The node-editing branches are a cohesive resource inside web/server.py and need their own mixin.",
+        "benefits": "The resource becomes reviewable in isolation.",
+        "risks": "contract: verbatim extraction with injected helpers; dependency: imports node authoring resource; concurrency: none; state: session state stays in server.",
+        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
+      },
+      "plan_digest": "bbc8cc555cdc72b2706310740ffd5293abe15d16b115ea40bb43a7a45a7756dd",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-node-edit-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/2] Verified - node_edit_routes.py added, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795157282.098998,
+      "timestamp_str": "2026-11-20 09:48:02",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }

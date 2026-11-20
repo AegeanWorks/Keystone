@@ -2455,3 +2455,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The animation/blend preview branches are a cohesive part of editor_action and need their own mixin.
 - **Decision**: Add keystone.web.preview_routes with PreviewRoutesMixin; WebProblem and scene passed by caller.
 - **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.
+
+### ADR-310: Extract node editing editor actions
+- **Date**: 2026-11-20
+- **Status**: Accepted
+- **Context**: The node-editing branches are a cohesive part of editor_action and need their own mixin.
+- **Decision**: Add keystone.web.node_edit_routes with NodeEditRoutesMixin; WebProblem/scene passed, lookup and lock helpers injected.
+- **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.

@@ -135,6 +135,7 @@ keystone/
 │   │   ├── navigation_routes.py    <- tilemap and navgrid actions
 │   │   ├── play_mode_routes.py   <- play-mode editor actions
 │   │   ├── preview_routes.py     <- animation and blend space previews
+│   │   ├── node_edit_routes.py   <- node editing editor actions
 │   │   ├── scene_group_routes.py   <- scene group clone/add/save helpers
 │   │   ├── selection_routes.py      <- selection resolution and summary
 │   │   ├── history_routes.py       <- bounded scene undo/redo history
