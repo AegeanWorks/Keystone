@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-selection-bar-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795217254.09477,
     "owner": "opencode:1",
     "lease_until": 1795224454.09477,
@@ -15,33 +15,17 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "forced_completion": {
+      "agent": "opencode:1",
+      "reason": "UI deliverable committed in 3b36c07; editor_document_routes.py and tests/test_web.py are concurrent edits by another agent and must not be committed here",
+      "at": 1795217355.4391408
+    },
+    "completed_at": 1795217355.4391475,
+    "completed_head": "0c57e4ee45c5c27395474e72a236df8af456f087",
+    "completed_tree": "6e65bc0946ec898bf75de4f0344568404cd37b15"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-transform-bar-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a floating viewport toolbar for Move/Rotate/Scale and world/local space",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795207049.6740234,
-      "timestamp_str": "2026-11-20 23:37:29",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Transform tools were buried in a collapsed editor section; W/E/R shortcuts were undiscoverable while editing in the viewport.",
-        "benefits": "A familiar 3D-editor Move/Rotate/Scale/Space bar sits at the viewport top-left, stays in sync with W/E/R/X shortcuts, and highlights the active mode.",
-        "risks": "contract: four new button ids and a transform-bar; dependency: reuses setGizmoMode/toggleGizmoSpace; concurrency: none; state: active class and space label only.",
-        "mitigation": "Browser-verified bar visible, click Rotate and key R update active mode, space toggles to Local, no page errors, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "1df9c89650e39480357832228b0bb823feb456859b25386273b96cf61df096c7",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-transform-bar-v1",
       "phase": "phase 4",
@@ -413,6 +397,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-selection-bar-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-selection-bar-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795217355.5609481,
+      "timestamp_str": "2026-11-21 02:29:15",
+      "agent": "opencode:1",
+      "head": "0c57e4ee45c5c27395474e72a236df8af456f087",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": true
+      }
     }
   ]
 }
