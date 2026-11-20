@@ -532,6 +532,53 @@ code {
 
 /* All viewport controls share one horizontal toolbar. Previously every button
    was absolutely positioned at the same offset, hiding five of the seven. */
+.transform-bar {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.tool-btn {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.tool-btn:hover {
+  border-color: var(--accent-2);
+  color: var(--text);
+}
+
+.tool-btn.active {
+  border-color: var(--accent);
+  background: #1a3a38;
+  color: var(--accent);
+}
+
+.tool-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tool-space {
+  margin-left: 4px;
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+}
+
 .viewer-toolbar {
   position: absolute;
   top: 12px;

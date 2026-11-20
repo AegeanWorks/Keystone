@@ -465,6 +465,12 @@
 
     <section class="viewport" aria-label="WebGL scene viewer">
       <canvas id="canvas"></canvas>
+      <div class="transform-bar" role="toolbar" aria-label="Transform tools">
+        <button id="tool-move" class="tool-btn active" type="button" data-mode="translate" title="Move gizmo (W)">Move</button>
+        <button id="tool-rotate" class="tool-btn" type="button" data-mode="rotate" title="Rotate gizmo (E)">Rotate</button>
+        <button id="tool-scale" class="tool-btn" type="button" data-mode="scale" title="Scale gizmo (R)">Scale</button>
+        <button id="tool-space" class="tool-btn tool-space" type="button" title="Toggle world / local space (X)">World</button>
+      </div>
       <div class="viewer-toolbar" role="toolbar" aria-label="Viewport controls">
         <button id="view-reset" class="viewer-control" type="button" title="Restore the default camera position and angle">Reset view</button>
         <button id="view-focus" class="viewer-control viewer-control-secondary" type="button" title="Frame the currently selected node">Focus selected</button>

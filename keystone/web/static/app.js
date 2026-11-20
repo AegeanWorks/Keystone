@@ -240,6 +240,7 @@ const elements = {
   snapScale: document.getElementById("snap-scale"),
   projectionMode: document.getElementById("projection-mode"),
   layoutReset: document.getElementById("layout-reset"),
+  toolSpace: document.getElementById("tool-space"),
   gizmoMove: document.getElementById("gizmo-move"),
   gizmoRotate: document.getElementById("gizmo-rotate"),
   gizmoScale: document.getElementById("gizmo-scale"),
@@ -1560,6 +1561,9 @@ function setGizmoMode(mode) {
   if (viewer) {
     viewer.setGizmoMode(mode);
   }
+  for (const btn of document.querySelectorAll(".tool-btn[data-mode]")) {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  }
   setStatus(`gizmo: ${mode}`);
 }
 
@@ -1806,6 +1810,7 @@ function toggleGizmoSpace() {
     viewer.setGizmoSpace(gizmoSpace);
   }
   elements.gizmoSpace.textContent = `Space: ${gizmoSpace}`;
+  elements.toolSpace.textContent = gizmoSpace === "world" ? "World" : "Local";
   setStatus(`gizmo space: ${gizmoSpace}`);
 }
 
@@ -4246,6 +4251,10 @@ elements.prefabEdit.addEventListener("click", () => run(editPrefab));
 elements.prefabEditSave.addEventListener("click", () => run(savePrefabEdit));
 elements.prefabEditClose.addEventListener("click", () => run(() => closePrefabEdit(true)));
 elements.prefabEditDiscard.addEventListener("click", () => run(() => closePrefabEdit(false)));
+for (const btn of document.querySelectorAll(".tool-btn[data-mode]")) {
+  btn.addEventListener("click", () => setGizmoMode(btn.dataset.mode));
+}
+elements.toolSpace.addEventListener("click", toggleGizmoSpace);
 elements.gizmoMove.addEventListener("click", () => setGizmoMode("translate"));
 elements.gizmoRotate.addEventListener("click", () => setGizmoMode("rotate"));
 elements.gizmoScale.addEventListener("click", () => setGizmoMode("scale"));
