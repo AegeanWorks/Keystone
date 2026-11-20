@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  toasts: document.getElementById("toasts"),
   shortcutHelpBtn: document.getElementById("shortcut-help-btn"),
   shortcutHelp: document.getElementById("shortcut-help"),
   shortcutClose: document.getElementById("shortcut-close"),
@@ -289,13 +290,31 @@ try {
   elements.viewerStatus.textContent = `Viewer unavailable: ${error.message}`;
 }
 
+function showErrorToast(message) {
+  if (!elements.toasts) return;
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  toast.title = "Click to dismiss";
+  const dismiss = () => toast.remove();
+  toast.addEventListener("click", dismiss);
+  elements.toasts.append(toast);
+  window.setTimeout(dismiss, 6000);
+  while (elements.toasts.children.length > 4) {
+    elements.toasts.firstElementChild.remove();
+  }
+}
+
 function setStatus(message, kind = "") {
-  elements.status.textContent = message;
+  const text = String(message);
+  elements.status.textContent = text.length > 36 ? `${text.slice(0, 36)}…` : text;
+  elements.status.title = text;
   if (kind) {
     elements.status.dataset.kind = kind;
   } else {
     delete elements.status.dataset.kind;
   }
+  if (kind === "error") showErrorToast(message);
 }
 
 function show(value) {

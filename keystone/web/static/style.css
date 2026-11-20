@@ -704,6 +704,53 @@ code {
   padding-bottom: 10px;
 }
 
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 56px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(400px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 123, 138, 0.4);
+  border-radius: 9px;
+  background: rgba(46, 18, 26, 0.94);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: toast-in 160ms ease-out;
+}
+
+.toast::before {
+  content: "!";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #1a0d12;
+  font-weight: 700;
+  text-align: center;
+  line-height: 18px;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .shortcut-help {
   position: fixed;
   inset: 0;
