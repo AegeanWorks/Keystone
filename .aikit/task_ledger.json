@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-single-output-v1",
+    "task_id": "keystone-web-transform-bar-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795205670.7026505,
+    "updated_at": 1795207053.5388453,
     "owner": "opencode:1",
-    "lease_until": 1795212870.7026505,
+    "lease_until": 1795214253.5388453,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795205671.5681581,
-    "completed_head": "56dde2ad1847f3ac1a01e9480dfe0816a1fc9855",
-    "completed_tree": "b8033c8ec31ae7b46c66d9bcf9bc4491ac53470a"
+    "completed_at": 1795207057.3474512,
+    "completed_head": "56f5778f0bf856361fcf4e92131c3293fc588544",
+    "completed_tree": "8bf5f1ca981c9bc6c61c3ffe8275a2fb96f5f7a2"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-tooltips-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - 8/8 toolbar titles present, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795196677.8495467,
-      "timestamp_str": "2026-11-20 20:44:37",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-tooltips-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-tooltips-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795196679.090798,
-      "timestamp_str": "2026-11-20 20:44:39",
-      "agent": "opencode:1",
-      "head": "a39f37e83e1a0e6afbf896d5edc86711a9cb7c25",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-simplify-summary-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Remove the redundant Scene card and move Refresh beside the hierarchy controls",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795198331.062632,
-      "timestamp_str": "2026-11-20 21:12:11",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Scene statistics appeared in three places; the extra card added scroll without new information.",
-        "benefits": "One fewer card, stats remain in quick strip and HUD, Refresh sits where scene content is inspected.",
-        "risks": "contract: removed #summary element, kept #refresh id; dependency: app.js updated; concurrency: none; state: none.",
-        "mitigation": "Browser-verified no page errors, refresh works, stats 6 visible, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "7380033d12b0463b646687bcb686989199d93e70a73ed0b5e41b257fdd1025cd",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-simplify-summary-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-20 23:14:31",
       "agent": "opencode:1",
       "head": "56dde2ad1847f3ac1a01e9480dfe0816a1fc9855",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-transform-bar-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add a floating viewport toolbar for Move/Rotate/Scale and world/local space",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795207049.6740234,
+      "timestamp_str": "2026-11-20 23:37:29",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Transform tools were buried in a collapsed editor section; W/E/R shortcuts were undiscoverable while editing in the viewport.",
+        "benefits": "A familiar 3D-editor Move/Rotate/Scale/Space bar sits at the viewport top-left, stays in sync with W/E/R/X shortcuts, and highlights the active mode.",
+        "risks": "contract: four new button ids and a transform-bar; dependency: reuses setGizmoMode/toggleGizmoSpace; concurrency: none; state: active class and space label only.",
+        "mitigation": "Browser-verified bar visible, click Rotate and key R update active mode, space toggles to Local, no page errors, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "1df9c89650e39480357832228b0bb823feb456859b25386273b96cf61df096c7",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-transform-bar-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - toolbar syncs with shortcuts, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795207053.5388453,
+      "timestamp_str": "2026-11-20 23:37:33",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-transform-bar-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-transform-bar-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795207058.1563332,
+      "timestamp_str": "2026-11-20 23:37:38",
+      "agent": "opencode:1",
+      "head": "56f5778f0bf856361fcf4e92131c3293fc588544",
       "delivery": {
         "roots": [
           "."
