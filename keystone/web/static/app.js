@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  sidebarToggle: document.getElementById("sidebar-toggle"),
   game: document.getElementById("game"),
   status: document.getElementById("status"),
   frames: document.getElementById("frames"),
@@ -3664,6 +3665,14 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     run(() => selectNode(null));
   }
+});
+
+elements.sidebarToggle.addEventListener("click", () => {
+  document.body.classList.toggle("sidebar-collapsed");
+  const collapsed = document.body.classList.contains("sidebar-collapsed");
+  elements.sidebarToggle.setAttribute("aria-label", collapsed ? "Show sidebar" : "Hide sidebar");
+  elements.sidebarToggle.title = collapsed ? "Show sidebar" : "Hide sidebar to maximize the viewport";
+  requestAnimationFrame(() => viewer?.resize());
 });
 
 elements.viewReset.addEventListener("click", () => {

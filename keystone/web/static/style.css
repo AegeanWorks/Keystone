@@ -33,6 +33,29 @@ body {
   overflow: hidden;
 }
 
+.topbar-toggle {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.topbar-toggle:hover,
+body.sidebar-collapsed .topbar-toggle {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.topbar-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -88,6 +111,21 @@ body {
   grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
   flex: 1;
   min-height: 0;
+  transition: grid-template-columns 160ms ease;
+}
+
+body.sidebar-collapsed .layout {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+body.sidebar-collapsed .panel {
+  display: none;
+}
+
+/* With the panel hidden, auto-placement would put the viewport in the collapsed
+   first column; pin it to the second so it fills the screen. */
+body.sidebar-collapsed .viewport {
+  grid-column: 2;
 }
 
 .panel {
