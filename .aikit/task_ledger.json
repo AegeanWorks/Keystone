@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-status-pill-v1",
+    "task_id": "keystone-web-section-tools-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795166210.4132948,
+    "updated_at": 1795166894.4855082,
     "owner": "opencode:1",
-    "lease_until": 1795173410.4132948,
+    "lease_until": 1795174094.4855082,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,71 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795166211.412205,
-    "completed_head": "f0c0385492a147e332b914147d5d705e6001c9dd",
-    "completed_tree": "053038c8c2d410c72136d812d58ed855113e0bbe"
+    "completed_at": 1795166895.4636233,
+    "completed_head": "4fa2ad3d5cfb8506fffe960a286ae278f163b901",
+    "completed_tree": "9553acacb9213e6886dd89cfd5dd7aeede7b73ef"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-preview-split-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add the preview actions resource module",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795155044.1428297,
-      "timestamp_str": "2026-11-20 09:10:44",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The preview branches are a cohesive resource inside web/server.py and need their own mixin.",
-        "benefits": "The resource becomes reviewable in isolation.",
-        "risks": "contract: verbatim extraction with injected WebProblem/scene; dependency: imports animation modules; concurrency: none; state: session state stays in server.",
-        "mitigation": "Verify with 121 web tests, then rewire in a separate step."
-      },
-      "plan_digest": "55f879af269d65cbb1170b496ddb40b1c8df26269c6886d02165cf9d5fea91c0",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-preview-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/2] Verified - preview_routes.py added, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795155045.0772572,
-      "timestamp_str": "2026-11-20 09:10:45",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-preview-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor_action routes through preview mixin, server.py 1,826 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795155608.6551971,
-      "timestamp_str": "2026-11-20 09:20:08",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-preview-split-v1",
       "phase": "completed",
@@ -404,6 +344,65 @@
       "timestamp_str": "2026-11-20 12:16:51",
       "agent": "opencode:1",
       "head": "f0c0385492a147e332b914147d5d705e6001c9dd",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-section-tools-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add Expand all / Collapse all controls for the 18 editor sections",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795166893.2168393,
+      "timestamp_str": "2026-11-20 12:28:13",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "With 18 collapsible sections, opening or closing them one by one was tedious.",
+        "benefits": "One click opens or closes every section; verified 3 -> 18 -> 0 open with no page errors.",
+        "risks": "contract: static assets only, button ids new, existing ids unchanged; dependency: none; concurrency: none; state: details open state only.",
+        "mitigation": "Before/after screenshots, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "b6480ffb83a6506bd3dbd7bd1088d3b1bfc87f8cc0e2d43c6404398aa9854c56",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-section-tools-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - expand/collapse behavior confirmed in browser, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795166894.4855082,
+      "timestamp_str": "2026-11-20 12:28:14",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-section-tools-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-section-tools-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795166895.5495582,
+      "timestamp_str": "2026-11-20 12:28:15",
+      "agent": "opencode:1",
+      "head": "4fa2ad3d5cfb8506fffe960a286ae278f163b901",
       "delivery": {
         "roots": [
           "."
