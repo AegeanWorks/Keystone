@@ -2448,5 +2448,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "525ee61b7deadb00683371f437b4fa76d2c0be75049967e3a33898fb1afdce47",
     "baseline_digest": "525ee61b7deadb00683371f437b4fa76d2c0be75049967e3a33898fb1afdce47"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed panel reset",
+    "no_change_reason": "review of committed panel reset",
+    "baseline_commit": "e5d36d5801a8ad9349d55ed9c33f6cb88f92048d",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795174970.109964,
+    "finished_at": 1795175032.5193229,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "7addf72866929f9adb4d8c981e742aea1652411c046301d6085fb7dbe30c7b12",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795175032.5193243
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "7addf72866929f9adb4d8c981e742aea1652411c046301d6085fb7dbe30c7b12",
+    "baseline_digest": "7addf72866929f9adb4d8c981e742aea1652411c046301d6085fb7dbe30c7b12"
   }
 ]
