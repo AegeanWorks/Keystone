@@ -2928,5 +2928,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "03b6549003b8e553a7b45f1325fe75ff049149144c2598e6d31d2656379d132e",
     "baseline_digest": "03b6549003b8e553a7b45f1325fe75ff049149144c2598e6d31d2656379d132e"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed task guide",
+    "no_change_reason": "review of committed task guide",
+    "baseline_commit": "722564ccd536000d8d1359b746b4264acde8476c",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795200589.6069117,
+    "finished_at": 1795200656.3942096,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "c0e5b98432bae78255587b5283d0ed9055c23a67bf6aab4d2bd9d10adfe7da15",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795200656.3942122
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "c0e5b98432bae78255587b5283d0ed9055c23a67bf6aab4d2bd9d10adfe7da15",
+    "baseline_digest": "c0e5b98432bae78255587b5283d0ed9055c23a67bf6aab4d2bd9d10adfe7da15"
   }
 ]
