@@ -10,7 +10,7 @@
 - **Total Classes**: `386`
 - **Total Top-Level Functions**: `613`
 - **Total Class Methods**: `2363`
-- **Total Source Lines**: `58945`
+- **Total Source Lines**: `58856`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`248` module(s))
@@ -2468,7 +2468,7 @@
 ### [`keystone/web/node_edit_routes.py`](keystone/web/node_edit_routes.py)
 > *Node-editing editor actions for the local web console.*
 
-**Size**: `127` lines
+**Size**: `124` lines
 
 **Classes:**
 - `class NodeEditRoutesMixin` - *Handles node-editing editor actions for a GameSession.*
@@ -2740,7 +2740,7 @@
 ### [`keystone/web/server.py`](keystone/web/server.py)
 > *A localhost JSON API and static web console for the game-agnostic engine.*
 
-**Size**: `1820` lines
+**Size**: `1734` lines
 
 **Classes:**
 - `class WebProblem` - *One client-facing error with an actionable fix.*

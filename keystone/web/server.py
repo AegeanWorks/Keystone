@@ -43,20 +43,13 @@ from keystone.web.editor import (
     assign_assets,
     component_schemas,
     count_prefab_payloads,
-    create_node,
-    delete_node,
     delete_selection,
-    duplicate_node,
     editor_document,
     find_node,
     insert_prefab,
     normalize_prefab_edit_ids,
-    remove_component,
-    reparent_node,
     revert_prefab_override,
-    save_prefab_nodes,
     seed_prefab_instance_baselines,
-    set_component,
     set_node_properties,
     set_scene,
     set_selection_properties,
@@ -68,6 +61,7 @@ from keystone.web.editor import (
 )
 from keystone.web.material_routes import MaterialRoutesMixin
 from keystone.web.navigation_routes import NavigationRoutesMixin
+from keystone.web.node_edit_routes import NodeEditRoutesMixin
 from keystone.web.play_mode_routes import PlayModeRoutesMixin
 from keystone.web.prefab_library_routes import PrefabLibraryRoutesMixin
 from keystone.web.preview_routes import PreviewRoutesMixin
@@ -294,7 +288,7 @@ def _action_fix(message: str) -> str:
     return "send a valid editor action; check required fields and finite numbers"
 
 
-class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin, PrefabLibraryRoutesMixin, NavigationRoutesMixin, PlayModeRoutesMixin, PreviewRoutesMixin):
+class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, AssetActionsRoutesMixin, StateMachineRoutesMixin, MaterialRoutesMixin, SceneLibraryRoutesMixin, AnimationLibraryRoutesMixin, PrefabLibraryRoutesMixin, NavigationRoutesMixin, PlayModeRoutesMixin, PreviewRoutesMixin, NodeEditRoutesMixin):
     """One in-memory game guarded by a lock for concurrent HTTP requests."""
 
     def __init__(
@@ -1309,93 +1303,8 @@ class GameSession(SceneRoutesMixin, CameraPathRoutesMixin, ProjectRoutesMixin, A
                     self.camera_path_action(action, payload, scene, WebProblem)
                     or self.state_machine_action(action, payload, scene, WebProblem)
                     or self.material_action(action, payload, scene, WebProblem)
-                ):
+                ) or self.node_edit_action(action, payload, scene, WebProblem):
                     pass
-                elif action == "set_component":
-                    node = find_node(scene, payload.get("id"))
-                    self._ensure_unlocked_locked([node])
-                    self._apply_history(
-                        scene,
-                        lambda: set_component(
-                            node,
-                            payload.get("type"),
-                            payload.get("data"),
-                            self.component_types,
-                        ),
-                    )
-                    self.selected_id = node.id
-                elif action == "remove_component":
-                    node = find_node(scene, payload.get("id"))
-                    self._ensure_unlocked_locked([node])
-                    self._apply_history(
-                        scene,
-                        lambda: remove_component(
-                            node, payload.get("type"), self.component_types
-                        ),
-                    )
-                    self.selected_id = node.id
-                elif action == "create_node":
-                    parent = self._parent_locked(scene, payload.get("parent"))
-                    node = self._apply_history(
-                        scene,
-                        lambda: create_node(
-                            scene,
-                            payload,
-                            parent=parent,
-                            registry=self._registry_locked(),
-                        ),
-                    )
-                    self.selected_id = node.id
-                elif action == "delete_node":
-                    node = find_node(scene, payload.get("id"))
-                    self._ensure_subtree_unlocked_locked([node])
-                    parent = self._apply_history(scene, lambda: delete_node(scene, node))
-                    self.selected_id = None if parent is scene.root else parent.id
-                elif action == "duplicate_node":
-                    node = find_node(scene, payload.get("id"))
-                    clone = self._apply_history(
-                        scene, lambda: duplicate_node(scene, node, payload.get("name"))
-                    )
-                    self.selected_id = clone.id
-                elif action == "copy_selection":
-                    if not self.selected_ids:
-                        raise ValueError(
-                            "select at least one node before copying"
-                        )
-                    nodes = [
-                        find_node(scene, node_id)
-                        for node_id in self.selected_ids
-                    ]
-                    clipboard, _ = save_prefab_nodes(
-                        nodes, "clipboard", {}
-                    )
-                    self.clipboard = clipboard
-                elif action == "paste_nodes":
-                    if self.clipboard is None:
-                        raise ValueError(
-                            "clipboard is empty; copy a selection first"
-                        )
-                    if "parent" in payload:
-                        parent = self._parent_locked(
-                            scene, payload.get("parent")
-                        )
-                    elif len(self.selected_ids) == 1:
-                        parent = find_node(scene, self.selected_ids[0])
-                    else:
-                        parent = None
-                    clipboard = self.clipboard
-                    roots = self._apply_history(
-                        scene,
-                        lambda: clipboard.instantiate(scene, parent=parent),
-                    )
-                    list(scene.traverse())
-                    self._set_selected_ids([root.id for root in roots])
-                elif action == "reparent_node":
-                    node = find_node(scene, payload.get("id"))
-                    self._ensure_unlocked_locked([node])
-                    parent = self._parent_locked(scene, payload.get("parent"))
-                    self._apply_history(scene, lambda: reparent_node(scene, node, parent))
-                    self.selected_id = node.id
                 elif self.scene_library_action(action, payload, scene, WebProblem) or self.prefab_library_action(action, payload, scene, WebProblem):
                     scene = getattr(self, "_action_scene", None) or scene
                 elif action == "revert_prefab_override":
@@ -1818,3 +1727,8 @@ _animation_library_routes.find_node = find_node
 import keystone.web.prefab_library_routes as _prefab_library_routes
 
 _prefab_library_routes.find_node = find_node
+
+# Bind helpers the extracted node edit module needs.
+import keystone.web.node_edit_routes as _node_edit_routes
+
+_node_edit_routes.find_node = find_node

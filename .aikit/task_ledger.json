@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795157282.098998,
+    "updated_at": 1795158015.1227915,
     "owner": "opencode:1",
-    "lease_until": 1795164482.098998,
+    "lease_until": 1795165215.1227915,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -18,24 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-animation-library-split-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Verified - editor_action routes through animation library mixin, server.py 2,461 lines, 1,487 tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795121879.206609,
-      "timestamp_str": "2026-11-19 23:57:59",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-animation-library-split-v1",
       "phase": "completed",
@@ -394,6 +376,24 @@
       "status": "in_progress",
       "timestamp": 1795157282.098998,
       "timestamp_str": "2026-11-20 09:48:02",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-node-edit-split-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Verified - editor_action routes through node edit mixin, server.py 1,744 lines, 1,487 tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795158015.1227915,
+      "timestamp_str": "2026-11-20 10:00:15",
       "agent": "opencode:1",
       "checklists": "passed",
       "workspaces": [

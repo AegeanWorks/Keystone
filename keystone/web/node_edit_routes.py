@@ -16,14 +16,11 @@ from keystone.web.node_authoring_routes import (
     duplicate_node,
     remove_component,
     reparent_node,
-    save_prefab_nodes,
     set_component,
 )
+from keystone.web.prefab_instance_routes import save_prefab_nodes
 
 find_node = None
-parent_locked = None
-ensure_unlocked = None
-ensure_subtree_unlocked = None
 
 NODE_EDIT_ACTIONS = frozenset(
     {
