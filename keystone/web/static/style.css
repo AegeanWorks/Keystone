@@ -636,6 +636,37 @@ code {
   border-left: 1px solid var(--line);
 }
 
+.editor-group {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 8px;
+  background: rgba(8, 11, 18, 0.35);
+}
+
+.editor-group > summary {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 7px 10px;
+  border-bottom: 1px solid transparent;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--panel-2);
+}
+
+.editor-group[open] > summary {
+  border-bottom-color: var(--line);
+}
+
+.editor-group > .editor-section {
+  margin: 6px;
+}
+
 .task-guide {
   margin-bottom: 8px;
   border: 1px solid rgba(118, 215, 196, 0.22);

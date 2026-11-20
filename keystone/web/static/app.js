@@ -3809,6 +3809,14 @@ function setAllEditorSections(open) {
 
 function filterEditorSections() {
   const query = elements.sectionFilter.value.trim().toLowerCase();
+  if (query) {
+    for (const tile of document.querySelectorAll(".task-tile")) {
+      tile.classList.remove("active");
+    }
+    for (const group of document.querySelectorAll(".editor-group")) {
+      group.open = true;
+    }
+  }
   for (const section of document.querySelectorAll(".editor-section")) {
     const label = section.querySelector("summary")?.textContent?.toLowerCase() || "";
     const matches = !query || label.includes(query);
@@ -3818,6 +3826,36 @@ function filterEditorSections() {
 }
 
 elements.sectionFilter.addEventListener("input", filterEditorSections);
+const GROUP_LABELS = { build: "Build", animate: "Animate", play: "Play", publish: "Publish" };
+
+function groupEditorSections() {
+  const editor = document.querySelector(".editor-card");
+  const guide = document.getElementById("task-guide");
+  if (!editor || !guide || editor.querySelector(".editor-group")) return;
+
+  const groups = {};
+  for (const [key, label] of Object.entries(GROUP_LABELS)) {
+    const box = document.createElement("details");
+    box.className = "editor-group";
+    box.dataset.group = key;
+    box.open = true;
+    const summary = document.createElement("summary");
+    summary.textContent = label;
+    box.append(summary);
+    groups[key] = box;
+  }
+  (editor.querySelector(".section-tools") || guide).after(...Object.values(groups));
+
+  for (const section of [...editor.querySelectorAll(".editor-section")]) {
+    const name = sectionKey(section);
+    let key = "build";
+    if (TASK_SECTIONS.publish.includes(name)) key = "publish";
+    else if (TASK_SECTIONS.animate.includes(name)) key = "animate";
+    else if (TASK_SECTIONS.play.includes(name)) key = "play";
+    groups[key].append(section);
+  }
+}
+
 const TASK_SECTIONS = {
   build: [
     "Hierarchy & layers", "Nodes & selection", "Properties & history",
@@ -3832,6 +3870,8 @@ const TASK_SECTIONS = {
   publish: ["Build project", "Project assets", "Material library"],
 };
 
+groupEditorSections();
+
 function showTask(task) {
   const wanted = TASK_SECTIONS[task] || [];
   for (const section of document.querySelectorAll(".editor-section")) {
@@ -3842,6 +3882,9 @@ function showTask(task) {
   for (const tile of document.querySelectorAll(".task-tile")) {
     tile.classList.toggle("active", tile.dataset.task === task);
   }
+  for (const group of document.querySelectorAll(".editor-group")) {
+    group.open = group.dataset.group === task;
+  }
   elements.sectionFilter.value = "";
   document.getElementById("task-guide").open = false;
   setStatus(`task: ${task}`, "");
@@ -3850,16 +3893,21 @@ function showTask(task) {
 for (const tile of document.querySelectorAll(".task-tile")) {
   tile.addEventListener("click", () => showTask(tile.dataset.task));
 }
-elements.taskShowAll.addEventListener("click", () => {
+function showAllSections() {
   for (const section of document.querySelectorAll(".editor-section")) {
     section.hidden = false;
+  }
+  for (const group of document.querySelectorAll(".editor-group")) {
+    group.open = true;
   }
   for (const tile of document.querySelectorAll(".task-tile")) {
     tile.classList.remove("active");
   }
   elements.sectionFilter.value = "";
   setStatus("all sections", "");
-});
+}
+
+elements.taskShowAll.addEventListener("click", showAllSections);
 
 elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
