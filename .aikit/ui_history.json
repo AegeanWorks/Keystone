@@ -2141,5 +2141,42 @@
     "final_snapshot_entries": 0,
     "surface_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb",
     "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "keystone/web/static/index.html",
+      "keystone/web/static/style.css"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "6c47d0e1a31efea8725d6c11fcee2302e7e58749",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795159736.3032162,
+    "finished_at": 1795160153.7222404,
+    "strikes": 0,
+    "reviewer": "opencode",
+    "review": {
+      "reviewer": "opencode",
+      "surface": "web",
+      "surface_digest": "615d826bb116221c1828e4ce14f82fccf2932e62adc6f46d3d0f2759414bc734",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795160153.7222419,
+      "scoped_paths": [
+        "keystone/web/static/index.html",
+        "keystone/web/static/style.css"
+      ],
+      "scoped_digest": "b12b02807ed0ca9b9eac968474f0b358c07d74e6cefe2226e76fc08d2f2cc990"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "615d826bb116221c1828e4ce14f82fccf2932e62adc6f46d3d0f2759414bc734",
+    "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
   }
 ]
