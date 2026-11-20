@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-group-sections-v1",
+    "task_id": "keystone-web-group-badges-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795202446.6292164,
+    "updated_at": 1795204513.802594,
     "owner": "opencode:1",
-    "lease_until": 1795209646.6292164,
+    "lease_until": 1795211713.802594,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795202447.764196,
-    "completed_head": "baeb8d52e37cb6a7201fef512fff4d783098724a",
-    "completed_tree": "e4962e46c6adc6d89ead8e890a0040580c9fd576"
+    "completed_at": 1795204514.5951915,
+    "completed_head": "d934924ea1bc65ecc773cadd3c9c2c3aa4f59c50",
+    "completed_tree": "baf20255e94c5570b242d44bf05c7ca82c9f6a6d"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-quick-stats-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - quick stats match scene summary, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795194046.70445,
-      "timestamp_str": "2026-11-20 20:00:46",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-quick-stats-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-quick-stats-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795194048.0031877,
-      "timestamp_str": "2026-11-20 20:00:48",
-      "agent": "opencode:1",
-      "head": "c8b40377a79f2c0aa01fb439cfceb3f2df404397",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-clear-selection-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a visible Clear button beside the hierarchy filter",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795195627.8583214,
-      "timestamp_str": "2026-11-20 20:27:07",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Deselecting required the undiscoverable Escape key; there was no visible affordance.",
-        "benefits": "One click clears the selection; button sits where selection happens and is visible by default.",
-        "risks": "contract: one new button id; dependency: reuses selectNode(null); concurrency: none; state: none.",
-        "mitigation": "Browser-verified selection 1 -> 0 and summary reset, before/after screenshots, 121 web tests, 11/11 gates."
-      },
-      "plan_digest": "2cec6041f0efecc9e1a92e6476a08ed3ed89477f3e671db864814b9449159820",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-clear-selection-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-20 22:20:47",
       "agent": "opencode:1",
       "head": "baeb8d52e37cb6a7201fef512fff4d783098724a",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-group-badges-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add section-count badges, plain-language tooltips and focus rings to group headers",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795204512.7676458,
+      "timestamp_str": "2026-11-20 22:55:12",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Group headers gave no indication of their contents or size, and lacked keyboard focus affordance.",
+        "benefits": "Each header shows its section count (Build 7, Animate 6, Play 2, Publish 3), a hover tooltip explaining its scope, and a visible focus ring.",
+        "risks": "contract: group summary nodes gained a badge span and title; dependency: built atop existing grouping; concurrency: none; state: none.",
+        "mitigation": "Browser-verified badges 7/6/2/3 match actual counts, tooltips present, focus outline solid, no page errors, 121 web tests, 11/11 gates."
+      },
+      "plan_digest": "aa12b7a32282c85f55cb5c49ef72ece66cc6efb699b3ff20e6e0a43968bdf9c4",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-group-badges-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - badges/tooltips/focus correct, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795204513.802594,
+      "timestamp_str": "2026-11-20 22:55:13",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-group-badges-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-group-badges-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795204514.6615915,
+      "timestamp_str": "2026-11-20 22:55:14",
+      "agent": "opencode:1",
+      "head": "d934924ea1bc65ecc773cadd3c9c2c3aa4f59c50",
       "delivery": {
         "roots": [
           "."
