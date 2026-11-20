@@ -3670,6 +3670,51 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const PANEL_STATE_KEY = "keystone.web.panel.v1";
+
+function sectionKey(section) {
+  return section.querySelector("summary")?.textContent?.trim() || "";
+}
+
+function savePanelState() {
+  try {
+    window.localStorage.setItem(
+      PANEL_STATE_KEY,
+      JSON.stringify({
+        sidebarCollapsed: document.body.classList.contains("sidebar-collapsed"),
+        openSections: [...document.querySelectorAll(".editor-section")]
+          .filter((section) => section.open)
+          .map(sectionKey),
+      }),
+    );
+  } catch {
+    // Storage can be disabled; the UI still works for this session.
+  }
+}
+
+function restorePanelState() {
+  let state;
+  try {
+    state = JSON.parse(window.localStorage.getItem(PANEL_STATE_KEY) || "null");
+  } catch {
+    return;
+  }
+  if (!state || typeof state !== "object") return;
+  if (state.sidebarCollapsed === true) {
+    document.body.classList.add("sidebar-collapsed");
+    elements.sidebarToggle.setAttribute("aria-label", "Show sidebar");
+    elements.sidebarToggle.title = "Show sidebar";
+  }
+  if (Array.isArray(state.openSections)) {
+    const wanted = new Set(state.openSections);
+    for (const section of document.querySelectorAll(".editor-section")) {
+      section.open = wanted.has(sectionKey(section));
+    }
+  }
+}
+
+restorePanelState();
+
 function setAllEditorSections(open) {
   for (const section of document.querySelectorAll(".editor-section:not([hidden])")) {
     section.open = open;
@@ -3689,12 +3734,16 @@ function filterEditorSections() {
 elements.sectionFilter.addEventListener("input", filterEditorSections);
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
 elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));
+for (const section of document.querySelectorAll(".editor-section")) {
+  section.addEventListener("toggle", savePanelState);
+}
 
 elements.sidebarToggle.addEventListener("click", () => {
   document.body.classList.toggle("sidebar-collapsed");
   const collapsed = document.body.classList.contains("sidebar-collapsed");
   elements.sidebarToggle.setAttribute("aria-label", collapsed ? "Show sidebar" : "Hide sidebar");
   elements.sidebarToggle.title = collapsed ? "Show sidebar" : "Hide sidebar to maximize the viewport";
+  savePanelState();
   requestAnimationFrame(() => viewer?.resize());
 });
 
