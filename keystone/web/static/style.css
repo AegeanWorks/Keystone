@@ -802,6 +802,48 @@ code {
   word-break: break-word;
 }
 
+.activity-head {
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.activity-log {
+  flex: 0 0 auto;
+  max-height: 132px;
+  margin: 0;
+  padding: 0 12px 10px;
+  overflow: auto;
+  list-style: none;
+}
+
+.activity-log li {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.activity-log time {
+  flex: none;
+  color: #5f6f87;
+}
+
+.activity-log li[data-kind="error"] span {
+  color: var(--danger);
+}
+
+.activity-log li[data-kind="busy"] span {
+  color: var(--accent-2);
+}
+
 .toasts {
   position: fixed;
   right: 16px;

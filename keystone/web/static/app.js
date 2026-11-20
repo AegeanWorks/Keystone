@@ -6,6 +6,7 @@ const elements = {
   outputDrawerClose: document.getElementById("output-drawer-close"),
   outputCopy: document.getElementById("output-copy"),
   drawerOutput: document.getElementById("drawer-output"),
+  activityLog: document.getElementById("activity-log"),
   toasts: document.getElementById("toasts"),
   shortcutHelpBtn: document.getElementById("shortcut-help-btn"),
   shortcutHelp: document.getElementById("shortcut-help"),
@@ -310,9 +311,29 @@ function showErrorToast(message) {
   }
 }
 
+function recordActivity(message, kind) {
+  if (!elements.activityLog) return;
+  const entry = document.createElement("li");
+  if (kind) entry.dataset.kind = kind;
+  const time = document.createElement("time");
+  time.textContent = new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const label = document.createElement("span");
+  label.textContent = String(message);
+  entry.append(time, label);
+  elements.activityLog.prepend(entry);
+  while (elements.activityLog.children.length > 20) {
+    elements.activityLog.lastElementChild.remove();
+  }
+}
+
 function setStatus(message, kind = "") {
   const text = String(message);
   elements.status.textContent = text.length > 36 ? `${text.slice(0, 36)}…` : text;
+  recordActivity(text, kind);
   elements.status.title = text;
   if (kind) {
     elements.status.dataset.kind = kind;
