@@ -391,8 +391,23 @@ function showScene(scene) {
   elements.summary.textContent =
     `${scene.node_count} nodes · ${scene.mesh_count} meshes · ` +
     `${scene.texture_count} textures · ${triangles} triangles`;
-  elements.hud.textContent =
-    `${scene.game.toUpperCase()} · ${scene.node_count} NODES · ${triangles} TRIS`;
+  setHud(scene.game, scene.node_count, triangles);
+}
+
+function setHud(game, nodes, tris) {
+  const title = document.createElement("span");
+  title.className = "hud-game";
+  title.textContent = String(game).toUpperCase();
+
+  const nodeStat = document.createElement("span");
+  nodeStat.className = "hud-stat";
+  nodeStat.textContent = `${nodes} nodes`;
+
+  const triStat = document.createElement("span");
+  triStat.className = "hud-stat";
+  triStat.textContent = `${tris} tris`;
+
+  elements.hud.replaceChildren(title, nodeStat, triStat);
 }
 
 async function refreshScene(display) {
