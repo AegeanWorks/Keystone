@@ -2178,5 +2178,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "615d826bb116221c1828e4ce14f82fccf2932e62adc6f46d3d0f2759414bc734",
     "baseline_digest": "280199b3ef755a483ebbf07ffefcbafc03bd46d505a1813dea4d408dc0a35beb"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed typography and control polish (40a393e follow-up)",
+    "no_change_reason": "review of committed typography and control polish (40a393e follow-up)",
+    "baseline_commit": "373161886df0efdb3f9ca23f6cdce10a66feb781",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795160635.4753666,
+    "finished_at": 1795160696.8533895,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "b539af1f4f01ae52060beff6bc1f76e61ed67c15bad01b20c8d61875454eb623",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795160696.8533916
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "b539af1f4f01ae52060beff6bc1f76e61ed67c15bad01b20c8d61875454eb623",
+    "baseline_digest": "b539af1f4f01ae52060beff6bc1f76e61ed67c15bad01b20c8d61875454eb623"
   }
 ]

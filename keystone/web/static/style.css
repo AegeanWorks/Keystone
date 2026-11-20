@@ -150,12 +150,21 @@ textarea {
   background: #0b111b;
   color: var(--text);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 input[type="text"],
 select {
-  padding: 6px 8px;
+  padding: 7px 9px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(118, 215, 196, 0.18);
 }
 
 select {
@@ -169,8 +178,9 @@ select {
 }
 
 .field-grid label {
-  color: var(--muted);
-  font-size: 12px;
+  color: #b9c7db;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 input[type="number"] {
@@ -188,25 +198,36 @@ textarea {
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-top: 10px;
 }
 
 button {
-  padding: 7px 10px;
-  border: 1px solid var(--line);
+  padding: 8px 9px;
+  border: 1px solid #2c3b53;
   border-radius: 7px;
-  background: #182234;
+  background: linear-gradient(180deg, #1d2a3e, #172132);
   color: var(--text);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  transition: border-color 120ms ease, color 120ms ease, transform 80ms ease;
 }
 
 button:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 button.primary {
@@ -222,9 +243,9 @@ button:disabled {
 
 .hint {
   margin: 9px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
+  color: #a9b8cd;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .hierarchy {
@@ -239,12 +260,12 @@ button:disabled {
 }
 
 .hierarchy-row {
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 5px 8px;
+  border-radius: 5px;
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.5;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
