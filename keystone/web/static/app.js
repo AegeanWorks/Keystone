@@ -3827,6 +3827,12 @@ function filterEditorSections() {
 
 elements.sectionFilter.addEventListener("input", filterEditorSections);
 const GROUP_LABELS = { build: "Build", animate: "Animate", play: "Play", publish: "Publish" };
+const GROUP_HINTS = {
+  build: "Scene, nodes, transforms, prefabs and assets",
+  animate: "Animation clips, states, cameras and blend spaces",
+  play: "Playback, rendering and validation",
+  publish: "Assets, materials and the build bundle",
+};
 
 function groupEditorSections() {
   const editor = document.querySelector(".editor-card");
@@ -3841,6 +3847,7 @@ function groupEditorSections() {
     box.open = true;
     const summary = document.createElement("summary");
     summary.textContent = label;
+    summary.title = GROUP_HINTS[key];
     box.append(summary);
     groups[key] = box;
   }
@@ -3853,6 +3860,14 @@ function groupEditorSections() {
     else if (TASK_SECTIONS.animate.includes(name)) key = "animate";
     else if (TASK_SECTIONS.play.includes(name)) key = "play";
     groups[key].append(section);
+  }
+  for (const [key, box] of Object.entries(groups)) {
+    const count = box.querySelectorAll(".editor-section").length;
+    const badge = document.createElement("span");
+    badge.className = "group-count";
+    badge.textContent = String(count);
+    badge.setAttribute("aria-label", `${count} sections`);
+    box.querySelector("summary").append(badge);
   }
 }
 
