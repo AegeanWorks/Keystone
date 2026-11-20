@@ -3811,6 +3811,9 @@ function restorePanelState() {
 restorePanelState();
 
 function setAllEditorSections(open) {
+  for (const group of document.querySelectorAll(".editor-group")) {
+    group.open = open;
+  }
   for (const section of document.querySelectorAll(".editor-section:not([hidden])")) {
     section.open = open;
   }
@@ -3853,7 +3856,7 @@ function groupEditorSections() {
     const box = document.createElement("details");
     box.className = "editor-group";
     box.dataset.group = key;
-    box.open = true;
+    box.open = key === "build";
     const summary = document.createElement("summary");
     summary.textContent = label;
     summary.title = GROUP_HINTS[key];
