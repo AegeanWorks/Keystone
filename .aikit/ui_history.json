@@ -2268,5 +2268,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ef72382014223341d604cb77e3d5728db6ae54e361706cc9b9f4e5aae14a67c0",
     "baseline_digest": "ef72382014223341d604cb77e3d5728db6ae54e361706cc9b9f4e5aae14a67c0"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed status pill",
+    "no_change_reason": "review of committed status pill",
+    "baseline_commit": "662e8db455dbec1d1a5b544e5128a5d2bf83d64f",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795166291.077485,
+    "finished_at": 1795166356.0509605,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "4128d61da63aac34d201db09fc9ddea506480c79bca1e1466773fb1facaf05f0",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795166356.0509632
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "4128d61da63aac34d201db09fc9ddea506480c79bca1e1466773fb1facaf05f0",
+    "baseline_digest": "4128d61da63aac34d201db09fc9ddea506480c79bca1e1466773fb1facaf05f0"
   }
 ]
