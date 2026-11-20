@@ -39,14 +39,16 @@
           <button type="button" class="frame-preset" data-frames="600">600</button>
           <button type="button" class="frame-preset" data-frames="1800">1800</button>
         </div>
-        <label class="stack" for="actions">Actions JSON</label>
-        <textarea id="actions" spellcheck="false" rows="3" placeholder="[]">[]</textarea>
         <div class="buttons">
           <button id="step" type="button" title="Rebuilds the scene, then advances one frame">Reset + Step 1</button>
           <button id="run" type="button">Run 60</button>
           <button id="simulate" type="button" class="primary">Simulate</button>
         </div>
-        <p class="hint">Actions use the same JSON shape as <code>--simulate --actions</code>.</p>
+        <details class="sim-advanced">
+          <summary>Actions JSON (optional)</summary>
+          <textarea id="actions" spellcheck="false" rows="3" placeholder="[]">[]</textarea>
+          <p class="hint">Same shape as <code>--simulate --actions</code>.</p>
+        </details>
       </section>
 
       <section class="card editor-card">

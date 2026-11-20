@@ -636,6 +636,30 @@ code {
   border-left: 1px solid var(--line);
 }
 
+.sim-advanced {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.sim-advanced > summary {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.sim-advanced > summary:hover {
+  color: var(--accent);
+}
+
+.sim-advanced[open] > summary {
+  color: var(--accent);
+}
+
 .selection-line {
   display: flex;
   align-items: center;
