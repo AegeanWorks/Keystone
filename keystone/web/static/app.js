@@ -1,6 +1,8 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  shortcutHelp: document.getElementById("shortcut-help"),
+  shortcutClose: document.getElementById("shortcut-close"),
   sectionFilter: document.getElementById("section-filter"),
   editorExpandAll: document.getElementById("editor-expand-all"),
   editorCollapseAll: document.getElementById("editor-collapse-all"),
@@ -3737,6 +3739,42 @@ elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(
 for (const section of document.querySelectorAll(".editor-section")) {
   section.addEventListener("toggle", savePanelState);
 }
+
+function setShortcutHelp(open) {
+  elements.shortcutHelp.hidden = !open;
+}
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key === "Escape" && !elements.shortcutHelp.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      setShortcutHelp(false);
+      return;
+    }
+    if (isEditingTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (event.key === "?") {
+      event.preventDefault();
+      setShortcutHelp(elements.shortcutHelp.hidden);
+    } else if (event.key === "[") {
+      event.preventDefault();
+      elements.sidebarToggle.click();
+    } else if (event.key === "/") {
+      event.preventDefault();
+      elements.sectionFilter.focus();
+      elements.sectionFilter.select();
+    }
+  },
+  true,
+);
+
+elements.shortcutClose.addEventListener("click", () => setShortcutHelp(false));
+elements.shortcutHelp.addEventListener("click", (event) => {
+  if (event.target === elements.shortcutHelp) setShortcutHelp(false);
+});
 
 elements.sidebarToggle.addEventListener("click", () => {
   document.body.classList.toggle("sidebar-collapsed");
