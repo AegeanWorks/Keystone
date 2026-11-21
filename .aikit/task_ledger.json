@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-panel-resizer-v1",
+    "task_id": "keystone-web-inspector-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795235560.317391,
+    "updated_at": 1795236795.1078875,
     "owner": "opencode:1",
-    "lease_until": 1795242760.317391,
+    "lease_until": 1795243995.1078875,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795235560.9464128,
-    "completed_head": "6f02ac55f137e92b6b17ab11e196f1a96127b00c",
-    "completed_tree": "cd3b0887e2c7c733cbb65088df254779cee9b60e"
+    "completed_at": 1795236795.6636379,
+    "completed_head": "b1b927082d4998a16c27ed9be252f54bbc27516d",
+    "completed_tree": "945a51220821c3a5a82879924b95b9bf8b4927a2"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-quick-add-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - sphere creation adds node and refreshes, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795228230.8588822,
-      "timestamp_str": "2026-11-21 05:30:30",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-quick-add-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-quick-add-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795228232.5241263,
-      "timestamp_str": "2026-11-21 05:30:32",
-      "agent": "opencode:1",
-      "head": "48be152dd1947aa79f5e91e006f701205c4477f3",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-action-tooltips-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add explanatory titles to the 13 disabled action buttons",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795228827.8411324,
-      "timestamp_str": "2026-11-21 05:40:27",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "An acceptance scan found disabled buttons with no tooltip, so users cannot tell what the actions do or when they become available.",
-        "benefits": "Every disabled action now explains its purpose on hover; scan reports 0 untitled disabled buttons.",
-        "risks": "contract: title attributes only; dependency: none; concurrency: none; state: none.",
-        "mitigation": "Browser-verify 0 untitled disabled buttons, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "2122341646a396a4d47b23a5b9e6c687f51867fe4a39f3ae802871a02085ca03",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-action-tooltips-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 07:32:41",
       "agent": "opencode:1",
       "head": "6f02ac55f137e92b6b17ab11e196f1a96127b00c",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-inspector-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add an expandable Inspector in the selection bar for editing the selected transform",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795236049.5232744,
+      "timestamp_str": "2026-11-21 07:40:49",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Transform editing required scrolling to a collapsed section; an always-accessible Inspector is core to engine editors.",
+        "benefits": "Expand Transform beside the selection, edit position/rotation/scale in place and apply without leaving the top of the editor.",
+        "risks": "contract: inspector details with three inputs and apply; dependency: reuses transform action; concurrency: none; state: input values from selection.",
+        "mitigation": "Browser-verify inputs prefill from selection and Apply changes the node, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "87691ae72cd255914057e355e83a42c2e352d2256de8f75c327d25a543f4f9bf",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-inspector-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - inspector prefills transform and applies edits, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795236795.1078875,
+      "timestamp_str": "2026-11-21 07:53:15",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-inspector-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-inspector-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795236795.7140667,
+      "timestamp_str": "2026-11-21 07:53:15",
+      "agent": "opencode:1",
+      "head": "b1b927082d4998a16c27ed9be252f54bbc27516d",
       "delivery": {
         "roots": [
           "."
