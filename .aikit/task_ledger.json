@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-foundry-links-v1",
+    "task_id": "keystone-foundry-shooter-skips-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795278755.220619,
+    "updated_at": 1795284937.9479735,
     "owner": "opencode:1",
-    "lease_until": 1795285955.220619,
+    "lease_until": 1795292137.9479735,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795278761.48465,
-    "completed_head": "0ceb18fe6b2d51d804a919ad1aeb7f40528fe509",
-    "completed_tree": "6765b214b4d300ade64e176d5fb0c4cf82b2ddf5"
+    "completed_at": 1795284987.2318926,
+    "completed_head": "e98665fdfd3ab19a23a699ef03c6772c3d3b6d91",
+    "completed_tree": "10c9b976fa872a150fc40bf60c64849973a75561"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-camera-reset-key-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - Shift+R resets camera and help lists it, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795256476.2370102,
-      "timestamp_str": "2026-11-21 13:21:16",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-camera-reset-key-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-camera-reset-key-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795256477.456214,
-      "timestamp_str": "2026-11-21 13:21:17",
-      "agent": "opencode:1",
-      "head": "afd56d96769eabb8587adc6e41890543284d5e9c",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-inspector-properties-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add name, visible, tags and layer fields to the Inspector",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795257856.5125902,
-      "timestamp_str": "2026-11-21 13:44:16",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Core object properties still required opening a collapsed section; a complete Inspector keeps them with transform and assets.",
-        "benefits": "The Inspector edits every common node property in one place with an Apply properties action.",
-        "risks": "contract: four fields and a button in the Inspector; dependency: reuses set_node action; concurrency: none; state: input values from selection.",
-        "mitigation": "Browser-verify fields prefill and Apply changes name/tags, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "f20b18eb9acc1594f7bbc191bb88add92e910a4844896a1dbd864be81f9d16e2",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-inspector-properties-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 19:32:42",
       "agent": "opencode:1",
       "head": "0ceb18fe6b2d51d804a919ad1aeb7f40528fe509",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-foundry-shooter-skips-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Replace Shooter test exclusions with explicit collected SkipTest and guard the optional adapter import",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795284924.6731133,
+      "timestamp_str": "2026-11-21 21:15:24",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Excluded modules were invisible in collection; the user asked to fix the Foundry caveat.",
+        "benefits": "All Foundry modules are collected; four Shooter modules skip with a clear reason and resume when the source returns.",
+        "risks": "contract: registry import guard and four module-level skips; dependency: optional Shooter absent; concurrency: none; state: none.",
+        "mitigation": "pytest shows 15 passed + 4 explicit skips, full suite green, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "2a340d53114714faa5311d275b20d53e59568d45ac1b31e9296e34cc12c0d1fa",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-foundry-shooter-skips-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - 4 explicit skips, 15 passed, full suite green, 11/11 gates",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795284937.9479735,
+      "timestamp_str": "2026-11-21 21:15:37",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-foundry-shooter-skips-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-foundry-shooter-skips-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795284988.7708583,
+      "timestamp_str": "2026-11-21 21:16:28",
+      "agent": "opencode:1",
+      "head": "e98665fdfd3ab19a23a699ef03c6772c3d3b6d91",
       "delivery": {
         "roots": [
           "."
