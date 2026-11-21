@@ -4371,6 +4371,10 @@ for (const btn of document.querySelectorAll(".view-btn")) {
   });
 }
 elements.layoutReset.addEventListener("click", resetLayout);
+document.getElementById("view-clean").addEventListener("click", () => {
+  const clean = document.querySelector(".viewport").classList.toggle("clean-view");
+  setStatus(clean ? "clean view" : "overlays shown");
+});
 elements.viewBookmarkSave.addEventListener("click", () => run(saveViewBookmark));
 elements.viewBookmarkApply.addEventListener("click", () => run(applyViewBookmark));
 elements.viewBookmarkDelete.addEventListener("click", () =>

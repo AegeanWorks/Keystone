@@ -869,6 +869,17 @@ code {
   color: var(--accent-2);
 }
 
+.viewport.clean-view .transform-bar,
+.viewport.clean-view .view-bar,
+.viewport.clean-view .layer-bar,
+.viewport.clean-view .console-panel,
+.viewport.clean-view .play-bar,
+.viewport.clean-view .viewer-status,
+.viewport.clean-view .sim-readout,
+.viewport.clean-view .hud {
+  display: none !important;
+}
+
 .viewport-narrow .transform-bar {
   top: auto;
   bottom: 52px;
