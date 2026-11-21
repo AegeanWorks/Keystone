@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-foundry-docs-v1",
+    "task_id": "keystone-foundry-links-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795270946.7197983,
+    "updated_at": 1795278755.220619,
     "owner": "opencode:1",
-    "lease_until": 1795278146.7197983,
+    "lease_until": 1795285955.220619,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795270951.225309,
-    "completed_head": "462a28370ff2e659372b3f6341c39dbcc60c4846",
-    "completed_tree": "c95e02b6664f72b36425aafd285e96bdf975327c"
+    "completed_at": 1795278761.48465,
+    "completed_head": "0ceb18fe6b2d51d804a919ad1aeb7f40528fe509",
+    "completed_tree": "6765b214b4d300ade64e176d5fb0c4cf82b2ddf5"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-stat-drilldown-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - tris stat opens Render & validation, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795252229.1029341,
-      "timestamp_str": "2026-11-21 12:10:29",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-stat-drilldown-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-stat-drilldown-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795252306.2340872,
-      "timestamp_str": "2026-11-21 12:11:46",
-      "agent": "opencode:1",
-      "head": "1eef988e8447c6bdf4c570366f788a64bc10d48c",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": true
-      }
-    },
-    {
-      "task_id": "keystone-web-camera-reset-key-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add Shift+R to reset the scene camera and document it",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795253930.83405,
-      "timestamp_str": "2026-11-21 12:38:50",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Resetting the camera required a toolbar click; engine editors offer a quick key.",
-        "benefits": "Shift+R restores the default camera; the shortcut is listed in the help popover.",
-        "risks": "contract: one keydown branch and one help line; dependency: reuses viewer.resetCamera; concurrency: none; state: none.",
-        "mitigation": "Browser-verify Shift+R resets camera and help lists it, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "ad0ad4b3b0e178ce9449168506c9f81a9ce0ccdeac2c3c72adffa602f700e7c4",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-camera-reset-key-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 17:22:32",
       "agent": "opencode:1",
       "head": "462a28370ff2e659372b3f6341c39dbcc60c4846",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-foundry-links-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Fix Foundry doc links to the Keystone-root legal files",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795278744.7280262,
+      "timestamp_str": "2026-11-21 19:32:24",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "After the merge, FOUNDRY.md still linked LICENSE and COMMERCIAL.md inside foundry/, which no longer exist there.",
+        "benefits": "Both legal links resolve to the Keystone root.",
+        "risks": "contract: docs links only; dependency: none; concurrency: none; state: none.",
+        "mitigation": "KB link check clean, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "95825e359ab5efc12d969c2145ee2e50bf28ecd235fe927ac7e8f727d597c774",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-foundry-links-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - legal links resolve, KB check clean",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795278755.220619,
+      "timestamp_str": "2026-11-21 19:32:35",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-foundry-links-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-foundry-links-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795278762.7475648,
+      "timestamp_str": "2026-11-21 19:32:42",
+      "agent": "opencode:1",
+      "head": "0ceb18fe6b2d51d804a919ad1aeb7f40528fe509",
       "delivery": {
         "roots": [
           "."
