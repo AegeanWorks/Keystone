@@ -3764,6 +3764,11 @@ document.addEventListener("keydown", (event) => {
     run(redoEditor);
     return;
   }
+  if (modifier && key === "d" && (editorState.selection_count || 0) > 0) {
+    event.preventDefault();
+    run(duplicateNode);
+    return;
+  }
   if (!modifier && (key === "w" || key === "e" || key === "r")) {
     event.preventDefault();
     setGizmoMode({ w: "translate", e: "rotate", r: "scale" }[key]);
