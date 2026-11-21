@@ -3378,5 +3378,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "d308b56101c97ef63cabdc653544e76c465110de3bb774a35bedeb71539decdf",
     "baseline_digest": "d308b56101c97ef63cabdc653544e76c465110de3bb774a35bedeb71539decdf"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed quick-add primitive menu",
+    "no_change_reason": "review of committed quick-add primitive menu",
+    "baseline_commit": "8c8d934aec3fd8b0ab7403c26c5cc1f9d21be690",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795228305.1330612,
+    "finished_at": 1795228367.5718124,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "3812b2b955d571d860796cdc0b30e763b6ae7a29172ccb9c6d53adb7eabc18cd",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795228367.5718136
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "3812b2b955d571d860796cdc0b30e763b6ae7a29172ccb9c6d53adb7eabc18cd",
+    "baseline_digest": "3812b2b955d571d860796cdc0b30e763b6ae7a29172ccb9c6d53adb7eabc18cd"
   }
 ]
