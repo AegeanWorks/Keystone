@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-layer-bar-v1",
+    "task_id": "keystone-web-clean-view-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795244358.8185885,
+    "updated_at": 1795245243.5106833,
     "owner": "opencode:1",
-    "lease_until": 1795251558.8185885,
+    "lease_until": 1795252443.5106833,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795244359.6418245,
-    "completed_head": "9f1afc0ae5511f5de8254e3b485ae8fee530a5cb",
-    "completed_tree": "e889ac18011347390e32a02dcc1848f3462a4a6e"
+    "completed_at": 1795245244.1216383,
+    "completed_head": "426a09335931c2e069c4fdfc1260a0444a00329e",
+    "completed_tree": "ff521dc91bc1469989c6578b1ff8abe0fb205289"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-fps-hud-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - HUD shows 60 fps live, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795237740.2819579,
-      "timestamp_str": "2026-11-21 08:09:00",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-fps-hud-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-fps-hud-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795237740.949291,
-      "timestamp_str": "2026-11-21 08:09:00",
-      "agent": "opencode:1",
-      "head": "5568d98a457dc1ebc536c274ffb8fc38317fa884",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-play-toggle-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a Play/Stop toggle to the viewport play bar",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795238269.8300595,
-      "timestamp_str": "2026-11-21 08:17:49",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Entering play mode required opening the Playback section; the play bar only offered frame simulation.",
-        "benefits": "A single Play button starts the game and turns into Stop while playing, with state synced to the editor.",
-        "risks": "contract: one new play button; dependency: reuses playStart/playStop; concurrency: none; state: label/class from editor.play.active.",
-        "mitigation": "Browser-verify Play starts play mode and button becomes Stop, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "e511531e16b9c8d640fc8a9aea404f9dd2022745fbbcf7b40b5dbd9949d063d4",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-play-toggle-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 09:59:19",
       "agent": "opencode:1",
       "head": "9f1afc0ae5511f5de8254e3b485ae8fee530a5cb",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-clean-view-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add a clean-view toggle that hides viewport overlays",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795244805.5829115,
+      "timestamp_str": "2026-11-21 10:06:45",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Previewing the game scene was obstructed by transform, view, layer, console and playback overlays.",
+        "benefits": "One toolbar button toggles a distraction-free viewport while keeping the toolbar available to restore overlays.",
+        "risks": "contract: one toolbar button and a class on the viewport; dependency: none; concurrency: none; state: CSS class only.",
+        "mitigation": "Browser-verify overlays hide and restore, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "cbd3b47b26b2a965e2706e18bb2f3595a73de70e3a518e6d78924a9e9372d852",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-clean-view-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - overlays hide and restore via toolbar, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795245243.5106833,
+      "timestamp_str": "2026-11-21 10:14:03",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-clean-view-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-clean-view-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795245244.181013,
+      "timestamp_str": "2026-11-21 10:14:04",
+      "agent": "opencode:1",
+      "head": "426a09335931c2e069c4fdfc1260a0444a00329e",
       "delivery": {
         "roots": [
           "."
