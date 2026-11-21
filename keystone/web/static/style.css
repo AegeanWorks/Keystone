@@ -389,6 +389,9 @@ button:disabled {
 }
 
 .hierarchy-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   padding: 5px 8px;
   border-radius: 5px;
   color: var(--text);
@@ -402,6 +405,25 @@ button:disabled {
 
 .hierarchy-row:hover {
   background: rgba(118, 215, 196, 0.08);
+}
+
+.hierarchy-row .hierarchy-eye {
+  flex: none;
+  margin-left: auto;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.hierarchy-row .hierarchy-eye:hover {
+  color: var(--text);
+}
+
+.hierarchy-row .hierarchy-eye.hidden-eye {
+  color: #5f6f87;
 }
 
 .hierarchy-row.selected {

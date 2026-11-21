@@ -676,6 +676,25 @@ function renderHierarchy(editor) {
       label.append(prefab);
     }
     row.append(label);
+    if (node.id !== "root") {
+      const eye = document.createElement("button");
+      eye.type = "button";
+      eye.className = "hierarchy-eye" + (node.visible ? "" : " hidden-eye");
+      eye.textContent = node.visible ? "\u25c9" : "\u25cb";
+      eye.title = node.visible ? "Hide this node" : "Show this node";
+      eye.setAttribute("aria-label", eye.title);
+      eye.addEventListener("click", (event) => {
+        event.stopPropagation();
+        run(async () => {
+          await editorAction(
+            { action: "set_node", id: node.id, visible: !node.visible },
+            node.visible ? "hiding node" : "showing node",
+          );
+          await refreshScene(false);
+        });
+      });
+      row.append(eye);
+    }
     row.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey) {
         run(() => selectMany([node.id], "toggle"));
