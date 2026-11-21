@@ -236,6 +236,8 @@ const elements = {
   inspPosition: document.getElementById("insp-position"),
   inspRotation: document.getElementById("insp-rotation"),
   inspScale: document.getElementById("insp-scale"),
+  inspMesh: document.getElementById("insp-mesh"),
+  inspMaterial: document.getElementById("insp-material"),
 
   canvas: document.getElementById("canvas"),
   viewerStatus: document.getElementById("viewer-status"),
@@ -1386,6 +1388,10 @@ function showEditor(editor) {
     elements.inspPosition.value = fmtInput(selected.transform?.position || [0, 0, 0]);
     elements.inspRotation.value = fmtInput(selected.transform?.rotation || [0, 0, 0, 1]);
     elements.inspScale.value = fmtInput(selected.transform?.scale || [1, 1, 1]);
+    fillAssetSelect(elements.inspMesh, "mesh", editor.assets || [], false);
+    fillAssetSelect(elements.inspMaterial, "material", editor.assets || [], false);
+    elements.inspMesh.value = selected.mesh || "";
+    elements.inspMaterial.value = selected.material || "";
   }
   for (const id of ["sel-focus", "sel-visible", "sel-duplicate", "sel-delete"]) {
     document.getElementById(id).disabled = !selectionSummary.count;
@@ -4217,6 +4223,22 @@ elements.quickAdd.addEventListener("change", async () => {
   };
   await run(async () => {
     await editorAction(payload, `adding ${kind}`);
+    await refreshScene(false);
+  });
+});
+
+document.getElementById("insp-assign").addEventListener("click", () => {
+  if (!editorState?.selection) return;
+  run(async () => {
+    await editorAction(
+      {
+        action: "assign_asset",
+        id: editorState.selection.id,
+        mesh: elements.inspMesh.value || null,
+        material: elements.inspMaterial.value || null,
+      },
+      "assigning assets",
+    );
     await refreshScene(false);
   });
 });
