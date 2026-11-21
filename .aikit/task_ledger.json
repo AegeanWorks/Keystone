@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "keystone-web-stat-drilldown-v1",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795252229.1029341,
     "owner": "opencode:1",
     "lease_until": 1795259429.1029341,
@@ -15,33 +15,17 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ]
+    ],
+    "forced_completion": {
+      "agent": "opencode:1",
+      "reason": "UI deliverable committed; foreign untracked report is not part of this task",
+      "at": 1795252306.1139863
+    },
+    "completed_at": 1795252306.1139877,
+    "completed_head": "1eef988e8447c6bdf4c570366f788a64bc10d48c",
+    "completed_tree": "7f8e6368915ae75e5ca9776cb3f7a56366c8dc5f"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-clean-view-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a clean-view toggle that hides viewport overlays",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795244805.5829115,
-      "timestamp_str": "2026-11-21 10:06:45",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Previewing the game scene was obstructed by transform, view, layer, console and playback overlays.",
-        "benefits": "One toolbar button toggles a distraction-free viewport while keeping the toolbar available to restore overlays.",
-        "risks": "contract: one toolbar button and a class on the viewport; dependency: none; concurrency: none; state: CSS class only.",
-        "mitigation": "Browser-verify overlays hide and restore, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "cbd3b47b26b2a965e2706e18bb2f3595a73de70e3a518e6d78924a9e9372d852",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-clean-view-v1",
       "phase": "phase 4",
@@ -413,6 +397,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "task_id": "keystone-web-stat-drilldown-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-stat-drilldown-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795252306.2340872,
+      "timestamp_str": "2026-11-21 12:11:46",
+      "agent": "opencode:1",
+      "head": "1eef988e8447c6bdf4c570366f788a64bc10d48c",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": true
+      }
     }
   ]
 }
