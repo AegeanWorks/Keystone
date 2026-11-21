@@ -1400,6 +1400,7 @@ function showEditor(editor) {
     : editor.saved_scene
       ? `Saved: ${editor.saved_scene}`
       : "New scene";
+  document.getElementById("unsaved-badge").hidden = !editor.scene_dirty;
   elements.sceneRevert.disabled = !editor.saved_scene || !editor.scene_dirty;
   elements.buildState.textContent = editor.build
     ? `Built ${editor.build.target} · ${editor.build.summary.files} files · ` +
@@ -4519,6 +4520,7 @@ elements.editorUndo.addEventListener("click", () => run(undoEditor));
 elements.editorRedo.addEventListener("click", () => run(redoEditor));
 elements.sceneSave.addEventListener("click", () => run(saveScene));
 document.getElementById("top-save").addEventListener("click", () => elements.sceneSave.click());
+document.getElementById("unsaved-badge").addEventListener("click", () => elements.sceneSave.click());
 elements.sceneLoad.addEventListener("click", () => run(loadScene));
 elements.sceneRevert.addEventListener("click", () => run(revertScene));
 elements.startupSet.addEventListener("click", () => run(setStartupScene));

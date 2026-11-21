@@ -58,6 +58,26 @@ body.sidebar-collapsed .topbar-toggle {
   color: var(--accent);
 }
 
+.unsaved-badge {
+  padding: 4px 8px;
+  border: 1px solid #6b5a2b;
+  border-radius: 7px;
+  background: rgba(255, 184, 107, 0.1);
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.unsaved-badge:hover {
+  border-color: var(--accent-2);
+  background: rgba(255, 184, 107, 0.18);
+}
+
+.unsaved-badge[hidden] {
+  display: none;
+}
+
 .topbar-toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
