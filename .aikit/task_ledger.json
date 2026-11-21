@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-dirty-indicator-v1",
+    "task_id": "keystone-web-hierarchy-visibility-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795240835.7363925,
+    "updated_at": 1795242076.6759467,
     "owner": "opencode:1",
-    "lease_until": 1795248035.7363925,
+    "lease_until": 1795249276.6759467,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795240836.2898262,
-    "completed_head": "407b204cb629a06d13b98afbabc60a996780262a",
-    "completed_tree": "95c5ad394032ec351598e407ce2b9fed3c9e33a8"
+    "completed_at": 1795242077.3435216,
+    "completed_head": "1b1697fe270fd2f13732072cfd6f662d66a0d359",
+    "completed_tree": "ba9032eb2c6ca8f85e212f7913697858ad1803ef"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-shortcut-help-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - 17 shortcuts in 4 groups, Ctrl+D duplicates, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795234000.1712408,
-      "timestamp_str": "2026-11-21 07:06:40",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-shortcut-help-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-shortcut-help-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795234000.924097,
-      "timestamp_str": "2026-11-21 07:06:40",
-      "agent": "opencode:1",
-      "head": "cb0c95c23502e7545485e1a82b712405544fc63f",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-panel-resizer-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a draggable divider to resize the sidebar with persistence and double-click reset",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795234676.2902122,
-      "timestamp_str": "2026-11-21 07:17:56",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The sidebar width was fixed at 360px; editors let developers size panels to suit their scene and screen.",
-        "benefits": "Drag the divider to resize 280-600px, width persists across reloads, double-click restores 360px.",
-        "risks": "contract: new resizer element and CSS variable; dependency: viewer.resize on change; concurrency: none; state: localStorage width.",
-        "mitigation": "Browser-verify drag changes width, reload persists, double-click resets, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "14ef25e1686077242b8f510be282de1c39c8ac9aa97f615f2e64847767b7ea50",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-panel-resizer-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 09:00:36",
       "agent": "opencode:1",
       "head": "407b204cb629a06d13b98afbabc60a996780262a",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-hierarchy-visibility-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add per-node visibility eye toggles in the hierarchy tree",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795241411.5158114,
+      "timestamp_str": "2026-11-21 09:10:11",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Toggling a node's visibility required selecting it and scrolling to a collapsed properties section.",
+        "benefits": "Click an eye icon beside any hierarchy row to show or hide that node instantly.",
+        "risks": "contract: new eye button per row; dependency: set_node action with visible field; concurrency: none; state: node visible flag.",
+        "mitigation": "Browser-verify clicking eye changes node visibility and no selection change, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "33ceb051252484f54a52abbf6656579dc46d5aeb8234c62a9b48d53f61463ef0",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-hierarchy-visibility-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - eye toggles hide/show nodes without changing selection, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795242076.6759467,
+      "timestamp_str": "2026-11-21 09:21:16",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-hierarchy-visibility-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-hierarchy-visibility-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795242077.401878,
+      "timestamp_str": "2026-11-21 09:21:17",
+      "agent": "opencode:1",
+      "head": "1b1697fe270fd2f13732072cfd6f662d66a0d359",
       "delivery": {
         "roots": [
           "."
