@@ -971,6 +971,14 @@ button.detail-chip:focus-visible {
   min-width: 0;
 }
 
+.quick-add {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
 .frame-presets {
   display: flex;
   gap: 5px;

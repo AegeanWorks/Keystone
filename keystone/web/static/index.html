@@ -84,6 +84,13 @@
 <details class="editor-section" open>
   <summary title="Scene graph, node tree and render layers">Hierarchy & layers</summary>
         <label class="stack" for="hierarchy">Hierarchy</label>
+        <select id="quick-add" class="section-tool quick-add" title="Add a primitive object" aria-label="Add object">
+          <option value="">Add…</option>
+          <option value="cube">Cube</option>
+          <option value="sphere">Sphere</option>
+          <option value="plane">Plane</option>
+          <option value="empty">Empty</option>
+        </select>
         <div class="selection-line">
           <input id="hierarchy-filter" type="text" placeholder="Filter hierarchy">
           <button id="refresh" type="button" class="section-tool" title="Reload the scene from the engine">Refresh</button>

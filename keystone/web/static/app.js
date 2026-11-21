@@ -1,6 +1,7 @@
 import { SceneViewer } from "/viewer.js";
 
 const elements = {
+  quickAdd: document.getElementById("quick-add"),
   taskShowAll: document.getElementById("task-show-all"),
   selectionClear: document.getElementById("selection-clear"),
   quickNodes: document.getElementById("qs-nodes"),
@@ -4014,6 +4015,30 @@ elements.selectionBarChips.addEventListener("click", (event) => {
     const field = document.getElementById(chip.dataset.focus);
     if (field) window.setTimeout(() => field.focus(), 250);
   }
+});
+
+const QUICK_PRIMITIVES = {
+  cube: { mesh: "mesh.cube", material: "material.cube.0" },
+  sphere: { mesh: "mesh.sphere", material: "material.orb" },
+  plane: { mesh: "mesh.plane", material: "material.floor" },
+  empty: {},
+};
+
+elements.quickAdd.addEventListener("change", async () => {
+  const kind = elements.quickAdd.value;
+  if (!kind) return;
+  elements.quickAdd.value = "";
+  const spec = QUICK_PRIMITIVES[kind] || {};
+  const payload = {
+    action: "create_node",
+    name: `new-${kind}`,
+    parent: editorState?.selection?.id || null,
+    ...spec,
+  };
+  await run(async () => {
+    await editorAction(payload, `adding ${kind}`);
+    await refreshScene(false);
+  });
 });
 
 elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
