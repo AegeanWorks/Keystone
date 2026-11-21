@@ -104,8 +104,8 @@
   <summary title="Run and step the simulation timeline">Playback</summary>
         <div class="buttons">
           <button id="play-start" type="button">Play</button>
-          <button id="play-pause" type="button">Pause</button>
-          <button id="play-resume" type="button">Resume</button>
+          <button id="play-pause" type="button" title="Pause animation playback">Pause</button>
+          <button id="play-resume" type="button" title="Resume animation playback">Resume</button>
           <button id="play-step" type="button">Step</button>
           <button id="play-stop" type="button">Stop</button>
         </div>
@@ -250,8 +250,8 @@
           <button id="node-properties" type="button">Apply properties</button>
         </div>
         <div class="buttons">
-          <button id="editor-undo" type="button">Undo</button>
-          <button id="editor-redo" type="button">Redo</button>
+          <button id="editor-undo" type="button" title="Undo the last editor change">Undo</button>
+          <button id="editor-redo" type="button" title="Redo the last undone editor change">Redo</button>
         </div>
         <div class="field-grid">
           <label>History steps <input id="history-steps" type="number" min="1" max="100" step="1" value="1"></label>
@@ -268,7 +268,7 @@
         <div class="buttons">
           <button id="scene-save" type="button">Save scene</button>
           <button id="scene-load" type="button">Load scene</button>
-          <button id="scene-revert" type="button">Revert scene</button>
+          <button id="scene-revert" type="button" title="Discard unsaved changes and reload the scene">Revert scene</button>
           <button id="scene-diff" type="button">Diff scene</button>
           <button id="scene-rename" type="button">Rename scene</button>
           <button id="scene-duplicate" type="button">Duplicate scene</button>
@@ -277,8 +277,8 @@
         </div>
         <div id="scene-dirty-state" class="hint">New scene.</div>
         <div class="buttons">
-          <button id="startup-set" type="button">Set startup scene</button>
-          <button id="startup-clear" type="button">Clear startup</button>
+          <button id="startup-set" type="button" title="Set the current scene as the startup scene">Set startup scene</button>
+          <button id="startup-clear" type="button" title="Clear the startup scene setting">Clear startup</button>
         </div>
         <div id="startup-state" class="hint">No startup scene.</div>
 </details>
@@ -364,9 +364,9 @@
         <div id="prefab-edit-state" class="hint">Scene editing</div>
         <div class="buttons">
           <button id="prefab-edit" type="button">Edit prefab</button>
-          <button id="prefab-edit-save" type="button">Save prefab edit</button>
-          <button id="prefab-edit-close" type="button">Save &amp; close</button>
-          <button id="prefab-edit-discard" type="button">Discard &amp; close</button>
+          <button id="prefab-edit-save" type="button" title="Save changes to the prefab being edited">Save prefab edit</button>
+          <button id="prefab-edit-close" type="button" title="Save changes and leave prefab edit mode">Save &amp; close</button>
+          <button id="prefab-edit-discard" type="button" title="Discard changes and leave prefab edit mode">Discard &amp; close</button>
         </div>
         <div class="field-grid">
           <label>Instance prefix <input id="prefab-instance" type="text" placeholder="optional"></label>
@@ -417,10 +417,10 @@
         </div>
         <datalist id="project-assets"></datalist>
         <div class="buttons">
-          <button id="import-asset" type="button">Import asset</button>
+          <button id="import-asset" type="button" title="Import an asset into the project">Import asset</button>
           <button id="reload-assets" type="button">Reload assets</button>
           <button id="find-usages" type="button">Find usages</button>
-          <button id="forget-asset" type="button">Forget asset</button>
+          <button id="forget-asset" type="button" title="Remove an asset from the registry">Forget asset</button>
         </div>
         <div id="import-state" class="hint">Open a project with --project to import assets.</div>
         <div id="usage-state" class="hint">Select a path or asset id to find usages.</div>
@@ -434,7 +434,7 @@
           <label><input id="build-force" type="checkbox"> Force overwrite</label>
         </div>
         <div class="buttons">
-          <button id="build-project" type="button">Build project</button>
+          <button id="build-project" type="button" title="Build a distributable game bundle">Build project</button>
         </div>
         <div id="build-state" class="hint">No build yet.</div>
 </details>
