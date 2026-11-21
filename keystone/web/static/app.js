@@ -1265,21 +1265,25 @@ function showEditor(editor) {
     const selected = editor.selection;
     const fmt = (v) => (Number(v).toFixed(1).replace(/\.0$/, ""));
     const chips = [];
-    const addChip = (label, value, on = false) => {
-      const chip = document.createElement("span");
+    const addChip = (label, value, on = false, target = "", focusId = "") => {
+      const chip = document.createElement("button");
+      chip.type = "button";
       chip.className = `detail-chip${on ? " on" : ""}`;
       const b = document.createElement("b");
       b.textContent = value;
       chip.append(document.createTextNode(`${label} `), b);
+      chip.dataset.target = target;
+      chip.dataset.focus = focusId;
+      chip.title = target ? `Edit in ${target}` : "";
       chips.push(chip);
     };
     const pos = selected.transform?.position || [];
     const scale = selected.transform?.scale || [];
-    if (pos.length === 3) addChip("pos", pos.map(fmt).join(", "));
-    if (scale.length === 3) addChip("scale", scale.map(fmt).join(", "));
-    addChip("layer", selected.layer || "default");
-    addChip(selected.visible ? "visible" : "hidden", selected.visible ? "on" : "off", selected.visible);
-    if (selected.mesh) addChip("mesh", String(selected.mesh).split(".").pop());
+    if (pos.length === 3) addChip("pos", pos.map(fmt).join(", "), false, "Gizmos & transform", "position");
+    if (scale.length === 3) addChip("scale", scale.map(fmt).join(", "), false, "Gizmos & transform", "scale");
+    addChip("layer", selected.layer || "default", false, "Properties & history", "node-layer");
+    addChip(selected.visible ? "visible" : "hidden", selected.visible ? "on" : "off", selected.visible, "Properties & history", "node-visible");
+    if (selected.mesh) addChip("mesh", String(selected.mesh).split(".").pop(), false, "Project assets");
     elements.selectionBarChips.append(...chips);
   }
   for (const id of ["sel-focus", "sel-visible", "sel-duplicate", "sel-delete"]) {
@@ -3991,6 +3995,25 @@ for (const [from, to] of Object.entries(SEL_ACTIONS)) {
     document.getElementById(to).click();
   });
 }
+
+elements.selectionBarChips.addEventListener("click", (event) => {
+  const chip = event.target.closest(".detail-chip");
+  if (!chip || !chip.dataset.target) return;
+  const section = [...document.querySelectorAll(".editor-section")]
+    .find((s) => sectionKey(s) === chip.dataset.target);
+  if (!section) return;
+  elements.sectionFilter.value = "";
+  filterEditorSections();
+  const group = section.closest(".editor-group");
+  if (group) group.open = true;
+  section.hidden = false;
+  section.open = true;
+  section.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (chip.dataset.focus) {
+    const field = document.getElementById(chip.dataset.focus);
+    if (field) window.setTimeout(() => field.focus(), 250);
+  }
+});
 
 elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
