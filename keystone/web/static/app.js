@@ -3801,6 +3801,11 @@ document.addEventListener("keydown", (event) => {
     run(duplicateNode);
     return;
   }
+  if (modifier && key === "s") {
+    event.preventDefault();
+    run(saveScene);
+    return;
+  }
   if (!modifier && (key === "w" || key === "e" || key === "r")) {
     event.preventDefault();
     setGizmoMode({ w: "translate", e: "rotate", r: "scale" }[key]);
@@ -4513,6 +4518,7 @@ elements.nodeProperties.addEventListener("click", () => run(applyNodeProperties)
 elements.editorUndo.addEventListener("click", () => run(undoEditor));
 elements.editorRedo.addEventListener("click", () => run(redoEditor));
 elements.sceneSave.addEventListener("click", () => run(saveScene));
+document.getElementById("top-save").addEventListener("click", () => elements.sceneSave.click());
 elements.sceneLoad.addEventListener("click", () => run(loadScene));
 elements.sceneRevert.addEventListener("click", () => run(revertScene));
 elements.startupSet.addEventListener("click", () => run(setStartupScene));
