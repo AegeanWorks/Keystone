@@ -10,7 +10,7 @@
 - **Total Classes**: `402`
 - **Total Top-Level Functions**: `712`
 - **Total Class Methods**: `2428`
-- **Total Source Lines**: `61801`
+- **Total Source Lines**: `61830`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`273` module(s))
@@ -60,7 +60,7 @@
 ### [`foundry/adapters/registry.py`](foundry/adapters/registry.py)
 > *Target registry: the two consumers Foundry serves — Shooter and Keystone.*
 
-**Size**: `33` lines
+**Size**: `41` lines
 
 **Functions:**
 - `def all_targets()` - *Registered targets in stable order.*
@@ -176,14 +176,14 @@
 ### [`foundry/tests/conftest.py`](foundry/tests/conftest.py)
 > *Test wiring for the Foundry tooling merged into Keystone.*
 
-**Size**: `27` lines
+**Size**: `20` lines
 
 ---
 
 ### [`foundry/tests/test_game_assets.py`](foundry/tests/test_game_assets.py)
 > *Generic game-asset packs: deterministic generation, validation and install.*
 
-**Size**: `207` lines
+**Size**: `214` lines
 
 **Classes:**
 - `class TestGameAssetPack`
@@ -247,7 +247,7 @@
 ### [`foundry/tests/test_layout.py`](foundry/tests/test_layout.py)
 > *Consumer source resolution: an archived sibling still backs a live target.*
 
-**Size**: `34` lines
+**Size**: `41` lines
 
 **Classes:**
 - `class TestConsumerSourceResolution`
@@ -259,7 +259,7 @@
 ### [`foundry/tests/test_shooter_surfaces.py`](foundry/tests/test_shooter_surfaces.py)
 > *Shooter target surfaces: every authored table is exposed read-only.*
 
-**Size**: `47` lines
+**Size**: `54` lines
 
 **Classes:**
 - `class TestShooterSurfaces`
@@ -271,7 +271,7 @@
 ### [`foundry/tests/test_targets.py`](foundry/tests/test_targets.py)
 > *Target registry tests: only Shooter and Keystone are in scope, read-only.*
 
-**Size**: `207` lines
+**Size**: `214` lines
 
 **Classes:**
 - `class TestTargetRegistry`

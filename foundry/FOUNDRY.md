@@ -23,9 +23,10 @@ and validation are stdlib-only; the runtime proof loads Keystone when present.
 - **Location**: this tooling is merged into the Keystone project at
   `projects/keystone/foundry/`. The Keystone adapter reads Keystone's own
   sources. The Shooter source (`projects/shooter`) is absent from this
-  workspace, so the Shooter-dependent modules and their tests are excluded from
-  the unified suite (see `foundry/tests/conftest.py`). No other project is
-  required for the Keystone asset pack.
+  workspace, so the Shooter adapter and its four test modules report an
+  explicit `SkipTest` with that reason during collection. All files stay in
+  the unified suite and resume automatically when the source is restored.
+  No other project is required for the Keystone asset pack.
 - **Canonical Regression Shield Gate**:
   ```bash
   python -m pytest -q

@@ -15,6 +15,13 @@ FOUNDRY_ROOT = Path(__file__).resolve().parent.parent
 if str(FOUNDRY_ROOT) not in sys.path:
     sys.path.insert(0, str(FOUNDRY_ROOT))
 
+from adapters.layout import project_root as _project_root
+
+if not (_project_root("shooter") / "shooter" / "data" / "enemies.json").is_file():
+    raise unittest.SkipTest(
+        "Shooter source project is not present in this workspace"
+    )
+
 from adapters.layout import PORTFOLIO_ROOT, project_root
 
 

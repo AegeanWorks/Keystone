@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
-from adapters import keystone, shooter
+from adapters import keystone
 from adapters.base import TargetFacts
 
-TARGETS: tuple[TargetFacts, ...] = (
-    shooter.TARGET,
-    keystone.TARGET,
+try:
+    from adapters import shooter
+except (FileNotFoundError, OSError):
+    # Shooter is an optional consumer; its authored source is not in every
+    # workspace. Keystone-only installs still get a valid target registry.
+    shooter = None
+
+TARGETS: tuple[TargetFacts, ...] = tuple(
+    target
+    for target in (shooter.TARGET if shooter is not None else None, keystone.TARGET)
+    if target is not None
 )
 
 _BY_ID: dict[str, TargetFacts] = {target.game_id: target for target in TARGETS}

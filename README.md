@@ -460,9 +460,10 @@ python foundry/tools/keystone_assets.py --verify
 ```
 
 The Shooter source project is absent from this workspace, so Foundry's Shooter
-adapters and their tests are excluded from the unified suite; see
-[`foundry/FOUNDRY.md`](foundry/FOUNDRY.md) for the full command set, the pack
-format and the exclusions.
+adapter and its four test modules report an explicit skip with that reason;
+they resume automatically when the source is restored. See
+[`foundry/FOUNDRY.md`](foundry/FOUNDRY.md) for the full command set and pack
+format.
 
 ## 🚀 Features
 
