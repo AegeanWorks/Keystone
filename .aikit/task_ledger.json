@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-clean-view-v1",
+    "task_id": "keystone-web-history-counts-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795245243.5106833,
+    "updated_at": 1795246222.7837212,
     "owner": "opencode:1",
-    "lease_until": 1795252443.5106833,
+    "lease_until": 1795253422.7837212,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795245244.1216383,
-    "completed_head": "426a09335931c2e069c4fdfc1260a0444a00329e",
-    "completed_tree": "ff521dc91bc1469989c6578b1ff8abe0fb205289"
+    "completed_at": 1795246223.5318794,
+    "completed_head": "e53fac7ee6ef63b7948180a25f07322930379ce1",
+    "completed_tree": "433cf580eb24b6dae686aa174eccfbbc6fb11178"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-play-toggle-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - Play starts mode, Stop returns to scene, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795238812.342254,
-      "timestamp_str": "2026-11-21 08:26:52",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-play-toggle-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-play-toggle-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795238812.9854429,
-      "timestamp_str": "2026-11-21 08:26:52",
-      "agent": "opencode:1",
-      "head": "b3c96e899a08c9e51f37e896fa729cd2dee9461c",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-quick-save-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a top-bar Save button and Ctrl+S shortcut for the current scene",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795239282.170996,
-      "timestamp_str": "2026-11-21 08:34:42",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Saving a scene required opening the collapsed Scenes section; engine editors keep Save always available.",
-        "benefits": "Save is one click or Ctrl+S away from anywhere in the console.",
-        "risks": "contract: one top-bar button and one shortcut branch; dependency: reuses scene-save handler; concurrency: none; state: none.",
-        "mitigation": "Browser-verify Ctrl+S and Save button trigger scene save, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "a8786843fb6a6bb5a3be5d8112c39a28086a366f8a1af87527a0eb7a8346110d",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-quick-save-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 10:14:04",
       "agent": "opencode:1",
       "head": "426a09335931c2e069c4fdfc1260a0444a00329e",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-history-counts-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Show undo and redo depth on the selection bar buttons",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795245699.484628,
+      "timestamp_str": "2026-11-21 10:21:39",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Undo/Redo buttons gave no hint of how many steps were available; history depth lived in a collapsed hint.",
+        "benefits": "Buttons read 'Undo 3' / 'Redo 1' so developers know how far they can step back or forward.",
+        "risks": "contract: button labels from history stacks; dependency: renderHistory; concurrency: none; state: text only.",
+        "mitigation": "Browser-verify counts after edits, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "6134036a8ea61632fe4fa87d79695982cc60af6d6ea5446669cc43794f34143b",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-history-counts-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - Undo count reflects history depth, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795246222.7837212,
+      "timestamp_str": "2026-11-21 10:30:22",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-history-counts-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-history-counts-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795246223.5908446,
+      "timestamp_str": "2026-11-21 10:30:23",
+      "agent": "opencode:1",
+      "head": "e53fac7ee6ef63b7948180a25f07322930379ce1",
       "delivery": {
         "roots": [
           "."
