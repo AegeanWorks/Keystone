@@ -3910,6 +3910,11 @@ document.addEventListener("keydown", (event) => {
     toggleGrid();
     return;
   }
+  if (!modifier && key === "h") {
+    event.preventDefault();
+    document.getElementById("view-clean").click();
+    return;
+  }
   if (!modifier && key === "s") {
     event.preventDefault();
     toggleSnap();
