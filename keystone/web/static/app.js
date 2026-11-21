@@ -723,6 +723,11 @@ function renderHierarchy(editor) {
         run(() => selectMany([node.id], "replace"));
       }
     });
+    row.addEventListener("dblclick", (event) => {
+      event.preventDefault();
+      if (viewer) viewer.focusNode(node.id);
+      setStatus(`focused ${node.name || node.id}`);
+    });
     row.addEventListener("dragstart", (event) => {
       event.dataTransfer.setData("text/plain", node.id);
       event.dataTransfer.effectAllowed = "move";
