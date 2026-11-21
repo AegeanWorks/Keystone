@@ -505,6 +505,12 @@
         <div class="activity-head">Activity</div>
         <ul id="activity-log" class="activity-log" aria-label="Recent activity"></ul>
       </aside>
+      <div class="play-bar" role="toolbar" aria-label="Simulation playback">
+        <button id="pb-step" type="button" title="Reset and step one frame">Step</button>
+        <button id="pb-run" type="button" title="Run 60 frames">Run</button>
+        <button id="pb-sim" type="button" class="primary" title="Simulate the configured frames">Simulate</button>
+        <button id="pb-frames" type="button" class="play-frames" title="Edit the frame count"><b id="pb-frames-value">60</b>f</button>
+      </div>
       <div id="viewer-status" class="viewer-status">WebGL2 viewer · W/E/R move/rotate/scale · X world/local · drag orbit · wheel zoom</div>
       <div id="sim-readout" class="sim-readout" hidden></div>
       <div id="hud" class="hud"></div>

@@ -663,6 +663,53 @@ code {
   font-size: 12px;
 }
 
+.play-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.play-bar button {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.play-bar button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.play-bar button.primary {
+  border-color: #2b6b63;
+  background: #123b38;
+  color: var(--accent);
+}
+
+.play-bar .play-frames b {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+@media (max-width: 1200px) {
+  .play-bar {
+    display: none;
+  }
+}
+
 .sim-readout {
   position: absolute;
   right: 14px;

@@ -242,6 +242,7 @@ const elements = {
   snapScale: document.getElementById("snap-scale"),
   projectionMode: document.getElementById("projection-mode"),
   layoutReset: document.getElementById("layout-reset"),
+  pbFramesValue: document.getElementById("pb-frames-value"),
   simReadout: document.getElementById("sim-readout"),
   toolSpace: document.getElementById("tool-space"),
   gizmoMove: document.getElementById("gizmo-move"),
@@ -4143,6 +4144,7 @@ function syncFramePresets() {
   for (const button of document.querySelectorAll(".frame-preset")) {
     button.classList.toggle("active", button.dataset.frames === current);
   }
+  elements.pbFramesValue.textContent = current || "0";
 }
 
 for (const button of document.querySelectorAll(".frame-preset")) {
@@ -4156,6 +4158,13 @@ syncFramePresets();
 
 elements.run.addEventListener("click", () => run(() => simulate(60)));
 elements.simulate.addEventListener("click", () => run(() => simulate()));
+for (const [from, to] of [["pb-step", "step"], ["pb-run", "run"], ["pb-sim", "simulate"]]) {
+  document.getElementById(from).addEventListener("click", () => document.getElementById(to).click());
+}
+document.getElementById("pb-frames").addEventListener("click", () => {
+  elements.frames.scrollIntoView({ block: "center", behavior: "smooth" });
+  window.setTimeout(() => elements.frames.focus(), 250);
+});
 elements.refresh.addEventListener("click", () => run(() => refreshScene(true)));
 elements.editorRefresh.addEventListener("click", () => run(() => refreshEditor(true)));
 elements.hierarchy.addEventListener("dragover", (event) => {
