@@ -426,6 +426,21 @@ button:disabled {
   color: #5f6f87;
 }
 
+.hierarchy-row .hierarchy-lock {
+  flex: none;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: #5f6f87;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.hierarchy-row .hierarchy-lock:hover,
+.hierarchy-row .hierarchy-lock.locked-node {
+  color: var(--accent-2);
+}
+
 .hierarchy-row.selected {
   background: rgba(118, 215, 196, 0.18);
   color: var(--accent);

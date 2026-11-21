@@ -694,6 +694,23 @@ function renderHierarchy(editor) {
         });
       });
       row.append(eye);
+      const lock = document.createElement("button");
+      lock.type = "button";
+      lock.className = "hierarchy-lock" + (node.locked ? " locked-node" : "");
+      lock.textContent = node.locked ? "\u25a3" : "\u25a2";
+      lock.title = node.locked ? "Unlock this node" : "Lock this node";
+      lock.setAttribute("aria-label", lock.title);
+      lock.addEventListener("click", (event) => {
+        event.stopPropagation();
+        run(async () => {
+          await editorAction(
+            { action: "set_nodes_locked", ids: [node.id], locked: !node.locked },
+            node.locked ? "unlocking node" : "locking node",
+          );
+          await refreshScene(false);
+        });
+      });
+      row.append(lock);
     }
     row.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey) {
