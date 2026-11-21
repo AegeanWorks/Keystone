@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-hierarchy-visibility-v1",
+    "task_id": "keystone-web-hierarchy-lock-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795242076.6759467,
+    "updated_at": 1795243309.6040041,
     "owner": "opencode:1",
-    "lease_until": 1795249276.6759467,
+    "lease_until": 1795250509.6040041,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795242077.3435216,
-    "completed_head": "1b1697fe270fd2f13732072cfd6f662d66a0d359",
-    "completed_tree": "ba9032eb2c6ca8f85e212f7913697858ad1803ef"
+    "completed_at": 1795243310.210079,
+    "completed_head": "5fb13a7954897b05dee8243e8b69e9632a5669b8",
+    "completed_tree": "8889d4936dbbc2dc14cddffc7f6ef4be2874f724"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-panel-resizer-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - drag 360 to 500, persists on reload, double-click resets, narrow layout adapts, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795235560.317391,
-      "timestamp_str": "2026-11-21 07:32:40",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-panel-resizer-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-panel-resizer-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795235561.0511756,
-      "timestamp_str": "2026-11-21 07:32:41",
-      "agent": "opencode:1",
-      "head": "6f02ac55f137e92b6b17ab11e196f1a96127b00c",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-inspector-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add an expandable Inspector in the selection bar for editing the selected transform",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795236049.5232744,
-      "timestamp_str": "2026-11-21 07:40:49",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Transform editing required scrolling to a collapsed section; an always-accessible Inspector is core to engine editors.",
-        "benefits": "Expand Transform beside the selection, edit position/rotation/scale in place and apply without leaving the top of the editor.",
-        "risks": "contract: inspector details with three inputs and apply; dependency: reuses transform action; concurrency: none; state: input values from selection.",
-        "mitigation": "Browser-verify inputs prefill from selection and Apply changes the node, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "87691ae72cd255914057e355e83a42c2e352d2256de8f75c327d25a543f4f9bf",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-inspector-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 09:21:17",
       "agent": "opencode:1",
       "head": "1b1697fe270fd2f13732072cfd6f662d66a0d359",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-hierarchy-lock-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add per-node lock toggles in the hierarchy tree",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795242792.378481,
+      "timestamp_str": "2026-11-21 09:33:12",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Locking a node required a collapsed section; engine editors expose lock directly beside each object.",
+        "benefits": "Click a lock icon to protect or unlock a node against accidental edits, alongside the visibility eye.",
+        "risks": "contract: new lock button per row; dependency: set_nodes_locked action; concurrency: none; state: node locked flag.",
+        "mitigation": "Browser-verify lock state changes without selection change, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "c20479d17ed308ab230b8701d9d98a26deec20657fda754bc5720c6f80d97a2d",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-hierarchy-lock-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - lock toggles change state without selection change, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795243309.6040041,
+      "timestamp_str": "2026-11-21 09:41:49",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-hierarchy-lock-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-hierarchy-lock-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795243310.3143103,
+      "timestamp_str": "2026-11-21 09:41:50",
+      "agent": "opencode:1",
+      "head": "5fb13a7954897b05dee8243e8b69e9632a5669b8",
       "delivery": {
         "roots": [
           "."
