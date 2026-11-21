@@ -4098,5 +4098,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "1c7b73568278308b4e641e39bea2aee780c37ab6324bcb9324dc2c6e997016d6",
     "baseline_digest": "1c7b73568278308b4e641e39bea2aee780c37ab6324bcb9324dc2c6e997016d6"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed validation HUD badge",
+    "no_change_reason": "review of committed validation HUD badge",
+    "baseline_commit": "7477f6d5ea208e0dcda10c3a1d1618d7e2ae1191",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795262032.9161844,
+    "finished_at": 1795262116.2262807,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "3b40a63ad0d1141c2fce102504c3db8af4bfd3c8f80b2afba95f065724f1e999",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795262116.2262838
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "3b40a63ad0d1141c2fce102504c3db8af4bfd3c8f80b2afba95f065724f1e999",
+    "baseline_digest": "3b40a63ad0d1141c2fce102504c3db8af4bfd3c8f80b2afba95f065724f1e999"
   }
 ]
