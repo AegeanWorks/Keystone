@@ -4128,5 +4128,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "3b40a63ad0d1141c2fce102504c3db8af4bfd3c8f80b2afba95f065724f1e999",
     "baseline_digest": "3b40a63ad0d1141c2fce102504c3db8af4bfd3c8f80b2afba95f065724f1e999"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed bookmark bar",
+    "no_change_reason": "review of committed bookmark bar",
+    "baseline_commit": "e3ad7ab2436d423af31c0518a7a65f0b53fc62e2",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795263198.6760387,
+    "finished_at": 1795263271.45501,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "cb28de34c58166cde3c6a80d7756fe73f6fff6fafd096f97198acd0e6d219a5f",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795263271.4550114
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "cb28de34c58166cde3c6a80d7756fe73f6fff6fafd096f97198acd0e6d219a5f",
+    "baseline_digest": "cb28de34c58166cde3c6a80d7756fe73f6fff6fafd096f97198acd0e6d219a5f"
   }
 ]
