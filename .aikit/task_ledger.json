@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-camera-reset-key-v1",
+    "task_id": "keystone-web-inspector-properties-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795256476.2370102,
+    "updated_at": 1795258571.6977756,
     "owner": "opencode:1",
-    "lease_until": 1795263676.2370102,
+    "lease_until": 1795265771.6977756,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795256477.3682785,
-    "completed_head": "afd56d96769eabb8587adc6e41890543284d5e9c",
-    "completed_tree": "280be33422091289d3c2f7d68a152b75ef3d194d"
+    "completed_at": 1795258572.421247,
+    "completed_head": "04eaea8c1158cacd1ea77b6b26d109595ce420e4",
+    "completed_tree": "37c6f81bbe57765eb44ca6a6100b4ceb324a6355"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-history-counts-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - Undo count reflects history depth, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795246222.7837212,
-      "timestamp_str": "2026-11-21 10:30:22",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-history-counts-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-history-counts-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795246223.5908446,
-      "timestamp_str": "2026-11-21 10:30:23",
-      "agent": "opencode:1",
-      "head": "e53fac7ee6ef63b7948180a25f07322930379ce1",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-inspector-assets-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add mesh and material assignment to the Inspector",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795246873.348293,
-      "timestamp_str": "2026-11-21 10:41:13",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Changing a selected object's mesh or material required opening the Project assets section; engines expose this in the Inspector.",
-        "benefits": "The Inspector shows current mesh/material and lets developers reassign them without leaving the top of the editor.",
-        "risks": "contract: two selects and an assign button in the Inspector; dependency: reuses assign_asset action; concurrency: none; state: select values from selection.",
-        "mitigation": "Browser-verify selects populate and assign changes the node, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "220aaec177145377186ae9c8f831126e7f7d0866f95e1f8b18d6256e57b76bbd",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-inspector-assets-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 13:21:17",
       "agent": "opencode:1",
       "head": "afd56d96769eabb8587adc6e41890543284d5e9c",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-inspector-properties-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add name, visible, tags and layer fields to the Inspector",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795257856.5125902,
+      "timestamp_str": "2026-11-21 13:44:16",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Core object properties still required opening a collapsed section; a complete Inspector keeps them with transform and assets.",
+        "benefits": "The Inspector edits every common node property in one place with an Apply properties action.",
+        "risks": "contract: four fields and a button in the Inspector; dependency: reuses set_node action; concurrency: none; state: input values from selection.",
+        "mitigation": "Browser-verify fields prefill and Apply changes name/tags, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "f20b18eb9acc1594f7bbc191bb88add92e910a4844896a1dbd864be81f9d16e2",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-inspector-properties-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - inspector edits name/layer/tags/visible, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795258571.6977756,
+      "timestamp_str": "2026-11-21 13:56:11",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-inspector-properties-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-inspector-properties-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795258572.4979467,
+      "timestamp_str": "2026-11-21 13:56:12",
+      "agent": "opencode:1",
+      "head": "04eaea8c1158cacd1ea77b6b26d109595ce420e4",
       "delivery": {
         "roots": [
           "."
