@@ -58,6 +58,19 @@ body.sidebar-collapsed .topbar-toggle {
   color: var(--accent);
 }
 
+.top-scene {
+  width: auto;
+  min-height: 0;
+  max-width: 160px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #0b111b;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
 .unsaved-badge {
   padding: 4px 8px;
   border: 1px solid #6b5a2b;

@@ -121,6 +121,7 @@ const elements = {
   historyState: document.getElementById("history-state"),
   sceneName: document.getElementById("scene-name"),
   sceneNames: document.getElementById("scene-names"),
+  topScene: document.getElementById("top-scene"),
   sceneNewName: document.getElementById("scene-new-name"),
   sceneSave: document.getElementById("scene-save"),
   sceneLoad: document.getElementById("scene-load"),
@@ -805,6 +806,20 @@ function fillCameraPathDatalist(list, entries) {
 }
 
 function renderLibraryOptions(editor) {
+  const previous = elements.topScene.value;
+  elements.topScene.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Scenes…";
+  elements.topScene.append(placeholder);
+  for (const name of editor.scenes || []) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    elements.topScene.append(option);
+  }
+  elements.topScene.value = (editor.scenes || []).includes(previous) ? previous : "";
+  elements.topScene.disabled = !(editor.scenes || []).length;
   fillDatalist(elements.sceneNames, editor.scenes || []);
   fillDatalist(elements.prefabNames, editor.prefabs || []);
   fillDatalist(elements.animationNames, editor.animations || []);
@@ -4605,6 +4620,11 @@ elements.sceneSave.addEventListener("click", () => run(saveScene));
 document.getElementById("top-save").addEventListener("click", () => elements.sceneSave.click());
 document.getElementById("unsaved-badge").addEventListener("click", () => elements.sceneSave.click());
 elements.sceneLoad.addEventListener("click", () => run(loadScene));
+elements.topScene.addEventListener("change", () => {
+  if (!elements.topScene.value) return;
+  elements.sceneName.value = elements.topScene.value;
+  elements.sceneLoad.click();
+});
 elements.sceneRevert.addEventListener("click", () => run(revertScene));
 elements.startupSet.addEventListener("click", () => run(setStartupScene));
 elements.startupClear.addEventListener("click", () => run(clearStartupScene));
