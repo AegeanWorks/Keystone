@@ -4038,5 +4038,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f5181cae2f8e76dd089c23668bd34b47975d271125e98811c2842a1aec62ca4c",
     "baseline_digest": "f5181cae2f8e76dd089c23668bd34b47975d271125e98811c2842a1aec62ca4c"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed camera reset shortcut",
+    "no_change_reason": "review of committed camera reset shortcut",
+    "baseline_commit": "3ce1cdb98c522f188df1290453a6f89843e0db28",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795256736.7318106,
+    "finished_at": 1795256989.4275117,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "7550e92d381bc1d509016d116d2be48172c3206f3302d75beb9cab6907bf5b01",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795256989.4275155
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "7550e92d381bc1d509016d116d2be48172c3206f3302d75beb9cab6907bf5b01",
+    "baseline_digest": "7550e92d381bc1d509016d116d2be48172c3206f3302d75beb9cab6907bf5b01"
   }
 ]
