@@ -479,8 +479,28 @@ function setHud(game, nodes, tris) {
   triStat.className = "hud-stat";
   triStat.textContent = `${tris} tris`;
 
-  elements.hud.replaceChildren(title, nodeStat, triStat);
+  const fpsStat = document.createElement("span");
+  fpsStat.className = "hud-stat";
+  fpsStat.id = "hud-fps";
+  fpsStat.textContent = "-- fps";
+  elements.hud.replaceChildren(title, nodeStat, triStat, fpsStat);
 }
+
+let fpsFrames = 0;
+let fpsLast = 0;
+function tickFps(now) {
+  fpsFrames += 1;
+  if (!fpsLast) fpsLast = now;
+  if (now - fpsLast >= 1000) {
+    const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+    const badge = document.getElementById("hud-fps");
+    if (badge) badge.textContent = `${fps} fps`;
+    fpsFrames = 0;
+    fpsLast = now;
+  }
+  window.requestAnimationFrame(tickFps);
+}
+window.requestAnimationFrame(tickFps);
 
 async function refreshScene(display) {
   const scene = await api("/api/scene");
