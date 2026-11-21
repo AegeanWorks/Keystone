@@ -770,6 +770,37 @@ code {
   color: var(--muted);
 }
 
+.selection-bar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.selection-bar-chips:empty {
+  display: none;
+}
+
+.detail-chip {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(8, 11, 18, 0.5);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.detail-chip b {
+  color: var(--text);
+  font-weight: 400;
+}
+
+.detail-chip.on {
+  border-color: rgba(118, 215, 196, 0.4);
+  color: var(--accent);
+}
+
 .selection-bar-actions {
   display: flex;
   flex-wrap: wrap;

@@ -228,6 +228,7 @@ const elements = {
   editorState: document.getElementById("editor-state"),
   selectionSummary: document.getElementById("selection-summary"),
   selectionBarLabel: document.getElementById("selection-bar-label"),
+  selectionBarChips: document.getElementById("selection-bar-chips"),
 
   canvas: document.getElementById("canvas"),
   viewerStatus: document.getElementById("viewer-status"),
@@ -1259,6 +1260,28 @@ function showEditor(editor) {
   }
   elements.selectionBarLabel.textContent = selLabel;
   elements.selectionBarLabel.classList.toggle("empty", !selectionSummary.count);
+  elements.selectionBarChips.replaceChildren();
+  if (selectionSummary.count === 1 && editor.selection) {
+    const selected = editor.selection;
+    const fmt = (v) => (Number(v).toFixed(1).replace(/\.0$/, ""));
+    const chips = [];
+    const addChip = (label, value, on = false) => {
+      const chip = document.createElement("span");
+      chip.className = `detail-chip${on ? " on" : ""}`;
+      const b = document.createElement("b");
+      b.textContent = value;
+      chip.append(document.createTextNode(`${label} `), b);
+      chips.push(chip);
+    };
+    const pos = selected.transform?.position || [];
+    const scale = selected.transform?.scale || [];
+    if (pos.length === 3) addChip("pos", pos.map(fmt).join(", "));
+    if (scale.length === 3) addChip("scale", scale.map(fmt).join(", "));
+    addChip("layer", selected.layer || "default");
+    addChip(selected.visible ? "visible" : "hidden", selected.visible ? "on" : "off", selected.visible);
+    if (selected.mesh) addChip("mesh", String(selected.mesh).split(".").pop());
+    elements.selectionBarChips.append(...chips);
+  }
   for (const id of ["sel-focus", "sel-visible", "sel-duplicate", "sel-delete"]) {
     document.getElementById(id).disabled = !selectionSummary.count;
   }
