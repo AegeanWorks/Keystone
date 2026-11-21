@@ -1220,6 +1220,10 @@ function showEditor(editor) {
     viewer.setEditable(!play.active);
   }
   wasPlaying = Boolean(play.active);
+  const pbPlay = document.getElementById("pb-play");
+  pbPlay.textContent = play.active ? "Stop" : "Play";
+  pbPlay.classList.toggle("active", play.active);
+  pbPlay.title = play.active ? "Stop play mode" : "Start play mode";
   elements.playState.textContent = play.active
     ? `${play.paused ? "Paused" : "Playing"} · ${play.frames} frames · ${lifecycle.started ?? 0} behaviors`
     : "Stopped";
@@ -3923,7 +3927,7 @@ const viewportEl = document.querySelector(".viewport");
 if (viewportEl && typeof ResizeObserver !== "undefined") {
   const observer = new ResizeObserver((entries) => {
     const width = entries[0]?.contentRect?.width || 0;
-    viewportEl.classList.toggle("viewport-narrow", width < 1100);
+    viewportEl.classList.toggle("viewport-narrow", width < 1000);
   });
   observer.observe(viewportEl);
 }
@@ -4347,6 +4351,9 @@ elements.simulate.addEventListener("click", () => run(() => simulate()));
 for (const [from, to] of [["pb-step", "step"], ["pb-run", "run"], ["pb-sim", "simulate"]]) {
   document.getElementById(from).addEventListener("click", () => document.getElementById(to).click());
 }
+document.getElementById("pb-play").addEventListener("click", () => {
+  run(() => (editorState?.play?.active ? playStop() : playStart()));
+});
 document.getElementById("pb-frames").addEventListener("click", () => {
   elements.frames.scrollIntoView({ block: "center", behavior: "smooth" });
   window.setTimeout(() => elements.frames.focus(), 250);

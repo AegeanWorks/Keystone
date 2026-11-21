@@ -903,6 +903,17 @@ code {
   color: var(--accent);
 }
 
+.play-bar button.play-toggle {
+  border-color: #6b5a2b;
+  color: var(--accent-2);
+}
+
+.play-bar button.play-toggle.active {
+  border-color: var(--danger);
+  background: #3a1e26;
+  color: var(--danger);
+}
+
 .play-bar .play-frames b {
   color: var(--accent);
   font-weight: 400;
