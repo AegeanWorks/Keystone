@@ -3892,6 +3892,11 @@ document.addEventListener("keydown", (event) => {
   }
   if (!modifier && (key === "w" || key === "e" || key === "r")) {
     event.preventDefault();
+    if (key === "r" && event.shiftKey && viewer) {
+      viewer.resetCamera();
+      setStatus("camera reset");
+      return;
+    }
     setGizmoMode({ w: "translate", e: "rotate", r: "scale" }[key]);
     return;
   }
