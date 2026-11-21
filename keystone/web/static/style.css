@@ -11,6 +11,7 @@
   --danger: #ff7b8a;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --panel-width: 360px;
 }
 
 * {
@@ -141,11 +142,47 @@ body.sidebar-collapsed .topbar-toggle {
 }
 
 .layout {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, var(--panel-width)) minmax(0, 1fr);
   flex: 1;
   min-height: 0;
   transition: grid-template-columns 160ms ease;
+}
+
+.layout.resizing {
+  transition: none;
+}
+
+.panel-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--panel-width);
+  width: 10px;
+  margin-left: -5px;
+  z-index: 20;
+  cursor: col-resize;
+}
+
+.panel-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background 120ms ease;
+}
+
+.panel-resizer:hover::after,
+.panel-resizer.dragging::after {
+  background: var(--accent);
+}
+
+body.sidebar-collapsed .panel-resizer {
+  display: none;
 }
 
 body.sidebar-collapsed .layout {
@@ -773,6 +810,20 @@ code {
 
 .console-log li[data-kind="busy"] span {
   color: var(--accent-2);
+}
+
+.viewport-narrow .transform-bar {
+  top: auto;
+  bottom: 52px;
+}
+
+.viewport-narrow .view-bar {
+  top: auto;
+  bottom: 99px;
+}
+
+.viewport-narrow .play-bar {
+  display: none;
 }
 
 .view-bar {

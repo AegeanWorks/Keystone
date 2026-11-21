@@ -245,6 +245,7 @@ const elements = {
   snapScale: document.getElementById("snap-scale"),
   projectionMode: document.getElementById("projection-mode"),
   layoutReset: document.getElementById("layout-reset"),
+  panelResizer: document.getElementById("panel-resizer"),
   pbFramesValue: document.getElementById("pb-frames-value"),
   simReadout: document.getElementById("sim-readout"),
   toolSpace: document.getElementById("tool-space"),
@@ -3833,6 +3834,72 @@ document.addEventListener("keydown", (event) => {
 });
 
 const PANEL_STATE_KEY = "keystone.web.panel.v1";
+const PANEL_WIDTH_KEY = "keystone.web.panelWidth.v1";
+
+function applyPanelWidth(width, persist = true) {
+  const clamped = Math.max(280, Math.min(600, Math.round(width)));
+  document.documentElement.style.setProperty("--panel-width", `${clamped}px`);
+  if (persist) {
+    try {
+      window.localStorage.setItem(PANEL_WIDTH_KEY, String(clamped));
+    } catch {
+      // Storage can be disabled; the width still applies this session.
+    }
+  }
+  requestAnimationFrame(() => viewer?.resize());
+}
+
+try {
+  const saved = Number(window.localStorage.getItem(PANEL_WIDTH_KEY));
+  if (saved >= 280 && saved <= 600) {
+    document.documentElement.style.setProperty("--panel-width", `${saved}px`);
+  }
+} catch {
+  // ignore unavailable storage
+}
+
+let resizing = false;
+elements.panelResizer.addEventListener("pointerdown", (event) => {
+  resizing = true;
+  elements.panelResizer.setPointerCapture(event.pointerId);
+  elements.panelResizer.classList.add("dragging");
+  document.querySelector(".layout").classList.add("resizing");
+  event.preventDefault();
+});
+elements.panelResizer.addEventListener("pointermove", (event) => {
+  if (!resizing) return;
+  const left = document.querySelector(".layout").getBoundingClientRect().left;
+  applyPanelWidth(event.clientX - left, false);
+});
+const stopResize = () => {
+  if (!resizing) return;
+  resizing = false;
+  elements.panelResizer.classList.remove("dragging");
+  document.querySelector(".layout").classList.remove("resizing");
+  const width = document.documentElement.style.getPropertyValue("--panel-width");
+  if (width) {
+    try {
+      window.localStorage.setItem(PANEL_WIDTH_KEY, width.replace("px", ""));
+    } catch {
+      // ignore unavailable storage
+    }
+  }
+};
+elements.panelResizer.addEventListener("pointerup", stopResize);
+elements.panelResizer.addEventListener("pointercancel", stopResize);
+elements.panelResizer.addEventListener("dblclick", () => {
+  applyPanelWidth(360);
+  setStatus("sidebar width reset");
+});
+
+const viewportEl = document.querySelector(".viewport");
+if (viewportEl && typeof ResizeObserver !== "undefined") {
+  const observer = new ResizeObserver((entries) => {
+    const width = entries[0]?.contentRect?.width || 0;
+    viewportEl.classList.toggle("viewport-narrow", width < 1100);
+  });
+  observer.observe(viewportEl);
+}
 
 function sectionKey(section) {
   return section.querySelector("summary")?.textContent?.trim() || "";
