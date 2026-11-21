@@ -1066,6 +1066,51 @@ button.detail-chip:focus-visible {
   color: var(--accent);
 }
 
+.inspector {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.inspector > summary {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.inspector[open] > summary {
+  color: var(--accent);
+}
+
+.inspector-grid {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.inspector-grid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.inspector-grid input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 10px;
+}
+
+.inspector > .section-tool {
+  width: 100%;
+}
+
 .selection-bar-actions {
   display: flex;
   flex-wrap: wrap;

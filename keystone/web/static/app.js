@@ -232,6 +232,9 @@ const elements = {
   selectionSummary: document.getElementById("selection-summary"),
   selectionBarLabel: document.getElementById("selection-bar-label"),
   selectionBarChips: document.getElementById("selection-bar-chips"),
+  inspPosition: document.getElementById("insp-position"),
+  inspRotation: document.getElementById("insp-rotation"),
+  inspScale: document.getElementById("insp-scale"),
 
   canvas: document.getElementById("canvas"),
   viewerStatus: document.getElementById("viewer-status"),
@@ -1298,6 +1301,10 @@ function showEditor(editor) {
     addChip(selected.visible ? "visible" : "hidden", selected.visible ? "on" : "off", selected.visible, "Properties & history", "node-visible");
     if (selected.mesh) addChip("mesh", String(selected.mesh).split(".").pop(), false, "Project assets");
     elements.selectionBarChips.append(...chips);
+    const fmtInput = (values) => values.map((v) => Number(v).toFixed(3)).join(", ");
+    elements.inspPosition.value = fmtInput(selected.transform?.position || [0, 0, 0]);
+    elements.inspRotation.value = fmtInput(selected.transform?.rotation || [0, 0, 0, 1]);
+    elements.inspScale.value = fmtInput(selected.transform?.scale || [1, 1, 1]);
   }
   for (const id of ["sel-focus", "sel-visible", "sel-duplicate", "sel-delete"]) {
     document.getElementById(id).disabled = !selectionSummary.count;
@@ -4123,6 +4130,22 @@ elements.quickAdd.addEventListener("change", async () => {
   };
   await run(async () => {
     await editorAction(payload, `adding ${kind}`);
+    await refreshScene(false);
+  });
+});
+
+document.getElementById("insp-apply").addEventListener("click", () => {
+  if (!editorState?.selection) return;
+  const parse = (id, length) =>
+    elements[id].value.split(",").map((v) => Number(v.trim()));
+  run(async () => {
+    await editorAction({
+      action: "transform",
+      id: editorState.selection.id,
+      position: parse("inspPosition", 3),
+      rotation: parse("inspRotation", 4),
+      scale: parse("inspScale", 3),
+    }, "applying inspector transform");
     await refreshScene(false);
   });
 });

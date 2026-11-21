@@ -56,6 +56,15 @@
         <div class="selection-bar" role="toolbar" aria-label="Selection actions">
           <span id="selection-bar-label" class="selection-bar-label">No selection</span>
           <div id="selection-bar-chips" class="selection-bar-chips" aria-label="Selected node details"></div>
+          <details class="inspector" id="inspector">
+            <summary>Transform</summary>
+            <div class="inspector-grid">
+              <label>Position <input id="insp-position" type="text" value="0, 0, 0"></label>
+              <label>Rotation <input id="insp-rotation" type="text" value="0, 0, 0, 1"></label>
+              <label>Scale <input id="insp-scale" type="text" value="1, 1, 1"></label>
+            </div>
+            <button id="insp-apply" type="button" class="section-tool">Apply transform</button>
+          </details>
           <span class="selection-bar-actions">
             <button id="sel-focus" type="button" class="section-tool" title="Frame the selected node">Focus</button>
             <button id="sel-visible" type="button" class="section-tool" title="Toggle visibility of the selected nodes">Vis</button>
