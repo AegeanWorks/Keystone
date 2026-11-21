@@ -3648,5 +3648,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ed0c2cd7f9cb573135e48564a22582ee1e1eb77cc80f139dd60a6b74e7312301",
     "baseline_digest": "ed0c2cd7f9cb573135e48564a22582ee1e1eb77cc80f139dd60a6b74e7312301"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed play mode toggle",
+    "no_change_reason": "review of committed play mode toggle",
+    "baseline_commit": "422fedc833c47baaa349456d1fb8bb88d157f2a9",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795238890.5132196,
+    "finished_at": 1795238952.443036,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "088a483085cf34fed06f0b7fa2ace44666ebcec081a8037bac69b5fa01f7206e",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795238952.4430375
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "088a483085cf34fed06f0b7fa2ace44666ebcec081a8037bac69b5fa01f7206e",
+    "baseline_digest": "088a483085cf34fed06f0b7fa2ace44666ebcec081a8037bac69b5fa01f7206e"
   }
 ]
