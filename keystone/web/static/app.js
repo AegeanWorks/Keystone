@@ -4179,6 +4179,21 @@ function showTask(task) {
 for (const tile of document.querySelectorAll(".task-tile")) {
   tile.addEventListener("click", () => showTask(tile.dataset.task));
 }
+document.getElementById("quick-stats").addEventListener("click", (event) => {
+  const stat = event.target.closest(".quick-stat");
+  if (!stat) return;
+  const section = [...document.querySelectorAll(".editor-section")]
+    .find((s) => sectionKey(s) === stat.dataset.target);
+  if (!section) return;
+  elements.sectionFilter.value = "";
+  filterEditorSections();
+  const group = section.closest(".editor-group");
+  if (group) group.open = true;
+  section.hidden = false;
+  section.open = true;
+  section.scrollIntoView({ block: "center", behavior: "smooth" });
+});
+
 function showAllSections() {
   for (const section of document.querySelectorAll(".editor-section")) {
     section.hidden = false;
