@@ -1083,6 +1083,10 @@ code {
   color: var(--text);
 }
 
+.hud-stat.has-errors {
+  color: var(--danger);
+}
+
 .hud-game {
   color: var(--accent);
   font-weight: 700;

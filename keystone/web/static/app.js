@@ -491,9 +491,17 @@ function setHud(game, nodes, tris) {
   fpsStat.className = "hud-stat";
   fpsStat.id = "hud-fps";
   fpsStat.textContent = "-- fps";
-  elements.hud.replaceChildren(title, nodeStat, triStat, fpsStat);
+  const validationStat = document.createElement("span");
+  validationStat.className = "hud-stat";
+  validationStat.id = "hud-validation";
+  validationStat.textContent = lastValidation
+    ? lastValidation.ok ? "OK" : `${lastValidation.errors}e ${lastValidation.warnings}w`
+    : "--";
+  validationStat.classList.toggle("has-errors", Boolean(lastValidation && !lastValidation.ok));
+  elements.hud.replaceChildren(title, nodeStat, triStat, fpsStat, validationStat);
 }
 
+let lastValidation = null;
 let fpsFrames = 0;
 let fpsLast = 0;
 function tickFps(now) {
@@ -1438,6 +1446,14 @@ function showEditor(editor) {
     ? `${validation.ok ? "OK" : "Errors"} · ${validation.errors} errors · ` +
       `${validation.warnings} warnings`
     : "Not validated.";
+  lastValidation = validation;
+  const hudValidation = document.getElementById("hud-validation");
+  if (hudValidation) {
+    hudValidation.textContent = validation
+      ? validation.ok ? "OK" : `${validation.errors}e ${validation.warnings}w`
+      : "?";
+    hudValidation.classList.toggle("has-errors", Boolean(validation && !validation.ok));
+  }
   const imported = editor.imported_asset;
   const importedGltf = editor.imported_gltf;
   const forgotten = editor.forgotten_asset;
