@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-console-panel-v1",
+    "task_id": "keystone-web-reset-layout-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795231245.6870296,
+    "updated_at": 1795232483.863828,
     "owner": "opencode:1",
-    "lease_until": 1795238445.6870296,
+    "lease_until": 1795239683.863828,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795231246.261837,
-    "completed_head": "00539181deeb6554578c05942e51362b005aa92b",
-    "completed_tree": "bd3c29786c68aeb31e46c451da9f5a46d1182b2f"
+    "completed_at": 1795232484.484431,
+    "completed_head": "d49e4594ea4a0f5adf3c2fb8487915f7d40cad1d",
+    "completed_tree": "0a8ce488e498f6281116f3bcd48e3a4c12b09701"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-selection-details-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - chips show pos/scale/layer/visibility/mesh, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795224087.772223,
-      "timestamp_str": "2026-11-21 04:21:27",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-selection-details-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-selection-details-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795224088.466655,
-      "timestamp_str": "2026-11-21 04:21:28",
-      "agent": "opencode:1",
-      "head": "a01e5b6dadc2f90fcdfb08e9873a601fdbca77f0",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-chip-drilldown-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Make selection detail chips clickable to open and focus their editing section",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795224617.3380616,
-      "timestamp_str": "2026-11-21 04:30:17",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Read-only chips tell developers the values but not where to change them; finding the right section in 18 grouped sections costs time.",
-        "benefits": "Clicking pos/scale, layer/visible or mesh chips opens the matching section, reveals its group and focuses the field.",
-        "risks": "contract: chips gain target metadata and a click handler; dependency: reuses sectionKey and panel state; concurrency: none; state: section/group disclosure.",
-        "mitigation": "Browser-verify clicking pos chip opens Gizmos & transform and focuses position, no errors, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "20d0688af6a6e876785d971581ee22057139ae55b9d6fd5c8091bbb140cee051",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-chip-drilldown-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 06:20:46",
       "agent": "opencode:1",
       "head": "00539181deeb6554578c05942e51362b005aa92b",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-reset-layout-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Make viewport Reset layout also restore the editor panel state",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795231731.1589909,
+      "timestamp_str": "2026-11-21 06:28:51",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "The viewport Reset layout only reset camera/grid/snap while the section-tools Reset handled panels, so 'Reset layout' left the editor layout untouched.",
+        "benefits": "One Reset layout action restores both viewer settings and panel/section/group state consistently.",
+        "risks": "contract: shared reset helper; dependency: reuses existing panel reset logic; concurrency: none; state: localStorage panel state cleared.",
+        "mitigation": "Browser-verify Reset layout collapses sidebar state, resets sections/groups and camera, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "cbc6fa17164c56835f4d0653b42cfae785e4859af9cf07eff71bb31b59e394cd",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-reset-layout-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - Reset layout restores sidebar, groups, sections and camera, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795232483.863828,
+      "timestamp_str": "2026-11-21 06:41:23",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-reset-layout-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-reset-layout-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795232484.550197,
+      "timestamp_str": "2026-11-21 06:41:24",
+      "agent": "opencode:1",
+      "head": "d49e4594ea4a0f5adf3c2fb8487915f7d40cad1d",
       "delivery": {
         "roots": [
           "."
