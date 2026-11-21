@@ -3858,5 +3858,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "dab779536c14ce5236f8f4b8ab7b11028a603b69987c036b492d8484fc2f60b0",
     "baseline_digest": "dab779536c14ce5236f8f4b8ab7b11028a603b69987c036b492d8484fc2f60b0"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed history counters",
+    "no_change_reason": "review of committed history counters",
+    "baseline_commit": "4251c4a84937aa30b6644e5b13eec60474339dfc",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795246299.6391962,
+    "finished_at": 1795246362.589595,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "a512d3ba0995b50e6487dcb793c1edea5171ba0cca4b8a0e090039da065255bb",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795246362.5895967
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "a512d3ba0995b50e6487dcb793c1edea5171ba0cca4b8a0e090039da065255bb",
+    "baseline_digest": "a512d3ba0995b50e6487dcb793c1edea5171ba0cca4b8a0e090039da065255bb"
   }
 ]
