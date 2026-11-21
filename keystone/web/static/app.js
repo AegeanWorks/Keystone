@@ -14,6 +14,8 @@ const elements = {
   outputCopy: document.getElementById("output-copy"),
   drawerOutput: document.getElementById("drawer-output"),
   activityLog: document.getElementById("activity-log"),
+  consoleLog: document.getElementById("console-log"),
+  consoleCount: document.getElementById("console-count"),
   toasts: document.getElementById("toasts"),
   shortcutHelpBtn: document.getElementById("shortcut-help-btn"),
   shortcutHelp: document.getElementById("shortcut-help"),
@@ -338,6 +340,14 @@ function recordActivity(message, kind) {
   elements.activityLog.prepend(entry);
   while (elements.activityLog.children.length > 20) {
     elements.activityLog.lastElementChild.remove();
+  }
+  if (elements.consoleLog) {
+    const mirror = entry.cloneNode(true);
+    elements.consoleLog.prepend(mirror);
+    while (elements.consoleLog.children.length > 40) {
+      elements.consoleLog.lastElementChild.remove();
+    }
+    elements.consoleCount.textContent = String(elements.consoleLog.children.length);
   }
 }
 
@@ -4109,6 +4119,21 @@ elements.outputToggle.addEventListener("click", () => {
 elements.outputDrawerClose.addEventListener("click", () => {
   elements.outputDrawer.hidden = true;
 });
+document.getElementById("console-clear").addEventListener("click", () => {
+  elements.consoleLog.replaceChildren();
+  elements.consoleCount.textContent = "0";
+});
+for (const btn of document.querySelectorAll(".console-filters button")) {
+  btn.addEventListener("click", () => {
+    for (const other of document.querySelectorAll(".console-filters button")) {
+      other.classList.toggle("active", other === btn);
+    }
+    const kind = btn.dataset.kind;
+    for (const entry of elements.consoleLog.children) {
+      entry.hidden = Boolean(kind) && entry.dataset.kind !== kind;
+    }
+  });
+}
 elements.outputCopy.addEventListener("click", async () => {
   const original = elements.outputCopy.textContent;
   try {

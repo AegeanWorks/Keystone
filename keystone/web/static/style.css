@@ -663,6 +663,118 @@ code {
   font-size: 12px;
 }
 
+.console-panel {
+  position: absolute;
+  top: 108px;
+  left: 14px;
+  z-index: 3;
+  width: min(420px, calc(100% - 28px));
+  max-height: 240px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.console-panel > summary {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.console-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.console-panel > summary::before {
+  content: "▸ ";
+}
+
+.console-panel[open] > summary::before {
+  content: "▾ ";
+}
+
+.console-count {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #1a2636;
+  color: var(--muted);
+  font-weight: 400;
+  text-align: center;
+}
+
+.console-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.console-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.console-filters button {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.console-filters button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.console-log {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 6px 10px 8px;
+  overflow: auto;
+  list-style: none;
+}
+
+.console-log li {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.console-log time {
+  flex: none;
+  color: #5f6f87;
+}
+
+.console-log li[data-kind="error"] span {
+  color: var(--danger);
+}
+
+.console-log li[data-kind="busy"] span {
+  color: var(--accent-2);
+}
+
 .view-bar {
   position: absolute;
   top: 56px;

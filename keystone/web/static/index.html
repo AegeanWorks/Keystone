@@ -518,6 +518,18 @@
         <div class="activity-head">Activity</div>
         <ul id="activity-log" class="activity-log" aria-label="Recent activity"></ul>
       </aside>
+      <details class="console-panel" id="console-panel">
+        <summary>Console <span id="console-count" class="console-count">0</span></summary>
+        <div class="console-controls">
+          <button id="console-clear" type="button" class="section-tool" title="Clear the console">Clear</button>
+          <span class="console-filters">
+            <button type="button" data-kind="" class="active">All</button>
+            <button type="button" data-kind="busy">Info</button>
+            <button type="button" data-kind="error">Error</button>
+          </span>
+        </div>
+        <ul id="console-log" class="console-log" aria-label="Console log"></ul>
+      </details>
       <div class="play-bar" role="toolbar" aria-label="Simulation playback">
         <button id="pb-step" type="button" title="Reset and step one frame">Step</button>
         <button id="pb-run" type="button" title="Run 60 frames">Run</button>
