@@ -3768,5 +3768,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "977f2f0ea34f4b742627d015cb4ef0e608d67659660fd4e7a07392cfe6f56933",
     "baseline_digest": "977f2f0ea34f4b742627d015cb4ef0e608d67659660fd4e7a07392cfe6f56933"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed hierarchy lock toggles",
+    "no_change_reason": "review of committed hierarchy lock toggles",
+    "baseline_commit": "556ebd9dd962f939c17f6682606fdcd65349ca90",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795243389.2611003,
+    "finished_at": 1795243452.1403182,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "3abad38e3dae19f280c0cee71919465474c082eaaa927ff69a93dbf2bbc3cb83",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795243452.1403198
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "3abad38e3dae19f280c0cee71919465474c082eaaa927ff69a93dbf2bbc3cb83",
+    "baseline_digest": "3abad38e3dae19f280c0cee71919465474c082eaaa927ff69a93dbf2bbc3cb83"
   }
 ]
