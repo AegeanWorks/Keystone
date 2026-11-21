@@ -1244,11 +1244,19 @@ function showEditor(editor) {
   } else {
     elements.selectionSummary.textContent = "No selection";
   }
-  const selLabel =
-    selectionSummary.count > 1 ? `${selectionSummary.count} nodes selected`
-    : selectionSummary.count === 1
-      ? `${editor.selection?.name || editor.selection?.id || "1 node"}`
-      : "No selection";
+  let selLabel = "No selection";
+  if (selectionSummary.count > 1) {
+    selLabel = `${selectionSummary.count} nodes selected`;
+  } else if (selectionSummary.count === 1 && editor.selection) {
+    const byId = new Map(editor.nodes.map((node) => [node.id, node]));
+    const parts = [];
+    let current = editor.selection;
+    for (let depth = 0; current && depth < 32; depth += 1) {
+      parts.unshift(current.name || current.id || "root");
+      current = byId.get(current.parent_id);
+    }
+    selLabel = parts.join(" › ") || editor.selection.name || editor.selection.id;
+  }
   elements.selectionBarLabel.textContent = selLabel;
   elements.selectionBarLabel.classList.toggle("empty", !selectionSummary.count);
   for (const id of ["sel-focus", "sel-visible", "sel-duplicate", "sel-delete"]) {
