@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-stat-drilldown-v1",
+    "task_id": "keystone-web-camera-reset-key-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795252229.1029341,
+    "updated_at": 1795256476.2370102,
     "owner": "opencode:1",
-    "lease_until": 1795259429.1029341,
+    "lease_until": 1795263676.2370102,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,75 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "forced_completion": {
-      "agent": "opencode:1",
-      "reason": "UI deliverable committed; foreign untracked report is not part of this task",
-      "at": 1795252306.1139863
-    },
-    "completed_at": 1795252306.1139877,
-    "completed_head": "1eef988e8447c6bdf4c570366f788a64bc10d48c",
-    "completed_tree": "7f8e6368915ae75e5ca9776cb3f7a56366c8dc5f"
+    "completed_at": 1795256477.3682785,
+    "completed_head": "afd56d96769eabb8587adc6e41890543284d5e9c",
+    "completed_tree": "280be33422091289d3c2f7d68a152b75ef3d194d"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-clean-view-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - overlays hide and restore via toolbar, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795245243.5106833,
-      "timestamp_str": "2026-11-21 10:14:03",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-clean-view-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-clean-view-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795245244.181013,
-      "timestamp_str": "2026-11-21 10:14:04",
-      "agent": "opencode:1",
-      "head": "426a09335931c2e069c4fdfc1260a0444a00329e",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-history-counts-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Show undo and redo depth on the selection bar buttons",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795245699.484628,
-      "timestamp_str": "2026-11-21 10:21:39",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Undo/Redo buttons gave no hint of how many steps were available; history depth lived in a collapsed hint.",
-        "benefits": "Buttons read 'Undo 3' / 'Redo 1' so developers know how far they can step back or forward.",
-        "risks": "contract: button labels from history stacks; dependency: renderHistory; concurrency: none; state: text only.",
-        "mitigation": "Browser-verify counts after edits, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "6134036a8ea61632fe4fa87d79695982cc60af6d6ea5446669cc43794f34143b",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-history-counts-v1",
       "phase": "phase 4",
@@ -413,6 +349,65 @@
           "."
         ],
         "forced": true
+      }
+    },
+    {
+      "task_id": "keystone-web-camera-reset-key-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add Shift+R to reset the scene camera and document it",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795253930.83405,
+      "timestamp_str": "2026-11-21 12:38:50",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Resetting the camera required a toolbar click; engine editors offer a quick key.",
+        "benefits": "Shift+R restores the default camera; the shortcut is listed in the help popover.",
+        "risks": "contract: one keydown branch and one help line; dependency: reuses viewer.resetCamera; concurrency: none; state: none.",
+        "mitigation": "Browser-verify Shift+R resets camera and help lists it, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "ad0ad4b3b0e178ce9449168506c9f81a9ce0ccdeac2c3c72adffa602f700e7c4",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-camera-reset-key-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - Shift+R resets camera and help lists it, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795256476.2370102,
+      "timestamp_str": "2026-11-21 13:21:16",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-camera-reset-key-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-camera-reset-key-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795256477.456214,
+      "timestamp_str": "2026-11-21 13:21:17",
+      "agent": "opencode:1",
+      "head": "afd56d96769eabb8587adc6e41890543284d5e9c",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
       }
     }
   ]
