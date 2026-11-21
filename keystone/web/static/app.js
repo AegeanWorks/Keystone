@@ -145,6 +145,7 @@ const elements = {
   viewBookmarkApply: document.getElementById("view-bookmark-apply"),
   viewBookmarkDelete: document.getElementById("view-bookmark-delete"),
   viewBookmarkState: document.getElementById("view-bookmark-state"),
+  bookmarkBar: document.getElementById("bookmark-bar"),
   cameraPosition: document.getElementById("camera-position"),
   cameraYaw: document.getElementById("camera-yaw"),
   cameraPitch: document.getElementById("camera-pitch"),
@@ -1967,6 +1968,20 @@ function renderViewBookmarks() {
   elements.viewBookmarkState.textContent = names.length
     ? `${names.length} view bookmarks.`
     : "No view bookmarks.";
+  elements.bookmarkBar.replaceChildren();
+  for (const name of names) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "bookmark-chip";
+    chip.textContent = name;
+    chip.title = `Go to view ${name}`;
+    chip.addEventListener("click", () => {
+      if (viewer && viewer.applyCameraBookmark(viewBookmarks[name])) {
+        setStatus(`view: ${name}`);
+      }
+    });
+    elements.bookmarkBar.append(chip);
+  }
 }
 
 function saveViewBookmark() {

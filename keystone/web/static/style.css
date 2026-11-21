@@ -960,6 +960,47 @@ code {
   outline-offset: 1px;
 }
 
+.bookmark-bar {
+  position: absolute;
+  top: 108px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: calc(100% - 28px);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.bookmark-bar:empty {
+  display: none;
+}
+
+.bookmark-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.bookmark-chip:hover {
+  border-color: var(--accent-2);
+  color: var(--text);
+}
+
+.viewport-narrow .bookmark-bar {
+  display: none;
+}
+
 .layer-bar {
   position: absolute;
   top: 64px;
