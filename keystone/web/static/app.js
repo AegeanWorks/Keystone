@@ -1183,6 +1183,12 @@ function renderHistory(history) {
     ? `Redo: ${redoLabels.join(" \u2192 ")}`
     : "Redo: none";
   elements.historyState.textContent = `${undo} \u00b7 ${redo}`;
+  const undoCount = (history.undo_stack || []).length;
+  const redoCount = (history.redo_stack || []).length;
+  const undoBtn = document.getElementById("sel-undo");
+  const redoBtn = document.getElementById("sel-redo");
+  if (undoBtn) undoBtn.textContent = `Undo${undoCount ? ` ${undoCount}` : ""}`;
+  if (redoBtn) redoBtn.textContent = `Redo${redoCount ? ` ${redoCount}` : ""}`;
 }
 
 function syncCameraPathTimeline(editor) {
