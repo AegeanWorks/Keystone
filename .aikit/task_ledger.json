@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-clean-view-key-v1",
+    "task_id": "keystone-web-stat-drilldown-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795250640.2771995,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795252229.1029341,
     "owner": "opencode:1",
-    "lease_until": 1795257840.2771995,
+    "lease_until": 1795259429.1029341,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -15,47 +15,9 @@
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795250642.95815,
-    "completed_head": "320c47b20a89b077c8cac29f66adcc8acaad5472",
-    "completed_tree": "26722729f725a6b40fd322a635fd0016dbc4950f"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-layer-bar-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - layer chip toggles layer visibility, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795244358.8185885,
-      "timestamp_str": "2026-11-21 09:59:18",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-layer-bar-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-layer-bar-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795244359.704299,
-      "timestamp_str": "2026-11-21 09:59:19",
-      "agent": "opencode:1",
-      "head": "9f1afc0ae5511f5de8254e3b485ae8fee530a5cb",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "keystone-web-clean-view-v1",
       "phase": "phase 2",
@@ -409,6 +371,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "keystone-web-stat-drilldown-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Make quick-stat tiles clickable shortcuts to their editor sections",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795251194.1632884,
+      "timestamp_str": "2026-11-21 11:53:14",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Quick stats were read-only; developers had to find the related section manually.",
+        "benefits": "Click nodes/meshes/textures/tris to open Hierarchy, Project assets or Render & validation.",
+        "risks": "contract: quick-stat spans become buttons with targets; dependency: reuses section drill-down logic; concurrency: none; state: section disclosure.",
+        "mitigation": "Browser-verify clicking a stat opens its section, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "2542739245a212fb4a7681c57b81c0bc6ddb687f4b2ccfe07fdc8e6f740c30eb",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-stat-drilldown-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - tris stat opens Render & validation, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795252229.1029341,
+      "timestamp_str": "2026-11-21 12:10:29",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
