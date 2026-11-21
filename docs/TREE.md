@@ -287,5 +287,38 @@ keystone/
 ├── REUSE.toml                <- Machine-readable SPDX metadata
 ├── CHANGELOG.md              <- release history
 ├── README.md
-└── .aikit/                   <- this project's memory: record, ledger, decisions
+├── .aikit/                   <- this project's memory: record, ledger, decisions
+└── foundry/                      <- merged Foundry asset tooling
+    ├── FOUNDRY.md                   <- merged tooling guide and commands
+    ├── FOUNDRY_DECISIONS.md         <- archived Foundry decision register
+    ├── adapters/                    <- target source adapters
+    │   ├── __init__.py
+    │   ├── base.py
+    │   ├── keystone.py               <- Keystone catalog adapter
+    │   ├── layout.py                <- workspace path resolution
+    │   ├── registry.py               <- target registry
+    │   ├── shooter.py               <- Shooter source adapter
+    │   └── source_py.py             <- read-only AST probes
+    ├── generators/                  <- manifest and asset pack generators
+    │   ├── __init__.py
+    │   ├── game_assets.py
+    │   ├── keystone_assets.py       <- deterministic Keystone pack
+    │   └── target.py
+    ├── tests/                       <- merged Foundry tests
+    │   ├── conftest.py             <- sys.path and documented exclusions
+    │   ├── test_game_assets.py
+    │   ├── test_keystone_assets.py
+    │   ├── test_layout.py
+    │   ├── test_shooter_surfaces.py
+    │   └── test_targets.py
+    ├── tools/                        <- pack cockpit and target listing
+    │   ├── game_assets.py
+    │   ├── keystone_assets.py
+    │   ├── targets.py
+    │   └── verify.py
+    └── validators/                   <- manifest and pack validators
+        ├── __init__.py
+        ├── game_assets.py
+        ├── keystone_assets.py
+        └── target.py
 ```

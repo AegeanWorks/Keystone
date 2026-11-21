@@ -586,6 +586,7 @@ AI clients diff frames/scenes/sim/UI via `compare_reports(before, after)` (image
 keystone/
 ├── keystone/                <- engine package: runtime, scene, renderer, AI adapters
 ├── tests/                   <- unit suites and headless OpenGL integration suites
+├── foundry/                 <- merged asset-pack generators, validators and tools
 ├── docs/                    <- architecture, AI guide, implicit-state audit, full tree
 ├── assets/                  <- brand and sample assets
 ├── LICENSES/                <- REUSE license texts
