@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-action-tooltips-v1",
+    "task_id": "keystone-web-view-presets-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795229252.8667054,
+    "updated_at": 1795230245.2301745,
     "owner": "opencode:1",
-    "lease_until": 1795236452.8667054,
+    "lease_until": 1795237445.2301745,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795229253.5587552,
-    "completed_head": "a70ea24b2bc501deccc17b09ef5d67bc7327600b",
-    "completed_tree": "e68c2e398de85b211106b9d35f91c4ef75bbfdf2"
+    "completed_at": 1795230245.9688497,
+    "completed_head": "348e1e42b0e3e3a453488bd77478fbb8f09614b5",
+    "completed_tree": "64fb87b371e736510c4d8af17c38b31e1c071746"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-selection-bar-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - selection bar and actions work, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795217254.09477,
-      "timestamp_str": "2026-11-21 02:27:34",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-selection-bar-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-selection-bar-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795217355.5609481,
-      "timestamp_str": "2026-11-21 02:29:15",
-      "agent": "opencode:1",
-      "head": "0c57e4ee45c5c27395474e72a236df8af456f087",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": true
-      }
-    },
-    {
-      "task_id": "keystone-web-breadcrumb-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Show the selected node's hierarchy path in the selection bar",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795218837.4701111,
-      "timestamp_str": "2026-11-21 02:53:57",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "A bare node name gives no context about where the object sits in the scene tree.",
-        "benefits": "Selection bar shows root > parent > node so developers understand hierarchy at a glance.",
-        "risks": "contract: selection bar label content; dependency: walks editor.nodes parents; concurrency: none; state: none.",
-        "mitigation": "Browser-verify breadcrumb after selecting a nested node, no page errors, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "b678959600c9bfd7220e4addb3d3b9796ce92a066f0e66430ca4d0cdc5a9fd13",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-breadcrumb-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 05:47:33",
       "agent": "opencode:1",
       "head": "a70ea24b2bc501deccc17b09ef5d67bc7327600b",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-view-presets-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Add a viewport view-preset bar for Perspective/Top/Front/Side",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795229758.6267886,
+      "timestamp_str": "2026-11-21 05:55:58",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Camera presets were hidden behind a single cycling button, requiring several clicks to reach a specific view.",
+        "benefits": "Four labeled buttons set the view directly and highlight the active preset.",
+        "risks": "contract: new view bar and buttons; dependency: reuses viewer.setProjectionPreset; concurrency: none; state: active class synced with viewer.",
+        "mitigation": "Browser-verify clicking Top sets and highlights Top, no overlap, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "ef4ed6edb8c3dc3185d60afbac585ec6f3b027e939cb2bdd89a66f43e37e172d",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-view-presets-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - Top preset active and camera switched, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795230245.2301745,
+      "timestamp_str": "2026-11-21 06:04:05",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-view-presets-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-view-presets-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795230246.022238,
+      "timestamp_str": "2026-11-21 06:04:06",
+      "agent": "opencode:1",
+      "head": "348e1e42b0e3e3a453488bd77478fbb8f09614b5",
       "delivery": {
         "roots": [
           "."
