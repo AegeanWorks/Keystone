@@ -1777,6 +1777,7 @@ function resetLayout() {
   updateProjectionButton(viewer.viewPreset);
   elements.gridToggle.textContent = "Grid: on";
   elements.snapToggle.textContent = "Snap: off";
+  resetPanelState();
   setStatus("layout reset");
 }
 
@@ -4057,7 +4058,7 @@ elements.quickAdd.addEventListener("change", async () => {
 elements.selectionClear.addEventListener("click", () => run(() => selectNode(null)));
 elements.editorExpandAll.addEventListener("click", () => setAllEditorSections(true));
 elements.editorCollapseAll.addEventListener("click", () => setAllEditorSections(false));
-elements.editorResetPanel.addEventListener("click", () => {
+function resetPanelState() {
   try {
     window.localStorage.removeItem(PANEL_STATE_KEY);
   } catch {
@@ -4067,6 +4068,13 @@ elements.editorResetPanel.addEventListener("click", () => {
   elements.sidebarToggle.setAttribute("aria-label", "Hide sidebar");
   elements.sidebarToggle.title = "Hide sidebar to maximize the viewport";
   elements.sectionFilter.value = "";
+  for (const tile of document.querySelectorAll(".task-tile")) {
+    tile.classList.remove("active");
+  }
+  document.getElementById("task-guide").open = false;
+  for (const group of document.querySelectorAll(".editor-group")) {
+    group.open = group.dataset.group === "build";
+  }
   const defaults = new Set(["Hierarchy & layers", "Playback", "Gizmos & transform"]);
   for (const section of document.querySelectorAll(".editor-section")) {
     section.hidden = false;
@@ -4074,7 +4082,9 @@ elements.editorResetPanel.addEventListener("click", () => {
   }
   savePanelState();
   requestAnimationFrame(() => viewer?.resize());
-});
+}
+
+elements.editorResetPanel.addEventListener("click", resetPanelState);
 for (const section of document.querySelectorAll(".editor-section")) {
   section.addEventListener("toggle", savePanelState);
 }
