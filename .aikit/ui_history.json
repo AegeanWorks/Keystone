@@ -3588,5 +3588,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "5a27ec143cacbee04e6478953e63d4d3f8b4d1058611a83f36350230fda67e48",
     "baseline_digest": "5a27ec143cacbee04e6478953e63d4d3f8b4d1058611a83f36350230fda67e48"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed selection inspector",
+    "no_change_reason": "review of committed selection inspector",
+    "baseline_commit": "6fa28c1d5b3c6cd849b2dc18f624012b4925db65",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795236869.8636916,
+    "finished_at": 1795236932.546201,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "df0d4790776c9bd721770fb19b2ad30cad487736531915f8cb62f7f3805436ab",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795236932.5462027
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "df0d4790776c9bd721770fb19b2ad30cad487736531915f8cb62f7f3805436ab",
+    "baseline_digest": "df0d4790776c9bd721770fb19b2ad30cad487736531915f8cb62f7f3805436ab"
   }
 ]
