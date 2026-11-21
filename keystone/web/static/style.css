@@ -663,6 +663,47 @@ code {
   font-size: 12px;
 }
 
+.view-bar {
+  position: absolute;
+  top: 56px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.view-btn {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.view-btn:hover {
+  border-color: var(--accent-2);
+  color: var(--text);
+}
+
+.view-btn.active {
+  border-color: var(--accent);
+  background: #1a3a38;
+  color: var(--accent);
+}
+
+.view-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .play-bar {
   position: absolute;
   bottom: 12px;

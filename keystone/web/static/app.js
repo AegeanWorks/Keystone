@@ -1681,6 +1681,9 @@ function updateProjectionButton(preset) {
   };
   elements.projectionMode.textContent =
     `Proj: ${labels[preset] || labels.persp}`;
+  for (const btn of document.querySelectorAll(".view-btn")) {
+    btn.classList.toggle("active", btn.dataset.preset === preset);
+  }
 }
 
 function toggleProjection() {
@@ -4148,6 +4151,14 @@ for (const input of [
   input.addEventListener("change", () => run(applySnapSteps));
 }
 elements.projectionMode.addEventListener("click", toggleProjection);
+for (const btn of document.querySelectorAll(".view-btn")) {
+  btn.addEventListener("click", () => {
+    if (!viewer) return;
+    viewer.setProjectionPreset(btn.dataset.preset);
+    updateProjectionButton(btn.dataset.preset);
+    setStatus(`projection: ${btn.dataset.preset}`);
+  });
+}
 elements.layoutReset.addEventListener("click", resetLayout);
 elements.viewBookmarkSave.addEventListener("click", () => run(saveViewBookmark));
 elements.viewBookmarkApply.addEventListener("click", () => run(applyViewBookmark));
