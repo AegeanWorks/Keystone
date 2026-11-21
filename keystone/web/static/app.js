@@ -237,6 +237,10 @@ const elements = {
   inspPosition: document.getElementById("insp-position"),
   inspRotation: document.getElementById("insp-rotation"),
   inspScale: document.getElementById("insp-scale"),
+  inspName: document.getElementById("insp-name"),
+  inspLayer: document.getElementById("insp-layer"),
+  inspTags: document.getElementById("insp-tags"),
+  inspVisible: document.getElementById("insp-visible"),
   inspMesh: document.getElementById("insp-mesh"),
   inspMaterial: document.getElementById("insp-material"),
 
@@ -1408,6 +1412,10 @@ function showEditor(editor) {
     elements.inspPosition.value = fmtInput(selected.transform?.position || [0, 0, 0]);
     elements.inspRotation.value = fmtInput(selected.transform?.rotation || [0, 0, 0, 1]);
     elements.inspScale.value = fmtInput(selected.transform?.scale || [1, 1, 1]);
+    elements.inspName.value = selected.name || "";
+    elements.inspLayer.value = selected.layer || "default";
+    elements.inspTags.value = (selected.tags || []).join(", ");
+    elements.inspVisible.checked = selected.visible !== false;
     fillAssetSelect(elements.inspMesh, "mesh", editor.assets || [], false);
     fillAssetSelect(elements.inspMaterial, "material", editor.assets || [], false);
     elements.inspMesh.value = selected.mesh || "";
@@ -4268,6 +4276,25 @@ elements.quickAdd.addEventListener("change", async () => {
   };
   await run(async () => {
     await editorAction(payload, `adding ${kind}`);
+    await refreshScene(false);
+  });
+});
+
+document.getElementById("insp-props-apply").addEventListener("click", () => {
+  if (!editorState?.selection) return;
+  const tags = elements.inspTags.value.split(",").map((t) => t.trim()).filter(Boolean);
+  run(async () => {
+    await editorAction(
+      {
+        action: "set_node",
+        id: editorState.selection.id,
+        name: elements.inspName.value,
+        layer: elements.inspLayer.value,
+        tags,
+        visible: elements.inspVisible.checked,
+      },
+      "applying node properties",
+    );
     await refreshScene(false);
   });
 });

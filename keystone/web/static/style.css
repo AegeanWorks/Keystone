@@ -1260,6 +1260,24 @@ button.detail-chip:focus-visible {
   width: 100%;
 }
 
+.inspector-props {
+  padding-bottom: 4px;
+}
+
+.inspector-props .insp-check {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.inspector-props input[type="checkbox"] {
+  width: auto;
+}
+
+.inspector > .section-tool + .inspector-grid {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
 .inspector-assets {
   border-top: 1px solid var(--line);
   padding-top: 6px;

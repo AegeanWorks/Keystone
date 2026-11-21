@@ -62,7 +62,14 @@
           <span id="selection-bar-label" class="selection-bar-label">No selection</span>
           <div id="selection-bar-chips" class="selection-bar-chips" aria-label="Selected node details"></div>
           <details class="inspector" id="inspector">
-            <summary>Transform</summary>
+            <summary>Properties & transform</summary>
+            <div class="inspector-grid inspector-props">
+              <label>Name <input id="insp-name" type="text" value="node"></label>
+              <label>Layer <input id="insp-layer" type="text" value="default"></label>
+              <label>Tags <input id="insp-tags" type="text" placeholder="player, enemy"></label>
+              <label class="insp-check">Visible <input id="insp-visible" type="checkbox" checked></label>
+            </div>
+            <button id="insp-props-apply" type="button" class="section-tool">Apply properties</button>
             <div class="inspector-grid">
               <label>Position <input id="insp-position" type="text" value="0, 0, 0"></label>
               <label>Rotation <input id="insp-rotation" type="text" value="0, 0, 0, 1"></label>
