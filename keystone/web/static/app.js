@@ -36,6 +36,7 @@ const elements = {
   hierarchy: document.getElementById("hierarchy"),
   hierarchyFilter: document.getElementById("hierarchy-filter"),
   layerToggles: document.getElementById("layer-toggles"),
+  layerBar: document.getElementById("layer-bar"),
   assetFilter: document.getElementById("asset-filter"),
   nodeName: document.getElementById("node-name"),
   nodeParent: document.getElementById("node-parent"),
@@ -850,9 +851,23 @@ function renderLayerToggles(editor) {
   const layers = editor.layers || [];
   const hidden = new Set(editor.hidden_layers || []);
   elements.layerToggles.replaceChildren();
+  elements.layerBar.replaceChildren();
   if (!layers.length) {
     elements.layerToggles.textContent = "No layers.";
     return;
+  }
+  for (const layer of layers) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "layer-chip" + (hidden.has(layer.name) ? "" : " active");
+    chip.textContent = layer.name;
+    chip.title = hidden.has(layer.name)
+      ? `Show layer ${layer.name}`
+      : `Hide layer ${layer.name}`;
+    chip.addEventListener("click", () =>
+      run(() => setLayerVisible(layer.name, hidden.has(layer.name))),
+    );
+    elements.layerBar.append(chip);
   }
   for (const layer of layers) {
     const label = document.createElement("label");

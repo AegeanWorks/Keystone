@@ -924,6 +924,51 @@ code {
   outline-offset: 1px;
 }
 
+.layer-bar {
+  position: absolute;
+  top: 64px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: calc(100% - 28px);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 18, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.layer-bar:empty {
+  display: none;
+}
+
+.layer-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.layer-chip.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.layer-chip:hover {
+  color: var(--text);
+}
+
+.viewport-narrow .layer-bar {
+  display: none;
+}
+
 .play-bar {
   position: absolute;
   bottom: 12px;
