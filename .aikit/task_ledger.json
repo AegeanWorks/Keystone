@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-web-scene-switcher-v1",
+    "task_id": "keystone-web-dblclick-focus-v1",
     "last_phase": "phase 4",
     "active_phase": 5,
     "status": "completed",
-    "updated_at": 1795248537.015011,
+    "updated_at": 1795249390.7079034,
     "owner": "opencode:1",
-    "lease_until": 1795255737.015011,
+    "lease_until": 1795256590.7079034,
     "started_by": "opencode:1",
     "continuations": [],
     "workspaces": [
@@ -16,70 +16,11 @@
         "path": "projects/keystone"
       }
     ],
-    "completed_at": 1795248537.84055,
-    "completed_head": "f5cfe522494690a4fdaac406a41834598d2db264",
-    "completed_tree": "1f7d8e5575e6ee921dbc991ef227cf46dfab863a"
+    "completed_at": 1795249391.4135199,
+    "completed_head": "afed32ed567df6e9ca95463fbf1423d727db02e7",
+    "completed_tree": "3e5bf111ae945f62c0029800fd75b64f904aadd7"
   },
   "checkpoints": [
-    {
-      "task_id": "keystone-web-hierarchy-visibility-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - eye toggles hide/show nodes without changing selection, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795242076.6759467,
-      "timestamp_str": "2026-11-21 09:21:16",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-hierarchy-visibility-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-hierarchy-visibility-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795242077.401878,
-      "timestamp_str": "2026-11-21 09:21:17",
-      "agent": "opencode:1",
-      "head": "1b1697fe270fd2f13732072cfd6f662d66a0d359",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-hierarchy-lock-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add per-node lock toggles in the hierarchy tree",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795242792.378481,
-      "timestamp_str": "2026-11-21 09:33:12",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Locking a node required a collapsed section; engine editors expose lock directly beside each object.",
-        "benefits": "Click a lock icon to protect or unlock a node against accidental edits, alongside the visibility eye.",
-        "risks": "contract: new lock button per row; dependency: set_nodes_locked action; concurrency: none; state: node locked flag.",
-        "mitigation": "Browser-verify lock state changes without selection change, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "c20479d17ed308ab230b8701d9d98a26deec20657fda754bc5720c6f80d97a2d",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "task_id": "keystone-web-hierarchy-lock-v1",
       "phase": "phase 4",
@@ -403,6 +344,65 @@
       "timestamp_str": "2026-11-21 11:08:57",
       "agent": "opencode:1",
       "head": "f5cfe522494690a4fdaac406a41834598d2db264",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
+    },
+    {
+      "task_id": "keystone-web-dblclick-focus-v1",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/1] Focus the camera on a node when its hierarchy row is double-clicked",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795249001.8305967,
+      "timestamp_str": "2026-11-21 11:16:41",
+      "agent": "opencode:1",
+      "impact_assessment": {
+        "why": "Frame-selected required selecting then clicking Focus; engines frame an object by double-clicking it in the hierarchy.",
+        "benefits": "Double-click any hierarchy row to jump the scene camera to that object.",
+        "risks": "contract: one dblclick listener per row; dependency: viewer.focusNode; concurrency: none; state: none.",
+        "mitigation": "Browser-verify dblclick frames the node without page errors, 121 web tests, 11/11 gates, strict exit 0."
+      },
+      "plan_digest": "1c0c0a46e91366bbb59d49820c6c7c8aebca236bcbd17428e8cf1dc484c8fadc",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-dblclick-focus-v1",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[1/1] Verified - double-click frames the node, 121 web tests and 11/11 gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795249390.7079034,
+      "timestamp_str": "2026-11-21 11:23:10",
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "task_id": "keystone-web-dblclick-focus-v1",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'keystone-web-dblclick-focus-v1' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795249391.4761603,
+      "timestamp_str": "2026-11-21 11:23:11",
+      "agent": "opencode:1",
+      "head": "afed32ed567df6e9ca95463fbf1423d727db02e7",
       "delivery": {
         "roots": [
           "."
