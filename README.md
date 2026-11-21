@@ -444,6 +444,26 @@ The API sends CORS headers so local AI clients can call it directly. Keep the de
 
 `/api/scene` exports the game's `self.scene` when it has one, so a live simulation is visible immediately. A game without that attribute gets a fresh `build_scene()` result; put the scene on `self.scene` for live state.
 
+## 🧰 Foundry (merged into Keystone)
+
+Foundry, the fast game-asset tooling formerly kept as a sibling project, now
+lives in this repository under `foundry/`. It generates target manifests and a
+deterministic Keystone starter pack (meshes, textures, materials and a prefab)
+that loads through Keystone's real `AssetRegistry`. Keystone stays the asset
+owner: Foundry never imports Keystone's own assets back out.
+
+```bash
+python -m pytest -q                              # Keystone + merged Foundry tests
+python foundry/generators/keystone_assets.py --check
+python foundry/validators/keystone_assets.py
+python foundry/tools/keystone_assets.py --verify
+```
+
+The Shooter source project is absent from this workspace, so Foundry's Shooter
+adapters and their tests are excluded from the unified suite; see
+[`foundry/FOUNDRY.md`](foundry/FOUNDRY.md) for the full command set, the pack
+format and the exclusions.
+
 ## 🚀 Features
 
 Keystone is a small, deterministic 3D engine: a scene graph, a PBR OpenGL

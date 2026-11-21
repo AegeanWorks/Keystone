@@ -19,7 +19,7 @@ include = ["keystone*"]
 keystone = ["web/static/*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "foundry/tests"]
 addopts = "-q"
 
 [tool.ruff.lint]

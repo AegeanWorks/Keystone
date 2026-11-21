@@ -1,0 +1,144 @@
+{
+  "content": [
+    {
+      "id": "enemies",
+      "items": [
+        "mite",
+        "brute",
+        "wisp",
+        "warden"
+      ],
+      "kind": "catalog",
+      "sources": [
+        "shooter/data/enemies.json"
+      ]
+    },
+    {
+      "id": "weapons",
+      "items": [
+        "pulse",
+        "scatter",
+        "lance",
+        "surge"
+      ],
+      "kind": "catalog",
+      "sources": [
+        "shooter/data/weapons.json"
+      ]
+    },
+    {
+      "id": "waves",
+      "items": [
+        "wave-1",
+        "wave-2",
+        "wave-3",
+        "wave-4",
+        "wave-5"
+      ],
+      "kind": "catalog",
+      "sources": [
+        "shooter/data/levels.json"
+      ]
+    },
+    {
+      "id": "arena_covers",
+      "items": [
+        "cover-1",
+        "cover-2",
+        "cover-3",
+        "cover-4",
+        "cover-5",
+        "cover-6",
+        "cover-7"
+      ],
+      "kind": "catalog",
+      "sources": [
+        "shooter/data/levels.json"
+      ]
+    },
+    {
+      "id": "engagement",
+      "items": [
+        "near_miss",
+        "overdrive",
+        "reward",
+        "streak",
+        "surge_lock"
+      ],
+      "kind": "rules",
+      "sources": [
+        "shooter/data/engagement.json"
+      ]
+    },
+    {
+      "id": "grade",
+      "items": [
+        "renderer"
+      ],
+      "kind": "rules",
+      "sources": [
+        "shooter/data/grade.json"
+      ]
+    },
+    {
+      "id": "juice",
+      "items": [
+        "crosshair_hit_s",
+        "death_cinematic",
+        "death_fx_s",
+        "death_fx_scale",
+        "dry_fire_cd_s",
+        "flash_down",
+        "flash_forward",
+        "flash_life_s",
+        "flash_right",
+        "flash_scale",
+        "hit_flinch_push",
+        "hit_flinch_s",
+        "hit_flinch_scale",
+        "hitstop_ticks",
+        "hurt_cue_s",
+        "impact_burst",
+        "kick_decay",
+        "kick_deg",
+        "kill_burst",
+        "killmark_s",
+        "low_hp_cue",
+        "max_particles",
+        "pad_pulse",
+        "pickup_fx_rise",
+        "pickup_fx_s",
+        "pickup_fx_scale",
+        "reticle",
+        "score_pop_s",
+        "slam_ring",
+        "spawn_mark",
+        "tracer_life_s",
+        "viewmodel"
+      ],
+      "kind": "rules",
+      "sources": [
+        "shooter/data/juice.json"
+      ]
+    },
+    {
+      "id": "core_material",
+      "items": [
+        "checker",
+        "core"
+      ],
+      "kind": "catalog",
+      "sources": [
+        "shooter/data/core_material.json"
+      ]
+    }
+  ],
+  "display_name": "Shooter",
+  "engine": "python",
+  "lifecycle": "active",
+  "pack_major": 1,
+  "project": "projects/archive/shooter",
+  "schema": 1,
+  "target_game": "shooter",
+  "test_command": "python -m pytest -q"
+}
