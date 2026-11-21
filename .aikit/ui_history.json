@@ -3618,5 +3618,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "df0d4790776c9bd721770fb19b2ad30cad487736531915f8cb62f7f3805436ab",
     "baseline_digest": "df0d4790776c9bd721770fb19b2ad30cad487736531915f8cb62f7f3805436ab"
+  },
+  {
+    "schema": 1,
+    "surface": "web",
+    "mode": "visual",
+    "visual_change": false,
+    "changed_paths": [],
+    "no_visual_reason": "review of committed FPS HUD",
+    "no_change_reason": "review of committed FPS HUD",
+    "baseline_commit": "cf892f22087080c314a9ce4f9a06b25535b63b5b",
+    "contract_hash": "319d62b5444515e6e8fdb1beaaa9dc4e43e8aa522316ee74a5b764d16c5f1451",
+    "started_at": 1795237814.74466,
+    "finished_at": 1795237876.3812733,
+    "strikes": 0,
+    "reviewer": "",
+    "review": {
+      "reviewer": "",
+      "surface": "web",
+      "surface_digest": "ed0c2cd7f9cb573135e48564a22582ee1e1eb77cc80f139dd60a6b74e7312301",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": false,
+      "reviewed_at": 1795237876.381275
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ed0c2cd7f9cb573135e48564a22582ee1e1eb77cc80f139dd60a6b74e7312301",
+    "baseline_digest": "ed0c2cd7f9cb573135e48564a22582ee1e1eb77cc80f139dd60a6b74e7312301"
   }
 ]
