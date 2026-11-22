@@ -122,6 +122,8 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
+| `editor_state` | new engine architecture | Stateful scene/selection/node/history API handlers with undo/redo |
+| `math3d::Mat3` | new engine architecture | Inverse-transpose normal matrices for non-uniform scale |
 
 GPU rendering is headless; see `GPU_PARITY.md` for the call-by-call mapping from
 the Python OpenGL backend to the Rust deterministic renderer.

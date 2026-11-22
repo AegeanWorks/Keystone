@@ -54,6 +54,10 @@ remediation plan's six milestones are closed:
   and material data.
 - New `shadow_map`: light-space depth rasterization with a configurable ground
   receiver (`Scene::shadow_ground_y`), exposed as a `shadow` frame-graph pass.
+- `math3d::Mat3` and `WorldNormal` apply inverse-transpose normal transforms
+  under non-uniform scale.
+- New `editor_state`: stateful scene/selection/node/history API handlers with
+  undo/redo, complementing the deterministic `web_routes::dispatch` contract.
 
 ## 0.45.0
 

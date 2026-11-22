@@ -74,6 +74,11 @@ renderer statistics.
   hierarchy updates and deterministic chunk-parallel system execution.
 - `Scene::from_json` restores a scene (including full mesh/material data)
   losslessly from `to_json`; `shadow_ground_y` sets the shadow receiver plane.
+- `editor_state` provides stateful `/api/scene`, `/api/selection`, `/api/node`
+  and `/api/history` handlers with undo/redo, while `web_routes::dispatch`
+  stays the deterministic echo surface used by contract tests.
+- `math3d::Mat3` supplies inverse-transpose normal matrices so shading is
+  correct under non-uniform scale.
 - `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
   adapters.
 
