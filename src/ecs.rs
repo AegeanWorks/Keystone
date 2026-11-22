@@ -546,6 +546,13 @@ impl LocalTransform {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WorldTransform(pub crate::math3d::Mat4);
 
+/// Inverse-transpose of the world linear matrix.
+///
+/// Using the world matrix directly skews normals under non-uniform scale; this
+/// component is computed by `HierarchySystem` for shading and collision.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WorldNormal(pub crate::math3d::Mat3);
+
 /// Parent link; the entity's world transform is parent's world times local.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Parent(pub Entity);
@@ -570,7 +577,7 @@ impl System for HierarchySystem {
     fn access(&self) -> Option<SystemAccess> {
         Some(SystemAccess::known(
             vec![TypeId::of::<LocalTransform>(), TypeId::of::<Parent>()],
-            vec![TypeId::of::<WorldTransform>()],
+            vec![TypeId::of::<WorldTransform>(), TypeId::of::<WorldNormal>()],
         ))
     }
 
@@ -622,6 +629,9 @@ impl System for HierarchySystem {
                 None => local,
             };
             world.insert(entity, WorldTransform(world_matrix));
+            if let Some(normal) = world_matrix.linear_part().normal_matrix() {
+                world.insert(entity, WorldNormal(normal));
+            }
         }
         world.insert_resource(HierarchyCache { last_tick: tick, recomputed });
     }
@@ -857,6 +867,29 @@ mod tests {
         assert_eq!(world.get::<Position>(a).unwrap().0.x, 1.0);
         assert_eq!(world.get::<Position>(c).unwrap().0.x, 3.0);
         assert!(!world.has::<Position>(b));
+    }
+
+    #[test]
+    fn hierarchy_computes_normals_under_nonuniform_scale() {
+        let mut world = World::new();
+        let entity = world.spawn_with(LocalTransform {
+            position: Vec3::ZERO,
+            rotation: crate::math3d::Quat::IDENTITY,
+            scale: Vec3::new(2.0, 0.5, 1.0),
+        });
+        let mut schedule = Schedule::new();
+        schedule.add(HierarchySystem);
+        schedule.run(&mut world);
+
+        let normal = world.get::<WorldNormal>(entity).unwrap().0;
+        let transformed = normal.transform_direction(Vec3::new(1.0, 1.0, 1.0));
+        assert!((transformed.x - 0.5).abs() < 1e-9, "{:?}", transformed);
+        assert!((transformed.y - 2.0).abs() < 1e-9, "{:?}", transformed);
+        assert!((transformed.z - 1.0).abs() < 1e-9, "{:?}", transformed);
+
+        let direct = world.get::<WorldTransform>(entity).unwrap().0
+            .linear_part().transform_direction(Vec3::new(1.0, 1.0, 1.0));
+        assert_ne!(transformed, direct, "the normal matrix must differ from the world matrix");
     }
 
     #[test]

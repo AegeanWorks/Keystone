@@ -109,6 +109,68 @@ impl std::ops::Neg for Vec3 {
     }
 }
 
+/// A 3x3 matrix stored column-major, used for normal transformation.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Mat3 {
+    pub m: [f64; 9],
+}
+
+impl Mat3 {
+    pub const IDENTITY: Self = Self {
+        m: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+    };
+
+    pub fn new(m: [f64; 9]) -> Self { Self { m } }
+
+    pub fn transpose(&self) -> Self {
+        let m = &self.m;
+        Self::new([
+            m[0], m[3], m[6],
+            m[1], m[4], m[7],
+            m[2], m[5], m[8],
+        ])
+    }
+
+    pub fn determinant(&self) -> f64 {
+        let m = &self.m;
+        let (a, b, c) = (m[0], m[3], m[6]);
+        let (d, e, f) = (m[1], m[4], m[7]);
+        let (g, h, i) = (m[2], m[5], m[8]);
+        a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+    }
+
+    /// Inverse of the linear part; returns `None` for a singular matrix.
+    pub fn inverse(&self) -> Option<Self> {
+        let m = &self.m;
+        let (a, b, c) = (m[0], m[3], m[6]);
+        let (d, e, f) = (m[1], m[4], m[7]);
+        let (g, h, i) = (m[2], m[5], m[8]);
+        let determinant = self.determinant();
+        if determinant.abs() < 1e-12 { return None; }
+        let inv = 1.0 / determinant;
+        // Adjugate rows, converted back to column-major storage.
+        Some(Self::new([
+            (e * i - f * h) * inv, (c * h - b * i) * inv, (b * f - c * e) * inv,
+            (f * g - d * i) * inv, (a * i - c * g) * inv, (c * d - a * f) * inv,
+            (d * h - e * g) * inv, (b * g - a * h) * inv, (a * e - b * d) * inv,
+        ]))
+    }
+
+    /// Inverse-transpose: the correct normal transform under non-uniform scale.
+    pub fn normal_matrix(&self) -> Option<Self> {
+        self.inverse().map(|matrix| matrix.transpose())
+    }
+
+    pub fn transform_direction(&self, direction: Vec3) -> Vec3 {
+        let m = &self.m;
+        Vec3::new(
+            m[0] * direction.x + m[3] * direction.y + m[6] * direction.z,
+            m[1] * direction.x + m[4] * direction.y + m[7] * direction.z,
+            m[2] * direction.x + m[5] * direction.y + m[8] * direction.z,
+        )
+    }
+}
+
 /// An immutable 4x4 matrix stored column-major, ready for GPU upload.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Mat4 {
@@ -191,6 +253,16 @@ impl Mat4 {
             t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0.0,
             0.0, 0.0, 0.0, 1.0,
         ]))
+    }
+
+    /// Extract the upper-left 3x3 (linear) part of a transform.
+    pub fn linear_part(&self) -> Mat3 {
+        let m = &self.m;
+        Mat3::new([
+            m[0], m[1], m[2],
+            m[4], m[5], m[6],
+            m[8], m[9], m[10],
+        ])
     }
 
     pub fn perspective(fov_y_degrees: f64, aspect: f64, near: f64, far: f64) -> Result<Self> {
