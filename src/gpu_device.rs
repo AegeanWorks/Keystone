@@ -247,6 +247,10 @@ pub struct GpuCacheStats {
     pub cull_decisions_yes: u64,
     /// `_culled` calls where the decision skipped the cull and drew all instances.
     pub cull_decisions_no: u64,
+    /// Readback buffers allocated (one per growing resolution).
+    pub readback_builds: u64,
+    /// Readbacks that reused the cached single COPY_DST | MAP_READ buffer.
+    pub readback_reuses: u64,
 }
 
 #[cfg(feature = "gpu")]
@@ -262,6 +266,8 @@ impl GpuCacheStats {
             "geometry_hits": self.geometry_hits,
             "cull_decisions_yes": self.cull_decisions_yes,
             "cull_decisions_no": self.cull_decisions_no,
+            "readback_builds": self.readback_builds,
+            "readback_reuses": self.readback_reuses,
         })
     }
 }
@@ -321,6 +327,18 @@ struct RenderCache {
     stats: GpuCacheStats,
 }
 
+/// A single, growing COPY_DST | MAP_READ buffer reused by every readback.
+///
+/// This lives behind its own lock, never inside `RenderCache`: callers such as
+/// `render_content_scene` hold the `self.cache` guard across `read_texture_rgba`,
+/// so re-locking `self.cache` there would deadlock (`Mutex` is not reentrant).
+#[cfg(feature = "gpu")]
+struct ReadbackCache {
+    buffer: Option<wgpu::Buffer>,
+    builds: u64,
+    reuses: u64,
+}
+
 /// A real offscreen GPU device powered by wgpu (feature `gpu`).
 #[cfg(feature = "gpu")]
 pub struct WgpuDevice {
@@ -329,6 +347,7 @@ pub struct WgpuDevice {
     info: DeviceInfo,
     pipelines: Vec<wgpu::RenderPipeline>,
     cache: std::sync::Mutex<RenderCache>,
+    readback: std::sync::Mutex<ReadbackCache>,
 }
 
 #[cfg(feature = "gpu")]
@@ -349,12 +368,21 @@ impl WgpuDevice {
             info: DeviceInfo { name, backend: GpuBackend::Native },
             pipelines: Vec::new(),
             cache: std::sync::Mutex::new(RenderCache::default()),
+            readback: std::sync::Mutex::new(ReadbackCache {
+                buffer: None, builds: 0, reuses: 0,
+            }),
         })
     }
 
-    /// Pure snapshot of persistent-resource reuse counters.
+    /// Pure snapshot of persistent-resource reuse counters. The readback
+    /// counters come from the dedicated lock, so no `self.cache` guard is held
+    /// while reading them (and the lock order stays cache -> readback only).
     pub fn cache_stats(&self) -> GpuCacheStats {
-        self.cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).stats
+        let mut stats = self.cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).stats;
+        let readback = self.readback.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        stats.readback_builds = readback.builds;
+        stats.readback_reuses = readback.reuses;
+        stats
     }
 
     /// Fetch (or build) a complete pipeline bundle by stable key. Every wgpu
@@ -1694,12 +1722,29 @@ impl WgpuDevice {
 
     fn read_texture_rgba(&self, texture: &wgpu::Texture, width: u32, height: u32) -> Result<Vec<u8>> {
         let bytes_per_row = ((width * 4 + 255) / 256) * 256;
-        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("keystone_readback"),
-            size: (bytes_per_row * height) as u64,
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
-            mapped_at_creation: false,
-        });
+        let needed = (bytes_per_row * height) as u64;
+
+        // One lock for the whole copy/map/read/unmap cycle. This is a dedicated
+        // mutex, never `self.cache` (callers hold that guard across this call),
+        // and it serialises readbacks so the single buffer is never mapped twice.
+        let mut readback = self.readback.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let rebuild = readback.buffer.as_ref().map_or(true, |buffer| buffer.size() < needed);
+        if rebuild {
+            readback.buffer = Some(self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("keystone_readback"),
+                size: needed,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            }));
+            readback.builds += 1;
+        } else {
+            readback.reuses += 1;
+        }
+        let buffer = readback.buffer.as_ref().expect("readback buffer built above");
+
+        // Copy straight into the reusable MAP_READ buffer: no second allocation
+        // and no second buffer-to-buffer copy (the old DownloadBuffer path did
+        // both). Submit first, then map, so the map observes the finished copy.
         let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
@@ -1707,7 +1752,7 @@ impl WgpuDevice {
                 aspect: wgpu::TextureAspect::All,
             },
             wgpu::TexelCopyBufferInfo {
-                buffer: &buffer,
+                buffer,
                 layout: wgpu::TexelCopyBufferLayout {
                     offset: 0, bytes_per_row: Some(bytes_per_row), rows_per_image: Some(height),
                 },
@@ -1716,29 +1761,40 @@ impl WgpuDevice {
         );
         self.queue.submit(std::iter::once(encoder.finish()));
         let (sender, receiver) = std::sync::mpsc::channel();
-        wgpu::util::DownloadBuffer::read_buffer(
-            &self.device, &self.queue, &buffer.slice(..),
-            move |result| { let _ = sender.send(result); },
-        );
-        let raw = loop {
+        buffer.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+            let _ = sender.send(result);
+        });
+
+        // Keep the same bounded GPU sync as before: poll with a Wait until the
+        // map callback fires. Deterministic, no spin without a blocking wait.
+        loop {
             self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
                 .map_err(|error| KeystoneError::invalid(format!("GPU poll failed: {error}")))?;
             if let Ok(result) = receiver.try_recv() {
-                break result.map_err(|_| KeystoneError::invalid("GPU readback failed"))?;
-            }
-        };
-        // Pre-sized destination with row-wise chunked copies: one indexed
-        // write per channel instead of two million `extend_from_slice` calls.
-        let mut rgb = vec![0u8; (width * height * 3) as usize];
-        let row_stride = bytes_per_row as usize;
-        let out_stride = width as usize * 3;
-        for (row, out) in raw.chunks_exact(row_stride).zip(rgb.chunks_exact_mut(out_stride)) {
-            for (source, target) in row.chunks_exact(4).zip(out.chunks_exact_mut(3)) {
-                target[0] = source[0];
-                target[1] = source[1];
-                target[2] = source[2];
+                result.map_err(|_| KeystoneError::invalid("GPU readback failed"))?;
+                break;
             }
         }
+
+        // Pre-sized destination with row-wise chunked copies: one indexed
+        // write per channel instead of two million `extend_from_slice` calls.
+        // Read directly from the mapped view (no intermediate 8 MB Vec copy).
+        let mut rgb = vec![0u8; (width * height * 3) as usize];
+        {
+            let view = buffer.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU readback map failed"))?;
+            let raw = view.as_ref();
+            let row_stride = bytes_per_row as usize;
+            let out_stride = width as usize * 3;
+            for (row, out) in raw.chunks_exact(row_stride).zip(rgb.chunks_exact_mut(out_stride)) {
+                for (source, target) in row.chunks_exact(4).zip(out.chunks_exact_mut(3)) {
+                    target[0] = source[0];
+                    target[1] = source[1];
+                    target[2] = source[2];
+                }
+            }
+        } // drop the view before unmapping
+        buffer.unmap();
         Ok(rgb)
     }
 
