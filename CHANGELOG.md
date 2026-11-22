@@ -81,6 +81,9 @@ remediation plan's six milestones are closed:
 - New `pbr` module is the pure-Rust Cook-Torrance spec mirrored by a WGSL PBR
   shader: metallic/roughness/emissive and directional light now reach the GPU,
   with ACES/Reinhard tone mapping. Five offline tests pin the BRDF terms.
+- New `gpu_skinning` packs a 64-bone palette and drives a WGSL skinning vertex
+  stage over the existing 19-float stream; five offline tests pin the layout
+  and a hardware test verifies moving a bone changes the rendered frame.
 
 ## 0.45.0
 

@@ -72,6 +72,9 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
+- `gpu_skinning` packs up to 64 bone matrices and drives a WGSL skinning
+  vertex stage over the existing 19-float skinned stream;
+  `tests/skinning_parity.rs` pins palette packing and CPU/GPU layout agreement.
 - `pbr` is the pure-Rust Cook-Torrance reference (GGX/Smith/Schlick,
   multi-light, emissive, ACES/Reinhard) that the GPU PBR shader mirrors;
   `tests/pbr_parity.rs` verifies it offline without a GPU.
