@@ -320,10 +320,54 @@ impl CommandBuffer {
     }
 }
 
+/// Declares which component/resource types a system touches.
+///
+/// Unknown access conflicts with everything, so a system that does not
+/// declare access is never reordered. `Schedule::plan` uses these declarations
+/// to report which systems could share a parallel batch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SystemAccess {
+    pub reads: Vec<TypeId>,
+    pub writes: Vec<TypeId>,
+    pub unknown: bool,
+}
+
+impl SystemAccess {
+    pub fn known(reads: Vec<TypeId>, writes: Vec<TypeId>) -> Self {
+        Self { reads, writes, unknown: false }
+    }
+
+    pub fn conflicts_with(&self, other: &Self) -> bool {
+        if self.unknown || other.unknown { return true; }
+        self.writes.iter().any(|id| other.reads.contains(id) || other.writes.contains(id))
+            || other.writes.iter().any(|id| self.reads.contains(id))
+    }
+}
+
+/// Enables deterministic chunk-parallel execution for independent systems.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ParallelConfig {
+    pub enabled: bool,
+    pub workers: usize,
+}
+
+impl Default for ParallelConfig {
+    fn default() -> Self { Self { enabled: false, workers: 4 } }
+}
+
 /// One unit of engine behavior executed by a [`Schedule`].
 pub trait System: Send {
     fn name(&self) -> &'static str;
     fn run(&mut self, world: &mut World, commands: &mut CommandBuffer);
+
+    /// Component/resource access, or `None` when unknown (conservative).
+    fn access(&self) -> Option<SystemAccess> { None }
+
+    /// Parallel-capable implementation. The default runs serially; overrides
+    /// must produce byte-identical world state to `run`.
+    fn par_run(&mut self, world: &mut World, commands: &mut CommandBuffer, _workers: usize) {
+        self.run(world, commands);
+    }
 }
 
 /// An ordered list of systems, run once per frame in insertion order.
@@ -343,17 +387,53 @@ impl Schedule {
     pub fn is_empty(&self) -> bool { self.systems.is_empty() }
     pub fn names(&self) -> Vec<&'static str> { self.systems.iter().map(|system| system.name()).collect() }
 
+    /// Greedy independent batches derived from declared access.
+    ///
+    /// Systems with unknown access each get their own batch. Reporting the
+    /// plan (rather than reordering execution) keeps frame order deterministic.
+    pub fn plan(&self) -> Vec<Vec<&'static str>> {
+        let accesses: Vec<Option<SystemAccess>> = self.systems.iter()
+            .map(|system| system.access()).collect();
+        let mut batches: Vec<Vec<&'static str>> = Vec::new();
+        let mut claimed: Vec<bool> = vec![false; self.systems.len()];
+        for index in 0..self.systems.len() {
+            if claimed[index] { continue; }
+            let mut batch = vec![self.systems[index].name()];
+            claimed[index] = true;
+            for other in index + 1..self.systems.len() {
+                if claimed[other] { continue; }
+                let compatible = match (&accesses[index], &accesses[other]) {
+                    (Some(a), Some(b)) => !a.conflicts_with(b),
+                    _ => false,
+                };
+                if compatible {
+                    batch.push(self.systems[other].name());
+                    claimed[other] = true;
+                }
+            }
+            batches.push(batch);
+        }
+        batches
+    }
+
     /// Run every system, applying its deferred commands immediately afterwards.
     ///
     /// If a `Profiler` resource is installed and enabled, each system's wall
     /// time is recorded. Timing is observational and cannot affect simulation.
+    /// A `ParallelConfig` resource switches independent systems to their
+    /// chunk-parallel implementation; results are applied in stable order.
     pub fn run(&mut self, world: &mut World) {
         let profiling = world.resource::<crate::profiler::Profiler>()
             .map(|profiler| profiler.enabled).unwrap_or(false);
+        let parallel = world.resource::<ParallelConfig>().copied().unwrap_or_default();
         for system in &mut self.systems {
             let mut commands = CommandBuffer::new();
             let start = std::time::Instant::now();
-            system.run(world, &mut commands);
+            if parallel.enabled {
+                system.par_run(world, &mut commands, parallel.workers.max(1));
+            } else {
+                system.run(world, &mut commands);
+            }
             let nanos = start.elapsed().as_nanos();
             if profiling {
                 let name = system.name();
@@ -388,6 +468,13 @@ pub struct MovementSystem;
 impl System for MovementSystem {
     fn name(&self) -> &'static str { "movement" }
 
+    fn access(&self) -> Option<SystemAccess> {
+        Some(SystemAccess::known(
+            vec![TypeId::of::<Velocity>()],
+            vec![TypeId::of::<Position>()],
+        ))
+    }
+
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
         let dt = world.resource::<SimulationStep>()
             .map(|step| step.0).unwrap_or(crate::replay::FIXED_STEP);
@@ -397,6 +484,33 @@ impl System for MovementSystem {
             if let Some(position) = world.get_mut::<Position>(entity) {
                 position.0 = position.0 + velocity * dt;
             }
+        }
+    }
+
+    /// Each entity's new position depends only on its own components, so the
+    /// integration can be chunked across threads and written back in stable
+    /// entity order — byte-identical to `run`.
+    fn par_run(&mut self, world: &mut World, _commands: &mut CommandBuffer, workers: usize) {
+        let dt = world.resource::<SimulationStep>()
+            .map(|step| step.0).unwrap_or(crate::replay::FIXED_STEP);
+        let mut work: Vec<(Entity, Vec3, Vec3)> = world.query2::<Position, Velocity>()
+            .into_iter().map(|(entity, position, velocity)| (entity, position.0, velocity.0)).collect();
+        if work.len() < 32 || workers <= 1 {
+            self.run(world, _commands);
+            return;
+        }
+        let chunk_size = (work.len() + workers - 1) / workers;
+        std::thread::scope(|scope| {
+            for chunk in work.chunks_mut(chunk_size) {
+                scope.spawn(move || {
+                    for (_, position, velocity) in chunk {
+                        *position = *position + *velocity * dt;
+                    }
+                });
+            }
+        });
+        for (entity, position, _) in work {
+            if let Some(stored) = world.get_mut::<Position>(entity) { stored.0 = position; }
         }
     }
 }
@@ -445,6 +559,13 @@ pub struct HierarchySystem;
 
 impl System for HierarchySystem {
     fn name(&self) -> &'static str { "hierarchy" }
+
+    fn access(&self) -> Option<SystemAccess> {
+        Some(SystemAccess::known(
+            vec![TypeId::of::<LocalTransform>(), TypeId::of::<Parent>()],
+            vec![TypeId::of::<WorldTransform>()],
+        ))
+    }
 
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
         let mut entries: Vec<(Entity, usize)> = world.query::<LocalTransform>()
@@ -497,6 +618,13 @@ pub struct RenderSystem;
 
 impl System for RenderSystem {
     fn name(&self) -> &'static str { "render-queue" }
+
+    fn access(&self) -> Option<SystemAccess> {
+        Some(SystemAccess::known(
+            vec![TypeId::of::<WorldTransform>(), TypeId::of::<Renderable>()],
+            vec![TypeId::of::<RenderQueue>()],
+        ))
+    }
 
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
         if world.resource::<RenderQueue>().is_none() {
@@ -616,6 +744,70 @@ mod tests {
         assert_eq!(queue.0[0].entity, entity);
         assert_eq!(queue.0[0].color, [255, 0, 0]);
         assert_eq!(queue.0[0].mesh.triangle_count(), 12);
+    }
+
+    #[test]
+    fn access_declarations_detect_conflicts() {
+        use std::any::TypeId;
+        let reads_a = SystemAccess::known(vec![TypeId::of::<Position>()], vec![]);
+        let writes_a = SystemAccess::known(vec![], vec![TypeId::of::<Position>()]);
+        let unrelated = SystemAccess::known(vec![TypeId::of::<Velocity>()], vec![]);
+        assert!(reads_a.conflicts_with(&writes_a));
+        assert!(writes_a.conflicts_with(&reads_a));
+        assert!(!reads_a.conflicts_with(&unrelated));
+        assert!(reads_a.conflicts_with(&SystemAccess {
+            reads: vec![], writes: vec![], unknown: true,
+        }));
+
+        struct PositionWriter;
+        impl System for PositionWriter {
+            fn name(&self) -> &'static str { "writer" }
+            fn access(&self) -> Option<SystemAccess> {
+                Some(SystemAccess::known(vec![], vec![TypeId::of::<Position>()]))
+            }
+            fn run(&mut self, _world: &mut World, _commands: &mut CommandBuffer) {}
+        }
+        let mut schedule = Schedule::new();
+        schedule.add(MovementSystem);
+        schedule.add(PositionWriter);
+        assert_eq!(schedule.plan().len(), 2, "both write Position, so they cannot share a batch");
+
+        let mut independent = Schedule::new();
+        independent.add(MovementSystem);
+        independent.add(HierarchySystem);
+        assert_eq!(independent.plan(), vec![vec!["movement", "hierarchy"]]);
+    }
+
+    #[test]
+    fn parallel_integration_matches_serial_state() {
+        let build = || -> World {
+            let mut world = World::new();
+            for index in 0..64 {
+                let entity = world.spawn_with(Position(Vec3::new(index as f64, 0.0, 0.0)));
+                world.insert(entity, Velocity(Vec3::new(1.0, index as f64 * 0.01, 0.0)));
+            }
+            world.insert_resource(SimulationStep(1.0 / 60.0));
+            world
+        };
+        let signature = |world: &World| -> Vec<(f64, f64)> {
+            world.query::<Position>().iter()
+                .map(|(_, position)| (position.0.x, position.0.y)).collect()
+        };
+
+        let mut serial = build();
+        let mut serial_schedule = Schedule::new();
+        serial_schedule.add(MovementSystem);
+        serial_schedule.run(&mut serial);
+
+        let mut parallel = build();
+        parallel.insert_resource(ParallelConfig { enabled: true, workers: 4 });
+        let mut parallel_schedule = Schedule::new();
+        parallel_schedule.add(MovementSystem);
+        parallel_schedule.run(&mut parallel);
+
+        assert_eq!(signature(&serial), signature(&parallel),
+                   "chunk-parallel integration must be byte-identical to serial");
+        assert_eq!(parallel_schedule.plan(), vec![vec!["movement"]]);
     }
 
     #[test]
