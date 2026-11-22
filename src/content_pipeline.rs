@@ -36,6 +36,7 @@ pub struct ContentNode {
     pub id: String,
     pub kind: String,
     pub mesh: String,
+    pub low_mesh: Option<String>,
     pub animation_frames: usize,
     pub joints: Vec<String>,
     pub levels: Vec<ContentLod>,
@@ -52,6 +53,7 @@ impl ContentNode {
         let id = text("id")?;
         let kind = text("kind")?;
         let mesh = text("mesh")?;
+        let low_mesh = value.get("low_mesh").and_then(Value::as_str).map(str::to_string);
         if !matches!(kind.as_str(), "mesh" | "skinned" | "lod") {
             return Err(KeystoneError::invalid(format!("unknown node kind: {kind}")));
         }
@@ -65,12 +67,13 @@ impl ContentNode {
             .ok_or_else(|| KeystoneError::invalid("node needs levels"))?
             .iter().map(ContentLod::from_json).collect::<Result<Vec<_>>>()?;
         if levels.is_empty() { return Err(KeystoneError::invalid("node needs at least one LOD")); }
-        Ok(Self { id, kind, mesh, animation_frames, joints, levels })
+        Ok(Self { id, kind, mesh, low_mesh, animation_frames, joints, levels })
     }
 
     pub fn to_json(&self) -> Value {
         json!({
             "id": self.id, "kind": self.kind, "mesh": self.mesh,
+            "low_mesh": self.low_mesh,
             "animation_frames": self.animation_frames, "joints": self.joints,
             "levels": self.levels.iter().map(ContentLod::to_json).collect::<Vec<_>>(),
         })
@@ -127,6 +130,71 @@ pub fn load_sample_scene(path: impl AsRef<Path>) -> Result<SampleScene> {
     let text = std::fs::read_to_string(path)?;
     let value: Value = serde_json::from_str(&text)?;
     SampleScene::from_json(&value)
+}
+
+/// All authored meshes for a scene, loaded through the typed asset server.
+#[derive(Debug, Clone)]
+pub struct LoadedContent {
+    pub nodes: Vec<crate::scene::Node>,
+    pub triangles: usize,
+}
+
+impl LoadedContent {
+    pub fn count(&self) -> usize { self.nodes.len() }
+    pub fn report(&self) -> Value {
+        json!({
+            "schema": 1, "nodes": self.count(), "triangles": self.triangles,
+            "ids": self.nodes.iter().map(|node| node.id.clone()).collect::<Vec<_>>(),
+        })
+    }
+}
+
+fn resolve_asset(relative: &str) -> std::path::PathBuf {
+    let path = std::path::Path::new(relative);
+    if path.is_absolute() { return path.to_path_buf(); }
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path)
+}
+
+/// Load every mesh in `scene` through `AssetServer` and build scene nodes.
+pub fn load_content_assets(scene: &SampleScene) -> Result<LoadedContent> {
+    use crate::asset_server::{AssetServer, LoadState};
+
+    let mut server: AssetServer<crate::geometry::MeshData> = AssetServer::new();
+    let mut entries = Vec::new();
+    for node in &scene.nodes {
+        entries.push((node.id.clone(), server.load(resolve_asset(&node.mesh))));
+    }
+    server.update(|path| crate::obj_loader::load_obj(path));
+
+    let mut nodes = Vec::new();
+    let mut triangles = 0usize;
+    for (index, (id, handle)) in entries.into_iter().enumerate() {
+        if server.state(handle.clone()) != Some(LoadState::Ready) {
+            return Err(KeystoneError::invalid(format!("mesh for {id} failed to load")));
+        }
+        let mesh = server.get(handle.clone()).ok_or_else(|| KeystoneError::invalid("missing mesh"))?.clone();
+        triangles += mesh.triangle_count();
+        let position = match id.as_str() {
+            "hero" => crate::math3d::Vec3::new(-1.5, 0.0, 0.0),
+            "crate" => crate::math3d::Vec3::new(1.5, 0.0, 0.0),
+            _ => crate::math3d::Vec3::ZERO,
+        };
+        let mut authored = crate::scene::Node::new(&id).with_id(&id).unwrap();
+        authored.transform = crate::scene::Transform::with_position(position)?;
+        authored.mesh = Some(mesh);
+        // Distinct authored colors so each node is identifiable in a render.
+        authored.material = Some(crate::geometry::Material::new(
+            match id.as_str() {
+                "ground" => crate::math3d::Vec3::new(0.35, 0.55, 0.35),
+                "hero" => crate::math3d::Vec3::new(0.7, 0.3, 0.3),
+                _ => crate::math3d::Vec3::new(0.4, 0.4, 0.8),
+            },
+            0.35, 32.0, 0.0, 0.05, 0.6, crate::math3d::Vec3::ZERO,
+        )?);
+        let _ = index;
+        nodes.push(authored);
+    }
+    Ok(LoadedContent { nodes, triangles })
 }
 
 /// The canonical sample-scene asset shipped with the engine.

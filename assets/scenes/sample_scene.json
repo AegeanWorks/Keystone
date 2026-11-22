@@ -6,6 +6,7 @@
       "id": "ground",
       "kind": "mesh",
       "mesh": "assets/meshes/ground.obj",
+      "low_mesh": null,
       "animation_frames": 1,
       "joints": [],
       "levels": [{ "name": "high", "triangles": 2 }]
@@ -14,22 +15,24 @@
       "id": "hero",
       "kind": "skinned",
       "mesh": "assets/meshes/hero.obj",
+      "low_mesh": "assets/meshes/hero_low.obj",
       "animation_frames": 8,
       "joints": ["root", "arm"],
       "levels": [
-        { "name": "high", "triangles": 1200 },
-        { "name": "low", "triangles": 300 }
+        { "name": "high", "triangles": 24 },
+        { "name": "low", "triangles": 2 }
       ]
     },
     {
       "id": "crate",
       "kind": "lod",
       "mesh": "assets/meshes/crate.obj",
+      "low_mesh": "assets/meshes/crate_low.obj",
       "animation_frames": 1,
       "joints": [],
       "levels": [
-        { "name": "high", "triangles": 400 },
-        { "name": "low", "triangles": 80 }
+        { "name": "high", "triangles": 12 },
+        { "name": "low", "triangles": 4 }
       ]
     }
   ]

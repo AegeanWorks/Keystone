@@ -1,0 +1,12 @@
+# Authored ground plane for the Keystone sample scene.
+# Four corners, two triangles, explicit UVs; normals computed by the loader.
+v -3 0 -3
+v 3 0 -3
+v 3 0 3
+v -3 0 3
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+f 1/1 2/2 3/3
+f 1/1 3/3 4/4

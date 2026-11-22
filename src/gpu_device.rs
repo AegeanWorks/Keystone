@@ -1843,7 +1843,7 @@ mod tests {
     #[cfg(feature = "gpu")]
     #[test]
     fn wgpu_content_scene_renders_with_texture_and_animation() {
-        use crate::content_pipeline::{load_sample_scene, sample_scene_path};
+        use crate::content_pipeline::{load_content_assets, load_sample_scene, sample_scene_path};
         use crate::texture::TextureData;
 
         let Some(device) = WgpuDevice::new() else {
@@ -1852,14 +1852,12 @@ mod tests {
         };
         let scene = load_sample_scene(sample_scene_path()).unwrap();
         assert!(scene.node("hero").unwrap().animation_frames > 1);
+        let content = load_content_assets(&scene).unwrap();
+        assert_eq!(content.count(), scene.nodes.len());
 
-        let mut plane = crate::scene::Node::new("ground").with_id("ground").unwrap();
-        plane.mesh = Some(crate::primitives::plane(4.0).unwrap());
-        let mut cube = crate::scene::Node::new("crate").with_id("crate").unwrap();
-        cube.mesh = Some(crate::primitives::cube_default());
-        let nodes: Vec<&crate::scene::Node> = vec![&plane, &cube];
+        let nodes: Vec<&crate::scene::Node> = content.nodes.iter().collect();
         let camera = crate::camera::PerspectiveCamera::new(
-            crate::math3d::Vec3::new(0.0, 3.0, 6.0), 0.0, 0.0);
+            crate::math3d::Vec3::new(0.0, 3.0, 8.0), 0.0, 0.0);
         let light = crate::scene::DirectionalLight::new(
             crate::math3d::Vec3::new(-0.4, -1.0, -0.6), crate::math3d::Vec3::ONE, 0.35).unwrap();
 
@@ -1877,6 +1875,16 @@ mod tests {
         assert_ne!(textured, animated, "advancing the animation must change the rendered frame");
         assert!(first.chunks_exact(3).any(|pixel| pixel != [5, 8, 15]),
                 "the authored content must produce visible geometry");
+
+        // Every authored node must visibly contribute: removing it changes pixels.
+        for index in 0..nodes.len() {
+            let without: Vec<&crate::scene::Node> = nodes.iter()
+                .enumerate().filter(|(slot, _)| *slot != index).map(|(_, node)| *node).collect();
+            let reduced = device.render_content_scene(
+                &without, &camera, light, &bright, 0, 64, 64).unwrap();
+            assert_ne!(reduced, textured, "node {} must appear in the authored frame",
+                       nodes[index].id);
+        }
     }
 
     #[test]
