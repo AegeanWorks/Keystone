@@ -439,6 +439,227 @@ impl WgpuDevice {
         vertices
     }
 
+    /// Render authored content nodes with textured PBR and an animation frame.
+    #[cfg(feature = "gpu")]
+    pub fn render_content_scene(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        light: crate::scene::DirectionalLight,
+        texture: &crate::texture::TextureData,
+        animation_frame: usize,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("render dimensions must be positive"));
+        }
+        let shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_content"), source: wgpu::ShaderSource::Wgsl(PBR_TEXTURED_SHADER.into()),
+        });
+        let bind_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_content_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0, visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false,
+                        min_binding_size: None,
+                    }, count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false,
+                    }, count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None,
+                },
+            ],
+        });
+        let layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_content_pipeline_layout"),
+            bind_group_layouts: &[Some(&bind_layout)], immediate_size: 0,
+        });
+        let color_format = wgpu::TextureFormat::Rgba8Unorm;
+        let depth_format = wgpu::TextureFormat::Depth24Plus;
+        let pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_content_pipeline"), layout: Some(&layout),
+            vertex: wgpu::VertexState {
+                module: &shader, entry_point: Some("vs_main"),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 32, step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &[
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x2, offset: 24, shader_location: 2 },
+                    ],
+                })],
+                compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: color_format, blend: None, write_mask: wgpu::ColorWrites::ALL,
+                })], compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None, ..Default::default()
+            },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: depth_format, depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
+                stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+
+        let color_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_content_color"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: color_format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let depth_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_content_depth"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: depth_format, usage: wgpu::TextureUsages::RENDER_ATTACHMENT, view_formats: &[],
+        });
+        let color_view = color_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_view = depth_texture.create_view(&wgpu::TextureViewDescriptor::default());
+
+        let texture_gpu = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_content_texture"),
+            size: wgpu::Extent3d {
+                width: texture.width as u32, height: texture.height as u32,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        let bytes_per_row = (texture.width * 4) as u32;
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &texture_gpu, mip_level: 0, origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            &texture.rgba,
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(bytes_per_row), rows_per_image: None },
+            wgpu::Extent3d {
+                width: texture.width as u32, height: texture.height as u32, depth_or_array_layers: 1,
+            },
+        );
+        let texture_view = texture_gpu.create_view(&wgpu::TextureViewDescriptor::default());
+        let sampler = self.device.create_sampler(&wgpu::SamplerDescriptor {
+            mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear,
+            ..Default::default()
+        });
+
+        let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let mut uniform = [0f32; 64];
+        for (slot, value) in view_projection.m.iter().enumerate() { uniform[slot] = *value as f32; }
+        let angle = animation_frame as f64 * 0.25;
+        let rotation = Mat4::rotation_y(angle);
+        for (slot, value) in rotation.m.iter().enumerate() { uniform[16 + slot] = *value as f32; }
+        uniform[32] = 0.85;
+        uniform[33] = 0.85;
+        uniform[34] = 0.9;
+        uniform[35] = 0.1;
+        uniform[39] = 0.55;
+        uniform[40] = camera.position.x as f32;
+        uniform[41] = camera.position.y as f32;
+        uniform[42] = camera.position.z as f32;
+        let direction = light.direction.normalized();
+        uniform[44] = -direction.x as f32;
+        uniform[45] = -direction.y as f32;
+        uniform[46] = -direction.z as f32;
+        uniform[47] = light.intensity as f32;
+        uniform[48] = light.color.x as f32;
+        uniform[49] = light.color.y as f32;
+        uniform[50] = light.color.z as f32;
+        uniform[51] = 1.0;
+        uniform[56] = 1.0;
+        let uniform_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_content_uniform"),
+            contents: bytemuck_cast(&uniform),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let bind_group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_content_bind"), layout: &bind_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: uniform_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&texture_view) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&sampler) },
+            ],
+        });
+
+        let mut vertices = Vec::new();
+        let mut indices: Vec<u32> = Vec::new();
+        for node in nodes {
+            if !node.visible { continue; }
+            let Some(mesh) = &node.mesh else { continue; };
+            let interleaved = mesh.interleaved();
+            let base = vertices.len() / 8;
+            for index in 0..mesh.vertex_count() {
+                let slot = index * 11;
+                for value in interleaved.iter().skip(slot).take(8) {
+                    vertices.extend_from_slice(&(*value as f32).to_le_bytes());
+                }
+            }
+            indices.extend(mesh.indices.iter().map(|index| base as u32 + *index as u32));
+        }
+        if indices.is_empty() {
+            return self.read_texture_rgba(&color_texture, width, height);
+        }
+        let vertex_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_content_vertices"),
+            contents: &vertices, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+        });
+        let index_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_content_indices"),
+            contents: bytemuck_cast(&indices),
+            usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
+        });
+
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_content_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_content_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color { r: 0.02, g: 0.03, b: 0.06, a: 1.0 }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store,
+                    }), stencil_ops: None,
+                }),
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.set_vertex_buffer(0, vertex_buffer.slice(..));
+            pass.set_index_buffer(index_buffer.slice(..), wgpu::IndexFormat::Uint32);
+            pass.draw_indexed(0..indices.len() as u32, 0, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&color_texture, width, height)
+    }
+
     /// Render a skinned mesh with the GPU bone palette.
     #[cfg(feature = "gpu")]
     pub fn render_skinned_mesh(
@@ -1286,6 +1507,9 @@ const PBR_SHADER: &str = include_str!("../assets/shaders/pbr.wgsl");
 const SKINNED_SHADER: &str = include_str!("../assets/shaders/skinned.wgsl");
 
 #[cfg(feature = "gpu")]
+const PBR_TEXTURED_SHADER: &str = include_str!("../assets/shaders/pbr_textured.wgsl");
+
+#[cfg(feature = "gpu")]
 const SHADOW_SHADER: &str = r"
 struct Params { light_mvp: mat4x4<f32> };
 @group(0) @binding(0) var<uniform> params: Params;
@@ -1614,6 +1838,45 @@ mod tests {
 
         assert_ne!(rest_pixels, moved_pixels,
                    "moving a bone must change the GPU-skinned frame");
+    }
+
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn wgpu_content_scene_renders_with_texture_and_animation() {
+        use crate::content_pipeline::{load_sample_scene, sample_scene_path};
+        use crate::texture::TextureData;
+
+        let Some(device) = WgpuDevice::new() else {
+            println!("no GPU adapter available; skipping content scene check");
+            return;
+        };
+        let scene = load_sample_scene(sample_scene_path()).unwrap();
+        assert!(scene.node("hero").unwrap().animation_frames > 1);
+
+        let mut plane = crate::scene::Node::new("ground").with_id("ground").unwrap();
+        plane.mesh = Some(crate::primitives::plane(4.0).unwrap());
+        let mut cube = crate::scene::Node::new("crate").with_id("crate").unwrap();
+        cube.mesh = Some(crate::primitives::cube_default());
+        let nodes: Vec<&crate::scene::Node> = vec![&plane, &cube];
+        let camera = crate::camera::PerspectiveCamera::new(
+            crate::math3d::Vec3::new(0.0, 3.0, 6.0), 0.0, 0.0);
+        let light = crate::scene::DirectionalLight::new(
+            crate::math3d::Vec3::new(-0.4, -1.0, -0.6), crate::math3d::Vec3::ONE, 0.35).unwrap();
+
+        let dark = TextureData::checker(16, [0.1, 0.1, 0.1], [0.4, 0.4, 0.4], 4, "dark").unwrap();
+        let bright = TextureData::checker(16, [0.9, 0.2, 0.2], [0.2, 0.2, 0.9], 4, "bright").unwrap();
+
+        let first = device.render_content_scene(
+            &nodes, &camera, light, &dark, 0, 64, 64).unwrap();
+        let textured = device.render_content_scene(
+            &nodes, &camera, light, &bright, 0, 64, 64).unwrap();
+        let animated = device.render_content_scene(
+            &nodes, &camera, light, &bright, 4, 64, 64).unwrap();
+
+        assert_ne!(first, textured, "swapping the texture must change the rendered frame");
+        assert_ne!(textured, animated, "advancing the animation must change the rendered frame");
+        assert!(first.chunks_exact(3).any(|pixel| pixel != [5, 8, 15]),
+                "the authored content must produce visible geometry");
     }
 
     #[test]

@@ -1,0 +1,36 @@
+{
+  "name": "keystone-sample",
+  "texture": "assets/textures/sample_checker.png",
+  "nodes": [
+    {
+      "id": "ground",
+      "kind": "mesh",
+      "mesh": "assets/meshes/ground.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [{ "name": "high", "triangles": 2 }]
+    },
+    {
+      "id": "hero",
+      "kind": "skinned",
+      "mesh": "assets/meshes/hero.obj",
+      "animation_frames": 8,
+      "joints": ["root", "arm"],
+      "levels": [
+        { "name": "high", "triangles": 1200 },
+        { "name": "low", "triangles": 300 }
+      ]
+    },
+    {
+      "id": "crate",
+      "kind": "lod",
+      "mesh": "assets/meshes/crate.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        { "name": "high", "triangles": 400 },
+        { "name": "low", "triangles": 80 }
+      ]
+    }
+  ]
+}
