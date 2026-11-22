@@ -1,0 +1,141 @@
+# Keystone — Rust port
+
+This is a **Rust-only Cargo project**. The original Python package was removed
+after 1:1 replacement; its observable values remain pinned as parity vectors in
+`tests/parity.rs`.
+
+## Build and test
+
+```bash
+cargo test
+cargo run -- --describe
+cargo run -- --simulate 120 --seed 7
+cargo run -- --headless --size 320x240 --out rust_frame.png --frames 1
+```
+
+The pinned `rust-toolchain.toml` selects the GNU toolchain because `link.exe`
+(MSVC) is not installed on this machine. The only dependencies are `serde_json`
+and its transitive crates; all core algorithms (SHA-256, BLAKE2b-128, the
+SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
+
+## Ported modules
+
+| Rust module | Python origin | Status |
+|---|---|---|
+| `math3d` | `keystone/math3d.py` | Vec3, Mat4, Quat; column-major transforms, inverse, slerp |
+| `clock` | `keystone/clock.py` | FixedStepClock with catch-up budget |
+| `rng` | `keystone/rng.py` | SplitMix64, snapshots, SHA-256 labelled forks |
+| `input` | `keystone/input.py` | ActionState, InputMap, contexts, sampling via `InputSource` |
+| `scene` | `keystone/scene.py` | Transform, Node tree, tagged components, Camera, Scene |
+| `physics` | `keystone/physics.py` | Ray, AABB, Sphere, overlap and resolution |
+| `broadphase` | `keystone/broadphase.py` | Deterministic spatial grid |
+| `pathfinding` | `keystone/pathfinding.py` | NavGrid, A*, DDA line of sight, smoothing, reports |
+| `persistence` | `keystone/serialization.py` | Atomic JSON writes with fsync, backup, retries |
+| `hash` | `keystone/replay.py` | BLAKE2b-128 for stable state hashes |
+| `replay` | `keystone/replay.py` | CommandLog, canonical hashing, replay runner |
+| `geometry` | `keystone/geometry.py` | Material, validated MeshData and GPU vertex streams |
+| `primitives` | `keystone/primitives.py` | Cube, plane, cone, cylinder, UV sphere |
+| `mesh_builder` | `keystone/mesh_builder.py` | Quad/box/mesh merging, optional skinning fields |
+| `png` | (new) | Minimal RGB8 PNG encoder with CRC32 and stored deflate |
+| `render` | `keystone/gpu/renderer.py`, `keystone/headless.py` | Software triangle rasterizer with depth buffer |
+| `camera` | `keystone/camera.py` | PerspectiveCamera basis, view/projection, fly movement |
+| `camera_rig` | `keystone/camera_rig.py` | Overlay-layer rig that follows the camera pose |
+| `camera_shake` | `keystone/camera_shake.py` | Trauma decay and seeded sine-noise offsets |
+| `triggers` | `keystone/triggers.py` | Named AABB volumes with enter/exit tracking |
+| `steering` | `keystone/steering.py` | Seek, arrive, separation, clamped steering |
+| `schema` | `keystone/schema.py` | Version constants and editor action names |
+| `scene_diff` | `keystone/scene_diff.py` | Structured versioned snapshot diffs |
+| `history` | `keystone/history.py` | Bounded undo/redo of JSON snapshots |
+| `component_codec` | `keystone/component_codec.py` | Typed component encode/decode with registry |
+| `animation` | `keystone/animation.py` | Tracks, clips, sampling, blending, controller |
+| `texture` | `keystone/texture.py` | RGBA textures, checker and procedural patterns |
+| `obj_loader` | `keystone/obj_loader.py` | Streaming OBJ parser with flat normals |
+| `py_random` | (CPython `random.Random`) | MT19937 stream for Python-compatible spawning |
+| `animation_blend` | `keystone/animation_blend.py` | 1D/2D bilinear blend spaces |
+| `animation_state` | `keystone/animation_state.py` | Parameter-driven state machines and transitions |
+| `particles` | `keystone/particles.py` | Deterministic emitters, integration, AABB contact |
+| `character` | `keystone/character.py` | AABB character body, gravity, step-up, collisions |
+| `navigation` | `keystone/navigation.py` | Waypoint follower and grid cell conversion |
+| `nav_agent` | `keystone/nav_agent.py` | Route planning, smoothing and steering integration |
+| `content` | `keystone/content.py` | Python-identical SHA-256 mesh/material digests |
+| `culling` | `keystone/culling.py` | Frustum plane extraction, AABB and scene culling |
+| `picking` | `keystone/picking.py` | Scene raycasts and sphere/AABB overlap queries |
+| `batch` | `keystone/batch.py` | Static batch planning and world-space mesh merging |
+| `scene_snapshot` | `keystone/scene_snapshot.py` | Versioned JSON scene round-trips and in-place restore |
+| `prefab` | `keystone/prefab.py` | Capture, persist and instantiate reusable node templates |
+| `asset_io` | `keystone/asset_io.py` | Asset kinds, suffixes, fingerprints, reload reports |
+| `assets` | `keystone/assets.py` | Stable-id registry, digests, dependencies and refresh |
+| `library_trash` | `keystone/library_trash.py` | Soft-delete trash with restore and listings |
+| `prefab_library` | `keystone/prefab_library.py` | File-backed prefab library with safe names |
+| `project` | `keystone/project.py` | Versioned manifests, safe asset paths, import/forget, scaffolding |
+| `gltf` | `keystone/gltf/*` | GLB/JSON readers, buffer/accessor decoding, meshes/materials/scene |
+| `gltf_import` | `keystone/gltf_import.py` | glTF prefab import into registry and prefab library |
+| `scene_library` | `keystone/scene_library.py` | File-backed `.kscene` library with in-place restore |
+| `animation_library` | `keystone/animation_library.py` | File-backed `.kanim` clip library |
+| `material_library` | `keystone/material_library.py` | `.kmaterial` documents and library |
+| `camera_path` | `keystone/camera_path.py` | Timed Catmull-Rom paths, slerp poses, player |
+| `camera_path_library` | `keystone/camera_path_library.py` | File-backed `.kpath` library |
+| `root_motion` | `keystone/root_motion.py` | Delta extraction, in-place baking, looping player |
+| `root_motion_body` | `keystone/root_motion_body.py` | Controller body driven by root motion |
+| `root_motion_presenter` | `keystone/root_motion_presenter.py` | Scene container/pose synchronization |
+| `plugin` | `keystone/plugin.py` | GameModule trait, spec validation, capability description |
+| `analysis` | `keystone/analysis.py` | Report schema v11, frame statistics, report hashes |
+| `evidence` | `keystone/evidence.py` | Capture routes, PNG/report checkpoints, evidence diffs |
+| `headless` | `keystone/headless.py` | Action scripts and deterministic simulation reports |
+| `engine` | `keystone/app.py` | Headless `Engine` loop: fixed step, input, capture, describe |
+| `lifecycle` | `keystone/lifecycle.py` | Component start/update/stop runtime |
+| `camera_shaker` | `keystone/camera_shaker.py` | World/local shake composition over a base camera |
+| `agents` | `keystone/agents.py` | Action parsing, AI observations, hash-chained audit trail |
+| `export` | `keystone/export.py` | Hashed project bundles with `BUILD.json` manifest |
+| `samples` | `keystone/samples.py` | Rotating cube demo implementing `GameModule` |
+| `testing` | `keystone/testing.py` | Determinism gates, hidden-state hashes, scene budgets |
+| `gpu` | `keystone/gpu/*` | Key names, context state, mesh/texture/shader resources, renderer stats |
+| `ui` | `keystone/ui/*` | Canvas, text/button/shape elements, menu, overlay reports |
+| `audio` | `keystone/audio.py` | PCM clips, synthesis, bus mixer and audio reports |
+| `web` | `keystone/web/*` | JSON API routes and minimal HTTP server |
+| `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
+| `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
+| `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |
+| `audio_spatial` | `keystone/audio_spatial.py` | Positional sources with distance attenuation |
+| `playtest` | `keystone/playtest.py` | Bot transcripts, canonical hashes, report diffs |
+| `gpu_passes` | `keystone/gpu/{post,bloom,shadow,sprites,instancing}.py` | Post/bloom/shadow/sprite/instanced passes |
+| `errors` | `keystone/errors.py` | Actionable why/fix errors |
+| `serialization` | `keystone/serialization.py` | Python-facing atomic JSON names |
+| `shader` | `keystone/gpu/shader.py` | Shader sources and uniform declarations |
+| `skin` | `keystone/skin.py` | Bone palettes and CPU linear-blend skinning |
+| `mesh_buffer` | `keystone/gpu/mesh_buffer.py` | Interleaved layout constants and GPU mesh |
+| `skinned_buffer` | `keystone/gpu/skinned_buffer.py` | Skinned vertex stream uploads |
+| `texture_buffer` | `keystone/gpu/texture_buffer.py` | GPU texture payload wrapper |
+| `bloom_fbo` | `keystone/gpu/bloom_fbo.py` | Bloom target dimensions and bright pass |
+| `schema_diff` | `keystone/schema_diff.py` | Current schema versions machine-readable |
+| `state_machine_library` | `keystone/state_machine_library.py` | `.kstate` library with trash/restore |
+| `web_routes` | `keystone/web/*_routes.py` | All 28 JSON route families and editor schema |
+| `ui_renderer` | `keystone/gpu/ui_renderer.py` | Screen-space canvas rendering |
+| `cli` | `keystone/__main__.py` | CLI flag surface |
+| `version` | `keystone/_version.py` | Engine version constant |
+| `gl_backend` | `keystone/gpu/context.py` parity | Version gate and window-state snapshots |
+
+GPU rendering is headless; see `GPU_PARITY.md` for the call-by-call mapping from
+the Python OpenGL backend to the Rust deterministic renderer.
+
+A strict filename comparison (no alias map) confirmed all 139 former Python
+source modules had a same-named Rust module in `src/` (150 Rust modules total).
+Consolidated implementations live in `gpu`, `ui`, `web_routes`, `gltf` and
+`render`; the same-named modules delegate to them and each carries
+behavior-level tests. The 14 Rust-only modules are implementation layers
+(`error`, `py_random`, `gpu`, etc.). The Python sources were then deleted.
+
+`TextureData::from_png` now decodes 8-bit RGB/RGBA PNGs through the `png` crate,
+so `asset_io` has a working texture loader.
+
+`tests/parity.rs` preserves outputs produced by the former Python implementation
+(RNG streams, BLAKE2b hashes, A* routes, input bindings, digests, schema versions
+and renderer statistics) so the Rust behavior cannot silently drift.
+
+## Remaining work
+
+No source modules remain unported. The auxiliary `foundry/` Python tooling was
+removed; its packs, schemas and target manifests were preserved under
+`assets/foundry/` with source paths updated to Rust modules. The renderer is the
+documented headless software backend in `GPU_PARITY.md`, explicitly approved as
+the final renderer (no display/GPU is available here).

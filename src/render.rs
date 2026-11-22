@@ -1,0 +1,162 @@
+//! Small software rasterizer used by the headless renderer.
+//!
+//! It consumes the same `MeshData`, `Transform` and `Camera` types as the
+//! (future) GPU renderer and writes RGB pixels through `png.rs`.
+
+use crate::error::Result;
+use crate::geometry::MeshData;
+use crate::math3d::Vec3;
+use crate::scene::{Camera, Transform};
+use std::path::Path;
+
+/// An RGB framebuffer with a per-pixel depth buffer.
+pub struct Framebuffer {
+    pub width: usize,
+    pub height: usize,
+    color: Vec<u8>,
+    depth: Vec<f64>,
+}
+
+impl Framebuffer {
+    pub fn new(width: usize, height: usize) -> Self {
+        assert!(width > 0 && height > 0, "framebuffer dimensions must be positive");
+        Self {
+            width, height,
+            color: vec![0u8; width * height * 3],
+            depth: vec![f64::INFINITY; width * height],
+        }
+    }
+
+    pub fn clear(&mut self, color: [u8; 3]) {
+        for pixel in self.color.chunks_exact_mut(3) {
+            pixel.copy_from_slice(&color);
+        }
+        self.depth.fill(f64::INFINITY);
+    }
+
+    pub fn pixel(&self, x: usize, y: usize) -> [u8; 3] {
+        let index = (y * self.width + x) * 3;
+        [self.color[index], self.color[index + 1], self.color[index + 2]]
+    }
+
+    fn put(&mut self, x: usize, y: usize, z: f64, color: [u8; 3]) {
+        let index = y * self.width + x;
+        if z < self.depth[index] {
+            self.depth[index] = z;
+            let offset = index * 3;
+            self.color[offset..offset + 3].copy_from_slice(&color);
+        }
+    }
+
+    /// Write a pixel directly, ignoring depth (used for screen-space UI).
+    pub fn set_pixel(&mut self, x: usize, y: usize, color: [u8; 3]) {
+        if x < self.width && y < self.height {
+            let index = (y * self.width + x) * 3;
+            self.color[index..index + 3].copy_from_slice(&color);
+        }
+    }
+
+    pub fn as_rgb(&self) -> &[u8] { &self.color }
+
+    pub fn encode_png(&self) -> Result<Vec<u8>> {
+        crate::png::encode_rgb8(self.width as u32, self.height as u32, &self.color)
+    }
+
+    pub fn save_png(&self, path: impl AsRef<Path>) -> Result<()> {
+        crate::png::save_rgb8(path, self.width as u32, self.height as u32, &self.color)
+    }
+
+    /// Rasterize one triangle whose vertices are already in NDC space.
+    pub fn rasterize_ndc(&mut self, a: Vec3, b: Vec3, c: Vec3, color: [u8; 3]) {
+        let to_screen = |v: Vec3| -> Vec3 {
+            Vec3::new(
+                (v.x + 1.0) * 0.5 * self.width as f64,
+                (1.0 - v.y) * 0.5 * self.height as f64,
+                v.z,
+            )
+        };
+        let (a, b, c) = (to_screen(a), to_screen(b), to_screen(c));
+        let edge = |p: Vec3, q: Vec3, r: Vec3| -> f64 {
+            (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+        };
+        let area = edge(a, b, c);
+        if area.abs() < 1e-9 { return; }
+        let min_x = a.x.min(b.x).min(c.x).max(0.0).floor() as usize;
+        let max_x = a.x.max(b.x).max(c.x).min(self.width as f64 - 1.0).ceil() as usize;
+        let min_y = a.y.min(b.y).min(c.y).max(0.0).floor() as usize;
+        let max_y = a.y.max(b.y).max(c.y).min(self.height as f64 - 1.0).ceil() as usize;
+        let sign = if area > 0.0 { 1.0 } else { -1.0 };
+        for y in min_y..=max_y {
+            for x in min_x..=max_x {
+                let point = Vec3::new(x as f64 + 0.5, y as f64 + 0.5, 0.0);
+                let w0 = edge(a, b, point) * sign;
+                let w1 = edge(b, c, point) * sign;
+                let w2 = edge(c, a, point) * sign;
+                if w0 < 0.0 || w1 < 0.0 || w2 < 0.0 { continue; }
+                let total = w0 + w1 + w2;
+                if total.abs() < 1e-12 { continue; }
+                let z = (a.z * w0 + b.z * w1 + c.z * w2) / total;
+                self.put(x, y, z, color);
+            }
+        }
+    }
+}
+
+/// Render a shaded mesh into a framebuffer using the camera's view/projection.
+pub fn render_mesh(
+    framebuffer: &mut Framebuffer, mesh: &MeshData, transform: &Transform,
+    camera: &Camera, base_color: [u8; 3],
+) -> Result<()> {
+    let view_projection = camera.projection()? * camera.view()?;
+    let model = transform.matrix()?;
+    let light = Vec3::new(0.4, 0.8, 0.6).normalized();
+    for triangle in mesh.indices.chunks_exact(3) {
+        let (i0, i1, i2) = (triangle[0], triangle[1], triangle[2]);
+        let p = [
+            view_projection.project_point(model.transform_point(mesh.positions[i0])?)?,
+            view_projection.project_point(model.transform_point(mesh.positions[i1])?)?,
+            view_projection.project_point(model.transform_point(mesh.positions[i2])?)?,
+        ];
+        let normal = (mesh.positions[i1] - mesh.positions[i0])
+            .cross(mesh.positions[i2] - mesh.positions[i0]).normalized();
+        let shade = 0.25 + 0.75 * normal.dot(light).max(0.0);
+        let color = [
+            (base_color[0] as f64 * shade).round().clamp(0.0, 255.0) as u8,
+            (base_color[1] as f64 * shade).round().clamp(0.0, 255.0) as u8,
+            (base_color[2] as f64 * shade).round().clamp(0.0, 255.0) as u8,
+        ];
+        framebuffer.rasterize_ndc(p[0], p[1], p[2], color);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::primitives;
+
+    #[test]
+    fn rasterizes_a_triangle_with_depth() {
+        let mut fb = Framebuffer::new(16, 16);
+        fb.clear([0, 0, 0]);
+        fb.rasterize_ndc(
+            Vec3::new(-1.0, -1.0, 0.2), Vec3::new(1.0, -1.0, 0.2), Vec3::new(0.0, 1.0, 0.2),
+            [255, 255, 255],
+        );
+        let center = fb.pixel(8, 8);
+        assert_eq!(center, [255, 255, 255]);
+        assert_eq!(fb.pixel(0, 0), [0, 0, 0]);
+    }
+
+    #[test]
+    fn renders_cube_to_png_bytes() {
+        let mut fb = Framebuffer::new(64, 64);
+        fb.clear([12, 20, 30]);
+        render_mesh(&mut fb, &primitives::cube_default(), &Transform::default(), &Camera::default(), [240, 200, 80]).unwrap();
+        let png = fb.encode_png().unwrap();
+        assert_eq!(&png[..8], &[137, 80, 78, 71, 13, 10, 26, 10]);
+        // The cube must cover the centre; corners stay at the clear colour.
+        assert_ne!(fb.pixel(32, 32), [12, 20, 30]);
+        assert_eq!(fb.pixel(0, 0), [12, 20, 30]);
+    }
+}

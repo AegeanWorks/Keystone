@@ -1,0 +1,4 @@
+[toolchain]
+# The MSVC linker (link.exe) is unavailable here; the installed GNU toolchain
+# uses the mingw-w64 gcc that is on PATH.
+channel = "stable-x86_64-pc-windows-gnu"

@@ -1,0 +1,23 @@
+[package]
+name = "keystone-engine"
+version = "0.46.0"
+edition = "2021"
+description = "A game-agnostic 3D engine core, ported from Python to Rust."
+license = "AL-1.1"
+
+[lib]
+name = "keystone"
+path = "src/lib.rs"
+
+[[bin]]
+name = "keystone"
+path = "src/bin/keystone.rs"
+
+[dependencies]
+serde_json = "1"
+png = "0.17"
+base64 = "0.22"
+
+[profile.release]
+strip = true
+lto = "thin"

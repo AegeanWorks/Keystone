@@ -1,0 +1,4 @@
+[build]
+# The MSVC linker (link.exe) is not installed on this machine; the GNU target
+# uses the available mingw-w64 gcc and matches the other Rust projects here.
+target = "x86_64-pc-windows-gnu"
