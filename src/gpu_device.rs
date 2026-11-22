@@ -2463,4 +2463,136 @@ mod tests {
         assert_eq!(device.create_pipeline(&desc).unwrap().id, 2);
         assert!(PipelineDesc::new("", "vs", "fs").is_err());
     }
+
+    /// Test-only reproduction of the pre-a8de5e5 readback path: one per-call
+    /// COPY_DST | COPY_SRC buffer, texture->buffer copy + submit, then
+    /// `DownloadBuffer::read_buffer` (a second MAP_READ buffer + buffer copy),
+    /// then the same bounded poll loop. Lives in the test module so it can reach
+    /// the private `device`/`queue` fields without widening the public API.
+    #[cfg(feature = "gpu")]
+    fn read_texture_rgba_legacy(
+        gpu: &WgpuDevice,
+        texture: &wgpu::Texture,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<u8>> {
+        let device = &gpu.device;
+        let queue = &gpu.queue;
+        let bytes_per_row = ((width * 4 + 255) / 256) * 256;
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_readback_legacy"),
+            size: (bytes_per_row * height) as u64,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture, mip_level: 0, origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0, bytes_per_row: Some(bytes_per_row), rows_per_image: Some(height),
+                },
+            },
+            wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+        );
+        queue.submit(std::iter::once(encoder.finish()));
+        let (sender, receiver) = std::sync::mpsc::channel();
+        #[allow(deprecated)]
+        wgpu::util::DownloadBuffer::read_buffer(
+            device, queue, &buffer.slice(..),
+            move |result| { let _ = sender.send(result); },
+        );
+        let raw = loop {
+            device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU poll failed: {error}")))?;
+            if let Ok(result) = receiver.try_recv() {
+                break result.map_err(|_| KeystoneError::invalid("GPU readback failed"))?;
+            }
+        };
+        let mut rgb = vec![0u8; (width * height * 3) as usize];
+        let row_stride = bytes_per_row as usize;
+        let out_stride = width as usize * 3;
+        for (row, out) in raw.chunks_exact(row_stride).zip(rgb.chunks_exact_mut(out_stride)) {
+            for (source, target) in row.chunks_exact(4).zip(out.chunks_exact_mut(3)) {
+                target[0] = source[0];
+                target[1] = source[1];
+                target[2] = source[2];
+            }
+        }
+        Ok(rgb)
+    }
+
+    /// Controlled, single-process A/B of the two readback implementations.
+    /// Both read the SAME static 1920x1080 texture, so host noise and render
+    /// cost are removed; only the copy/map/poll path is measured. Alternating
+    /// order cancels drift, and each path is timed separately. Measurement, not
+    /// a correctness gate: asserts nothing about relative speed.
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn ab_readback_legacy_vs_single() {
+        let Some(gpu) = WgpuDevice::new() else {
+            println!("no GPU adapter available; skipping A/B readback benchmark");
+            return;
+        };
+        let (width, height) = (1920u32, 1080u32);
+        let texture = gpu.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("ab_readback_texture"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        // Define the contents once (outside timing) so both paths copy real data.
+        let rgba = vec![64u8; (width * height * 4) as usize];
+        gpu.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &texture, mip_level: 0, origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            &rgba,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0, bytes_per_row: Some(width * 4), rows_per_image: Some(height),
+            },
+            wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+        );
+
+        // Warm up both paths so shader/buffer/pipeline warm-up is excluded.
+        for _ in 0..3 {
+            read_texture_rgba_legacy(&gpu, &texture, width, height).unwrap();
+            gpu.read_texture_rgba(&texture, width, height).unwrap();
+        }
+
+        let iterations = 10;
+        let mut legacy_total = 0.0f64;
+        let mut single_total = 0.0f64;
+        for i in 0..iterations {
+            if i % 2 == 0 {
+                let t = std::time::Instant::now();
+                read_texture_rgba_legacy(&gpu, &texture, width, height).unwrap();
+                legacy_total += t.elapsed().as_secs_f64();
+                let t = std::time::Instant::now();
+                gpu.read_texture_rgba(&texture, width, height).unwrap();
+                single_total += t.elapsed().as_secs_f64();
+            } else {
+                let t = std::time::Instant::now();
+                gpu.read_texture_rgba(&texture, width, height).unwrap();
+                single_total += t.elapsed().as_secs_f64();
+                let t = std::time::Instant::now();
+                read_texture_rgba_legacy(&gpu, &texture, width, height).unwrap();
+                legacy_total += t.elapsed().as_secs_f64();
+            }
+        }
+        let legacy_avg_ms = legacy_total * 1000.0 / iterations as f64;
+        let single_avg_ms = single_total * 1000.0 / iterations as f64;
+        let winner = if legacy_avg_ms < single_avg_ms { "legacy" } else { "single" };
+        println!(
+            "READBACK_AB: legacy_avg_ms={:.3} single_avg_ms={:.3} winner={}",
+            legacy_avg_ms, single_avg_ms, winner
+        );
+    }
 }
