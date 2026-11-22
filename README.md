@@ -72,6 +72,9 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
+- `lod` provides deterministic distance/screen-error level selection with
+  hysteresis and a resident budget that evicts the farthest high-detail entries
+  first; `tests/lod_parity.rs` pins the streaming policy offline.
 - `gpu_skinning` packs up to 64 bone matrices and drives a WGSL skinning
   vertex stage over the existing 19-float skinned stream;
   `tests/skinning_parity.rs` pins palette packing and CPU/GPU layout agreement.

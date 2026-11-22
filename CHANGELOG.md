@@ -84,6 +84,9 @@ remediation plan's six milestones are closed:
 - New `gpu_skinning` packs a 64-bone palette and drives a WGSL skinning vertex
   stage over the existing 19-float stream; five offline tests pin the layout
   and a hardware test verifies moving a bone changes the rendered frame.
+- New `lod` module selects detail by distance/screen error with hysteresis and
+  caps resident entries with a farthest-first budget; five offline tests pin
+  the streaming decisions.
 
 ## 0.45.0
 
