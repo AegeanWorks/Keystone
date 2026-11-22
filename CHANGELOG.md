@@ -31,6 +31,19 @@ remediation plan's six milestones are closed:
 - `testing::state_hash` / `full_state_hash` cover hidden replay state without
   changing the public snapshot.
 
+### Engine parity (phases 0–4)
+- One frame: `Engine` owns a mirrored ECS world and runs hierarchy, movement,
+  physics and render systems each tick; `TimeScale` now affects ECS movement.
+- `Engine::capture` renders the authored scene through the software rasterizer
+  with scene lighting (directional/ambient/point) and post-processing
+  (exposure, Reinhard/ACES, vignette); `capture_with_size` allows proof frames.
+- ECS storage is a real dense sparse set with `query3`, change detection
+  (`inserted_since`/`modified_since`) and deferred typed commands.
+- New `physics_world`: deterministic rigid bodies, sphere/box contacts and a
+  sequential-impulse solver, installed in both runtimes.
+- New `asset_server`: typed handles with queued loads resolved at frame
+  boundaries and a `MeshServer` for `.obj` assets.
+
 ## 0.45.0
 
 Shipped features at this release, grouped by capability. Later sections record

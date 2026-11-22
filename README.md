@@ -62,8 +62,12 @@ renderer statistics.
   interface, audio and console layers. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
-  entities/components, ordered systems with deferred commands, plugins, a
-  fixed-step application loop, transform hierarchy and render queue.
+  entities/components with sparse-set storage and change detection, ordered
+  systems with deferred commands, plugins, a fixed-step application loop,
+  transform hierarchy and render queue. `engine::Engine::capture` rasterizes
+  the authored scene with scene lighting and post-processing.
+- `physics_world`, `asset_server` — deterministic rigid-body integration and
+  handle-based asset loading resolved at frame boundaries.
 - `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
   adapters.
 
