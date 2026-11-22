@@ -133,6 +133,8 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `gpu_skinning` | new engine architecture | Bone palette packing + WGSL skinning vertex stage over the 19-float stream |
 | `lod` | new engine architecture | Distance/screen-error LOD with hysteresis and farthest-first streaming budget |
 | `content_pipeline` | new engine architecture | Authored sample-scene DTOs and textured PBR GPU rendering |
+| `instance_stream` | new engine architecture | 100k-instance field, deterministic LOD plan, instanced GPU draw |
+| `benchmark` | new engine architecture | Measured wall-clock FPS for the software renderer |
 
 GPU rendering is headless; see `GPU_PARITY.md` for the call-by-call mapping from
 the Python OpenGL backend to the Rust deterministic renderer.

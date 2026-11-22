@@ -90,6 +90,11 @@ remediation plan's six milestones are closed:
 - New `content_pipeline` loads the authored sample scene (textured PBR, skinned
   character, LOD meshes) and the wgpu tier renders it with a textured PBR
   shader; a hardware test verifies texture and animation change pixels.
+- Shadowed surfaces now use 3x3 PCF soft shadows (hardware test verifies the
+  penumbra changes). New `instance_stream` packs 100k instances with LOD
+  selection and renders them in one instanced draw.
+- Measured 1080p throughput is 10.51 FPS (15 nodes) and 100k instanced cubes
+  run at 2.92 FPS at 320x240 — both far below the 60+ FPS Unreal/Unity target.
 
 ## 0.45.0
 

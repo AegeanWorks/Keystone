@@ -73,6 +73,9 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
+- `instance_stream` generates a 100k-instance field with deterministic LOD
+  selection; the wgpu tier draws it in one instanced call. Shadowed surfaces use
+  3x3 PCF soft shadows.
 - `content_pipeline` loads the authored `assets/scenes/sample_scene.json` with
   five real OBJ meshes and a PNG texture through `AssetServer`; the wgpu tier
   renders every node with textured PBR via `render_content_scene`. See
