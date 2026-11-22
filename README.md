@@ -93,7 +93,8 @@ pluggable device boundary with software/in-memory implementations:
   `keystone gpu-devices`. The software rasterizer stays as a fallback.
 - `--features audio` — `audio_device` (PCM buffers, in-memory output device)
   and `keystone audio-devices`.
-- `--features full` — both. The wgpu backend renders a triangle offscreen and
+- `--features full` — both. The wgpu backend renders authored scene meshes
+  (world transforms, material colors, depth-tested WGSL pipeline) offscreen and
   reads pixels back; a `cpal` audio backend can implement `AudioDevice` next
   without changing the engine loop or replay logic.
 
