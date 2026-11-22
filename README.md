@@ -88,12 +88,14 @@ renderer statistics.
 The default build stays headless and deterministic. Cargo features add a
 pluggable device boundary with software/in-memory implementations:
 
-- `--features gpu` — `gpu_device` (device enumeration, pipeline descriptors,
-  software rasterizer device) and `keystone gpu-devices`.
+- `--features gpu` — `gpu_device` with a real wgpu offscreen renderer (tested
+  on an AMD Radeon RX 9060 XT), device enumeration, pipeline descriptors, and
+  `keystone gpu-devices`. The software rasterizer stays as a fallback.
 - `--features audio` — `audio_device` (PCM buffers, in-memory output device)
   and `keystone audio-devices`.
-- `--features full` — both. A real `wgpu`/`cpal` backend can implement the
-  `GpuDevice`/`AudioDevice` traits without changing engine or replay logic.
+- `--features full` — both. The wgpu backend renders a triangle offscreen and
+  reads pixels back; a `cpal` audio backend can implement `AudioDevice` next
+  without changing the engine loop or replay logic.
 
 Every former Python module name has a same-named Rust module in `src/`.
 Consolidated implementations live in `gpu`, `ui`, `web_routes` and `gltf`; the

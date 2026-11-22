@@ -66,6 +66,9 @@ remediation plan's six milestones are closed:
   `GpuDevice`/`AudioDevice` traits with deterministic software/in-memory
   defaults and `gpu-devices`/`audio-devices` CLI reports. The headless default
   build is unchanged.
+- The `gpu` feature now compiles a real wgpu 30 backend: `WgpuDevice` renders
+  an offscreen triangle and reads back RGBA pixels. Verified on a native
+  AMD Radeon RX 9060 XT adapter; `cargo test --features full` passes.
 
 ## 0.45.0
 
