@@ -91,12 +91,13 @@ pluggable device boundary with software/in-memory implementations:
 - `--features gpu` — `gpu_device` with a real wgpu offscreen renderer (tested
   on an AMD Radeon RX 9060 XT), device enumeration, pipeline descriptors, and
   `keystone gpu-devices`. The software rasterizer stays as a fallback.
-- `--features audio` — `audio_device` (PCM buffers, in-memory output device)
-  and `keystone audio-devices`.
-- `--features full` — both. The wgpu backend renders authored scene meshes
-  (world transforms, material colors, depth-tested WGSL pipeline) offscreen and
-  reads pixels back; a `cpal` audio backend can implement `AudioDevice` next
-  without changing the engine loop or replay logic.
+- `--features audio` — `audio_device` with a real cpal output device (verified
+  on this machine) plus the deterministic in-memory mixer, and
+  `keystone audio-devices`.
+- `--features full` — both. The wgpu backend renders authored scene meshes with
+  directional/ambient lighting and a shadow-map pass (WebGPU depth convention),
+  reading pixels back; the cpal backend plays PCM buffers on the default output
+  device. Neither changes the deterministic default build or replay logic.
 
 Every former Python module name has a same-named Rust module in `src/`.
 Consolidated implementations live in `gpu`, `ui`, `web_routes` and `gltf`; the

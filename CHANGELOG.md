@@ -70,6 +70,10 @@ remediation plan's six milestones are closed:
   authored scene meshes (world transforms, material colors, depth-tested WGSL
   pipeline) offscreen and reads back RGBA pixels. Verified on a native
   AMD Radeon RX 9060 XT adapter; `cargo test --features full` passes.
+- The GPU path adds lighting (normal-based Lambert + ambient) and a real
+  shadow-map pass; the light projection uses WebGPU `[0,1]` depth convention.
+- The `audio` feature adds `CpalAudioDevice`, playing PCM buffers on the
+  system default output device with rate validation.
 
 ## 0.45.0
 

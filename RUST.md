@@ -126,7 +126,7 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `math3d::Mat3` | new engine architecture | Inverse-transpose normal matrices for non-uniform scale |
 | `debug_draw` | new engine architecture | Wireframe line/AABB overlay projected after post-processing |
 | `gpu_device` (feature `gpu`) | opt-in device tier | `GpuDevice` trait, software device, real wgpu offscreen renderer with readback |
-| `audio_device` (feature `audio`) | opt-in device tier | `AudioDevice` trait, PCM buffers, in-memory output |
+| `audio_device` (feature `audio`) | opt-in device tier | `AudioDevice` trait, PCM buffers, in-memory mixer, real cpal output device |
 
 GPU rendering is headless; see `GPU_PARITY.md` for the call-by-call mapping from
 the Python OpenGL backend to the Rust deterministic renderer.
