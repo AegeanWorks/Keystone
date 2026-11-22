@@ -101,10 +101,28 @@ impl InstanceBatch {
     }
 }
 
+/// Filter packed 16-float column-major model matrices to those whose bounding
+/// sphere intersects the view frustum. Pure functional core: no I/O, no GPU;
+/// the renderer shell decides when to call it and uploads only the result.
+pub fn cull_models_frustum(models: &[f32], frustum: Frustum) -> Vec<f32> {
+    let mut visible = Vec::with_capacity(models.len());
+    for matrix in models.chunks_exact(16) {
+        let center = Vec3::new(matrix[12] as f64, matrix[13] as f64, matrix[14] as f64);
+        let scale = matrix[0].abs().max(matrix[5].abs()).max(matrix[10].abs()) as f64;
+        let radius = scale * 0.866; // half diagonal of a unit cube
+        if frustum.contains_sphere(center, radius) {
+            visible.extend_from_slice(matrix);
+        }
+    }
+    visible
+}
+
 /// Six extracted view-frustum planes `(a, b, c, d)`; inside means `a*x+b*y+c*z+d >= 0`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Frustum {
     planes: [(f64, f64, f64, f64); 6],
+    /// Precomputed plane normal lengths: a sphere test then costs no `sqrt`.
+    lengths: [f64; 6],
 }
 
 impl Frustum {
@@ -118,11 +136,19 @@ impl Frustum {
         let sub = |a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)| -> (f64, f64, f64, f64) {
             (a.0 - b.0, a.1 - b.1, a.2 - b.2, a.3 - b.3)
         };
+        let planes = [
+            add(r3, r0), sub(r3, r0), add(r3, r1),
+            sub(r3, r1), add(r3, r2), sub(r3, r2),
+        ];
+        let length = |plane: (f64, f64, f64, f64)| -> f64 {
+            (plane.0 * plane.0 + plane.1 * plane.1 + plane.2 * plane.2).sqrt()
+        };
         Self {
-            planes: [
-                add(r3, r0), sub(r3, r0), add(r3, r1),
-                sub(r3, r1), add(r3, r2), sub(r3, r2),
+            lengths: [
+                length(planes[0]), length(planes[1]), length(planes[2]),
+                length(planes[3]), length(planes[4]), length(planes[5]),
             ],
+            planes,
         }
     }
 
@@ -137,11 +163,12 @@ impl Frustum {
     }
 
     pub fn contains_sphere(&self, center: Vec3, radius: f64) -> bool {
-        self.planes.iter().all(|&(a, b, c, d)| {
-            let distance = a * center.x + b * center.y + c * center.z + d;
-            let length = (a * a + b * b + c * c).sqrt();
-            distance >= -radius * length
-        })
+        self.planes.iter().zip(self.lengths.iter()).all(
+            |(&(a, b, c, d), &length)| {
+                let distance = a * center.x + b * center.y + c * center.z + d;
+                distance >= -radius * length
+            },
+        )
     }
 }
 
