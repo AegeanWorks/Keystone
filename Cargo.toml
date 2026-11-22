@@ -21,7 +21,7 @@ wgpu = { version = "30", optional = true }
 pollster = { version = "0.4", optional = true }
 cpal = { version = "0.18", optional = true }
 naga = { version = "30", optional = true, features = ["wgsl-in"] }
-winit = { version = "0.31.0-beta.4", optional = true }
+winit = { version = "0.30", optional = true }
 
 [features]
 default = []

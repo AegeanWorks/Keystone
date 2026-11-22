@@ -167,12 +167,15 @@ mod tests {
         assert_eq!(library.len(), 3);
         let reports = library.validate_all().unwrap();
         assert_eq!(reports.len(), 3);
-        assert!(reports.iter().all(|report| report.entry_points >= 1));
-        assert_eq!(reports.iter().find(|report| report.name == "shadow").unwrap().entry_points, 1);
-        assert_eq!(reports.iter().find(|report| report.name == "scene").unwrap().entry_points, 2);
+        #[cfg(feature = "shader")] {
+            assert!(reports.iter().all(|report| report.entry_points >= 1));
+            assert_eq!(reports.iter().find(|report| report.name == "shadow").unwrap().entry_points, 1);
+            assert_eq!(reports.iter().find(|report| report.name == "scene").unwrap().entry_points, 2);
+        }
         assert_eq!(library.report()["shaders"].as_array().unwrap().len(), 3);
     }
 
+    #[cfg(feature = "shader")]
     #[test]
     fn invalid_wgsl_is_rejected() {
         let shader = ShaderAsset::new("bad", "bad.wgsl", "@vertex fn broken( {").unwrap();
@@ -191,6 +194,7 @@ mod tests {
         let mut library = ShaderLibrary::new();
         assert_eq!(library.load_dir(&dir).unwrap(), 2);
         assert_eq!(library.names(), vec!["a", "b"]);
+        #[cfg(feature = "shader")]
         assert!(library.validate_all().unwrap().iter().all(|report| report.entry_points == 2));
         assert!(library.insert(ShaderAsset::new("a", "x", VALID).unwrap()).is_err());
         std::fs::remove_dir_all(&dir).unwrap();

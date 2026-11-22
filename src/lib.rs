@@ -169,6 +169,7 @@ pub mod ui_renderer;
 pub mod version;
 pub mod web;
 pub mod web_routes;
+pub mod window_surface;
 pub mod widgets;
 
 pub use error::{ErrorKind, KeystoneError, Result};
