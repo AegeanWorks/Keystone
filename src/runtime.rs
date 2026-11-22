@@ -65,6 +65,12 @@ impl<G: GameModule> Application<G> {
     pub fn schedule(&self) -> &Schedule { &self.schedule }
     pub fn schedule_mut(&mut self) -> &mut Schedule { &mut self.schedule }
     pub fn scene(&self) -> &Scene { &self.scene }
+
+    /// Mirror the current scene into the ECS world.
+    pub fn mirror_scene(&mut self) -> std::collections::HashMap<String, crate::ecs::Entity> {
+        let scene = self.scene.clone();
+        sync_scene_to_world(&scene, &mut self.world)
+    }
     pub fn game(&self) -> &G { &self.game }
     pub fn time(&self) -> f64 { self.time }
     pub fn frame(&self) -> u64 { self.frame }
@@ -122,6 +128,54 @@ impl<G: GameModule> Application<G> {
     }
 }
 
+/// Mirror a scene graph into ECS entities, returning id/name -> entity links.
+///
+/// Nodes with ids use them as keys; unnamed nodes use their name. The mapping
+/// lets games find an entity after loading a `.kscene` document.
+pub fn sync_scene_to_world(scene: &Scene, world: &mut World) -> std::collections::HashMap<String, crate::ecs::Entity> {
+    use crate::ecs::{Children, Entity, LocalTransform, Parent, Renderable};
+    use std::collections::HashMap;
+
+    let mut links = HashMap::new();
+    for node in scene.nodes() {
+        if node.id == "root" && node.name.is_empty() { continue; }
+        let key = if node.id.is_empty() { node.name.clone() } else { node.id.clone() };
+        let entity = world.spawn_with(LocalTransform {
+            position: node.transform.position,
+            rotation: node.transform.rotation,
+            scale: node.transform.scale,
+        });
+        if let Some(mesh) = &node.mesh {
+            world.insert(entity, Renderable {
+                mesh: mesh.clone(),
+                color: node.material.map(|material| {
+                    let color = material.color;
+                    [
+                        (color.x.clamp(0.0, 1.0) * 255.0).round() as u8,
+                        (color.y.clamp(0.0, 1.0) * 255.0).round() as u8,
+                        (color.z.clamp(0.0, 1.0) * 255.0).round() as u8,
+                    ]
+                }).unwrap_or([200, 200, 200]),
+            });
+        }
+        links.insert(key, entity);
+    }
+
+    // Link children by matching scene node names/ids against the mapping.
+    for node in scene.nodes() {
+        let Some(&entity) = links.get(&if node.id.is_empty() { node.name.clone() } else { node.id.clone() }) else { continue; };
+        let children: Vec<Entity> = node.children.iter().filter_map(|child| {
+            let key = if child.id.is_empty() { child.name.clone() } else { child.id.clone() };
+            links.get(&key).copied()
+        }).collect();
+        if !children.is_empty() {
+            world.insert(entity, Children(children.clone()));
+            for child in children { world.insert(child, Parent(entity)); }
+        }
+    }
+    links
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -136,6 +190,42 @@ mod tests {
         fn snapshot(&self) -> Value { json!({"time": (self.time * 1e6).round() / 1e6}) }
         fn actions(&self) -> Value { json!({"axes": []}) }
         fn status(&self) -> String { "demo".to_string() }
+    }
+
+    #[test]
+    fn scene_graph_mirrors_into_ecs() {
+        use crate::ecs::{Children, LocalTransform, Parent, Renderable};
+
+        let mut scene = Scene::new("demo");
+        let root = crate::scene::Node::new("root-node").with_id("holder").unwrap();
+        let mut cube = crate::scene::Node::new("cube")
+            .with_id("cube-1").unwrap()
+            .with_transform(crate::scene::Transform::with_position(Vec3::new(1.0, 0.0, 0.0)).unwrap());
+        cube.mesh = Some(crate::primitives::cube_default());
+        let mut child = crate::scene::Node::new("child").with_id("child-1").unwrap();
+        child.transform = crate::scene::Transform::with_position(Vec3::new(0.0, 1.0, 0.0)).unwrap();
+        cube.add_child(child).unwrap();
+        // The scene root holds "root"; cube is a child of the scene root.
+        let mut holder = root;
+        holder.add_child(cube).unwrap();
+        scene.add(holder).unwrap();
+
+        let mut world = World::new();
+        let links = sync_scene_to_world(&scene, &mut world);
+        let cube_entity = links["cube-1"];
+        let child_entity = links["child-1"];
+        assert_eq!(world.get::<LocalTransform>(cube_entity).unwrap().position, Vec3::new(1.0, 0.0, 0.0));
+        assert!(world.has::<Renderable>(cube_entity));
+        assert_eq!(world.get::<Children>(cube_entity).unwrap().0, vec![child_entity]);
+        assert_eq!(world.get::<Parent>(child_entity).unwrap().0, cube_entity);
+
+        let mut app = Application::new(DemoGame { time: 0.0 }, Some(scene)).unwrap();
+        app.add_plugin(CorePlugin).unwrap();
+        let mirrored = app.mirror_scene();
+        app.run(1).unwrap();
+        let world_matrix = app.world().get::<crate::ecs::WorldTransform>(mirrored["child-1"]).unwrap().0;
+        let point = world_matrix.transform_point(Vec3::ZERO).unwrap();
+        assert!((point.x - 1.0).abs() < 1e-9 && (point.y - 1.0).abs() < 1e-9);
     }
 
     #[test]

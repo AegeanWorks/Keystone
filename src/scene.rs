@@ -627,6 +627,7 @@ impl Camera {
 }
 
 /// A scene graph with identity allocation, camera, lights and atmosphere.
+#[derive(Clone)]
 pub struct Scene {
     pub name: String,
     pub root: Node,
