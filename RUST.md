@@ -114,6 +114,8 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `cli` | `keystone/__main__.py` | CLI flag surface |
 | `version` | `keystone/_version.py` | Engine version constant |
 | `gl_backend` | `keystone/gpu/context.py` parity | Version gate and window-state snapshots |
+| `ecs` | new engine architecture | Entities, typed component storage, queries, commands, systems, hierarchy, render queue |
+| `runtime` | new engine architecture | `Application`, plugins, fixed-step loop, time scale |
 
 GPU rendering is headless; see `GPU_PARITY.md` for the call-by-call mapping from
 the Python OpenGL backend to the Rust deterministic renderer.

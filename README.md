@@ -44,8 +44,11 @@ renderer statistics.
 - `gpu`, `gpu_passes`, `render`, `png`, `ui*`, `audio*`, `web*` — rendering,
   interface, audio and console layers. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
-- `plugin`, `engine`, `headless`, `testing`, `evidence`, `analysis`, `agents`,
-  `playtest` — game host, loop, verification and AI adapters.
+- `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
+  entities/components, ordered systems with deferred commands, plugins, a
+  fixed-step application loop, transform hierarchy and render queue.
+- `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
+  adapters.
 
 Every former Python module name has a same-named Rust module in `src/`.
 Consolidated implementations live in `gpu`, `ui`, `web_routes` and `gltf`; the
