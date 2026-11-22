@@ -80,12 +80,23 @@ fn copy_project(context: &ProjectContext, target: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Recursively collect files below `directory` (Python `Path.rglob("*")`).
+fn collect_files(directory: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+    let mut entries: Vec<PathBuf> = fs::read_dir(directory)?
+        .filter_map(|entry| entry.ok().map(|e| e.path())).collect();
+    entries.sort();
+    for entry in entries {
+        if entry.is_dir() { collect_files(&entry, out)?; }
+        else if entry.is_file() { out.push(entry); }
+    }
+    Ok(())
+}
+
 fn build_manifest(context: &ProjectContext, target: &Path) -> Result<Value> {
     let mut files = Vec::new();
     let mut total = 0u64;
-    let mut paths: Vec<PathBuf> = fs::read_dir(target)?
-        .filter_map(|entry| entry.ok().map(|e| e.path()))
-        .filter(|path| path.is_file()).collect();
+    let mut paths = Vec::new();
+    collect_files(target, &mut paths)?;
     paths.sort();
     for path in paths {
         let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
@@ -164,6 +175,39 @@ mod tests {
         assert_eq!(saved, manifest);
         assert!(export_project(&project, &destination, false).is_err());
         assert!(export_project(&project, &project, false).is_err());
+        fs::remove_dir_all(&base).unwrap();
+    }
+
+    /// Historical G1: an asset-bearing manifest must export without a duplicate
+    /// registration error, and the asset must appear in BUILD.json.
+    #[test]
+    fn exports_a_project_with_manifest_assets() {
+        use crate::project::{load_project, save_project, ProjectManifest};
+
+        let base = std::env::temp_dir().join(format!("keystone_export_asset_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let project = base.join("project");
+        let destination = base.join("build");
+        create_project(&project, Some("AssetDemo"), None, false).unwrap();
+
+        fs::create_dir_all(project.join("assets")).unwrap();
+        fs::write(
+            project.join("assets").join("swatch.obj"),
+            "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n",
+        ).unwrap();
+
+        let context = load_project(&project).unwrap();
+        let mut manifest = context.manifest.clone();
+        manifest.assets = vec!["assets/swatch.obj".to_string()];
+        save_project(&project, &manifest).unwrap();
+        assert!(ProjectManifest::from_json(&manifest.to_json()).is_ok());
+
+        let report = export_project(&project, &destination, false).unwrap();
+        let files = report["files"].as_array().unwrap();
+        assert!(files.iter().any(|entry| entry["path"] == "assets/swatch.obj"));
+        assert_eq!(report["summary"]["files"].as_u64().unwrap() as usize, files.len());
+        assert!(destination.join("assets").join("swatch.obj").is_file());
+
         fs::remove_dir_all(&base).unwrap();
     }
 }
