@@ -7,7 +7,7 @@ use crate::input::{ActionState, InputMap};
 use crate::persistence::write_json_atomic;
 use crate::plugin::{describe_game, GameModule};
 use crate::png;
-use crate::render::{render_mesh_matrix, Framebuffer};
+use crate::render::{apply_post, render_mesh_lit, Framebuffer, Lighting};
 use crate::rng::sha256;
 use crate::scene::{Node, Scene};
 use serde_json::{json, Value};
@@ -94,6 +94,7 @@ impl<G: GameModule> Engine<G> {
     fn render_scene(
         node: &Node, parent: crate::math3d::Mat4,
         view_projection: &crate::math3d::Mat4, frame: &mut Framebuffer,
+        lighting: &Lighting,
     ) -> Result<()> {
         if !node.visible { return Ok(()); }
         let world = node.world_matrix(parent)?;
@@ -106,10 +107,10 @@ impl<G: GameModule> Engine<G> {
                     (c.z.clamp(0.0, 1.0) * 255.0).round() as u8,
                 ]
             }).unwrap_or([200, 200, 200]);
-            render_mesh_matrix(frame, mesh, &world, view_projection, color)?;
+            render_mesh_lit(frame, mesh, &world, view_projection, color, lighting)?;
         }
         for child in &node.children {
-            Self::render_scene(child, world, view_projection, frame)?;
+            Self::render_scene(child, world, view_projection, frame, lighting)?;
         }
         Ok(())
     }
@@ -136,7 +137,16 @@ impl<G: GameModule> Engine<G> {
         let mut frame = Framebuffer::new(width, height);
         frame.clear(clear);
         let view_projection = self.scene.camera.view_projection(width as f64 / height as f64)?;
-        Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame)?;
+        let lighting = Lighting {
+            direction: self.scene.light.direction,
+            intensity: if self.scene.light.intensity.is_finite() { self.scene.light.intensity } else { 1.0 },
+            ambient: self.scene.ambient,
+            point_lights: self.scene.point_lights.iter()
+                .map(|light| (light.position, light.color, light.intensity, light.radius))
+                .collect(),
+        };
+        Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame, &lighting)?;
+        apply_post(&mut frame, &self.scene.post);
 
         let rgb = frame.as_rgb().to_vec();
         let mut pixels = Vec::with_capacity(width * height * 4);
@@ -239,6 +249,31 @@ mod tests {
         fn snapshot(&self) -> Value { json!({"time": 0.0}) }
         fn actions(&self) -> Value { json!({"axes": []}) }
         fn status(&self) -> String { "cube-game".to_string() }
+    }
+
+    #[test]
+    fn capture_respects_lighting_and_post_settings() {
+        let base = std::env::temp_dir().join(format!("keystone_post_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let mut engine = Engine::new(CubeGame, None).unwrap();
+
+        let plain = engine.capture_with_size(
+            base.join("a.png"), base.join("a.json"), 64, 64).unwrap();
+        engine.scene.light.intensity = 0.05;
+        let dim = engine.capture_with_size(
+            base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
+        assert_ne!(plain["image"]["png_sha256"], dim["image"]["png_sha256"],
+                   "light intensity must change rendered pixels");
+
+        engine.scene.light.intensity = 1.0;
+        engine.scene.post.tone = "reinhard".to_string();
+        engine.scene.post.exposure = 3.0;
+        let graded = engine.capture_with_size(
+            base.join("c.png"), base.join("c.json"), 64, 64).unwrap();
+        assert_ne!(plain["image"]["png_sha256"], graded["image"]["png_sha256"],
+                   "post exposure/tone must change rendered pixels");
+        fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]

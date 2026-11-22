@@ -111,6 +111,26 @@ pub fn render_mesh(
     render_mesh_matrix(framebuffer, mesh, &transform.matrix()?, &view_projection, base_color)
 }
 
+/// Lighting inputs for software shading, derived from the authored scene.
+#[derive(Debug, Clone)]
+pub struct Lighting {
+    pub direction: Vec3,
+    pub intensity: f64,
+    pub ambient: Vec3,
+    pub point_lights: Vec<(Vec3, Vec3, f64, f64)>,
+}
+
+impl Default for Lighting {
+    fn default() -> Self {
+        Self {
+            direction: Vec3::new(0.4, 0.8, 0.6).normalized(),
+            intensity: 1.0,
+            ambient: Vec3::new(0.25, 0.25, 0.25),
+            point_lights: Vec::new(),
+        }
+    }
+}
+
 /// Render a mesh with an explicit world matrix and view-projection.
 ///
 /// Scene capture uses this because a node's world matrix comes from the
@@ -121,7 +141,16 @@ pub fn render_mesh_matrix(
     model: &crate::math3d::Mat4, view_projection: &crate::math3d::Mat4,
     base_color: [u8; 3],
 ) -> Result<()> {
-    let light = Vec3::new(0.4, 0.8, 0.6).normalized();
+    render_mesh_lit(framebuffer, mesh, model, view_projection, base_color, &Lighting::default())
+}
+
+/// Render a mesh with scene-derived lighting (directional, ambient, point).
+pub fn render_mesh_lit(
+    framebuffer: &mut Framebuffer, mesh: &MeshData,
+    model: &crate::math3d::Mat4, view_projection: &crate::math3d::Mat4,
+    base_color: [u8; 3], lighting: &Lighting,
+) -> Result<()> {
+    let light = lighting.direction.normalized();
     for triangle in mesh.indices.chunks_exact(3) {
         let (i0, i1, i2) = (triangle[0], triangle[1], triangle[2]);
         let p = [
@@ -131,7 +160,17 @@ pub fn render_mesh_matrix(
         ];
         let normal = (mesh.positions[i1] - mesh.positions[i0])
             .cross(mesh.positions[i2] - mesh.positions[i0]).normalized();
-        let shade = 0.25 + 0.75 * normal.dot(light).max(0.0);
+        let mut shade = lighting.ambient.x * 0.3 + lighting.intensity * normal.dot(light).max(0.0);
+        let center = model.transform_point((mesh.positions[i0] + mesh.positions[i1] + mesh.positions[i2]) * (1.0 / 3.0))?;
+        for (position, _color, intensity, radius) in &lighting.point_lights {
+            let delta = *position - center;
+            let distance = delta.length();
+            if distance < *radius && distance > 1e-9 {
+                let falloff = (1.0 - distance / radius) * intensity
+                    * (-delta / distance).dot(normal).max(0.0);
+                shade += falloff;
+            }
+        }
         let color = [
             (base_color[0] as f64 * shade).round().clamp(0.0, 255.0) as u8,
             (base_color[1] as f64 * shade).round().clamp(0.0, 255.0) as u8,
@@ -140,6 +179,35 @@ pub fn render_mesh_matrix(
         framebuffer.rasterize_ndc(p[0], p[1], p[2], color);
     }
     Ok(())
+}
+
+/// Apply deterministic post-processing (exposure, tone map, vignette) in place.
+pub fn apply_post(framebuffer: &mut Framebuffer, post: &crate::scene::PostSettings) {
+    if !post.enabled { return; }
+    for y in 0..framebuffer.height {
+        for x in 0..framebuffer.width {
+            let index = (y * framebuffer.width + x) * 3;
+            let mut rgb = [0.0, 0.0, 0.0];
+            for channel in 0..3 {
+                let linear = framebuffer.color[index + channel] as f64 / 255.0 * post.exposure;
+                rgb[channel] = match post.tone.as_str() {
+                    "reinhard" => linear / (1.0 + linear),
+                    "aces" => ((linear * (2.51 * linear + 0.03))
+                        / (linear * (2.43 * linear + 0.59) + 0.14)).clamp(0.0, 1.0),
+                    _ => linear,
+                };
+            }
+            if post.vignette > 0.0 {
+                let dx = (x as f64 / framebuffer.width as f64 - 0.5) * 2.0;
+                let dy = (y as f64 / framebuffer.height as f64 - 0.5) * 2.0;
+                let falloff = 1.0 - post.vignette * (dx * dx + dy * dy).min(1.0);
+                for channel in 0..3 { rgb[channel] *= falloff; }
+            }
+            for channel in 0..3 {
+                framebuffer.color[index + channel] = (rgb[channel].clamp(0.0, 1.0) * 255.0).round() as u8;
+            }
+        }
+    }
 }
 
 #[cfg(test)]
