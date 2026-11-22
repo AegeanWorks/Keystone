@@ -10,6 +10,7 @@ use crate::scene::{Camera, Transform};
 use std::path::Path;
 
 /// An RGB framebuffer with a per-pixel depth buffer.
+#[derive(Clone)]
 pub struct Framebuffer {
     pub width: usize,
     pub height: usize,
@@ -179,6 +180,47 @@ pub fn render_mesh_lit(
         framebuffer.rasterize_ndc(p[0], p[1], p[2], color);
     }
     Ok(())
+}
+
+/// Add a bright-pass bloom: pixels above `threshold` bleed into neighbours.
+///
+/// Deterministic and in-place; the threshold and blur weight are fixed math,
+/// so replay hashes stay stable.
+pub fn apply_bloom(framebuffer: &mut Framebuffer, threshold: f64, weight: f64) {
+    if !threshold.is_finite() || threshold <= 0.0 || weight <= 0.0 { return; }
+    let width = framebuffer.width;
+    let height = framebuffer.height;
+    let original = framebuffer.color.clone();
+    let lum = |pixel: &[u8]| -> f64 {
+        (pixel[0] as f64 * 0.2126 + pixel[1] as f64 * 0.7152 + pixel[2] as f64 * 0.0722) / 255.0
+    };
+    for y in 0..height {
+        for x in 0..width {
+            let index = (y * width + x) * 3;
+            let mut spread = [0.0, 0.0, 0.0];
+            let mut samples = 0.0;
+            for dy in -1isize..=1 {
+                for dx in -1isize..=1 {
+                    // A bright neighbour bleeds into this pixel. Skipping the
+                    // threshold test on the centre is what creates the halo.
+                    let sx = x as isize + dx;
+                    let sy = y as isize + dy;
+                    if sx < 0 || sy < 0 || sx >= width as isize || sy >= height as isize { continue; }
+                    let source = (sy as usize * width + sx as usize) * 3;
+                    let contribution = (lum(&original[source..source + 3]) - threshold).max(0.0);
+                    for channel in 0..3 { spread[channel] += original[source + channel] as f64 * contribution; }
+                    samples += contribution;
+                }
+            }
+            if samples > 0.0 {
+                for channel in 0..3 {
+                    let addition = spread[channel] / samples * weight;
+                    framebuffer.color[index + channel] =
+                        (original[index + channel] as f64 + addition).clamp(0.0, 255.0).round() as u8;
+                }
+            }
+        }
+    }
 }
 
 /// Apply deterministic post-processing (exposure, tone map, vignette) in place.

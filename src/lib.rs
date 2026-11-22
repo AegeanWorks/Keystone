@@ -53,6 +53,7 @@ pub mod errors;
 pub mod evidence;
 pub mod export;
 pub mod font;
+pub mod frame_graph;
 pub mod geometry;
 pub mod gl_backend;
 pub mod gltf;

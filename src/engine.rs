@@ -7,7 +7,7 @@ use crate::input::{ActionState, InputMap};
 use crate::persistence::write_json_atomic;
 use crate::plugin::{describe_game, GameModule};
 use crate::png;
-use crate::render::{apply_post, render_mesh_lit, Framebuffer, Lighting};
+use crate::render::{render_mesh_lit, Framebuffer, Lighting};
 use crate::rng::sha256;
 use crate::scene::{Node, Scene};
 use serde_json::{json, Value};
@@ -26,6 +26,8 @@ pub struct Engine<G: GameModule> {
     /// ECS world mirroring the scene, so systems and game code share one frame.
     pub world: crate::ecs::World,
     pub schedule: crate::ecs::Schedule,
+    /// Ordered render passes applied after the scene rasterization.
+    pub frame_graph: crate::frame_graph::FrameGraph,
     step: f64,
 }
 
@@ -52,6 +54,7 @@ impl<G: GameModule> Engine<G> {
             clock: FixedStepClock::with_defaults(),
             time: 0.0, frames: 0, paused: false, ui_actions,
             world, schedule,
+            frame_graph: crate::frame_graph::FrameGraph::new(),
             step: 1.0 / 60.0,
         })
     }
@@ -149,7 +152,7 @@ impl<G: GameModule> Engine<G> {
                 .collect(),
         };
         Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame, &lighting)?;
-        apply_post(&mut frame, &self.scene.post);
+        self.frame_graph.execute(&mut frame, &self.scene.post);
 
         let rgb = frame.as_rgb().to_vec();
         let mut pixels = Vec::with_capacity(width * height * 4);
@@ -276,6 +279,24 @@ mod tests {
             base.join("c.png"), base.join("c.json"), 64, 64).unwrap();
         assert_ne!(plain["image"]["png_sha256"], graded["image"]["png_sha256"],
                    "post exposure/tone must change rendered pixels");
+        fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn capture_respects_frame_graph_passes() {
+        let base = std::env::temp_dir().join(format!("keystone_framegraph_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let mut engine = Engine::new(CubeGame, None).unwrap();
+
+        let with_bloom = engine.capture_with_size(
+            base.join("a.png"), base.join("a.json"), 64, 64).unwrap();
+        assert!(engine.frame_graph.set_enabled("bloom", false));
+        let without_bloom = engine.capture_with_size(
+            base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
+        assert_ne!(with_bloom["image"]["png_sha256"], without_bloom["image"]["png_sha256"],
+                   "disabling the bloom pass must change the captured frame");
+        assert_eq!(engine.frame_graph.report()["passes"].as_array().unwrap().len(), 4);
         fs::remove_dir_all(&base).unwrap();
     }
 
