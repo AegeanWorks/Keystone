@@ -68,6 +68,29 @@ impl InstanceBatch {
         models
     }
 
+    /// Pack model matrices for the given instance ids only (culled draw).
+    pub fn pack_visible(&self, ids: &[u32]) -> Vec<f32> {
+        let mut models = Vec::with_capacity(ids.len() * 16);
+        for &id in ids {
+            let index = id as usize;
+            if index >= self.instances.len() { continue; }
+            let instance = &self.instances[index];
+            let model = Mat4::translation(
+                instance.position.x, instance.position.y, instance.position.z,
+            ) * Mat4::scale(instance.scale, instance.scale, instance.scale);
+            for value in model.m.iter() { models.push(*value as f32); }
+        }
+        models
+    }
+
+    /// Return the ids of instances inside a view frustum.
+    pub fn cull_frustum(&self, frustum: &Frustum) -> Vec<u32> {
+        self.instances.iter().filter_map(|instance| {
+            let radius = instance.scale * 0.866; // half diagonal of a unit cube
+            frustum.contains_sphere(instance.position, radius).then_some(instance.id)
+        }).collect()
+    }
+
     /// Measure selection throughput (instances/sec) over `repeats` passes.
     pub fn selection_throughput(&self, camera: Vec3, repeats: u32) -> f64 {
         let started = Instant::now();
@@ -75,6 +98,50 @@ impl InstanceBatch {
         let seconds = started.elapsed().as_secs_f64();
         if seconds <= 0.0 { return 0.0; }
         self.instances.len() as f64 * repeats as f64 / seconds
+    }
+}
+
+/// Six extracted view-frustum planes `(a, b, c, d)`; inside means `a*x+b*y+c*z+d >= 0`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Frustum {
+    planes: [(f64, f64, f64, f64); 6],
+}
+
+impl Frustum {
+    pub fn from_view_projection(matrix: &Mat4) -> Self {
+        let m = &matrix.m;
+        let row = |index: usize| (m[index], m[index + 4], m[index + 8], m[index + 12]);
+        let (r0, r1, r2, r3) = (row(0), row(1), row(2), row(3));
+        let add = |a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)| -> (f64, f64, f64, f64) {
+            (a.0 + b.0, a.1 + b.1, a.2 + b.2, a.3 + b.3)
+        };
+        let sub = |a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)| -> (f64, f64, f64, f64) {
+            (a.0 - b.0, a.1 - b.1, a.2 - b.2, a.3 - b.3)
+        };
+        Self {
+            planes: [
+                add(r3, r0), sub(r3, r0), add(r3, r1),
+                sub(r3, r1), add(r3, r2), sub(r3, r2),
+            ],
+        }
+    }
+
+    pub fn from_camera(camera: &crate::camera::PerspectiveCamera, aspect: f64) -> Result<Self> {
+        let view = Mat4::look_at(
+            camera.position,
+            camera.position + camera.forward(),
+            crate::math3d::Vec3::UP,
+        )?;
+        let projection = Mat4::perspective(camera.fov_y, aspect, camera.near, camera.far)?;
+        Ok(Self::from_view_projection(&(projection * view)))
+    }
+
+    pub fn contains_sphere(&self, center: Vec3, radius: f64) -> bool {
+        self.planes.iter().all(|&(a, b, c, d)| {
+            let distance = a * center.x + b * center.y + c * center.z + d;
+            let length = (a * a + b * b + c * c).sqrt();
+            distance >= -radius * length
+        })
     }
 }
 
@@ -114,5 +181,22 @@ mod tests {
         assert!(first.fine_count() > 0 && first.coarse_count() > 0);
         assert_eq!(batch.pack_models(&first).len(), 100_000 * 16);
         assert!(batch.selection_throughput(camera, 2) > 0.0);
+    }
+
+    #[test]
+    fn frustum_culling_reduces_instances() {
+        let batch = InstanceBatch::generate(10_000).unwrap();
+        let camera = crate::camera::PerspectiveCamera::new(
+            Vec3::new(0.0, 5.0, 40.0), 0.0, 0.0);
+        let frustum = Frustum::from_camera(&camera, 4.0 / 3.0).unwrap();
+        let visible = batch.cull_frustum(&frustum);
+        assert!(!visible.is_empty());
+        assert!(visible.len() < batch.len(), "culling must discard off-screen instances");
+        let models = batch.pack_visible(&visible);
+        assert_eq!(models.len(), visible.len() * 16);
+
+        let identity = Mat4::identity();
+        let center = Frustum::from_view_projection(&identity);
+        assert!(center.contains_sphere(Vec3::ZERO, 0.0));
     }
 }
