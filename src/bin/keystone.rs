@@ -62,6 +62,10 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
         println!("  --headless --size WxH --out FILE.png  render the cube demo with the software rasterizer");
         println!("  schema [--diff FROM TO | --history]  print versions, a diff impact table, or full history");
         println!("  project validate <path>  load and validate a project directory");
+        #[cfg(feature = "gpu")]
+        println!("  gpu-devices              enumerate the opt-in GPU device tier");
+        #[cfg(feature = "audio")]
+        println!("  audio-devices            report the opt-in audio device tier");
         return Ok(());
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
@@ -70,6 +74,18 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
     }
     if args.iter().any(|a| a == "--describe") {
         println!("{}", describe());
+        return Ok(());
+    }
+    #[cfg(feature = "gpu")]
+    if args.first().map(String::as_str) == Some("gpu-devices") {
+        println!("{}", serde_json::to_string_pretty(&keystone::gpu_device::report())
+            .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
+        return Ok(());
+    }
+    #[cfg(feature = "audio")]
+    if args.first().map(String::as_str) == Some("audio-devices") {
+        println!("{}", serde_json::to_string_pretty(&keystone::audio_device::report())
+            .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
         return Ok(());
     }
     if args.first().map(String::as_str) == Some("schema") {

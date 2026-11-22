@@ -18,6 +18,15 @@ serde_json = "1"
 png = "0.17"
 base64 = "0.22"
 
+[features]
+default = []
+# Opt-in device tier. The default headless engine keeps its deterministic
+# software rasterizer and in-memory audio mixer; these features expose the
+# pluggable device APIs that a wgpu/cpal backend can implement later.
+gpu = []
+audio = []
+full = ["gpu", "audio"]
+
 [profile.release]
 strip = true
 lto = "thin"

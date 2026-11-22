@@ -62,6 +62,10 @@ remediation plan's six milestones are closed:
   serial and concurrent frame state is byte-identical.
 - New `debug_draw`: deterministic wireframe lines and AABB edges in the
   frame-graph overlay pass.
+- Opt-in device tier (`--features gpu`, `audio`, `full`): pluggable
+  `GpuDevice`/`AudioDevice` traits with deterministic software/in-memory
+  defaults and `gpu-devices`/`audio-devices` CLI reports. The headless default
+  build is unchanged.
 
 ## 0.45.0
 

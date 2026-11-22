@@ -71,18 +71,29 @@ renderer statistics.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
-  hierarchy updates and deterministic chunk-parallel system execution.
+  hierarchy updates and deterministic concurrent system execution.
 - `Scene::from_json` restores a scene (including full mesh/material data)
   losslessly from `to_json`; `shadow_ground_y` sets the shadow receiver plane.
 - `editor_state` provides stateful `/api/scene`, `/api/selection`, `/api/node`
   and `/api/history` handlers with undo/redo, while `web_routes::dispatch`
   stays the deterministic echo surface used by contract tests.
 - `math3d::Mat3` supplies inverse-transpose normal matrices so shading is
-  correct under non-uniform scale. The schedule can run disjoint systems
-  concurrently over partitioned component views, and `debug_draw` paints
-  wireframe lines/AABBs in the overlay pass.
+  correct under non-uniform scale. `debug_draw` paints wireframe lines/AABBs
+  in the overlay pass.
 - `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
   adapters.
+
+## Optional device tier
+
+The default build stays headless and deterministic. Cargo features add a
+pluggable device boundary with software/in-memory implementations:
+
+- `--features gpu` — `gpu_device` (device enumeration, pipeline descriptors,
+  software rasterizer device) and `keystone gpu-devices`.
+- `--features audio` — `audio_device` (PCM buffers, in-memory output device)
+  and `keystone audio-devices`.
+- `--features full` — both. A real `wgpu`/`cpal` backend can implement the
+  `GpuDevice`/`AudioDevice` traits without changing engine or replay logic.
 
 Every former Python module name has a same-named Rust module in `src/`.
 Consolidated implementations live in `gpu`, `ui`, `web_routes` and `gltf`; the
