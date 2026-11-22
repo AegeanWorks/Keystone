@@ -78,7 +78,9 @@ renderer statistics.
   and `/api/history` handlers with undo/redo, while `web_routes::dispatch`
   stays the deterministic echo surface used by contract tests.
 - `math3d::Mat3` supplies inverse-transpose normal matrices so shading is
-  correct under non-uniform scale.
+  correct under non-uniform scale. The schedule can run disjoint systems
+  concurrently over partitioned component views, and `debug_draw` paints
+  wireframe lines/AABBs in the overlay pass.
 - `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
   adapters.
 

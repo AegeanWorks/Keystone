@@ -58,6 +58,10 @@ remediation plan's six milestones are closed:
   under non-uniform scale.
 - New `editor_state`: stateful scene/selection/node/history API handlers with
   undo/redo, complementing the deterministic `web_routes::dispatch` contract.
+- Independent systems now run concurrently over disjoint component views;
+  serial and concurrent frame state is byte-identical.
+- New `debug_draw`: deterministic wireframe lines and AABB edges in the
+  frame-graph overlay pass.
 
 ## 0.45.0
 
