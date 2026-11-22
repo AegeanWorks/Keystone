@@ -7,7 +7,7 @@ use crate::error::{KeystoneError, Result};
 use crate::scene::Transform;
 use serde_json::{json, Value};
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 pub const OPERATORS: &[&str] = &["greater", "less", "equal", "not_equal", "trigger"];
@@ -344,25 +344,42 @@ impl AnimationStateMachine {
         }).cloned().collect()
     }
 
+    /// Advance one frame. Transition selection is a pure decision over copied
+    /// parameter facts; clip sampling and parameter mutation happen here only.
     pub fn advance(&mut self, dt: f64) -> Result<BTreeMap<String, Transform>> {
         finite("animation dt", dt, Some(0.0))?;
-        let params = self.parameters.borrow().clone();
-        let mut chosen = None;
-        for transition in &self.transitions {
-            if transition.source == self.current && transition.matches(&params) {
-                chosen = Some(transition.clone());
-                break;
+        let (numbers, triggers) = {
+            let params = self.parameters.borrow();
+            let mut numbers = BTreeMap::new();
+            let mut triggers = BTreeSet::new();
+            for (name, value) in params.iter() {
+                match value {
+                    Parameter::Float(number) => { numbers.insert(name.clone(), *number); }
+                    Parameter::Bool(true) => { triggers.insert(name.clone()); }
+                    Parameter::Bool(false) => {}
+                }
             }
-        }
-        if let Some(transition) = chosen {
-            let target = self.state(&transition.target)?.clone();
+            (numbers, triggers)
+        };
+        let facts: Vec<crate::animation_decision::TransitionFact> = self.transitions.iter()
+            .map(|transition| crate::animation_decision::TransitionFact {
+                source: transition.source.clone(),
+                target: transition.target.clone(),
+                parameter: transition.parameter.clone(),
+                operator: transition.operator.clone(),
+                value: transition.value,
+                duration: transition.duration,
+            }).collect();
+        let decision = crate::animation_decision::decide(&self.current, &facts, &numbers, &triggers);
+        if let Some(target_name) = decision.target {
+            let target = self.state(&target_name)?.clone();
             self.current = target.name.clone();
-            self.controller.crossfade(&target.name, transition.duration)?;
+            self.controller.crossfade(&target.name, decision.duration)?;
             self.controller.loop_enabled = target.loop_enabled;
             self.controller.speed = target.speed;
             self.sync_pose_provider();
-            if transition.operator == "trigger" {
-                self.parameters.borrow_mut().insert(transition.parameter.clone(), Parameter::Bool(false));
+            if let Some(parameter) = decision.reset_parameter {
+                self.parameters.borrow_mut().insert(parameter, Parameter::Bool(false));
             }
         }
         let (pose, events) = self.controller.advance_with_events(dt)?;
