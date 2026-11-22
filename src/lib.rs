@@ -96,6 +96,7 @@ pub mod play_mode_routes;
 pub mod playtest;
 pub mod plugin;
 pub mod png;
+pub mod profiler;
 pub mod post;
 pub mod prefab;
 pub mod prefab_apply_routes;

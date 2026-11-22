@@ -344,10 +344,23 @@ impl Schedule {
     pub fn names(&self) -> Vec<&'static str> { self.systems.iter().map(|system| system.name()).collect() }
 
     /// Run every system, applying its deferred commands immediately afterwards.
+    ///
+    /// If a `Profiler` resource is installed and enabled, each system's wall
+    /// time is recorded. Timing is observational and cannot affect simulation.
     pub fn run(&mut self, world: &mut World) {
+        let profiling = world.resource::<crate::profiler::Profiler>()
+            .map(|profiler| profiler.enabled).unwrap_or(false);
         for system in &mut self.systems {
             let mut commands = CommandBuffer::new();
+            let start = std::time::Instant::now();
             system.run(world, &mut commands);
+            let nanos = start.elapsed().as_nanos();
+            if profiling {
+                let name = system.name();
+                if let Some(profiler) = world.resource_mut::<crate::profiler::Profiler>() {
+                    profiler.record(name, nanos);
+                }
+            }
             commands.apply(world);
         }
     }
