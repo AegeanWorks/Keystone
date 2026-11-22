@@ -59,6 +59,7 @@ pub mod font;
 pub mod frame_graph;
 pub mod geometry;
 pub mod gl_backend;
+pub mod gpu_skinning;
 #[cfg(feature = "gpu")]
 pub mod gpu_device;
 #[cfg(feature = "audio")]

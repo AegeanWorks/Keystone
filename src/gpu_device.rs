@@ -6,6 +6,10 @@
 //! GPU dependency is compiled unless the `gpu` feature is enabled.
 
 use crate::error::{KeystoneError, Result};
+#[cfg(feature = "gpu")]
+use crate::geometry::MAX_SKIN_INFLUENCES;
+#[cfg(feature = "gpu")]
+use crate::math3d::Mat4;
 use serde_json::{json, Value};
 
 /// Backend kind reported by a device.
@@ -433,6 +437,192 @@ impl WgpuDevice {
             ]);
         }
         vertices
+    }
+
+    /// Render a skinned mesh with the GPU bone palette.
+    #[cfg(feature = "gpu")]
+    pub fn render_skinned_mesh(
+        &self, mesh: &crate::geometry::MeshData, bones: &crate::gpu_skinning::BonePalette,
+        camera: &crate::camera::PerspectiveCamera,
+        base_color: crate::math3d::Vec3,
+        light_direction: crate::math3d::Vec3,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("render dimensions must be positive"));
+        }
+        if !mesh.skinned() {
+            return Err(KeystoneError::invalid("skinned render needs a skinned mesh"));
+        }
+        let shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_skinned"), source: wgpu::ShaderSource::Wgsl(SKINNED_SHADER.into()),
+        });
+        let bind_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_skinned_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0, visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false,
+                        min_binding_size: None,
+                    }, count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None,
+                    }, count: None,
+                },
+            ],
+        });
+        let layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_skinned_pipeline_layout"),
+            bind_group_layouts: &[Some(&bind_layout)], immediate_size: 0,
+        });
+        let color_format = wgpu::TextureFormat::Rgba8Unorm;
+        let depth_format = wgpu::TextureFormat::Depth24Plus;
+        let pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_skinned_pipeline"), layout: Some(&layout),
+            vertex: wgpu::VertexState {
+                module: &shader, entry_point: Some("vs_main"),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 76, step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &[
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Uint32x4, offset: 44, shader_location: 2 },
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x4, offset: 60, shader_location: 3 },
+                    ],
+                })],
+                compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: color_format, blend: None, write_mask: wgpu::ColorWrites::ALL,
+                })], compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None, ..Default::default()
+            },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: depth_format, depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
+                stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+
+        let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let color_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_skinned_color"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: color_format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let depth_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_skinned_depth"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: depth_format, usage: wgpu::TextureUsages::RENDER_ATTACHMENT, view_formats: &[],
+        });
+        let color_view = color_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_view = depth_texture.create_view(&wgpu::TextureViewDescriptor::default());
+
+        let mut uniform = [0f32; 64];
+        for (slot, value) in view_projection.m.iter().enumerate() { uniform[slot] = *value as f32; }
+        for (slot, value) in Mat4::identity().m.iter().enumerate() { uniform[16 + slot] = *value as f32; }
+        uniform[32] = base_color.x as f32;
+        uniform[33] = base_color.y as f32;
+        uniform[34] = base_color.z as f32;
+        uniform[35] = 1.0;
+        let direction = light_direction.normalized();
+        uniform[36] = direction.x as f32;
+        uniform[37] = direction.y as f32;
+        uniform[38] = direction.z as f32;
+        let uniform_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_skinned_uniform"),
+            contents: bytemuck_cast(&uniform),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let bone_data = bones.pack();
+        let bone_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_skinned_bones"),
+            contents: bytemuck_cast(&bone_data),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let bind_group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_skinned_bind"), layout: &bind_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: uniform_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: bone_buffer.as_entire_binding() },
+            ],
+        });
+
+        let interleaved = mesh.interleaved_skinned()?;
+        let mut vertices = Vec::with_capacity(mesh.vertex_count() * 76);
+        let influence_base = mesh.vertex_count() * 11;
+        for index in 0..mesh.vertex_count() {
+            for slot in 0..11 {
+                let value = interleaved[index * 11 + slot] as f32;
+                vertices.extend_from_slice(&value.to_le_bytes());
+            }
+            let influence = influence_base + index * MAX_SKIN_INFLUENCES * 2;
+            for slot in 0..MAX_SKIN_INFLUENCES {
+                let joint = interleaved[influence + slot] as u32;
+                vertices.extend_from_slice(&joint.to_le_bytes());
+            }
+            for slot in 0..MAX_SKIN_INFLUENCES {
+                let weight = interleaved[influence + MAX_SKIN_INFLUENCES + slot] as f32;
+                vertices.extend_from_slice(&weight.to_le_bytes());
+            }
+        }
+        let vertex_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_skinned_vertices"),
+            contents: &vertices,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+        });
+        let indices: Vec<u32> = mesh.indices.iter().map(|index| *index as u32).collect();
+        let index_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_skinned_indices"),
+            contents: bytemuck_cast(&indices),
+            usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
+        });
+
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_skinned_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_skinned_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color { r: 0.02, g: 0.03, b: 0.06, a: 1.0 }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store,
+                    }), stencil_ops: None,
+                }),
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.set_vertex_buffer(0, vertex_buffer.slice(..));
+            pass.set_index_buffer(index_buffer.slice(..), wgpu::IndexFormat::Uint32);
+            pass.draw_indexed(0..indices.len() as u32, 0, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&color_texture, width, height)
     }
 
     /// Render authored meshes with the Cook-Torrance PBR pipeline.
@@ -1093,6 +1283,9 @@ fn bytemuck_cast<T: Copy>(values: &[T]) -> &[u8] {
 const PBR_SHADER: &str = include_str!("../assets/shaders/pbr.wgsl");
 
 #[cfg(feature = "gpu")]
+const SKINNED_SHADER: &str = include_str!("../assets/shaders/skinned.wgsl");
+
+#[cfg(feature = "gpu")]
 const SHADOW_SHADER: &str = r"
 struct Params { light_mvp: mat4x4<f32> };
 @group(0) @binding(0) var<uniform> params: Params;
@@ -1385,6 +1578,42 @@ mod tests {
             crate::pbr::ToneMapping::Aces, 1.2, 64, 64).unwrap();
         assert_ne!(dielectric, metal,
                    "PBR material parameters and tone mapping must change GPU pixels");
+    }
+
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn wgpu_skinning_palette_changes_pixels() {
+        use crate::gpu_skinning::bone_palette;
+        use crate::math3d::Vec3;
+        use crate::scene::{Node, Transform};
+
+        let Some(device) = WgpuDevice::new() else {
+            println!("no GPU adapter available; skipping skinning check");
+            return;
+        };
+        let mut mesh = crate::primitives::cube_default();
+        mesh.joints = vec![vec![0]; mesh.vertex_count()];
+        mesh.weights = vec![vec![1.0]; mesh.vertex_count()];
+        mesh.skin_joints = vec!["joint".to_string()];
+        mesh.skin_inverse_bind = vec![Mat4::identity().flat()];
+        let camera = crate::camera::PerspectiveCamera::new(Vec3::new(0.0, 0.0, 5.0), 0.0, 0.0);
+
+        let mut rest_scene = crate::scene::Scene::new("rest");
+        rest_scene.add(Node::new("joint").with_id("joint").unwrap()).unwrap();
+        let rest = bone_palette(&rest_scene, &mesh).unwrap();
+        let rest_pixels = device.render_skinned_mesh(
+            &mesh, &rest, &camera, Vec3::ONE, Vec3::new(0.0, 0.0, -1.0), 64, 64).unwrap();
+
+        let mut moved_scene = crate::scene::Scene::new("moved");
+        let mut joint = Node::new("joint").with_id("joint").unwrap();
+        joint.transform = Transform::with_position(Vec3::new(1.5, 0.0, 0.0)).unwrap();
+        moved_scene.add(joint).unwrap();
+        let moved = bone_palette(&moved_scene, &mesh).unwrap();
+        let moved_pixels = device.render_skinned_mesh(
+            &mesh, &moved, &camera, Vec3::ONE, Vec3::new(0.0, 0.0, -1.0), 64, 64).unwrap();
+
+        assert_ne!(rest_pixels, moved_pixels,
+                   "moving a bone must change the GPU-skinned frame");
     }
 
     #[test]
