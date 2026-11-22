@@ -230,7 +230,7 @@ impl World {
         self.components.get(&TypeId::of::<T>())
             .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
             .map(|set| set.dense.iter().copied().zip(set.ticks.iter())
-                .filter_map(|(entity, ticks)| (ticks.added >= since).then_some(entity)).collect())
+                .filter_map(|(entity, ticks)| (ticks.added > since).then_some(entity)).collect())
             .unwrap_or_default()
     }
 
@@ -240,7 +240,7 @@ impl World {
             .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
             .map(|set| set.dense.iter().copied().zip(set.ticks.iter())
                 .filter_map(|(entity, ticks)| {
-                    (ticks.changed >= since && ticks.added < since).then_some(entity)
+                    (ticks.changed > since && ticks.added <= since).then_some(entity)
                 }).collect())
             .unwrap_or_default()
     }
@@ -554,6 +554,13 @@ pub struct Parent(pub Entity);
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Children(pub Vec<Entity>);
 
+/// Cached hierarchy state used to recompute only dirty subtrees.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct HierarchyCache {
+    pub last_tick: u64,
+    pub recomputed: usize,
+}
+
 /// Computes world transforms for every entity with a local transform.
 pub struct HierarchySystem;
 
@@ -568,20 +575,46 @@ impl System for HierarchySystem {
     }
 
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
-        let mut entries: Vec<(Entity, usize)> = world.query::<LocalTransform>()
+        let tick = world.change_tick();
+        let last_tick = world.resource::<HierarchyCache>().map(|cache| cache.last_tick).unwrap_or(0);
+        let mut dirty: Vec<Entity> = world.inserted_since::<LocalTransform>(last_tick);
+        dirty.extend(world.modified_since::<LocalTransform>(last_tick));
+        dirty.extend(world.inserted_since::<Parent>(last_tick));
+        dirty.extend(world.modified_since::<Parent>(last_tick));
+        dirty.sort_unstable();
+        dirty.dedup();
+
+        // A changed parent forces every descendant to recompute.
+        let all: Vec<(Entity, Option<Entity>)> = world.query::<LocalTransform>()
             .into_iter()
+            .map(|(entity, _)| (entity, world.get::<Parent>(entity).map(|parent| parent.0)))
+            .collect();
+        let mut selected: std::collections::HashSet<Entity> = dirty.into_iter().collect();
+        let mut grew = true;
+        while grew {
+            grew = false;
+            for (entity, parent) in &all {
+                if let Some(parent) = parent {
+                    if selected.contains(parent) && selected.insert(*entity) { grew = true; }
+                }
+            }
+        }
+
+        let mut entries: Vec<(Entity, usize)> = all.iter()
+            .filter(|(entity, _)| selected.contains(entity))
             .map(|(entity, _)| {
                 let mut depth = 0usize;
-                let mut cursor = entity;
+                let mut cursor = *entity;
                 while let Some(parent) = world.get::<Parent>(cursor) {
                     if parent.0 == cursor || depth > 64 { break; }
                     cursor = parent.0;
                     depth += 1;
                 }
-                (entity, depth)
+                (*entity, depth)
             })
             .collect();
         entries.sort_by_key(|(_, depth)| *depth);
+        let recomputed = entries.len();
         for (entity, _) in entries {
             let Some(local) = world.get::<LocalTransform>(entity).map(|value| value.matrix()) else { continue; };
             let world_matrix = match world.get::<Parent>(entity) {
@@ -590,6 +623,7 @@ impl System for HierarchySystem {
             };
             world.insert(entity, WorldTransform(world_matrix));
         }
+        world.insert_resource(HierarchyCache { last_tick: tick, recomputed });
     }
 }
 
@@ -823,6 +857,30 @@ mod tests {
         assert_eq!(world.get::<Position>(a).unwrap().0.x, 1.0);
         assert_eq!(world.get::<Position>(c).unwrap().0.x, 3.0);
         assert!(!world.has::<Position>(b));
+    }
+
+    #[test]
+    fn hierarchy_recomputes_only_dirty_subtrees() {
+        let mut world = World::new();
+        let root = world.spawn_with(LocalTransform::at(Vec3::ZERO));
+        let child = world.spawn_with(LocalTransform::at(Vec3::UP));
+        world.insert(child, Parent(root));
+        let mut schedule = Schedule::new();
+        schedule.add(HierarchySystem);
+
+        schedule.run(&mut world);
+        assert_eq!(world.resource::<HierarchyCache>().unwrap().recomputed, 2);
+        schedule.run(&mut world);
+        assert_eq!(world.resource::<HierarchyCache>().unwrap().recomputed, 0,
+                   "an unchanged frame must recompute nothing");
+
+        world.get_mut::<LocalTransform>(root).unwrap().position = Vec3::RIGHT;
+        schedule.run(&mut world);
+        assert_eq!(world.resource::<HierarchyCache>().unwrap().recomputed, 2,
+                   "moving a parent must refresh it and its descendant");
+        let point = world.get::<WorldTransform>(child).unwrap().0
+            .transform_point(Vec3::ZERO).unwrap();
+        assert!((point.x - 1.0).abs() < 1e-9 && (point.y - 1.0).abs() < 1e-9);
     }
 
     #[test]
