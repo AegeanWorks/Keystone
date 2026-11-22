@@ -28,6 +28,8 @@ pub struct Engine<G: GameModule> {
     pub schedule: crate::ecs::Schedule,
     /// Ordered render passes applied after the scene rasterization.
     pub frame_graph: crate::frame_graph::FrameGraph,
+    /// Wireframe primitives drawn in the overlay pass.
+    pub debug_draw: crate::debug_draw::DebugDraw,
     step: f64,
 }
 
@@ -56,6 +58,7 @@ impl<G: GameModule> Engine<G> {
             time: 0.0, frames: 0, paused: false, ui_actions,
             world, schedule,
             frame_graph: crate::frame_graph::FrameGraph::new(),
+            debug_draw: crate::debug_draw::DebugDraw::new(),
             step: 1.0 / 60.0,
         })
     }
@@ -154,23 +157,26 @@ impl<G: GameModule> Engine<G> {
         };
         Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame, &lighting)?;
 
+        let camera = crate::scene::Camera {
+            position: self.scene.camera.position,
+            target: self.scene.camera.position + self.scene.camera.forward(),
+            up: crate::math3d::Vec3::UP,
+            fov_y_degrees: self.scene.camera.fov_y,
+            aspect: width as f64 / height as f64,
+            near: self.scene.camera.near,
+            far: self.scene.camera.far,
+        };
         if self.scene.shadow.enabled && self.frame_graph.is_enabled("shadow") {
             let nodes = self.scene.nodes();
             if let Ok(map) = crate::shadow_map::ShadowMap::build(&nodes, self.scene.light, 10.0) {
-                let camera = crate::scene::Camera {
-                    position: self.scene.camera.position,
-                    target: self.scene.camera.position + self.scene.camera.forward(),
-                    up: crate::math3d::Vec3::UP,
-                    fov_y_degrees: self.scene.camera.fov_y,
-                    aspect: width as f64 / height as f64,
-                    near: self.scene.camera.near,
-                    far: self.scene.camera.far,
-                };
                 let _ = map.apply_to_frame(&mut frame, &camera, self.scene.shadow_ground_y);
             }
         }
 
         self.frame_graph.execute(&mut frame, &self.scene.post);
+        if self.frame_graph.is_enabled("overlay") {
+            let _ = self.debug_draw.draw(&mut frame, &camera);
+        }
 
         let rgb = frame.as_rgb().to_vec();
         let mut pixels = Vec::with_capacity(width * height * 4);
@@ -332,6 +338,28 @@ mod tests {
             base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
         assert_ne!(shadowed["image"]["png_sha256"], unshadowed["image"]["png_sha256"],
                    "disabling the shadow pass must change the captured frame");
+        fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn capture_renders_the_wireframe_overlay() {
+        let base = std::env::temp_dir().join(format!("keystone_debugdraw_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let mut engine = Engine::new(CubeGame, None).unwrap();
+
+        let plain = engine.capture_with_size(
+            base.join("a.png"), base.join("a.json"), 64, 64).unwrap();
+        engine.debug_draw.aabb(
+            crate::math3d::Vec3::new(-2.0, -2.0, -2.0),
+            crate::math3d::Vec3::new(2.0, 2.0, 2.0),
+            [255, 0, 0],
+        );
+        let overlaid = engine.capture_with_size(
+            base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
+        assert_ne!(plain["image"]["png_sha256"], overlaid["image"]["png_sha256"],
+                   "wireframe primitives must appear in the captured frame");
+        assert_eq!(engine.debug_draw.report()["lines"], 12);
         fs::remove_dir_all(&base).unwrap();
     }
 

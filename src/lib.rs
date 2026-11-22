@@ -45,6 +45,7 @@ pub mod component_snapshot_routes;
 pub mod content;
 pub mod context;
 pub mod culling;
+pub mod debug_draw;
 pub mod editor;
 pub mod editor_document_routes;
 pub mod editor_state;
