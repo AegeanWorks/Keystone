@@ -99,7 +99,7 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `audio_spatial` | `keystone/audio_spatial.py` | Positional sources with distance attenuation |
 | `playtest` | `keystone/playtest.py` | Bot transcripts, canonical hashes, report diffs |
 | `gpu_passes` | `keystone/gpu/{post,bloom,shadow,sprites,instancing}.py` | Post/bloom/shadow/sprite/instanced passes |
-| `errors` | `keystone/errors.py` | Actionable why/fix errors |
+| `errors` | `keystone/errors.py` | Actionable why/fix errors; `from_data_load` names the offending file |
 | `serialization` | `keystone/serialization.py` | Python-facing atomic JSON names |
 | `shader` | `keystone/gpu/shader.py` | Shader sources and uniform declarations |
 | `skin` | `keystone/skin.py` | Bone palettes and CPU linear-blend skinning |
@@ -107,7 +107,7 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `skinned_buffer` | `keystone/gpu/skinned_buffer.py` | Skinned vertex stream uploads |
 | `texture_buffer` | `keystone/gpu/texture_buffer.py` | GPU texture payload wrapper |
 | `bloom_fbo` | `keystone/gpu/bloom_fbo.py` | Bloom target dimensions and bright pass |
-| `schema_diff` | `keystone/schema_diff.py` | Current schema versions machine-readable |
+| `schema_diff` | `keystone/schema_diff.py` | Current versions, checked-in bump history (commit/date/added actions) and `diff_versions` impact table |
 | `state_machine_library` | `keystone/state_machine_library.py` | `.kstate` library with trash/restore |
 | `web_routes` | `keystone/web/*_routes.py` | All 28 JSON route families and editor schema |
 | `ui_renderer` | `keystone/gpu/ui_renderer.py` | Screen-space canvas rendering |

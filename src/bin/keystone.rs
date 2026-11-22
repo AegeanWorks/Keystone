@@ -60,7 +60,8 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
         println!("  --describe           describe engine capabilities");
         println!("  --simulate N [--seed S]  run N deterministic frames and print a trace hash");
         println!("  --headless --size WxH --out FILE.png  render the cube demo with the software rasterizer");
-        println!("  schema [--diff FROM TO]  print schema versions or a machine-diffable delta");
+        println!("  schema [--diff FROM TO | --history]  print versions, a diff impact table, or full history");
+        println!("  project validate <path>  load and validate a project directory");
         return Ok(());
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
@@ -72,16 +73,39 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
         return Ok(());
     }
     if args.first().map(String::as_str) == Some("schema") {
-        let document = if args.get(1).map(String::as_str) == Some("--diff") {
-            let from = args.get(2).and_then(|value| value.parse::<i64>().ok())
-                .ok_or_else(|| ActionableError::new("schema --diff needs numeric FROM and TO", "Example: keystone schema --diff 65 66").unwrap())?;
-            let to = args.get(3).and_then(|value| value.parse::<i64>().ok())
-                .ok_or_else(|| ActionableError::new("schema --diff needs numeric FROM and TO", "Example: keystone schema --diff 65 66").unwrap())?;
-            keystone::schema_diff::diff_versions(from, to)
-        } else {
-            keystone::schema_diff::current_versions()
+        let document = match args.get(1).map(String::as_str) {
+            Some("--diff") => {
+                let from = args.get(2).and_then(|value| value.parse::<i64>().ok())
+                    .ok_or_else(|| ActionableError::new("schema --diff needs numeric FROM and TO", "Example: keystone schema --diff 65 66").unwrap())?;
+                let to = args.get(3).and_then(|value| value.parse::<i64>().ok())
+                    .ok_or_else(|| ActionableError::new("schema --diff needs numeric FROM and TO", "Example: keystone schema --diff 65 66").unwrap())?;
+                keystone::schema_diff::diff_versions(from, to)
+            }
+            Some("--history") => keystone::schema_diff::schema_history(),
+            _ => keystone::schema_diff::current_versions(),
         };
         println!("{}", serde_json::to_string_pretty(&document)
+            .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
+        return Ok(());
+    }
+    if args.first().map(String::as_str) == Some("project") {
+        let path = args.get(2).map(String::as_str).ok_or_else(|| ActionableError::new(
+            "project validate needs a path",
+            "Example: keystone project validate ./my-game",
+        ).unwrap())?;
+        if args.get(1).map(String::as_str) != Some("validate") {
+            return Err(ActionableError::new(
+                "unknown project subcommand",
+                "Only 'project validate <path>' is available.",
+            ).unwrap());
+        }
+        let path = std::path::PathBuf::from(path);
+        let manifest = keystone::project::manifest_path(&path);
+        let context = keystone::project::load_project(&path)
+            .map_err(|error| ActionableError::from_data_load(error, &manifest))?;
+        let report = keystone::project::validate_project(&context)
+            .map_err(|error| ActionableError::from_data_load(error, &path))?;
+        println!("{}", serde_json::to_string_pretty(&report)
             .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
         return Ok(());
     }
@@ -128,7 +152,6 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if let Err(error) = run(&args) {
-        eprintln!("{}", error.why);
         eprintln!("Why: {}", error.why);
         eprintln!("Fix: {}", error.fix);
         std::process::exit(1);
@@ -146,11 +169,38 @@ mod tests {
             "schema".to_string(), "--diff".to_string(),
             "65".to_string(), "66".to_string(),
         ]).is_ok());
+        assert!(run(&["schema".to_string(), "--history".to_string()]).is_ok());
         let missing = run(&["schema".to_string(), "--diff".to_string()]).unwrap_err();
         assert!(missing.why.contains("FROM and TO"));
         assert!(missing.fix.contains("keystone schema"));
         let unknown = run(&["bogus".to_string()]).unwrap_err();
         assert!(unknown.fix.contains("--help"));
         assert!(run(&["--version".to_string()]).is_ok());
+    }
+
+    #[test]
+    fn corrupt_project_diagnostics_name_the_file() {
+        let base = std::env::temp_dir().join(format!("keystone_bad_project_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let manifest = base.join("keystone.json");
+        std::fs::write(&manifest, "{ not valid json").unwrap();
+
+        let error = run(&[
+            "project".to_string(), "validate".to_string(),
+            base.to_string_lossy().to_string(),
+        ]).unwrap_err();
+        assert!(error.why.contains("keystone.json"), "{}", error.why);
+        assert!(error.fix.contains("keystone.json"), "{}", error.fix);
+        assert!(!error.fix.contains("factory"), "must not guess a factory cause");
+
+        let missing = run(&[
+            "project".to_string(), "validate".to_string(),
+            base.join("absent").to_string_lossy().to_string(),
+        ]).unwrap_err();
+        assert!(missing.why.contains("absent"), "{}", missing.why);
+        assert!(missing.fix.contains("--new"), "loader's precise fix is preserved: {}", missing.fix);
+
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }

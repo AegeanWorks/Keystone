@@ -31,6 +31,31 @@ impl ActionableError {
         };
         Self { why: error.message, fix: fix.to_string() }
     }
+
+    /// Wrap a data-load failure so the advice names the offending file rather
+    /// than guessing a factory problem (M3 / capability 1 acceptance criterion).
+    pub fn from_data_load(error: crate::error::KeystoneError, path: &std::path::Path) -> Self {
+        let displayed = path.display().to_string();
+        // A loader may already carry a precise Why:/Fix: pair; split it so the
+        // CLI renders the markers once instead of nesting them.
+        if let (Some(why_at), Some(fix_at)) = (error.message.rfind("Why:"), error.message.rfind("Fix:")) {
+            if why_at < fix_at {
+                let why = error.message[..why_at].trim().trim_end_matches('.').to_string();
+                let fix = error.message[fix_at + 4..].trim().to_string();
+                if !why.is_empty() && !fix.is_empty() {
+                    return Self { why, fix };
+                }
+            }
+        }
+        let fix = match error.kind {
+            crate::error::ErrorKind::Json => format!(
+                "Repair the JSON in {displayed} (or restore it from a backup) and retry."),
+            crate::error::ErrorKind::Io => format!(
+                "Check that {displayed} exists and is readable, then retry."),
+            _ => format!("Inspect {displayed} for the invalid field, correct it, and retry."),
+        };
+        Self { why: format!("{} (in {displayed})", error.message), fix }
+    }
 }
 
 impl fmt::Display for ActionableError {

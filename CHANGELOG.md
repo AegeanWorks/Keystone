@@ -4,6 +4,33 @@ All notable changes to Keystone. The version below is the single release
 identifier; `keystone/_version.py` and `pyproject.toml` must agree with it
 (`tests/test_version.py` fails on drift).
 
+## 0.46.0
+
+Rust-only engine. The Python package was removed after a 1:1 replacement; the
+headless software renderer is the final backend (`GPU_PARITY.md`). The
+remediation plan's six milestones are closed:
+
+- G1: a single manifest-registration policy; `validate_project` reuses a fresh
+  registry so asset-bearing projects export without a duplicate error;
+  `BUILD.json` now lists nested files recursively.
+- G2: `verify_determinism_across_processes` sweeps seeds in fresh processes,
+  with `..._with_env` for `PYTHONHASHSEED`; the in-process gate's single-process
+  limit is documented. G3 bool deltas and G8 path-sensitive report hashes are
+  correct and documented.
+- G4/G6: `GameModule::ui_actions` and `Engine::apply_ui_action` let games extend
+  the menu; `ActionableError::from_data_load` names the offending file, and the
+  CLI renders `Why:`/`Fix:` once. `keystone project validate <path>` exercises
+  the data-load path.
+- G5: `schema --diff FROM TO` emits a machine-diffable impact table with the
+  checked-in `(version, commit, date, added_actions)` history; `schema --history`
+  prints it. A contract test fails when the current version lacks a history entry.
+- G7: the web layer is 28 thin resource-route modules.
+- New architecture: `ecs` (components, queries, systems, commands, hierarchy,
+  render queue) and `runtime` (`Application`, plugins, fixed-step loop), with a
+  scene-to-ECS bridge.
+- `testing::state_hash` / `full_state_hash` cover hidden replay state without
+  changing the public snapshot.
+
 ## 0.45.0
 
 Shipped features at this release, grouped by capability. Later sections record

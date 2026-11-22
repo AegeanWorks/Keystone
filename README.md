@@ -33,6 +33,23 @@ renderer statistics.
 | Render a headless frame | `cargo run -- --headless --size 320x240 --out rust_frame.png` |
 | Full gate | `cargo test && cargo build --release` |
 
+## Verification semantics
+
+- **Frame-report hash includes the artifact path.** `analysis::report_hash`
+  hashes the entire `image` block, whose fields are `path`, `width`, `height`,
+  `rgba_sha256` and `png_sha256`. Two reports for byte-identical pixels stored
+  at different paths therefore have **different** report hashes. To compare
+  pixels only, compare `image.png_sha256` (or `image.rgba_sha256`) directly —
+  do not compare the top-level report hash across machines or folders.
+- **Determinism has two scopes.** `testing::verify_determinism` runs two passes
+  in one process (fast, CI default); `testing::verify_determinism_across_processes`
+  spawns separate processes with a seed in `KEYSTONE_HASH_SEED` (or a custom env
+  name via `..._with_env`) and compares their stdout. Only the latter detects
+  hash-order dependence between processes.
+- **Hidden replay state is opt-in.** `testing::state_hash` / `full_state_hash`
+  cover `rng`, `spawn_queue`, `velocity` and `cooldowns` from a game's
+  `full_state()` hook without changing the public `snapshot()` progress record.
+
 ## Architecture
 
 - `math3d`, `geometry`, `scene`, `physics`, `input`, `clock` — deterministic core.

@@ -21,6 +21,11 @@ pub fn run_script<G: GameModule>(
 }
 
 /// Run one scenario twice from a factory and compare final hashes.
+///
+/// Single-process only: two fresh games are built in the same interpreter, so
+/// this cannot observe hash-order dependence that only appears across processes
+/// (e.g. `PYTHONHASHSEED`-driven set/dict iteration). For that, use
+/// [`verify_determinism_across_processes`]. This fast path stays the CI default.
 pub fn verify_determinism<G: GameModule, F: FnMut() -> G>(
     mut factory: F, actions: &[ActionState], frames: Option<usize>, step: f64,
 ) -> Result<Value> {
@@ -56,20 +61,38 @@ impl ProcessCheck {
 
 /// Run a hash-producing command under several seeds in separate processes.
 ///
-/// Each child receives `KEYSTONE_HASH_SEED` in its environment, mirroring the
-/// Python gate's `PYTHONHASHSEED` sweep. The command's stdout is compared
-/// verbatim after trimming trailing whitespace.
+/// Each child receives the seed in `KEYSTONE_HASH_SEED` (the default). Use
+/// [`verify_determinism_across_processes_with_env`] to pass `PYTHONHASHSEED`
+/// when the target is a Python entry point, mirroring the historical gate.
+/// The command's stdout is compared verbatim after trimming trailing whitespace.
 pub fn verify_determinism_across_processes(
     program: impl AsRef<std::path::Path>,
     args: &[String],
     seeds: &[String],
     cwd: Option<&std::path::Path>,
 ) -> Result<ProcessCheck> {
+    verify_determinism_across_processes_with_env(program, args, seeds, cwd, "KEYSTONE_HASH_SEED")
+}
+
+/// Same as [`verify_determinism_across_processes`] with an explicit seed env name.
+///
+/// `env_name` exists because interpreters differ: Python reads `PYTHONHASHSEED`
+/// (only at startup, so setting `os.environ` after launch has no effect), while
+/// native entry points use `KEYSTONE_HASH_SEED`. Spawning a fresh child is what
+/// makes hash-order dependence visible; comparing stdout hashes is the verdict.
+pub fn verify_determinism_across_processes_with_env(
+    program: impl AsRef<std::path::Path>,
+    args: &[String],
+    seeds: &[String],
+    cwd: Option<&std::path::Path>,
+    env_name: &str,
+) -> Result<ProcessCheck> {
     if seeds.is_empty() { return Err(KeystoneError::invalid("at least one seed is required")); }
+    if env_name.trim().is_empty() { return Err(KeystoneError::invalid("seed env name must be non-blank")); }
     let mut outputs = Vec::with_capacity(seeds.len());
     for seed in seeds {
         let mut command = std::process::Command::new(program.as_ref());
-        command.args(args).env("KEYSTONE_HASH_SEED", seed)
+        command.args(args).env(env_name, seed)
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped());
         if let Some(directory) = cwd { command.current_dir(directory); }
@@ -235,6 +258,18 @@ mod tests {
         assert_eq!(stable.ok, true);
         assert_eq!(stable.to_json()["ok"], true);
         assert!(verify_determinism_across_processes(&program, &args, &[], None).is_err());
+
+        // A Python entry point is swept with PYTHONHASHSEED via the explicit-env
+        // variant; a blank env name is rejected.
+        let py_args = if cfg!(windows) {
+            vec!["/C".to_string(), "echo %PYTHONHASHSEED%".to_string()]
+        } else { vec!["-c".to_string(), "echo $PYTHONHASHSEED".to_string()] };
+        let py = verify_determinism_across_processes_with_env(
+            &program, &py_args, &seeds, None, "PYTHONHASHSEED").unwrap();
+        assert_eq!(py.ok, false);
+        assert_eq!(py.outputs[0], "0");
+        assert!(verify_determinism_across_processes_with_env(
+            &program, &py_args, &seeds, None, "").is_err());
     }
 
     #[test]

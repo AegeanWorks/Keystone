@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "kind": "editor",
+  "source": "git log -S EDITOR_SCHEMA_VERSION -- keystone/schema.py (generated 2026-11-22; last entry mirrors the Rust constants)",
+  "entries": [
+    {
+      "version": 63,
+      "commit": "f2bf541",
+      "date": "2026-11-17",
+      "subject": "feat(editor): manage and preview camera paths over the API",
+      "action_count": 92,
+      "added_actions": []
+    },
+    {
+      "version": 64,
+      "commit": "ef0c2f6",
+      "date": "2026-11-18",
+      "subject": "feat(editor): edit and preview camera paths in the console",
+      "action_count": 93,
+      "added_actions": ["load_camera_path"]
+    },
+    {
+      "version": 65,
+      "commit": "26427ce",
+      "date": "2026-11-18",
+      "subject": "feat(camera): author camera path keys from a live view",
+      "action_count": 95,
+      "added_actions": ["set_camera_path_key", "remove_camera_path_key"]
+    },
+    {
+      "version": 66,
+      "commit": "fc6734e",
+      "date": "2026-11-18",
+      "subject": "feat(camera): rename and duplicate camera paths from the editor",
+      "action_count": 97,
+      "added_actions": ["rename_camera_path", "duplicate_camera_path"]
+    }
+  ]
+}

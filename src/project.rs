@@ -25,7 +25,7 @@ fn module_name(name: &str) -> String {
     } else { slug.to_string() }
 }
 
-fn manifest_path(path: impl AsRef<Path>) -> PathBuf {
+pub fn manifest_path(path: impl AsRef<Path>) -> PathBuf {
     let target = path.as_ref();
     if target.is_dir() { target.join(PROJECT_FILE) } else { target.to_path_buf() }
 }
