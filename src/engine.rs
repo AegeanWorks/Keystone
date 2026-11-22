@@ -153,6 +153,23 @@ impl<G: GameModule> Engine<G> {
                 .collect(),
         };
         Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame, &lighting)?;
+
+        if self.scene.shadow.enabled && self.frame_graph.is_enabled("shadow") {
+            let nodes = self.scene.nodes();
+            if let Ok(map) = crate::shadow_map::ShadowMap::build(&nodes, self.scene.light, 10.0) {
+                let camera = crate::scene::Camera {
+                    position: self.scene.camera.position,
+                    target: self.scene.camera.position + self.scene.camera.forward(),
+                    up: crate::math3d::Vec3::UP,
+                    fov_y_degrees: self.scene.camera.fov_y,
+                    aspect: width as f64 / height as f64,
+                    near: self.scene.camera.near,
+                    far: self.scene.camera.far,
+                };
+                let _ = map.apply_to_frame(&mut frame, &camera, self.scene.shadow_ground_y);
+            }
+        }
+
         self.frame_graph.execute(&mut frame, &self.scene.post);
 
         let rgb = frame.as_rgb().to_vec();
@@ -297,7 +314,24 @@ mod tests {
             base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
         assert_ne!(with_bloom["image"]["png_sha256"], without_bloom["image"]["png_sha256"],
                    "disabling the bloom pass must change the captured frame");
-        assert_eq!(engine.frame_graph.report()["passes"].as_array().unwrap().len(), 4);
+        assert_eq!(engine.frame_graph.report()["passes"].as_array().unwrap().len(), 5);
+        fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn capture_respects_shadow_pass() {
+        let base = std::env::temp_dir().join(format!("keystone_shadow_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let mut engine = Engine::new(CubeGame, None).unwrap();
+
+        let shadowed = engine.capture_with_size(
+            base.join("a.png"), base.join("a.json"), 64, 64).unwrap();
+        assert!(engine.frame_graph.set_enabled("shadow", false));
+        let unshadowed = engine.capture_with_size(
+            base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
+        assert_ne!(shadowed["image"]["png_sha256"], unshadowed["image"]["png_sha256"],
+                   "disabling the shadow pass must change the captured frame");
         fs::remove_dir_all(&base).unwrap();
     }
 

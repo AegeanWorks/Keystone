@@ -126,6 +126,7 @@ pub mod samples;
 pub mod scene;
 pub mod scene_diff;
 pub mod scene_group_routes;
+pub mod shadow_map;
 pub mod scene_history_routes;
 pub mod scene_library;
 pub mod scene_library_routes;

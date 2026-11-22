@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PassKind {
     Scene,
+    Shadow,
     Bloom,
     Post,
     Overlay,
@@ -19,7 +20,10 @@ pub enum PassKind {
 
 impl PassKind {
     pub fn as_str(&self) -> &'static str {
-        match self { Self::Scene => "scene", Self::Bloom => "bloom", Self::Post => "post", Self::Overlay => "overlay" }
+        match self {
+            Self::Scene => "scene", Self::Shadow => "shadow", Self::Bloom => "bloom",
+            Self::Post => "post", Self::Overlay => "overlay",
+        }
     }
 }
 
@@ -42,6 +46,7 @@ impl Default for FrameGraph {
         Self {
             passes: vec![
                 FramePass { name: "scene", kind: PassKind::Scene, enabled: true },
+                FramePass { name: "shadow", kind: PassKind::Shadow, enabled: true },
                 FramePass { name: "bloom", kind: PassKind::Bloom, enabled: true },
                 FramePass { name: "post", kind: PassKind::Post, enabled: true },
                 FramePass { name: "overlay", kind: PassKind::Overlay, enabled: true },
@@ -84,7 +89,9 @@ impl FrameGraph {
         for pass in &self.passes {
             if !pass.enabled { continue; }
             match pass.kind {
-                PassKind::Scene | PassKind::Overlay => {}
+                // The shadow map needs scene nodes and a camera, so it is
+                // applied by the engine before the graph runs.
+                PassKind::Scene | PassKind::Shadow | PassKind::Overlay => {}
                 PassKind::Bloom => apply_bloom(frame, 0.3, 0.35),
                 PassKind::Post => apply_post(frame, post),
             }
@@ -111,7 +118,7 @@ mod tests {
     fn graph_reports_default_order_and_validation() {
         let graph = FrameGraph::new();
         assert!(graph.validate().is_ok());
-        assert_eq!(graph.passes().len(), 4);
+        assert_eq!(graph.passes().len(), 5);
         assert_eq!(graph.report()["passes"][0]["kind"], "scene");
         let mut broken = graph.clone();
         broken.passes[0].name = "post";

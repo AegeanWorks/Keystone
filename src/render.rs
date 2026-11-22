@@ -58,6 +58,7 @@ impl Framebuffer {
     }
 
     pub fn as_rgb(&self) -> &[u8] { &self.color }
+    pub fn color_mut(&mut self) -> &mut [u8] { &mut self.color }
 
     pub fn encode_png(&self) -> Result<Vec<u8>> {
         crate::png::encode_rgb8(self.width as u32, self.height as u32, &self.color)

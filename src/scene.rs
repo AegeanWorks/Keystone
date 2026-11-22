@@ -722,6 +722,8 @@ pub struct Scene {
     pub background: Vec3,
     pub sky: Vec3,
     pub fog_density: f64,
+    /// Ground-plane height used by the shadow receiver pass.
+    pub shadow_ground_y: f64,
     pub next_id: u64,
 }
 
@@ -738,7 +740,7 @@ impl Default for Scene {
             ambient: Vec3::new(0.16, 0.17, 0.2),
             background: Vec3::new(0.045, 0.055, 0.075),
             sky: Vec3::new(0.01, 0.015, 0.04),
-            fog_density: 0.012, next_id: 1,
+            fog_density: 0.012, shadow_ground_y: -0.6, next_id: 1,
         }
     }
 }
