@@ -1,4 +1,4 @@
-//! Large-scale instance streaming with deterministic LOD selection.
+﻿//! Large-scale instance streaming with deterministic LOD selection.
 //!
 //! Generates a reproducible 100k-instance field, assigns a detail level per
 //! instance from camera distance, and exposes a packed model-matrix stream for
@@ -115,6 +115,56 @@ pub fn cull_models_frustum(models: &[f32], frustum: Frustum) -> Vec<f32> {
         }
     }
     visible
+}
+
+
+/// Minimum field size worth the fixed setup cost of culling.
+const CULL_MIN_INSTANCES: usize = 1_000;
+
+/// `pixels * expected_culled_fraction` above which saved GPU work exceeds the
+/// pure-Rust plane tests. Calibrated from the 2026-11-22 A/B run: 320x240 with
+/// ~0.5 culled (~38.8k) regressed (592 -> 338 FPS release), while 1080p with
+/// the same fraction (~1.05M) is GPU-bound enough to benefit.
+const CULL_PIXEL_WORK_THRESHOLD: f64 = 150_000.0;
+
+/// Cheap pure decision: is it worth running the full frustum cull before draw?
+///
+/// Both the culling cost (six plane tests per instance) and the saved GPU work
+/// (rasterising discarded instances) grow with the instance count, so the count
+/// cancels out of the cost ratio; it is kept only as an absolute floor for tiny
+/// fields. The discriminating term is `pixels * culled_fraction`.
+pub fn should_cull(instance_count: usize, pixels: u64, visible_fraction_estimate: f64) -> bool {
+    if instance_count < CULL_MIN_INSTANCES || pixels == 0 {
+        return false;
+    }
+    let visible = visible_fraction_estimate.clamp(0.0, 1.0);
+    let culled_fraction = 1.0 - visible;
+    culled_fraction > 0.0 && pixels as f64 * culled_fraction > CULL_PIXEL_WORK_THRESHOLD
+}
+
+/// Deterministic O(`sample_limit`) estimate of the fraction of a packed model
+/// stream inside `frustum`. Matrices are sampled at even strides; no GPU and no
+/// allocation proportional to the field, so the decision itself stays cheap.
+pub fn estimate_visible_fraction(models: &[f32], frustum: Frustum, sample_limit: usize) -> f64 {
+    let count = models.len() / 16;
+    if count == 0 || sample_limit == 0 {
+        return 1.0; // assume the whole field is drawn -> caller skips culling
+    }
+    let stride = (count + sample_limit - 1) / sample_limit; // ceil, >= 1
+    let mut visible = 0usize;
+    let mut sampled = 0usize;
+    let mut index = 0usize;
+    while index < count {
+        let matrix = &models[index * 16..index * 16 + 16];
+        let center = Vec3::new(matrix[12] as f64, matrix[13] as f64, matrix[14] as f64);
+        let scale = matrix[0].abs().max(matrix[5].abs()).max(matrix[10].abs()) as f64;
+        if frustum.contains_sphere(center, scale * 0.866) {
+            visible += 1;
+        }
+        sampled += 1;
+        index += stride;
+    }
+    visible as f64 / sampled as f64
 }
 
 /// Six extracted view-frustum planes `(a, b, c, d)`; inside means `a*x+b*y+c*z+d >= 0`.

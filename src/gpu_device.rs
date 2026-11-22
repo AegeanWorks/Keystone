@@ -243,6 +243,10 @@ pub struct GpuCacheStats {
     pub target_hits: u64,
     pub geometry_builds: u64,
     pub geometry_hits: u64,
+    /// `_culled` calls where the adaptive decision ran the full cull.
+    pub cull_decisions_yes: u64,
+    /// `_culled` calls where the decision skipped the cull and drew all instances.
+    pub cull_decisions_no: u64,
 }
 
 #[cfg(feature = "gpu")]
@@ -256,6 +260,8 @@ impl GpuCacheStats {
             "target_hits": self.target_hits,
             "geometry_builds": self.geometry_builds,
             "geometry_hits": self.geometry_hits,
+            "cull_decisions_yes": self.cull_decisions_yes,
+            "cull_decisions_no": self.cull_decisions_no,
         })
     }
 }
@@ -901,12 +907,26 @@ impl WgpuDevice {
             return Err(KeystoneError::invalid("instance stream must contain whole matrices"));
         }
 
-        // Functional core: pure culling is opt-in so callers that already
-        // pre-culled their field do not pay for it twice.
+        // Functional core: adaptive culling. The shell supplies camera and
+        // resolution facts; the pure decision skips the full cull when its Rust
+        // cost cannot be repaid by the GPU work it saves.
         let culled = if cull {
             let frustum = crate::instance_stream::Frustum::from_camera(
                 camera, width as f64 / height as f64)?;
-            Some(crate::instance_stream::cull_models_frustum(models, frustum))
+            let fraction = crate::instance_stream::estimate_visible_fraction(models, frustum, 256);
+            let worthwhile = crate::instance_stream::should_cull(
+                models.len() / 16, width as u64 * height as u64, fraction,
+            );
+            {
+                let mut cache = self.cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                if worthwhile { cache.stats.cull_decisions_yes += 1; }
+                else { cache.stats.cull_decisions_no += 1; }
+            }
+            if worthwhile {
+                Some(crate::instance_stream::cull_models_frustum(models, frustum))
+            } else {
+                None
+            }
         } else {
             None
         };
