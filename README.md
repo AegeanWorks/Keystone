@@ -73,6 +73,9 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
+- `frame_core` is the pure frame-decision core: typed `FrameState` / `FrameEvent`
+  and a total `decide` function; `Application::step` is the imperative shell
+  that performs the ECS/game side effects. Pause/resume are explicit events.
 - `stream_state` is the pure functional core for asset streaming (typed
   states/events, total transition function) with an imperative `AssetStream`
   shell that performs all I/O at the edge.

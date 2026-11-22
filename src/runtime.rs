@@ -8,7 +8,6 @@ use crate::ecs::{MovementSystem, Schedule, System, World};
 use crate::error::Result;
 use crate::input::ActionState;
 use crate::plugin::GameModule;
-use crate::replay::FIXED_STEP;
 use crate::scene::Scene;
 use serde_json::{json, Value};
 
@@ -52,6 +51,7 @@ pub struct Application<G: GameModule> {
     plugins: Vec<&'static str>,
     time: f64,
     frame: u64,
+    paused: bool,
 }
 
 impl<G: GameModule> Application<G> {
@@ -60,7 +60,7 @@ impl<G: GameModule> Application<G> {
         Ok(Self {
             game, world: World::new(), schedule: Schedule::new(), scene,
             clock: FixedStepClock::with_defaults(), plugins: Vec::new(),
-            time: 0.0, frame: 0,
+            time: 0.0, frame: 0, paused: false,
         })
     }
 
@@ -92,17 +92,44 @@ impl<G: GameModule> Application<G> {
         Ok(())
     }
 
-    /// Advance exactly one fixed simulation step.
-    pub fn step(&mut self, actions: &ActionState) -> Result<()> {
+    /// Build the pure frame core view from the current shell state.
+    /// The world resource read is the only non-pure input, performed at the edge.
+    fn frame_core(&self) -> crate::frame_core::FrameState {
         let scale = self.world.resource::<TimeScale>().map(|value| value.0).unwrap_or(1.0);
-        let dt = FIXED_STEP * scale;
-        self.world.insert_resource(crate::ecs::SimulationStep(dt));
-        self.schedule.run(&mut self.world);
-        self.game.update(dt, actions)?;
-        self.time += dt;
-        self.frame += 1;
+        crate::frame_core::FrameState::new()
+            .with_time(self.time)
+            .with_frame(self.frame)
+            .with_scale(scale)
+            .with_paused(self.paused)
+    }
+
+    /// Advance exactly one fixed simulation step. The decision is pure; every
+    /// side effect (resource insert, systems, game update) happens here only.
+    pub fn step(&mut self, actions: &ActionState) -> Result<()> {
+        use crate::frame_core::{decide, FrameEvent};
+        let decision = decide(&self.frame_core(), FrameEvent::Tick);
+        self.world.insert_resource(crate::ecs::SimulationStep(decision.dt));
+        if decision.step {
+            self.schedule.run(&mut self.world);
+            self.game.update(decision.dt, actions)?;
+        }
+        self.time = decision.time;
+        self.frame = decision.frame;
         Ok(())
     }
+
+    /// Pause/resume the loop through the state machine (mode changes, not steps).
+    pub fn pause(&mut self) {
+        use crate::frame_core::{decide, FrameEvent};
+        self.paused = decide(&self.frame_core(), FrameEvent::Pause).pause;
+    }
+
+    pub fn resume(&mut self) {
+        use crate::frame_core::{decide, FrameEvent};
+        self.paused = decide(&self.frame_core(), FrameEvent::Resume).pause;
+    }
+
+    pub fn paused(&self) -> bool { self.paused }
 
     /// Run `frames` fixed steps with neutral input.
     pub fn run(&mut self, frames: usize) -> Result<usize> {
@@ -219,6 +246,34 @@ mod tests {
         assert!((normal_x - 60.0).abs() < 1e-9, "normal 60-step movement: {normal_x}");
         assert!((fast_x - 120.0).abs() < 1e-9, "2x time scale must double movement: {fast_x}");
         assert!((fast.time() - 2.0).abs() < 1e-9, "scaled game time: {}", fast.time());
+    }
+
+    #[test]
+    fn application_pause_resume_drives_the_pure_frame_core() {
+        use crate::replay::FIXED_STEP;
+
+        let mut app = Application::new(DemoGame { time: 0.0 }, None).unwrap();
+        app.add_plugin(CorePlugin).unwrap();
+        assert!(!app.paused());
+
+        app.run(3).unwrap();
+        assert_eq!(app.frame(), 3);
+        assert!((app.time() - 3.0 * FIXED_STEP).abs() < 1e-12);
+
+        app.pause();
+        assert!(app.paused());
+        let frame_before = app.frame();
+        let time_before = app.time();
+        app.run(5).unwrap();
+        assert_eq!(app.frame(), frame_before, "paused ticks must not advance frames");
+        assert!((app.time() - time_before).abs() < 1e-12, "paused ticks must not advance time");
+        assert_eq!(app.game().time, time_before, "paused ticks must not update the game");
+
+        app.resume();
+        assert!(!app.paused());
+        app.run(1).unwrap();
+        assert_eq!(app.frame(), frame_before + 1);
+        assert!((app.time() - (time_before + FIXED_STEP)).abs() < 1e-12);
     }
 
     #[test]
