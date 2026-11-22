@@ -18,15 +18,96 @@ impl Entity {
     pub fn is_null(self) -> bool { self == Self::NULL }
 }
 
-type ComponentMap = HashMap<Entity, Box<dyn Any + Send + Sync>>;
+/// Change-detection ticks recorded for one component instance.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ticks {
+    pub added: u64,
+    pub changed: u64,
+}
+
+/// Dense sparse-set storage for one component type.
+///
+/// Iteration walks a contiguous `Vec<T>` (cache-friendly) and entity lookup uses
+/// a sparse index. Swap-removal keeps the dense arrays compact. This replaces
+/// the previous `HashMap<Entity, Box<dyn Any>>` per type.
+pub struct SparseSet<T> {
+    sparse: HashMap<Entity, usize>,
+    dense: Vec<Entity>,
+    data: Vec<T>,
+    ticks: Vec<Ticks>,
+}
+
+impl<T> Default for SparseSet<T> {
+    fn default() -> Self { Self { sparse: HashMap::new(), dense: Vec::new(), data: Vec::new(), ticks: Vec::new() } }
+}
+
+impl<T> SparseSet<T> {
+    fn insert(&mut self, entity: Entity, value: T, tick: u64) -> Option<T> {
+        if let Some(&index) = self.sparse.get(&entity) {
+            let old = std::mem::replace(&mut self.data[index], value);
+            self.ticks[index].changed = tick;
+            return Some(old);
+        }
+        let index = self.dense.len();
+        self.sparse.insert(entity, index);
+        self.dense.push(entity);
+        self.data.push(value);
+        self.ticks.push(Ticks { added: tick, changed: tick });
+        None
+    }
+
+    fn get(&self, entity: Entity) -> Option<&T> {
+        self.sparse.get(&entity).map(|&index| &self.data[index])
+    }
+
+    fn get_mut(&mut self, entity: Entity, tick: u64) -> Option<&mut T> {
+        let index = *self.sparse.get(&entity)?;
+        self.ticks[index].changed = tick;
+        Some(&mut self.data[index])
+    }
+
+    fn remove(&mut self, entity: Entity) -> Option<T> {
+        let index = self.sparse.remove(&entity)?;
+        let last = self.dense.len() - 1;
+        if index != last {
+            self.dense.swap(index, last);
+            self.data.swap(index, last);
+            self.ticks.swap(index, last);
+            let moved = self.dense[index];
+            self.sparse.insert(moved, index);
+        }
+        self.dense.pop();
+        self.ticks.pop();
+        self.data.pop()
+    }
+
+    pub fn len(&self) -> usize { self.dense.len() }
+    pub fn is_empty(&self) -> bool { self.dense.is_empty() }
+}
+
+/// Type-erased component column so `World` can drop/despawn across types.
+trait ComponentColumn: Any + Send + Sync {
+    fn as_any(&self) -> &dyn Any;
+    fn as_any_mut(&mut self) -> &mut dyn Any;
+    fn remove_entity(&mut self, entity: Entity);
+    fn len(&self) -> usize;
+}
+
+impl<T: 'static + Send + Sync> ComponentColumn for SparseSet<T> {
+    fn as_any(&self) -> &dyn Any { self }
+    fn as_any_mut(&mut self) -> &mut dyn Any { self }
+    fn remove_entity(&mut self, entity: Entity) { self.remove(entity); }
+    fn len(&self) -> usize { self.dense.len() }
+}
 
 /// The world holds entities, their components and global resources.
 #[derive(Default)]
 pub struct World {
     entities: HashSet<Entity>,
-    components: HashMap<TypeId, ComponentMap>,
+    components: HashMap<TypeId, Box<dyn ComponentColumn>>,
     resources: HashMap<TypeId, Box<dyn Any + Send + Sync>>,
     next: u64,
+    tick: u64,
 }
 
 impl World {
@@ -54,73 +135,124 @@ impl World {
     /// Destroy an entity and all of its components.
     pub fn despawn(&mut self, entity: Entity) -> bool {
         if !self.entities.remove(&entity) { return false; }
-        for map in self.components.values_mut() { map.remove(&entity); }
+        for column in self.components.values_mut() { column.remove_entity(entity); }
         true
     }
 
     /// Insert a component, replacing any previous value of the same type.
     pub fn insert<T: 'static + Send + Sync>(&mut self, entity: Entity, component: T) -> Option<T> {
         if !self.entities.contains(&entity) { return None; }
-        let previous = self.components.entry(TypeId::of::<T>()).or_default()
-            .insert(entity, Box::new(component));
-        previous.and_then(|value| value.downcast::<T>().ok()).map(|value| *value)
+        self.tick = self.tick.wrapping_add(1);
+        let column = self.components.entry(TypeId::of::<T>())
+            .or_insert_with(|| Box::new(SparseSet::<T>::default()));
+        let set = column.as_any_mut().downcast_mut::<SparseSet<T>>().expect("component column type");
+        set.insert(entity, component, self.tick)
     }
 
     pub fn get<T: 'static + Send + Sync>(&self, entity: Entity) -> Option<&T> {
         self.components.get(&TypeId::of::<T>())
-            .and_then(|map| map.get(&entity))
-            .and_then(|value| value.downcast_ref::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .and_then(|set| set.get(entity))
     }
 
     pub fn get_mut<T: 'static + Send + Sync>(&mut self, entity: Entity) -> Option<&mut T> {
-        self.components.get_mut(&TypeId::of::<T>())
-            .and_then(|map| map.get_mut(&entity))
-            .and_then(|value| value.downcast_mut::<T>())
+        self.tick = self.tick.wrapping_add(1);
+        let column = self.components.get_mut(&TypeId::of::<T>())?;
+        let set = column.as_any_mut().downcast_mut::<SparseSet<T>>()?;
+        let tick = self.tick;
+        set.get_mut(entity, tick)
     }
 
     pub fn remove<T: 'static + Send + Sync>(&mut self, entity: Entity) -> Option<T> {
-        self.components.get_mut(&TypeId::of::<T>())
-            .and_then(|map| map.remove(&entity))
-            .and_then(|value| value.downcast::<T>().ok())
-            .map(|value| *value)
+        let column = self.components.get_mut(&TypeId::of::<T>())?;
+        column.as_any_mut().downcast_mut::<SparseSet<T>>()?.remove(entity)
     }
 
     pub fn has<T: 'static + Send + Sync>(&self, entity: Entity) -> bool {
-        self.components.get(&TypeId::of::<T>()).map(|map| map.contains_key(&entity)).unwrap_or(false)
+        self.components.get(&TypeId::of::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .map(|set| set.sparse.contains_key(&entity)).unwrap_or(false)
     }
 
     /// Immutable query over all entities having `T`.
     pub fn query<T: 'static + Send + Sync>(&self) -> Vec<(Entity, &T)> {
         self.components.get(&TypeId::of::<T>())
-            .map(|map| map.iter().filter_map(|(entity, value)| {
-                value.downcast_ref::<T>().map(|value| (*entity, value))
-            }).collect())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .map(|set| set.dense.iter().copied().zip(set.data.iter()).collect())
             .unwrap_or_default()
     }
 
     /// Mutable query over all entities having `T`.
     pub fn query_mut<T: 'static + Send + Sync>(&mut self) -> Vec<(Entity, &mut T)> {
-        self.components.get_mut(&TypeId::of::<T>())
-            .map(|map| map.iter_mut().filter_map(|(entity, value)| {
-                value.downcast_mut::<T>().map(|value| (*entity, value))
-            }).collect())
-            .unwrap_or_default()
+        self.tick = self.tick.wrapping_add(1);
+        let column = self.components.get_mut(&TypeId::of::<T>());
+        let Some(column) = column else { return Vec::new(); };
+        let Some(set) = column.as_any_mut().downcast_mut::<SparseSet<T>>() else { return Vec::new(); };
+        let tick = self.tick;
+        set.dense.iter().copied().zip(set.data.iter_mut())
+            .map(|(entity, value)| {
+                if let Some(&index) = set.sparse.get(&entity) { set.ticks[index].changed = tick; }
+                (entity, value)
+            }).collect()
     }
 
     /// Query entities having both `A` and `B`, returning immutable references.
     pub fn query2<A: 'static + Send + Sync, B: 'static + Send + Sync>(&self) -> Vec<(Entity, &A, &B)> {
-        let Some(a_map) = self.components.get(&TypeId::of::<A>()) else { return Vec::new(); };
-        let Some(b_map) = self.components.get(&TypeId::of::<B>()) else { return Vec::new(); };
-        let mut result = Vec::new();
-        for (entity, value) in a_map {
-            if let (Some(a), Some(b)) = (
-                value.downcast_ref::<A>(),
-                b_map.get(entity).and_then(|value| value.downcast_ref::<B>()),
-            ) {
-                result.push((*entity, a, b));
-            }
-        }
-        result
+        let Some(a) = self.components.get(&TypeId::of::<A>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<A>>()) else { return Vec::new(); };
+        let Some(b) = self.components.get(&TypeId::of::<B>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<B>>()) else { return Vec::new(); };
+        a.dense.iter().copied().zip(a.data.iter()).filter_map(|(entity, av)| {
+            b.sparse.get(&entity).map(|&index| (entity, av, &b.data[index]))
+        }).collect()
+    }
+
+    /// Query entities having `A`, `B` and `C` (N-ary parity with Unity/Bevy).
+    pub fn query3<A: 'static + Send + Sync, B: 'static + Send + Sync, C: 'static + Send + Sync>(
+        &self,
+    ) -> Vec<(Entity, &A, &B, &C)> {
+        let Some(a) = self.components.get(&TypeId::of::<A>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<A>>()) else { return Vec::new(); };
+        let Some(b) = self.components.get(&TypeId::of::<B>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<B>>()) else { return Vec::new(); };
+        let Some(c) = self.components.get(&TypeId::of::<C>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<C>>()) else { return Vec::new(); };
+        a.dense.iter().copied().zip(a.data.iter()).filter_map(|(entity, av)| {
+            let bi = *b.sparse.get(&entity)?;
+            let ci = *c.sparse.get(&entity)?;
+            Some((entity, av, &b.data[bi], &c.data[ci]))
+        }).collect()
+    }
+
+    /// Current change-detection tick, bumped on every component mutation.
+    pub fn change_tick(&self) -> u64 { self.tick }
+
+    /// Entities whose `T` was added at or after `since`.
+    pub fn inserted_since<T: 'static + Send + Sync>(&self, since: u64) -> Vec<Entity> {
+        self.components.get(&TypeId::of::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .map(|set| set.dense.iter().copied().zip(set.ticks.iter())
+                .filter_map(|(entity, ticks)| (ticks.added >= since).then_some(entity)).collect())
+            .unwrap_or_default()
+    }
+
+    /// Entities whose `T` was modified at or after `since` (excluding additions).
+    pub fn modified_since<T: 'static + Send + Sync>(&self, since: u64) -> Vec<Entity> {
+        self.components.get(&TypeId::of::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .map(|set| set.dense.iter().copied().zip(set.ticks.iter())
+                .filter_map(|(entity, ticks)| {
+                    (ticks.changed >= since && ticks.added < since).then_some(entity)
+                }).collect())
+            .unwrap_or_default()
+    }
+
+    /// All recorded ticks for `T`, in dense iteration order.
+    pub fn ticks<T: 'static + Send + Sync>(&self) -> Vec<(Entity, Ticks)> {
+        self.components.get(&TypeId::of::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .map(|set| set.dense.iter().copied().zip(set.ticks.iter().copied()).collect())
+            .unwrap_or_default()
     }
 
     /// Insert a global resource.
@@ -150,7 +282,8 @@ impl World {
 /// A deferred mutation applied after a system finishes.
 pub enum Command {
     Despawn(Entity),
-    InsertAny(Entity, TypeId, Box<dyn Any + Send + Sync>),
+    /// Type-erased closure so deferred inserts can build the right sparse set.
+    Apply(Box<dyn FnOnce(&mut World) + Send>),
 }
 
 /// Collects deferred mutations from one system tick.
@@ -165,7 +298,14 @@ impl CommandBuffer {
     pub fn despawn(&mut self, entity: Entity) { self.commands.push(Command::Despawn(entity)); }
 
     pub fn insert<T: 'static + Send + Sync>(&mut self, entity: Entity, component: T) {
-        self.commands.push(Command::InsertAny(entity, TypeId::of::<T>(), Box::new(component)));
+        self.commands.push(Command::Apply(Box::new(move |world: &mut World| {
+            world.insert(entity, component);
+        })));
+    }
+
+    /// Queue an arbitrary deferred mutation (e.g. remove or resource update).
+    pub fn apply_fn<F: FnOnce(&mut World) + Send + 'static>(&mut self, function: F) {
+        self.commands.push(Command::Apply(Box::new(function)));
     }
 
     pub fn len(&self) -> usize { self.commands.len() }
@@ -176,11 +316,7 @@ impl CommandBuffer {
         for command in self.commands {
             match command {
                 Command::Despawn(entity) => { world.despawn(entity); }
-                Command::InsertAny(entity, type_id, value) => {
-                    if world.contains(entity) {
-                        world.components.entry(type_id).or_default().insert(entity, value);
-                    }
-                }
+                Command::Apply(function) => function(world),
             }
         }
     }
@@ -469,6 +605,44 @@ mod tests {
         assert_eq!(queue.0[0].entity, entity);
         assert_eq!(queue.0[0].color, [255, 0, 0]);
         assert_eq!(queue.0[0].mesh.triangle_count(), 12);
+    }
+
+    #[test]
+    fn sparse_set_swap_removal_keeps_storage_compact() {
+        let mut world = World::new();
+        let a = world.spawn_with(Position(Vec3::new(1.0, 0.0, 0.0)));
+        let b = world.spawn_with(Position(Vec3::new(2.0, 0.0, 0.0)));
+        let c = world.spawn_with(Position(Vec3::new(3.0, 0.0, 0.0)));
+        assert_eq!(world.remove::<Position>(b), Some(Position(Vec3::new(2.0, 0.0, 0.0))));
+        let positions: Vec<f64> = world.query::<Position>().iter()
+            .map(|(_, value)| value.0.x).collect();
+        assert_eq!(positions, vec![1.0, 3.0], "swap-remove must keep dense order compact");
+        assert_eq!(world.get::<Position>(a).unwrap().0.x, 1.0);
+        assert_eq!(world.get::<Position>(c).unwrap().0.x, 3.0);
+        assert!(!world.has::<Position>(b));
+    }
+
+    #[test]
+    fn ternary_queries_and_change_detection() {
+        let mut world = World::new();
+        let entity = world.spawn_with(Position(Vec3::ZERO));
+        world.insert(entity, Velocity(Vec3::RIGHT));
+        world.insert(entity, LocalTransform::at(Vec3::UP));
+        assert_eq!(world.query3::<Position, Velocity, LocalTransform>().len(), 1);
+        assert_eq!(world.query3::<Position, Velocity, RenderQueue>().len(), 0);
+
+        let tick = world.change_tick();
+        assert!(!world.modified_since::<Position>(tick).contains(&entity));
+        world.get_mut::<Position>(entity).unwrap().0 = Vec3::RIGHT;
+        assert!(world.modified_since::<Position>(tick).contains(&entity));
+        assert!(!world.inserted_since::<Position>(tick).contains(&entity),
+                "a mutation is not an insertion");
+
+        let later = world.change_tick();
+        let other = world.spawn_with(Velocity(Vec3::UP));
+        assert!(world.inserted_since::<Velocity>(later).contains(&other));
+        assert!(!world.inserted_since::<Velocity>(later).contains(&entity));
+        assert_eq!(world.ticks::<Velocity>().len(), 2);
     }
 
     #[test]
