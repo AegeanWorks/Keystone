@@ -118,7 +118,8 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `runtime` | new engine architecture | `Application`, plugins, fixed-step loop, time scale |
 | `physics_world` | new engine architecture | Deterministic rigid bodies, colliders, broadphase, sequential-impulse solver |
 | `asset_server` | new engine architecture | Typed asset handles, queued loads resolved at frame boundaries |
-| `frame_graph` | new engine architecture | Ordered CPU render passes with a real bright-pass bloom stage |
+| `frame_graph` | new engine architecture | Ordered CPU render passes with bright-pass bloom and shadow stages |
+| `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
 

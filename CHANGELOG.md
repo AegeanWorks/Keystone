@@ -50,6 +50,10 @@ remediation plan's six milestones are closed:
 - New `behavior_tree`: JSON behavior trees (selector/sequence/condition/action)
   ticked as an ECS system, emitting actions in stable entity order.
 - Hierarchy updates now recompute only dirty subtrees using component ticks.
+- `Scene::from_json` round-trips `to_json` losslessly, including full mesh
+  and material data.
+- New `shadow_map`: light-space depth rasterization with a configurable ground
+  receiver (`Scene::shadow_ground_y`), exposed as a `shadow` frame-graph pass.
 
 ## 0.45.0
 

@@ -69,9 +69,11 @@ renderer statistics.
 - `physics_world`, `asset_server` — deterministic rigid-body integration and
   handle-based asset loading resolved at frame boundaries.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
-  real bloom stage), JSON behavior trees as ECS systems, and opt-in per-system
-  frame timings. The ECS supports change-detection-driven hierarchy updates and
-  deterministic chunk-parallel system execution.
+  real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
+  opt-in per-system frame timings. The ECS supports change-detection-driven
+  hierarchy updates and deterministic chunk-parallel system execution.
+- `Scene::from_json` restores a scene (including full mesh/material data)
+  losslessly from `to_json`; `shadow_ground_y` sets the shadow receiver plane.
 - `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
   adapters.
 
