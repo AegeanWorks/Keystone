@@ -2596,7 +2596,10 @@ mod tests {
         );
         // Explicit Speed targets for the remaining readback cost:
         //  * the new path must not regress by more than 10% against legacy;
-        //  * a 1080p readback must stay under a 5 ms frame-budget ceiling.
+        //  * a 1080p readback must stay under 5 ms. External justification: a
+        //    60 FPS frame is 16.67 ms, so one offscreen readback may consume at
+        //    most ~30% of a frame and still leave the rest for simulation and
+        //    rasterisation.
         const MAX_REGRESSION_FACTOR: f64 = 1.10;
         const READBACK_1080P_BUDGET_MS: f64 = 5.0;
         if !cfg!(debug_assertions) {
