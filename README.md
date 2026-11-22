@@ -68,6 +68,10 @@ renderer statistics.
   the authored scene with scene lighting and post-processing.
 - `physics_world`, `asset_server` — deterministic rigid-body integration and
   handle-based asset loading resolved at frame boundaries.
+- `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
+  real bloom stage), JSON behavior trees as ECS systems, and opt-in per-system
+  frame timings. The ECS supports change-detection-driven hierarchy updates and
+  deterministic chunk-parallel system execution.
 - `testing`, `evidence`, `analysis`, `agents`, `playtest` — verification and AI
   adapters.
 

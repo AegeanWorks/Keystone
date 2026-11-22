@@ -43,6 +43,13 @@ remediation plan's six milestones are closed:
   sequential-impulse solver, installed in both runtimes.
 - New `asset_server`: typed handles with queued loads resolved at frame
   boundaries and a `MeshServer` for `.obj` assets.
+- Deterministic chunk-parallel system execution with declared access and
+  independent-batch planning; serial and parallel state hashes are identical.
+- New `frame_graph`: ordered CPU passes with a real bright-pass bloom effect
+  applied to captured frames.
+- New `behavior_tree`: JSON behavior trees (selector/sequence/condition/action)
+  ticked as an ECS system, emitting actions in stable entity order.
+- Hierarchy updates now recompute only dirty subtrees using component ticks.
 
 ## 0.45.0
 
