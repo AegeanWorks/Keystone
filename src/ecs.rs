@@ -227,6 +227,14 @@ pub struct Position(pub Vec3);
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Velocity(pub Vec3);
 
+/// The simulation step used by built-in systems this frame.
+///
+/// Defaults to `FIXED_STEP` when absent. The application runtime inserts the
+/// time-scale-adjusted value before running the schedule so that time scaling
+/// affects ECS movement, not only `GameModule::update`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SimulationStep(pub f64);
+
 /// Integrates velocity into position for every entity having both.
 pub struct MovementSystem;
 
@@ -234,11 +242,13 @@ impl System for MovementSystem {
     fn name(&self) -> &'static str { "movement" }
 
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
+        let dt = world.resource::<SimulationStep>()
+            .map(|step| step.0).unwrap_or(crate::replay::FIXED_STEP);
         let velocities: Vec<(Entity, Vec3)> = world.query::<Velocity>()
             .into_iter().map(|(entity, velocity)| (entity, velocity.0)).collect();
         for (entity, velocity) in velocities {
             if let Some(position) = world.get_mut::<Position>(entity) {
-                position.0 = position.0 + velocity * crate::replay::FIXED_STEP;
+                position.0 = position.0 + velocity * dt;
             }
         }
     }

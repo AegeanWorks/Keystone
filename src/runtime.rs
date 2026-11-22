@@ -92,6 +92,7 @@ impl<G: GameModule> Application<G> {
     pub fn step(&mut self, actions: &ActionState) -> Result<()> {
         let scale = self.world.resource::<TimeScale>().map(|value| value.0).unwrap_or(1.0);
         let dt = FIXED_STEP * scale;
+        self.world.insert_resource(crate::ecs::SimulationStep(dt));
         self.schedule.run(&mut self.world);
         self.game.update(dt, actions)?;
         self.time += dt;
@@ -190,6 +191,30 @@ mod tests {
         fn snapshot(&self) -> Value { json!({"time": (self.time * 1e6).round() / 1e6}) }
         fn actions(&self) -> Value { json!({"axes": []}) }
         fn status(&self) -> String { "demo".to_string() }
+    }
+
+    #[test]
+    fn time_scale_affects_ecs_movement() {
+        use crate::ecs::{Position, Velocity};
+
+        let mut normal = Application::new(DemoGame { time: 0.0 }, None).unwrap();
+        normal.add_plugin(CorePlugin).unwrap();
+        let a = normal.world_mut().spawn_with(Position(Vec3::ZERO));
+        normal.world_mut().insert(a, Velocity(Vec3::new(60.0, 0.0, 0.0)));
+        normal.run(60).unwrap();
+        let normal_x = normal.world().get::<Position>(a).unwrap().0.x;
+
+        let mut fast = Application::new(DemoGame { time: 0.0 }, None).unwrap();
+        fast.add_plugin(CorePlugin).unwrap();
+        *fast.world_mut().resource_mut::<TimeScale>().unwrap() = TimeScale(2.0);
+        let b = fast.world_mut().spawn_with(Position(Vec3::ZERO));
+        fast.world_mut().insert(b, Velocity(Vec3::new(60.0, 0.0, 0.0)));
+        fast.run(60).unwrap();
+        let fast_x = fast.world().get::<Position>(b).unwrap().0.x;
+
+        assert!((normal_x - 60.0).abs() < 1e-9, "normal 60-step movement: {normal_x}");
+        assert!((fast_x - 120.0).abs() < 1e-9, "2x time scale must double movement: {fast_x}");
+        assert!((fast.time() - 2.0).abs() < 1e-9, "scaled game time: {}", fast.time());
     }
 
     #[test]

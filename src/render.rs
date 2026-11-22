@@ -108,7 +108,19 @@ pub fn render_mesh(
     camera: &Camera, base_color: [u8; 3],
 ) -> Result<()> {
     let view_projection = camera.projection()? * camera.view()?;
-    let model = transform.matrix()?;
+    render_mesh_matrix(framebuffer, mesh, &transform.matrix()?, &view_projection, base_color)
+}
+
+/// Render a mesh with an explicit world matrix and view-projection.
+///
+/// Scene capture uses this because a node's world matrix comes from the
+/// hierarchy rather than one local `Transform`. Sharing the shading path keeps
+/// the headless trace hash and captured pixels from drifting apart.
+pub fn render_mesh_matrix(
+    framebuffer: &mut Framebuffer, mesh: &MeshData,
+    model: &crate::math3d::Mat4, view_projection: &crate::math3d::Mat4,
+    base_color: [u8; 3],
+) -> Result<()> {
     let light = Vec3::new(0.4, 0.8, 0.6).normalized();
     for triangle in mesh.indices.chunks_exact(3) {
         let (i0, i1, i2) = (triangle[0], triangle[1], triangle[2]);

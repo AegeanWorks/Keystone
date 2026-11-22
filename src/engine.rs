@@ -7,8 +7,9 @@ use crate::input::{ActionState, InputMap};
 use crate::persistence::write_json_atomic;
 use crate::plugin::{describe_game, GameModule};
 use crate::png;
+use crate::render::{render_mesh_matrix, Framebuffer};
 use crate::rng::sha256;
-use crate::scene::Scene;
+use crate::scene::{Node, Scene};
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -22,6 +23,9 @@ pub struct Engine<G: GameModule> {
     pub frames: usize,
     pub paused: bool,
     pub ui_actions: Vec<crate::plugin::UiAction>,
+    /// ECS world mirroring the scene, so systems and game code share one frame.
+    pub world: crate::ecs::World,
+    pub schedule: crate::ecs::Schedule,
     step: f64,
 }
 
@@ -31,10 +35,20 @@ impl<G: GameModule> Engine<G> {
         let mut input = InputMap::default();
         game.bind_input(&mut input)?;
         let ui_actions = game.ui_actions();
+
+        let mut world = crate::ecs::World::new();
+        crate::runtime::sync_scene_to_world(&scene, &mut world);
+        world.insert_resource(crate::ecs::RenderQueue::default());
+        let mut schedule = crate::ecs::Schedule::new();
+        schedule.add(crate::ecs::HierarchySystem);
+        schedule.add(crate::ecs::MovementSystem);
+        schedule.add(crate::ecs::RenderSystem);
+
         Ok(Self {
             game, scene, input,
             clock: FixedStepClock::with_defaults(),
             time: 0.0, frames: 0, paused: false, ui_actions,
+            world, schedule,
             step: 1.0 / 60.0,
         })
     }
@@ -57,6 +71,8 @@ impl<G: GameModule> Engine<G> {
     pub fn tick(&mut self, actions: Option<&ActionState>) -> Result<ActionState> {
         if self.paused { return Ok(ActionState::default()); }
         let action = actions.cloned().unwrap_or_default();
+        self.world.insert_resource(crate::ecs::SimulationStep(self.step));
+        self.schedule.run(&mut self.world);
         self.game.update(self.step, &action)?;
         self.time += self.step;
         self.frames += 1;
@@ -74,22 +90,62 @@ impl<G: GameModule> Engine<G> {
         Ok(ran)
     }
 
-    /// Capture a PNG and JSON frame report for the current frame.
-    pub fn capture(&self, image_path: impl AsRef<Path>, report_path: impl AsRef<Path>) -> Result<Value> {
-        let width = 64usize;
-        let height = 64usize;
-        let background = self.scene.background;
-        let mut pixels = Vec::with_capacity(width * height * 4);
-        for y in 0..height {
-            for x in 0..width {
-                let shade = 0.05 + 0.02 * ((x + y) % 8) as f64 / 8.0;
-                pixels.push((background.x.clamp(0.0, 1.0) * 255.0 * shade / 0.05).round().clamp(0.0, 255.0) as u8);
-                pixels.push((background.y.clamp(0.0, 1.0) * 255.0).round().clamp(0.0, 255.0) as u8);
-                pixels.push((background.z.clamp(0.0, 1.0) * 255.0).round().clamp(0.0, 255.0) as u8);
-                pixels.push(255);
-            }
+    /// Recursively rasterize a scene node and its children with world matrices.
+    fn render_scene(
+        node: &Node, parent: crate::math3d::Mat4,
+        view_projection: &crate::math3d::Mat4, frame: &mut Framebuffer,
+    ) -> Result<()> {
+        if !node.visible { return Ok(()); }
+        let world = node.world_matrix(parent)?;
+        if let Some(mesh) = &node.mesh {
+            let color = node.material.map(|material| {
+                let c = material.color;
+                [
+                    (c.x.clamp(0.0, 1.0) * 255.0).round() as u8,
+                    (c.y.clamp(0.0, 1.0) * 255.0).round() as u8,
+                    (c.z.clamp(0.0, 1.0) * 255.0).round() as u8,
+                ]
+            }).unwrap_or([200, 200, 200]);
+            render_mesh_matrix(frame, mesh, &world, view_projection, color)?;
         }
-        let rgb: Vec<u8> = pixels.chunks_exact(4).flat_map(|pixel| [pixel[0], pixel[1], pixel[2]]).collect();
+        for child in &node.children {
+            Self::render_scene(child, world, view_projection, frame)?;
+        }
+        Ok(())
+    }
+
+    /// Capture a PNG and JSON frame report for the current frame.
+    ///
+    /// Renders the authored scene (visible nodes with meshes) through the
+    /// software rasterizer; an empty scene yields only the background clear.
+    pub fn capture(&self, image_path: impl AsRef<Path>, report_path: impl AsRef<Path>) -> Result<Value> {
+        self.capture_with_size(image_path, report_path, 64, 64)
+    }
+
+    /// Capture at an explicit resolution so higher-detail proof frames are possible.
+    pub fn capture_with_size(
+        &self, image_path: impl AsRef<Path>, report_path: impl AsRef<Path>,
+        width: usize, height: usize,
+    ) -> Result<Value> {
+        let background = self.scene.background;
+        let clear = [
+            (background.x.clamp(0.0, 1.0) * 255.0).round() as u8,
+            (background.y.clamp(0.0, 1.0) * 255.0).round() as u8,
+            (background.z.clamp(0.0, 1.0) * 255.0).round() as u8,
+        ];
+        let mut frame = Framebuffer::new(width, height);
+        frame.clear(clear);
+        let view_projection = self.scene.camera.view_projection(width as f64 / height as f64)?;
+        Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame)?;
+
+        let rgb = frame.as_rgb().to_vec();
+        let mut pixels = Vec::with_capacity(width * height * 4);
+        for channel in rgb.chunks_exact(3) {
+            pixels.push(channel[0]);
+            pixels.push(channel[1]);
+            pixels.push(channel[2]);
+            pixels.push(255);
+        }
         png::save_rgb8(image_path.as_ref(), width as u32, height as u32, &rgb)?;
         let image_bytes = png::encode_rgb8(width as u32, height as u32, &rgb)?;
         let mut nodes = Vec::new();
@@ -165,6 +221,64 @@ mod tests {
         assert!(engine.paused);
         assert!(engine.apply_ui_action("resume"));
         assert!(!engine.paused);
+    }
+
+    struct CubeGame;
+    impl GameModule for CubeGame {
+        fn name(&self) -> &str { "cube-game" }
+        fn build_scene(&self) -> Result<Scene> {
+            let mut scene = Scene::new("cube-scene");
+            let mut cube = crate::scene::Node::new("cube")
+                .with_id("cube-1").unwrap()
+                .with_transform(crate::scene::Transform::default());
+            cube.mesh = Some(crate::primitives::cube_default());
+            scene.add(cube).unwrap();
+            Ok(scene)
+        }
+        fn update(&mut self, _dt: f64, _actions: &ActionState) -> Result<()> { Ok(()) }
+        fn snapshot(&self) -> Value { json!({"time": 0.0}) }
+        fn actions(&self) -> Value { json!({"axes": []}) }
+        fn status(&self) -> String { "cube-game".to_string() }
+    }
+
+    #[test]
+    fn engine_runs_ecs_systems_for_the_scene() {
+        use crate::ecs::RenderQueue;
+
+        let mut engine = Engine::new(CubeGame, None).unwrap();
+        assert_eq!(engine.world.len(), 1, "the scene node is mirrored into the ECS world");
+        assert_eq!(engine.schedule.names(), vec!["hierarchy", "movement", "render-queue"]);
+        engine.run(1).unwrap();
+        let queue = engine.world.resource::<RenderQueue>().unwrap();
+        assert_eq!(queue.0.len(), 1, "RenderSystem must produce a draw command from the scene");
+        let entity = engine.world.query::<crate::ecs::Renderable>()[0].0;
+        assert!(engine.world.has::<crate::ecs::WorldTransform>(entity),
+                "HierarchySystem must compute a world transform for the node");
+    }
+
+    #[test]
+    fn capture_renders_authored_meshes() {
+        let base = std::env::temp_dir().join(format!("keystone_capture_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+
+        let empty = Engine::new(Demo { time: 0.0 }, None).unwrap();
+        let empty_report = empty.capture_with_size(
+            base.join("empty.png"), base.join("empty.json"), 128, 128).unwrap();
+        let cube = Engine::new(CubeGame, None).unwrap();
+        let cube_report = cube.capture_with_size(
+            base.join("cube.png"), base.join("cube.json"), 128, 128).unwrap();
+
+        assert_ne!(empty_report["image"]["png_sha256"], cube_report["image"]["png_sha256"],
+                   "a scene with a mesh must produce different pixels than an empty scene");
+
+        // A cube in front of the default camera must paint non-background pixels.
+        let png = fs::read(base.join("cube.png")).unwrap();
+        assert!(png.len() > 100, "a rendered frame should not be a trivial solid image");
+        let nodes = cube_report["scene"]["nodes"].as_array().unwrap();
+        assert!(nodes.iter().any(|node| node["triangles"] == 12),
+                "the authored cube must appear in the frame report: {:?}", nodes);
+        fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]
