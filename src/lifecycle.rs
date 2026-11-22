@@ -45,57 +45,67 @@ impl ComponentRuntime {
         LifecycleContext { node_id: self.components[index].0.clone(), dt, frame: self.frame }
     }
 
+    fn core_state(&self) -> crate::runtime_lifecycle::ComponentState {
+        crate::runtime_lifecycle::ComponentState {
+            running: self.running, frame: self.frame, started: self.started.clone(),
+        }
+    }
+
+    fn hook_bearers(&self) -> Vec<usize> {
+        (0..self.components.len()).filter(|i| !self.components[*i].1.hooks().is_empty()).collect()
+    }
+
     /// Start every hook-bearing component once and return the count.
     pub fn start(&mut self) -> Result<usize> {
-        if self.running { return Err(KeystoneError::invalid("lifecycle runtime is already running")); }
-        self.running = true;
-        self.frame = 0;
-        self.started.clear();
-        for index in 0..self.components.len() {
-            let hooks = self.components[index].1.hooks();
-            if hooks.is_empty() { continue; }
-            if hooks.contains(&"start") {
+        use crate::runtime_lifecycle::component;
+        let plan = component::start(&self.core_state(), &self.hook_bearers())
+            .map_err(KeystoneError::invalid)?;
+        let indexes = plan.started.clone();
+        self.apply_component(plan);
+        for index in indexes {
+            if self.components[index].1.hooks().contains(&"start") {
                 let context = self.context(index, 0.0);
                 self.components[index].1.start(&context);
             }
-            self.started.push(index);
         }
         Ok(self.started.len())
     }
 
     /// Advance one fixed tick and return the number of update hooks run.
     pub fn update(&mut self, dt: f64) -> Result<usize> {
-        if !self.running { return Err(KeystoneError::invalid("lifecycle runtime is not running")); }
-        if !dt.is_finite() || dt < 0.0 { return Err(KeystoneError::invalid("lifecycle dt must be finite and non-negative")); }
-        self.frame += 1;
-        let mut updated = 0;
-        for index in 0..self.components.len() {
-            if !self.started.contains(&index) {
-                if !self.components[index].1.hooks().is_empty() { self.started.push(index); }
-            }
-            if self.components[index].1.hooks().contains(&"update") {
-                let context = self.context(index, dt);
-                self.components[index].1.update(&context);
-                updated += 1;
-            }
+        use crate::runtime_lifecycle::component;
+        let bearers = self.hook_bearers();
+        let updaters: Vec<usize> = (0..self.components.len())
+            .filter(|i| self.components[*i].1.hooks().contains(&"update")).collect();
+        let plan = component::update(&self.core_state(), dt, &bearers, &updaters)
+            .map_err(KeystoneError::invalid)?;
+        self.apply_component(plan.state.clone());
+        for index in updaters {
+            let context = self.context(index, dt);
+            self.components[index].1.update(&context);
         }
-        Ok(updated)
+        Ok(plan.update_count)
     }
 
     /// Stop started components in reverse order and return the count.
     pub fn stop(&mut self) -> Result<usize> {
-        if !self.running { return Err(KeystoneError::invalid("lifecycle runtime is not running")); }
-        let mut stopped = 0;
-        for index in self.started.iter().rev().copied() {
-            if self.components[index].1.hooks().contains(&"stop") {
-                let context = self.context(index, 0.0);
-                self.components[index].1.stop(&context);
-                stopped += 1;
-            }
+        use crate::runtime_lifecycle::component;
+        let stoppers: Vec<usize> = self.started.iter().rev().copied()
+            .filter(|i| self.components[*i].1.hooks().contains(&"stop")).collect();
+        let plan = component::stop(&self.core_state(), &stoppers)
+            .map_err(KeystoneError::invalid)?;
+        self.apply_component(plan.state);
+        for index in stoppers {
+            let context = self.context(index, 0.0);
+            self.components[index].1.stop(&context);
         }
-        self.started.clear();
-        self.running = false;
-        Ok(stopped)
+        Ok(plan.stop_count)
+    }
+
+    fn apply_component(&mut self, state: crate::runtime_lifecycle::ComponentState) {
+        self.running = state.running;
+        self.frame = state.frame;
+        self.started = state.started;
     }
 
     pub fn describe(&self) -> Value {

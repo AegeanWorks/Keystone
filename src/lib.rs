@@ -139,6 +139,7 @@ pub mod report;
 pub mod rng;
 pub mod root_motion;
 pub mod runtime;
+pub mod runtime_lifecycle;
 pub mod root_motion_body;
 pub mod root_motion_presenter;
 pub mod samples;

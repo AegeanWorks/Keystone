@@ -65,13 +65,34 @@ impl<G: GameModule> Engine<G> {
 
     pub fn describe(&self, binds_input: bool) -> Result<Value> { describe_game(&self.game, binds_input) }
 
-    pub fn toggle_pause(&mut self) { self.paused = !self.paused; }
+    fn lifecycle_state(&self) -> crate::runtime_lifecycle::EngineState {
+        crate::runtime_lifecycle::EngineState {
+            time: self.time, frames: self.frames, paused: self.paused,
+        }
+    }
+
+    fn apply_lifecycle(&mut self, state: crate::runtime_lifecycle::EngineState) {
+        self.time = state.time;
+        self.frames = state.frames;
+        self.paused = state.paused;
+    }
+
+    pub fn toggle_pause(&mut self) {
+        use crate::runtime_lifecycle::{engine, EngineEvent};
+        let decision = engine::transition(self.lifecycle_state(), EngineEvent::TogglePause, self.step);
+        self.apply_lifecycle(decision.state);
+    }
 
     /// Run a named UI action. Built-ins take precedence; game actions follow.
     pub fn apply_ui_action(&mut self, action: &str) -> bool {
+        use crate::runtime_lifecycle::{engine, EngineEvent};
         match action {
             "pause" => { self.toggle_pause(); return true; }
-            "resume" => { if self.paused { self.toggle_pause(); } return true; }
+            "resume" => {
+                let decision = engine::transition(self.lifecycle_state(), EngineEvent::Resume, self.step);
+                self.apply_lifecycle(decision.state);
+                return true;
+            }
             _ => {}
         }
         self.ui_actions.iter().any(|item| item.action == action)
@@ -79,13 +100,14 @@ impl<G: GameModule> Engine<G> {
 
     /// Advance one fixed tick and return the sampled action.
     pub fn tick(&mut self, actions: Option<&ActionState>) -> Result<ActionState> {
-        if self.paused { return Ok(ActionState::default()); }
+        use crate::runtime_lifecycle::{engine, EngineEvent};
+        let decision = engine::transition(self.lifecycle_state(), EngineEvent::Tick, self.step);
+        if !decision.run_systems { return Ok(ActionState::default()); }
         let action = actions.cloned().unwrap_or_default();
         self.world.insert_resource(crate::ecs::SimulationStep(self.step));
         self.schedule.run(&mut self.world);
         self.game.update(self.step, &action)?;
-        self.time += self.step;
-        self.frames += 1;
+        self.apply_lifecycle(decision.state);
         Ok(action)
     }
 
