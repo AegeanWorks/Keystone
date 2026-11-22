@@ -78,6 +78,7 @@ pub mod io;
 pub mod library_trash;
 pub mod lifecycle;
 pub mod loader;
+pub mod lod;
 pub mod material_graph;
 pub mod material_library;
 pub mod material_routes;
