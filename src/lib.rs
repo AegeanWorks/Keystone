@@ -34,6 +34,7 @@ pub mod bloom_fbo;
 pub mod broadphase;
 pub mod camera;
 pub mod camera_path;
+pub mod camera_path_core;
 pub mod camera_path_library;
 pub mod camera_path_routes;
 pub mod camera_rig;

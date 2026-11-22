@@ -356,31 +356,49 @@ impl CameraPathPlayer {
 
     pub fn sample(&self) -> Result<CameraPose> { self.path.sample(self.time) }
 
+    fn cursor(&self) -> crate::camera_path_core::PlaybackState {
+        crate::camera_path_core::PlaybackState { time: self.time, done: self.done }
+    }
+
+    fn commit(
+        &mut self,
+        result: std::result::Result<crate::camera_path_core::PlaybackState, String>,
+    ) -> Result<()> {
+        let next = result.map_err(KeystoneError::invalid)?;
+        self.time = next.time;
+        self.done = next.done;
+        Ok(())
+    }
+
+    /// Advance the clock through the pure core, then sample the path at the edge.
     pub fn advance(&mut self, dt: f64) -> Result<CameraPose> {
-        let dt = finite("camera path dt", dt)?;
-        if dt < 0.0 { return Err(KeystoneError::invalid("camera path dt must be non-negative")); }
-        if self.loop_enabled {
-            if self.path.duration > 0.0 { self.time = (self.time + self.speed * dt) % self.path.duration; }
-            self.done = false;
-        } else {
-            self.time = self.path.duration.min(self.time + self.speed * dt);
-            self.done = self.time >= self.path.duration;
-        }
+        let next = crate::camera_path_core::transition(self.cursor(),
+            crate::camera_path_core::PlaybackEvent::Advance {
+                dt, speed: self.speed, duration: self.path.duration,
+                loop_enabled: self.loop_enabled,
+            });
+        self.commit(next)?;
         self.path.sample(self.time)
     }
 
+    /// Seek through the same pure clock rules.
     pub fn seek(&mut self, time: f64) -> Result<CameraPose> {
-        let mut moment = finite("camera path time", time)?;
-        if moment < 0.0 { return Err(KeystoneError::invalid("camera path time must be non-negative")); }
-        if self.loop_enabled {
-            if self.path.duration > 0.0 { moment %= self.path.duration; }
-        } else { moment = self.path.duration.min(moment); }
-        self.time = moment;
-        self.done = !self.loop_enabled && self.time >= self.path.duration;
+        let next = crate::camera_path_core::transition(self.cursor(),
+            crate::camera_path_core::PlaybackEvent::Seek {
+                time, duration: self.path.duration, loop_enabled: self.loop_enabled,
+            });
+        self.commit(next)?;
         self.path.sample(self.time)
     }
 
-    pub fn reset(&mut self) { self.time = 0.0; self.done = false; }
+    pub fn reset(&mut self) {
+        if let Ok(next) = crate::camera_path_core::transition(self.cursor(),
+            crate::camera_path_core::PlaybackEvent::Reset)
+        {
+            self.time = next.time;
+            self.done = next.done;
+        }
+    }
 
     pub fn report(&self) -> Result<Value> {
         let pose = self.sample()?;
