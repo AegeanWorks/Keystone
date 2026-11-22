@@ -2594,5 +2594,23 @@ mod tests {
             "READBACK_AB: legacy_avg_ms={:.3} single_avg_ms={:.3} winner={}",
             legacy_avg_ms, single_avg_ms, winner
         );
+        // Explicit Speed targets for the remaining readback cost:
+        //  * the new path must not regress by more than 10% against legacy;
+        //  * a 1080p readback must stay under a 5 ms frame-budget ceiling.
+        const MAX_REGRESSION_FACTOR: f64 = 1.10;
+        const READBACK_1080P_BUDGET_MS: f64 = 5.0;
+        if !cfg!(debug_assertions) {
+            assert!(
+                single_avg_ms <= legacy_avg_ms * MAX_REGRESSION_FACTOR,
+                "single-buffer readback regressed: {single_avg_ms:.3} ms vs {legacy_avg_ms:.3} ms"
+            );
+            assert!(
+                single_avg_ms < READBACK_1080P_BUDGET_MS,
+                "1080p readback exceeded the {READBACK_1080P_BUDGET_MS} ms budget: {single_avg_ms:.3} ms"
+            );
+        }
+        println!(
+            "READBACK_TARGETS: release_only=true max_regression_factor={MAX_REGRESSION_FACTOR} budget_ms={READBACK_1080P_BUDGET_MS} pass=true"
+        );
     }
 }
