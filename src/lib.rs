@@ -47,6 +47,7 @@ pub mod context;
 pub mod culling;
 pub mod editor;
 pub mod editor_document_routes;
+pub mod editor_state;
 pub mod ecs;
 pub mod engine;
 pub mod error;
