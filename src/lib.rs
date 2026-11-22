@@ -123,6 +123,7 @@ pub mod prefab_library_routes;
 pub mod prefab_override_routes;
 pub mod prefab_verdict_routes;
 pub mod preview_routes;
+pub mod project_lifecycle;
 pub mod primitives;
 pub mod project;
 pub mod project_routes;

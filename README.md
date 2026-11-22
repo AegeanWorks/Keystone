@@ -73,6 +73,9 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
+- `project_lifecycle` is the pure load/export state machine: typed states and
+  events with a total transition function; `export_project_traced` is the
+  I/O-at-edge shell that performs each filesystem step only when asked.
 - `frame_core` is the pure frame-decision core: typed `FrameState` / `FrameEvent`
   and a total `decide` function; `Application::step` is the imperative shell
   that performs the ECS/game side effects. Pause/resume are explicit events.

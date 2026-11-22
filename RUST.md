@@ -135,6 +135,7 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `content_pipeline` | new engine architecture | Authored sample-scene DTOs and textured PBR GPU rendering |
 | `instance_stream` | new engine architecture | 100k-instance field, deterministic LOD plan, instanced GPU draw |
 | `benchmark` | new engine architecture | Measured wall-clock FPS for the software renderer |
+| `project_lifecycle` | new engine architecture | Pure load/export state machine and traced I/O-at-edge shell |
 | `frame_core` | new engine architecture | Pure fixed-step frame decisions and I/O-at-edge runtime shell |
 | `stream_state` | new engine architecture | Pure streaming state machine and I/O-at-edge shell |
 

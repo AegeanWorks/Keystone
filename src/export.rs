@@ -124,31 +124,128 @@ fn build_manifest(context: &ProjectContext, target: &Path) -> Result<Value> {
     }))
 }
 
+/// Imperative shell for the export lifecycle. Every I/O step (load, validate,
+/// target check, copy, hash, write) is performed only when the pure core asks
+/// for it via `next_action`. `trace` records every intermediate state so tests
+/// can prove the shell followed the state machine; pass an empty vec otherwise.
+pub fn export_project_traced(
+    project: impl AsRef<Path>,
+    destination: impl AsRef<Path>,
+    force: bool,
+    trace: &mut Vec<crate::project_lifecycle::LifecycleState>,
+) -> Result<Value> {
+    use crate::project_lifecycle::{
+        next_action, transition, LifecycleAction, LifecycleEvent, LifecycleState,
+    };
+
+    let mut state = LifecycleState::Idle;
+    trace.push(state.clone());
+    let mut context: Option<ProjectContext> = None;
+    let mut target: Option<PathBuf> = None;
+    let mut manifest: Option<Value> = None;
+
+    loop {
+        match next_action(&state) {
+            LifecycleAction::Load => {
+                state = match load_project(&project) {
+                    Ok(loaded) => {
+                        context = Some(loaded);
+                        transition(state, LifecycleEvent::Loaded)
+                    }
+                    Err(error) => transition(state, LifecycleEvent::Fail(error.to_string())),
+                };
+            }
+            LifecycleAction::Validate => {
+                let loaded = context.as_ref().expect("load precedes validation");
+                state = match validate_project(loaded) {
+                    Ok(value) => transition(state, LifecycleEvent::Validated {
+                        ok: value["ok"] == true,
+                    }),
+                    Err(error) => transition(state, LifecycleEvent::Fail(error.to_string())),
+                };
+            }
+            LifecycleAction::CheckTarget => {
+                let loaded = context.as_ref().expect("load precedes target check");
+                let root = loaded.directory.canonicalize()
+                    .unwrap_or_else(|_| loaded.directory.clone());
+                let resolved = destination.as_ref().canonicalize()
+                    .unwrap_or_else(|_| destination.as_ref().to_path_buf());
+                if resolved.exists() && !resolved.is_dir() {
+                    state = transition(state, LifecycleEvent::Fail(
+                        "export destination is not a directory".to_string(),
+                    ));
+                } else {
+                    let empty_or_forced = if resolved.exists() {
+                        force || fs::read_dir(&resolved)
+                            .map(|mut entries| entries.next().is_none())
+                            .unwrap_or(false)
+                    } else {
+                        true
+                    };
+                    state = transition(state, LifecycleEvent::TargetChecked {
+                        differs: resolved != root,
+                        empty_or_forced,
+                    });
+                    if state == LifecycleState::TargetReady {
+                        target = Some(resolved);
+                    }
+                }
+            }
+            LifecycleAction::Copy => {
+                let loaded = context.as_ref().expect("load precedes copy");
+                let destination_path = target.as_ref().expect("target checked before copy");
+                let outcome = (|| -> Result<()> {
+                    fs::create_dir_all(destination_path)?;
+                    copy_project(loaded, destination_path)?;
+                    fs::create_dir_all(destination_path.join("vendor/keystone"))?;
+                    fs::write(destination_path.join(EXPORT_LAUNCHER),
+                        "// Generated Keystone launcher\nfn main() {}\n")?;
+                    fs::write(destination_path.join(EXPORT_REQUIREMENTS),
+                        format!("{}\n", RUNTIME_DEPENDENCIES.join("\n")))?;
+                    fs::write(destination_path.join(EXPORT_README),
+                        format!("# {} build\n\nExported by Keystone.\n", loaded.manifest.name))?;
+                    Ok(())
+                })();
+                state = match outcome {
+                    Ok(()) => transition(state, LifecycleEvent::Copied),
+                    Err(error) => transition(state, LifecycleEvent::Fail(error.to_string())),
+                };
+            }
+            LifecycleAction::Hash => {
+                let loaded = context.as_ref().expect("load precedes hashing");
+                let destination_path = target.as_ref().expect("target checked before hashing");
+                state = match build_manifest(loaded, destination_path) {
+                    Ok(value) => {
+                        manifest = Some(value);
+                        transition(state, LifecycleEvent::Hashed)
+                    }
+                    Err(error) => transition(state, LifecycleEvent::Fail(error.to_string())),
+                };
+            }
+            LifecycleAction::WriteManifest => {
+                let destination_path = target.as_ref().expect("target checked before writing");
+                let value = manifest.as_ref().expect("hash precedes manifest write");
+                state = match write_json_atomic(destination_path.join(EXPORT_MANIFEST), value, true) {
+                    Ok(()) => transition(state, LifecycleEvent::Written),
+                    Err(error) => transition(state, LifecycleEvent::Fail(error.to_string())),
+                };
+            }
+            LifecycleAction::Done => return Ok(manifest.expect("manifest written")),
+            LifecycleAction::Fail => {
+                return Err(KeystoneError::invalid(
+                    state.rejection().unwrap_or("export failed").to_string(),
+                ));
+            }
+        }
+        trace.push(state.clone());
+    }
+}
+
 /// Validate a project and write a hashed export bundle.
 pub fn export_project(
     project: impl AsRef<Path>, destination: impl AsRef<Path>, force: bool,
 ) -> Result<Value> {
-    let context = load_project(&project)?;
-    let validation = validate_project(&context)?;
-    if validation["ok"] != true {
-        return Err(KeystoneError::invalid("project validation failed"));
-    }
-    let root = context.directory.canonicalize().unwrap_or_else(|_| context.directory.clone());
-    let target = destination.as_ref().canonicalize().unwrap_or_else(|_| destination.as_ref().to_path_buf());
-    if target == root { return Err(KeystoneError::invalid("export destination must differ from the project directory")); }
-    if target.exists() && !target.is_dir() { return Err(KeystoneError::invalid("export destination is not a directory")); }
-    if target.exists() && fs::read_dir(&target)?.next().is_some() && !force {
-        return Err(KeystoneError::invalid("export destination is not empty; pass force=true"));
-    }
-    fs::create_dir_all(&target)?;
-    copy_project(&context, &target)?;
-    fs::create_dir_all(target.join("vendor/keystone"))?;
-    fs::write(target.join(EXPORT_LAUNCHER), "// Generated Keystone launcher\nfn main() {}\n")?;
-    fs::write(target.join(EXPORT_REQUIREMENTS), format!("{}\n", RUNTIME_DEPENDENCIES.join("\n")))?;
-    fs::write(target.join(EXPORT_README), format!("# {} build\n\nExported by Keystone.\n", context.manifest.name))?;
-    let manifest = build_manifest(&context, &target)?;
-    write_json_atomic(target.join(EXPORT_MANIFEST), &manifest, true)?;
-    Ok(manifest)
+    export_project_traced(project, destination, force, &mut Vec::new())
 }
 
 #[cfg(test)]
@@ -156,6 +253,38 @@ mod tests {
     use super::*;
     use crate::persistence::read_json;
     use crate::project::create_project;
+
+    #[test]
+    fn shell_follows_the_pure_lifecycle_trace() {
+        use crate::project_lifecycle::LifecycleState;
+
+        let base = std::env::temp_dir().join(format!("keystone_export_trace_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let project = base.join("project");
+        let destination = base.join("build");
+        create_project(&project, Some("Traced"), None, false).unwrap();
+
+        let mut trace = Vec::new();
+        let manifest = export_project_traced(&project, &destination, false, &mut trace).unwrap();
+        assert_eq!(manifest["project"]["name"], "Traced");
+        assert_eq!(trace, vec![
+            LifecycleState::Idle,
+            LifecycleState::Loaded,
+            LifecycleState::Validated,
+            LifecycleState::TargetReady,
+            LifecycleState::Copied,
+            LifecycleState::Hashed,
+            LifecycleState::Exported,
+        ], "the I/O shell must advance exactly through the pure states");
+
+        // A rejected target ends in a typed Failed state, not a panic.
+        let mut bad_trace = Vec::new();
+        let error = export_project_traced(&project, &project, false, &mut bad_trace).unwrap_err();
+        assert!(error.to_string().contains("differ"));
+        assert!(matches!(bad_trace.last(), Some(LifecycleState::Failed(_))));
+
+        fs::remove_dir_all(&base).unwrap();
+    }
 
     #[test]
     fn exports_a_hashed_project_bundle() {
