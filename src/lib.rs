@@ -163,6 +163,7 @@ pub mod sprites;
 pub mod state_machine_library;
 pub mod state_machine_routes;
 pub mod steering;
+pub mod stream_state;
 pub mod testing;
 pub mod texture;
 pub mod texture_buffer;
