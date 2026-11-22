@@ -32,6 +32,7 @@ renderer statistics.
 | Deterministic trace hash | `cargo run -- --simulate 120 --seed 7` |
 | Render a headless frame | `cargo run -- --headless --size 320x240 --out rust_frame.png` |
 | Full gate | `cargo test && cargo build --release` |
+| Measured software FPS | `cargo run -- bench --frames 120 --size 320x240 --meshes 16` |
 
 ## Verification semantics
 
