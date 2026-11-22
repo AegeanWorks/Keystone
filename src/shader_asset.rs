@@ -148,6 +148,7 @@ pub fn builtin_library() -> ShaderLibrary {
         ("pbr", include_str!("../assets/shaders/pbr.wgsl")),
         ("skinned", include_str!("../assets/shaders/skinned.wgsl")),
         ("pbr_textured", include_str!("../assets/shaders/pbr_textured.wgsl")),
+        ("instanced", include_str!("../assets/shaders/instanced.wgsl")),
     ];
     for (name, source) in shaders {
         let _ = library.insert(ShaderAsset::new(name, format!("assets/shaders/{name}.wgsl"), source).unwrap());
@@ -167,15 +168,15 @@ mod tests {
     #[test]
     fn builtin_shaders_are_valid() {
         let library = builtin_library();
-        assert_eq!(library.len(), 6);
+        assert_eq!(library.len(), 7);
         let reports = library.validate_all().unwrap();
-        assert_eq!(reports.len(), 6);
+        assert_eq!(reports.len(), 7);
         #[cfg(feature = "shader")] {
             assert!(reports.iter().all(|report| report.entry_points >= 1));
             assert_eq!(reports.iter().find(|report| report.name == "shadow").unwrap().entry_points, 1);
             assert_eq!(reports.iter().find(|report| report.name == "scene").unwrap().entry_points, 2);
         }
-        assert_eq!(library.report()["shaders"].as_array().unwrap().len(), 6);
+        assert_eq!(library.report()["shaders"].as_array().unwrap().len(), 7);
     }
 
     #[cfg(feature = "shader")]

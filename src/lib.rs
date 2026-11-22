@@ -75,6 +75,7 @@ pub mod headless;
 pub mod history;
 pub mod history_routes;
 pub mod input;
+pub mod instance_stream;
 pub mod instancing;
 pub mod io;
 pub mod library_trash;
