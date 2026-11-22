@@ -20,6 +20,19 @@ impl ActionableError {
     pub fn message(&self) -> String { format!("{}\nWhy: {}\nFix: {}", self.why, self.why, self.fix) }
 }
 
+impl ActionableError {
+    /// Wrap a lower-level Keystone error with a generic but actionable fix.
+    pub fn from_keystone(error: crate::error::KeystoneError) -> Self {
+        let fix = match error.kind {
+            crate::error::ErrorKind::InvalidArgument => "Check the command arguments and retry.",
+            crate::error::ErrorKind::InvalidState => "Restore a valid state before retrying.",
+            crate::error::ErrorKind::Io => "Verify that paths exist and are writable.",
+            crate::error::ErrorKind::Json => "Validate the JSON document and retry.",
+        };
+        Self { why: error.message, fix: fix.to_string() }
+    }
+}
+
 impl fmt::Display for ActionableError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.why) }
 }

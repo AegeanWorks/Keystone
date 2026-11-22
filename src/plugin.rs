@@ -16,6 +16,22 @@ pub const INPUT_KEYS: &[&str] = &[
     "left_shift", "f1", "h", "p", "enter", "escape",
 ];
 
+/// One optional menu entry contributed by a game.
+#[derive(Debug, Clone, PartialEq)]
+pub struct UiAction {
+    pub label: String,
+    pub action: String,
+}
+
+impl UiAction {
+    pub fn new(label: &str, action: &str) -> Result<Self> {
+        if label.trim().is_empty() || action.trim().is_empty() {
+            return Err(KeystoneError::invalid("UI menu label and action must be non-blank"));
+        }
+        Ok(Self { label: label.to_string(), action: action.to_string() })
+    }
+}
+
 /// The five operations an external game exposes to the engine.
 pub trait GameModule {
     fn name(&self) -> &str;
@@ -30,6 +46,9 @@ pub trait GameModule {
 
     /// Optional: expose hidden replay state (defaults to the public snapshot).
     fn full_state(&self) -> Value { self.snapshot() }
+
+    /// Optional: contribute entries to the pause menu.
+    fn ui_actions(&self) -> Vec<UiAction> { Vec::new() }
 }
 
 /// Validate a `module:Factory` game specification string.
@@ -72,7 +91,7 @@ pub fn describe_game<G: GameModule>(game: &G, binds_input: bool) -> Result<Value
         "editor": {"schema": EDITOR_SCHEMA_VERSION, "actions": EDITOR_ACTIONS},
         "playtest": true, "evidence": true,
         "human_ui": {"overlay": "on", "toggle": "h", "pause": "p", "menu": ["resume", "toggle_ui", "quit"]},
-        "game_ui": false, "ui_text_wrap": true, "ui_images": true, "ui_shapes": true,
+        "game_ui": !game.ui_actions().is_empty(), "ui_text_wrap": true, "ui_images": true, "ui_shapes": true,
         "report_schema": report_schema(),
         "web": {
             "api_version": WEB_API_VERSION,
@@ -110,6 +129,28 @@ mod tests {
         assert_eq!(validate_game_spec("game:Game").unwrap(), ("game".to_string(), "Game".to_string()));
         assert!(validate_game_spec("bad").is_err());
         assert!(validate_game_spec("a:b:c").is_err());
+    }
+
+    struct MenuGame;
+    impl GameModule for MenuGame {
+        fn name(&self) -> &str { "menu-game" }
+        fn build_scene(&self) -> Result<Scene> { Ok(Scene::new("menu-game")) }
+        fn update(&mut self, _dt: f64, _actions: &ActionState) -> Result<()> { Ok(()) }
+        fn snapshot(&self) -> Value { json!({"time": 0.0}) }
+        fn actions(&self) -> Value { json!({"axes": []}) }
+        fn status(&self) -> String { "menu-game".to_string() }
+        fn ui_actions(&self) -> Vec<UiAction> {
+            vec![UiAction::new("Restart", "restart").unwrap()]
+        }
+    }
+
+    #[test]
+    fn reports_game_menu_capability() {
+        assert_eq!(describe_game(&DemoGame, false).unwrap()["capabilities"]["game_ui"], false);
+        let description = describe_game(&MenuGame, false).unwrap();
+        assert_eq!(description["capabilities"]["game_ui"], true);
+        assert_eq!(MenuGame.ui_actions()[0].action, "restart");
+        assert!(UiAction::new("", "x").is_err());
     }
 
     #[test]

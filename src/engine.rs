@@ -21,6 +21,7 @@ pub struct Engine<G: GameModule> {
     pub time: f64,
     pub frames: usize,
     pub paused: bool,
+    pub ui_actions: Vec<crate::plugin::UiAction>,
     step: f64,
 }
 
@@ -29,10 +30,11 @@ impl<G: GameModule> Engine<G> {
         let scene = match scene { Some(scene) => scene, None => game.build_scene()? };
         let mut input = InputMap::default();
         game.bind_input(&mut input)?;
+        let ui_actions = game.ui_actions();
         Ok(Self {
             game, scene, input,
             clock: FixedStepClock::with_defaults(),
-            time: 0.0, frames: 0, paused: false,
+            time: 0.0, frames: 0, paused: false, ui_actions,
             step: 1.0 / 60.0,
         })
     }
@@ -40,6 +42,16 @@ impl<G: GameModule> Engine<G> {
     pub fn describe(&self, binds_input: bool) -> Result<Value> { describe_game(&self.game, binds_input) }
 
     pub fn toggle_pause(&mut self) { self.paused = !self.paused; }
+
+    /// Run a named UI action. Built-ins take precedence; game actions follow.
+    pub fn apply_ui_action(&mut self, action: &str) -> bool {
+        match action {
+            "pause" => { self.toggle_pause(); return true; }
+            "resume" => { if self.paused { self.toggle_pause(); } return true; }
+            _ => {}
+        }
+        self.ui_actions.iter().any(|item| item.action == action)
+    }
 
     /// Advance one fixed tick and return the sampled action.
     pub fn tick(&mut self, actions: Option<&ActionState>) -> Result<ActionState> {
@@ -128,6 +140,31 @@ mod tests {
         fn snapshot(&self) -> Value { json!({"time": (self.time * 1e6).round() / 1e6}) }
         fn actions(&self) -> Value { json!({"axes": []}) }
         fn status(&self) -> String { "demo".to_string() }
+    }
+
+    struct MenuDemo;
+    impl GameModule for MenuDemo {
+        fn name(&self) -> &str { "menu-demo" }
+        fn build_scene(&self) -> Result<Scene> { Ok(Scene::new("menu-demo")) }
+        fn update(&mut self, _dt: f64, _actions: &ActionState) -> Result<()> { Ok(()) }
+        fn snapshot(&self) -> Value { json!({"time": 0.0}) }
+        fn actions(&self) -> Value { json!({"axes": []}) }
+        fn status(&self) -> String { "menu-demo".to_string() }
+        fn ui_actions(&self) -> Vec<crate::plugin::UiAction> {
+            vec![crate::plugin::UiAction::new("Restart", "restart").unwrap()]
+        }
+    }
+
+    #[test]
+    fn engine_dispatches_game_ui_actions() {
+        let mut engine = Engine::new(MenuDemo, None).unwrap();
+        assert_eq!(engine.ui_actions.len(), 1);
+        assert!(engine.apply_ui_action("restart"));
+        assert!(!engine.apply_ui_action("missing"));
+        assert!(engine.apply_ui_action("pause"));
+        assert!(engine.paused);
+        assert!(engine.apply_ui_action("resume"));
+        assert!(!engine.paused);
     }
 
     #[test]

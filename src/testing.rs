@@ -34,6 +34,62 @@ pub fn verify_determinism<G: GameModule, F: FnMut() -> G>(
     }))
 }
 
+/// Result of a cross-process determinism check.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProcessCheck {
+    pub ok: bool,
+    pub seeds: Vec<String>,
+    pub outputs: Vec<String>,
+    pub first_hash: String,
+}
+
+impl ProcessCheck {
+    pub fn to_json(&self) -> Value {
+        json!({
+            "ok": self.ok,
+            "seeds": self.seeds,
+            "outputs": self.outputs,
+            "first_hash": self.first_hash,
+        })
+    }
+}
+
+/// Run a hash-producing command under several seeds in separate processes.
+///
+/// Each child receives `KEYSTONE_HASH_SEED` in its environment, mirroring the
+/// Python gate's `PYTHONHASHSEED` sweep. The command's stdout is compared
+/// verbatim after trimming trailing whitespace.
+pub fn verify_determinism_across_processes(
+    program: impl AsRef<std::path::Path>,
+    args: &[String],
+    seeds: &[String],
+    cwd: Option<&std::path::Path>,
+) -> Result<ProcessCheck> {
+    if seeds.is_empty() { return Err(KeystoneError::invalid("at least one seed is required")); }
+    let mut outputs = Vec::with_capacity(seeds.len());
+    for seed in seeds {
+        let mut command = std::process::Command::new(program.as_ref());
+        command.args(args).env("KEYSTONE_HASH_SEED", seed)
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped());
+        if let Some(directory) = cwd { command.current_dir(directory); }
+        let output = command.output()?;
+        if !output.status.success() {
+            let message = String::from_utf8_lossy(&output.stderr);
+            return Err(KeystoneError::invalid(format!(
+                "cross-process run failed with seed {seed:?}: {}", message.trim()
+            )));
+        }
+        outputs.push(String::from_utf8_lossy(&output.stdout).trim_end().to_string());
+    }
+    let first_hash = sha256(outputs[0].as_bytes())
+        .iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    Ok(ProcessCheck {
+        ok: outputs.iter().all(|value| value == &outputs[0]),
+        seeds: seeds.to_vec(), outputs, first_hash,
+    })
+}
+
 /// Run one scenario twice and raise when the hashes differ.
 pub fn assert_deterministic<G: GameModule, F: FnMut() -> G>(
     factory: F, actions: &[ActionState], frames: Option<usize>, step: f64,
@@ -157,6 +213,28 @@ mod tests {
         fn full_state(&self) -> Value { json!({
             "rng": 0, "spawn_queue": [], "velocity": [0.0, 0.0, 0.0], "cooldowns": {},
         }) }
+    }
+
+    #[test]
+    fn cross_process_gate_detects_divergence() {
+        let (program, args) = if cfg!(windows) {
+            ("cmd".to_string(), vec!["/C".to_string(), "echo %KEYSTONE_HASH_SEED%".to_string()])
+        } else {
+            ("sh".to_string(), vec!["-c".to_string(), "echo $KEYSTONE_HASH_SEED".to_string()])
+        };
+        let seeds = vec!["0".to_string(), "1".to_string(), "424242".to_string()];
+        let divergent = verify_determinism_across_processes(&program, &args, &seeds, None).unwrap();
+        assert_eq!(divergent.ok, false);
+        assert_eq!(divergent.outputs.len(), 3);
+        assert_eq!(divergent.first_hash.len(), 64);
+
+        let stable_args = if cfg!(windows) {
+            vec!["/C".to_string(), "echo stable".to_string()]
+        } else { vec!["-c".to_string(), "echo stable".to_string()] };
+        let stable = verify_determinism_across_processes(&program, &stable_args, &seeds, None).unwrap();
+        assert_eq!(stable.ok, true);
+        assert_eq!(stable.to_json()["ok"], true);
+        assert!(verify_determinism_across_processes(&program, &args, &[], None).is_err());
     }
 
     #[test]

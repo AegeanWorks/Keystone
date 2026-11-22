@@ -16,6 +16,25 @@ pub fn current_versions() -> Value {
     })
 }
 
+/// Machine-diffable comparison of two editor schema version numbers.
+///
+/// Only the current source tree is available in the Rust project, so the
+/// document reports the version delta and the current action set; historical
+/// action sets are explicitly marked as unavailable rather than invented.
+pub fn diff_versions(from: i64, to: i64) -> Value {
+    json!({
+        "schema": 1,
+        "from": from,
+        "to": to,
+        "current": EDITOR_SCHEMA_VERSION,
+        "changed": from != to,
+        "action_count": EDITOR_ACTIONS.len(),
+        "actions": EDITOR_ACTIONS,
+        "history_available": false,
+        "note": "Only current editor schema actions are stored; historical action sets are not available."
+    })
+}
+
 /// A stable description of the current editor schema for downstream pins.
 pub fn editor_schema_record() -> Value {
     json!({
@@ -41,5 +60,11 @@ mod tests {
         let record = editor_schema_record();
         assert_eq!(record["action_count"], EDITOR_ACTIONS.len());
         assert_eq!(record["version"], 66);
+        let diff = diff_versions(65, 66);
+        assert_eq!(diff["from"], 65);
+        assert_eq!(diff["to"], 66);
+        assert_eq!(diff["changed"], true);
+        assert_eq!(diff["history_available"], false);
+        assert_eq!(diff_versions(66, 66)["changed"], false);
     }
 }

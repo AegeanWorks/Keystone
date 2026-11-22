@@ -9,6 +9,7 @@ use keystone::primitives;
 use keystone::render::{render_mesh, Framebuffer};
 use keystone::rng::{sha256, RandomStream};
 use keystone::scene::{Camera, Transform};
+use keystone::errors::ActionableError;
 use std::collections::BTreeMap;
 
 fn hex(bytes: &[u8]) -> String {
@@ -51,8 +52,7 @@ fn simulate(frames: u64, seed: u64) -> String {
     )
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+fn run(args: &[String]) -> Result<(), ActionableError> {
     if args.is_empty() || args.iter().any(|a| a == "--help" || a == "-h") {
         println!("Keystone (Rust) {}", keystone::VERSION);
         println!("usage: keystone [OPTIONS]");
@@ -60,15 +60,30 @@ fn main() {
         println!("  --describe           describe engine capabilities");
         println!("  --simulate N [--seed S]  run N deterministic frames and print a trace hash");
         println!("  --headless --size WxH --out FILE.png  render the cube demo with the software rasterizer");
-        return;
+        println!("  schema [--diff FROM TO]  print schema versions or a machine-diffable delta");
+        return Ok(());
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
         println!("{}", keystone::VERSION);
-        return;
+        return Ok(());
     }
     if args.iter().any(|a| a == "--describe") {
         println!("{}", describe());
-        return;
+        return Ok(());
+    }
+    if args.first().map(String::as_str) == Some("schema") {
+        let document = if args.get(1).map(String::as_str) == Some("--diff") {
+            let from = args.get(2).and_then(|value| value.parse::<i64>().ok())
+                .ok_or_else(|| ActionableError::new("schema --diff needs numeric FROM and TO", "Example: keystone schema --diff 65 66").unwrap())?;
+            let to = args.get(3).and_then(|value| value.parse::<i64>().ok())
+                .ok_or_else(|| ActionableError::new("schema --diff needs numeric FROM and TO", "Example: keystone schema --diff 65 66").unwrap())?;
+            keystone::schema_diff::diff_versions(from, to)
+        } else {
+            keystone::schema_diff::current_versions()
+        };
+        println!("{}", serde_json::to_string_pretty(&document)
+            .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
+        return Ok(());
     }
     if args.iter().any(|a| a == "--headless") {
         let value_after = |flag: &str| -> Option<String> {
@@ -90,9 +105,10 @@ fn main() {
             render_mesh(&mut frame, &mesh, &Transform::default(), &Camera::default(), [230, 190, 90])
                 .expect("cube render must succeed");
         }
-        frame.save_png(&out).expect("screenshot write must succeed");
+        frame.save_png(&out)
+            .map_err(ActionableError::from_keystone)?;
         println!("rendered {width}x{height} frames={frames} -> {out}");
-        return;
+        return Ok(());
     }
     if let Some(index) = args.iter().position(|a| a == "--simulate") {
         let frames = args.get(index + 1).and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
@@ -101,8 +117,40 @@ fn main() {
             .and_then(|s| s.parse::<u64>().ok())
             .unwrap_or(0);
         println!("{}", simulate(frames, seed));
-        return;
+        return Ok(());
     }
-    eprintln!("unknown arguments: {}", args.join(" "));
-    std::process::exit(2);
+    Err(ActionableError::new(
+        &format!("unknown arguments: {}", args.join(" ")),
+        "Run keystone --help to list the supported flags.",
+    ).unwrap())
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Err(error) = run(&args) {
+        eprintln!("{}", error.why);
+        eprintln!("Why: {}", error.why);
+        eprintln!("Fix: {}", error.fix);
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schema_command_and_actionable_errors() {
+        assert!(run(&["schema".to_string()]).is_ok());
+        assert!(run(&[
+            "schema".to_string(), "--diff".to_string(),
+            "65".to_string(), "66".to_string(),
+        ]).is_ok());
+        let missing = run(&["schema".to_string(), "--diff".to_string()]).unwrap_err();
+        assert!(missing.why.contains("FROM and TO"));
+        assert!(missing.fix.contains("keystone schema"));
+        let unknown = run(&["bogus".to_string()]).unwrap_err();
+        assert!(unknown.fix.contains("--help"));
+        assert!(run(&["--version".to_string()]).is_ok());
+    }
 }
