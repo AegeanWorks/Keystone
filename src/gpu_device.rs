@@ -83,7 +83,9 @@ impl Default for SoftwareGpuDevice {
 impl GpuDevice for SoftwareGpuDevice {
     fn info(&self) -> &DeviceInfo { &self.info }
 
-    fn create_pipeline(&mut self, desc: &PipelineDesc) -> Result<PipelineHandle> {
+    fn create_pipeline(&mut self, _desc: &PipelineDesc) -> Result<PipelineHandle> {
+        // The software backend needs no compiled shader; descriptors are
+        // validated by `PipelineDesc::new` before reaching the device.
         self.next_id += 1;
         Ok(PipelineHandle { id: self.next_id, backend: GpuBackend::Software })
     }
