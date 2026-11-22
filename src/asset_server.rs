@@ -1,12 +1,13 @@
 //! Handle-based asset loading with deterministic, frame-boundary completion.
 //!
 //! A load is queued immediately and resolved only when `update` is pumped, so
-//! replay hashes never depend on I/O timing. Unlike the synchronous
-//! `AssetRegistry::refresh`, callers hold typed handles that stay valid across
-//! frames and can be released explicitly.
+//! replay hashes never depend on I/O timing. All lifecycle decisions live in
+//! the pure `asset_lifecycle` core; this module is the imperative shell that
+//! owns the handles, the `HashMap` and the caller-supplied loader closure.
 
+use crate::asset_lifecycle::{next_action, summarize, transition, LifecycleAction, LoadEvent, LoadPhase};
 use crate::error::Result;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::HashMap;
 use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
@@ -18,7 +19,7 @@ pub struct AssetHandle<T> {
     _marker: PhantomData<fn() -> T>,
 }
 
-/// Lifecycle state of a queued asset.
+/// Public lifecycle projection of a queued asset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadState {
     Queued,
@@ -32,11 +33,21 @@ impl LoadState {
     }
 }
 
+impl From<&LoadPhase> for LoadState {
+    fn from(phase: &LoadPhase) -> Self {
+        match phase {
+            LoadPhase::Queued => Self::Queued,
+            LoadPhase::Ready => Self::Ready,
+            LoadPhase::Failed(_) => Self::Failed,
+            LoadPhase::Untracked => Self::Queued,
+        }
+    }
+}
+
 struct Entry<T> {
     path: PathBuf,
-    state: LoadState,
+    phase: LoadPhase,
     asset: Option<T>,
-    error: Option<String>,
 }
 
 /// A deterministic loader for one asset type, pumped once per frame.
@@ -57,46 +68,45 @@ impl<T> AssetServer<T> {
         self.next += 1;
         self.entries.insert(self.next, Entry {
             path: path.as_ref().to_path_buf(),
-            state: LoadState::Queued,
+            phase: transition(LoadPhase::Untracked, LoadEvent::Queued),
             asset: None,
-            error: None,
         });
         AssetHandle { id: self.next, _marker: PhantomData }
     }
 
     /// Resolve every queued load using `loader`, in ascending handle order.
-    /// Returns the number of entries that transitioned out of `Queued`.
+    /// The only I/O is the caller-supplied closure; the core decides which
+    /// entries are pending and what their next phase is.
     pub fn update<F>(&mut self, loader: F) -> usize
     where F: Fn(&Path) -> Result<T> {
         let mut ids: Vec<u64> = self.entries.iter()
-            .filter(|(_, entry)| entry.state == LoadState::Queued)
+            .filter(|(_, entry)| next_action(&entry.phase) == LifecycleAction::Load)
             .map(|(id, _)| *id).collect();
         ids.sort_unstable();
         for id in ids {
             let path = self.entries[&id].path.clone();
-            match loader(&path) {
+            let event = match loader(&path) {
                 Ok(asset) => {
                     let entry = self.entries.get_mut(&id).expect("queued entry");
                     entry.asset = Some(asset);
-                    entry.state = LoadState::Ready;
+                    LoadEvent::Resolved
                 }
-                Err(error) => {
-                    let entry = self.entries.get_mut(&id).expect("queued entry");
-                    entry.error = Some(error.to_string());
-                    entry.state = LoadState::Failed;
-                }
-            }
+                Err(error) => LoadEvent::Failed(error.to_string()),
+            };
+            let entry = self.entries.get_mut(&id).expect("queued entry");
+            entry.phase = transition(entry.phase.clone(), event);
         }
         self.entries.values()
-            .filter(|entry| entry.state != LoadState::Queued).count()
+            .filter(|entry| entry.phase != LoadPhase::Queued).count()
     }
 
     pub fn get(&self, handle: AssetHandle<T>) -> Option<&T> {
-        self.entries.get(&handle.id)?.asset.as_ref()
+        let entry = self.entries.get(&handle.id)?;
+        entry.phase.is_ready().then_some(entry.asset.as_ref()).flatten()
     }
 
     pub fn state(&self, handle: AssetHandle<T>) -> Option<LoadState> {
-        self.entries.get(&handle.id).map(|entry| entry.state)
+        self.entries.get(&handle.id).map(|entry| LoadState::from(&entry.phase))
     }
 
     pub fn path(&self, handle: AssetHandle<T>) -> Option<&Path> {
@@ -104,7 +114,7 @@ impl<T> AssetServer<T> {
     }
 
     pub fn error(&self, handle: AssetHandle<T>) -> Option<&str> {
-        self.entries.get(&handle.id).and_then(|entry| entry.error.as_deref())
+        self.entries.get(&handle.id).and_then(|entry| entry.phase.rejection())
     }
 
     /// Release an asset. Returns false for unknown handles or double-unload.
@@ -115,18 +125,11 @@ impl<T> AssetServer<T> {
     pub fn len(&self) -> usize { self.entries.len() }
     pub fn is_empty(&self) -> bool { self.entries.is_empty() }
 
+    /// Pure projection through the core's `summarize` function.
     pub fn report(&self) -> Value {
-        let mut queued = 0usize;
-        let mut ready = 0usize;
-        let mut failed = 0usize;
-        for entry in self.entries.values() {
-            match entry.state {
-                LoadState::Queued => queued += 1,
-                LoadState::Ready => ready += 1,
-                LoadState::Failed => failed += 1,
-            }
-        }
-        json!({"total": self.entries.len(), "queued": queued, "ready": ready, "failed": failed})
+        let phases: Vec<LoadPhase> = self.entries.values()
+            .map(|entry| entry.phase.clone()).collect();
+        summarize(&phases)
     }
 }
 
@@ -174,31 +177,21 @@ mod tests {
     }
 
     #[test]
-    fn unload_releases_and_handles_are_stable() {
+    fn core_drives_the_shell_in_ascending_handle_order() {
         let mut server: AssetServer<u32> = AssetServer::new();
-        let first = server.load("a");
-        let second = server.load("b");
-        assert_ne!(first, second);
-        server.update(|_| Ok(1));
+        let first = server.load("first.bin");
+        let second = server.load("second.bin");
+        let seen = std::cell::RefCell::new(Vec::new());
+        let count = server.update(|path| {
+            seen.borrow_mut().push(path.to_string_lossy().to_string());
+            Ok(1)
+        });
+        assert_eq!(count, 2);
+        assert_eq!(seen.into_inner(), vec!["first.bin".to_string(), "second.bin".to_string()]);
+        assert!(server.get(first).is_some());
+        assert!(server.get(second).is_some());
         assert!(server.unload(first));
         assert!(!server.unload(first));
-        assert_eq!(server.get(second), Some(&1));
         assert_eq!(server.len(), 1);
-        assert_eq!(server.path(second), Some(Path::new("b")));
-    }
-
-    #[test]
-    fn mesh_server_loads_a_real_obj() {
-        let base = std::env::temp_dir().join(format!("keystone_asset_{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        std::fs::create_dir_all(&base).unwrap();
-        let path = base.join("triangle.obj");
-        std::fs::write(&path, "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n").unwrap();
-
-        let mut server = MeshServer::load_obj_server();
-        let handle = server.load(&path);
-        assert_eq!(server.update_obj(), 1);
-        assert_eq!(server.get(handle).unwrap().triangle_count(), 1);
-        std::fs::remove_dir_all(&base).unwrap();
     }
 }

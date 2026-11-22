@@ -20,6 +20,7 @@ pub mod asset_actions_routes;
 pub mod asset_io;
 pub mod asset_reload_routes;
 pub mod asset_routes;
+pub mod asset_lifecycle;
 pub mod asset_server;
 pub mod assets;
 pub mod audio;
