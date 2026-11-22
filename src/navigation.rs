@@ -43,33 +43,20 @@ impl PathFollower {
         if self.done() { None } else { Some(self.path[self.index]) }
     }
 
-    fn skip_reached(&mut self, position: Vec3) {
-        while !self.done() {
-            if (self.path[self.index] - position).length() > self.arrive_radius { return; }
-            self.index += 1;
-        }
-    }
-
-    /// Wish velocity toward the next waypoint and the done flag.
+    /// Wish velocity toward the next waypoint and the done flag. The pure core
+    /// decides the cursor and wish; this shell only stores the new cursor.
     pub fn advance(&mut self, position: Vec3) -> Result<(Vec3, bool)> {
-        position.require_finite("follower position")?;
-        self.skip_reached(position);
-        if self.done() { return Ok((Vec3::ZERO, true)); }
-        let offset = self.path[self.index] - position;
-        let distance = offset.length();
-        if distance <= 1e-12 { return Ok((Vec3::ZERO, false)); }
-        Ok((offset * (self.speed / distance), false))
+        let decision = crate::navigation_core::advance(
+            self.index, &self.path, self.speed, self.arrive_radius, position,
+        ).map_err(KeystoneError::invalid)?;
+        self.index = decision.index;
+        Ok((decision.wish, decision.done))
     }
 
     /// Straight-line distance from `position` through the route ahead.
     pub fn remaining_distance(&self, position: Vec3) -> Result<f64> {
-        position.require_finite("follower position")?;
-        if self.done() { return Ok(0.0); }
-        let mut total = (self.path[self.index] - position).length();
-        for pair in self.path[self.index..].windows(2) {
-            total += (pair[1] - pair[0]).length();
-        }
-        Ok(total)
+        crate::navigation_core::remaining_distance(self.index, &self.path, position)
+            .map_err(KeystoneError::invalid)
     }
 }
 
