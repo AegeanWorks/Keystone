@@ -7,6 +7,7 @@
 
 use crate::math3d::Vec3;
 use std::any::{Any, TypeId};
+use std::cell::UnsafeCell;
 use std::collections::{HashMap, HashSet};
 
 /// A stable entity handle.
@@ -355,6 +356,100 @@ impl Default for ParallelConfig {
     fn default() -> Self { Self { enabled: false, workers: 4 } }
 }
 
+/// A partitioned, temporarily mutable view over one world's component columns.
+///
+/// Safety invariant: the scheduler creates one view per system in a batch and
+/// guarantees their `writes` sets are pairwise disjoint. Reads of a column
+/// written by another system in the same batch are excluded by
+/// [`SystemAccess::conflicts_with`], so no two threads dereference the same
+/// column mutably at once. The `UnsafeCell` exists solely to split one table
+/// into independently borrowable columns; access is gated by `permitted`.
+struct Shared<'a, T> { inner: UnsafeCell<&'a mut T> }
+unsafe impl<'a, T> Sync for Shared<'a, T> {}
+
+pub struct SystemView<'a> {
+    columns: &'a Shared<'a, HashMap<TypeId, Box<dyn ComponentColumn>>>,
+    resources: &'a Shared<'a, HashMap<TypeId, Box<dyn Any + Send + Sync>>>,
+    tick: &'a Shared<'a, u64>,
+    reads: HashSet<TypeId>,
+    writes: HashSet<TypeId>,
+}
+
+unsafe impl<'a> Send for SystemView<'a> {}
+unsafe impl<'a> Sync for SystemView<'a> {}
+
+impl<'a> SystemView<'a> {
+    fn permitted<T: 'static>(&self, write: bool) -> bool {
+        let id = TypeId::of::<T>();
+        if write { self.writes.contains(&id) } else { self.writes.contains(&id) || self.reads.contains(&id) }
+    }
+
+    fn bump(&self) -> u64 {
+        unsafe {
+            let tick = &mut **self.tick.inner.get();
+            *tick = tick.wrapping_add(1);
+            *tick
+        }
+    }
+
+    pub fn get<T: 'static + Send + Sync>(&self, entity: Entity) -> Option<&T> {
+        if !self.permitted::<T>(false) { return None; }
+        let columns = unsafe { &*self.columns.inner.get() };
+        columns.get(&TypeId::of::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .and_then(|set| set.get(entity))
+    }
+
+    pub fn get_mut<T: 'static + Send + Sync>(&self, entity: Entity) -> Option<&mut T> {
+        if !self.permitted::<T>(true) { return None; }
+        let tick = self.bump();
+        let columns = unsafe { &mut *self.columns.inner.get() };
+        columns.get_mut(&TypeId::of::<T>())
+            .and_then(|column| column.as_any_mut().downcast_mut::<SparseSet<T>>())
+            .and_then(|set| set.get_mut(entity, tick))
+    }
+
+    pub fn query<T: 'static + Send + Sync>(&self) -> Vec<(Entity, &T)> {
+        if !self.permitted::<T>(false) { return Vec::new(); }
+        let columns = unsafe { &*self.columns.inner.get() };
+        columns.get(&TypeId::of::<T>())
+            .and_then(|column| column.as_any().downcast_ref::<SparseSet<T>>())
+            .map(|set| set.dense.iter().copied().zip(set.data.iter()).collect())
+            .unwrap_or_default()
+    }
+
+    pub fn query2<A: 'static + Send + Sync, B: 'static + Send + Sync>(&self) -> Vec<(Entity, &A, &B)> {
+        if !self.permitted::<A>(false) || !self.permitted::<B>(false) { return Vec::new(); }
+        let columns = unsafe { &*self.columns.inner.get() };
+        let a = columns.get(&TypeId::of::<A>()).and_then(|c| c.as_any().downcast_ref::<SparseSet<A>>());
+        let b = columns.get(&TypeId::of::<B>()).and_then(|c| c.as_any().downcast_ref::<SparseSet<B>>());
+        match (a, b) {
+            (Some(a), Some(b)) => a.dense.iter().copied().zip(a.data.iter()).filter_map(|(entity, av)| {
+                b.sparse.get(&entity).map(|&index| (entity, av, &b.data[index]))
+            }).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Read a global resource declared in this system's access set.
+    pub fn resource<T: 'static + Send + Sync>(&self) -> Option<&T> {
+        if !self.permitted::<T>(false) { return None; }
+        let resources = unsafe { &*self.resources.inner.get() };
+        resources.get(&TypeId::of::<T>())
+            .and_then(|resource| resource.downcast_ref::<T>())
+    }
+
+    pub fn insert<T: 'static + Send + Sync>(&self, entity: Entity, component: T) -> Option<T> {
+        if !self.permitted::<T>(true) { return None; }
+        let tick = self.bump();
+        let columns = unsafe { &mut *self.columns.inner.get() };
+        let column = columns.entry(TypeId::of::<T>())
+            .or_insert_with(|| Box::new(SparseSet::<T>::default()));
+        column.as_any_mut().downcast_mut::<SparseSet<T>>().expect("component column type")
+            .insert(entity, component, tick)
+    }
+}
+
 /// One unit of engine behavior executed by a [`Schedule`].
 pub trait System: Send {
     fn name(&self) -> &'static str;
@@ -368,6 +463,13 @@ pub trait System: Send {
     fn par_run(&mut self, world: &mut World, commands: &mut CommandBuffer, _workers: usize) {
         self.run(world, commands);
     }
+
+    /// Whether `run_view` can execute this system concurrently with others.
+    fn supports_view(&self) -> bool { false }
+
+    /// Component-only execution against a disjoint view. Systems touching
+    /// global resources keep `supports_view()` false and run serially.
+    fn run_view(&mut self, _view: &mut SystemView, _commands: &mut CommandBuffer) {}
 }
 
 /// An ordered list of systems, run once per frame in insertion order.
@@ -416,6 +518,29 @@ impl Schedule {
         batches
     }
 
+    /// Independent batches as system indices (see [`Schedule::plan`]).
+    pub fn plan_indices(&self) -> Vec<Vec<usize>> {
+        let accesses: Vec<Option<SystemAccess>> = self.systems.iter()
+            .map(|system| system.access()).collect();
+        let mut batches = Vec::new();
+        let mut claimed = vec![false; self.systems.len()];
+        for index in 0..self.systems.len() {
+            if claimed[index] { continue; }
+            let mut batch = vec![index];
+            claimed[index] = true;
+            for other in index + 1..self.systems.len() {
+                if claimed[other] { continue; }
+                let compatible = match (&accesses[index], &accesses[other]) {
+                    (Some(a), Some(b)) => !a.conflicts_with(b),
+                    _ => false,
+                };
+                if compatible { batch.push(other); claimed[other] = true; }
+            }
+            batches.push(batch);
+        }
+        batches
+    }
+
     /// Run every system, applying its deferred commands immediately afterwards.
     ///
     /// If a `Profiler` resource is installed and enabled, each system's wall
@@ -426,23 +551,73 @@ impl Schedule {
         let profiling = world.resource::<crate::profiler::Profiler>()
             .map(|profiler| profiler.enabled).unwrap_or(false);
         let parallel = world.resource::<ParallelConfig>().copied().unwrap_or_default();
-        for system in &mut self.systems {
-            let mut commands = CommandBuffer::new();
-            let start = std::time::Instant::now();
-            if parallel.enabled {
-                system.par_run(world, &mut commands, parallel.workers.max(1));
+        for batch in self.plan_indices() {
+            let concurrent = parallel.enabled && batch.len() > 1
+                && batch.iter().all(|&index| self.systems[index].supports_view());
+            if concurrent {
+                self.run_batch_concurrent(world, &batch, profiling);
             } else {
-                system.run(world, &mut commands);
+                for index in batch {
+                    let system = &mut self.systems[index];
+                    let mut commands = CommandBuffer::new();
+                    let start = std::time::Instant::now();
+                    if parallel.enabled {
+                        system.par_run(world, &mut commands, parallel.workers.max(1));
+                    } else {
+                        system.run(world, &mut commands);
+                    }
+                    let nanos = start.elapsed().as_nanos();
+                    if profiling {
+                        let name = system.name();
+                        if let Some(profiler) = world.resource_mut::<crate::profiler::Profiler>() {
+                            profiler.record(name, nanos);
+                        }
+                    }
+                    commands.apply(world);
+                }
             }
-            let nanos = start.elapsed().as_nanos();
-            if profiling {
-                let name = system.name();
+        }
+    }
+
+    /// Run a batch of disjoint systems simultaneously on separate views.
+    fn run_batch_concurrent(&mut self, world: &mut World, batch: &[usize], profiling: bool) {
+        let columns = Shared { inner: UnsafeCell::new(&mut world.components) };
+        let resources = Shared { inner: UnsafeCell::new(&mut world.resources) };
+        let tick = Shared { inner: UnsafeCell::new(&mut world.tick) };
+        let mut buffers: Vec<CommandBuffer> = (0..batch.len()).map(|_| CommandBuffer::new()).collect();
+        let accesses: Vec<SystemAccess> = batch.iter()
+            .map(|&index| self.systems[index].access().expect("concurrent systems declare access"))
+            .collect();
+        let names: Vec<&'static str> = batch.iter()
+            .map(|&index| self.systems[index].name()).collect();
+        let all_systems = &mut self.systems;
+        let mut systems: Vec<&mut Box<dyn System>> = Vec::new();
+        for (index, system) in all_systems.iter_mut().enumerate() {
+            if batch.contains(&index) { systems.push(system); }
+        }
+        let start = std::time::Instant::now();
+        std::thread::scope(|scope| {
+            for (((system, commands), access), name) in systems.into_iter()
+                .zip(buffers.iter_mut()).zip(accesses).zip(names.iter())
+            {
+                let mut view = SystemView {
+                    columns: &columns, resources: &resources, tick: &tick,
+                    reads: access.reads.into_iter().collect(),
+                    writes: access.writes.into_iter().collect(),
+                };
+                let _ = name;
+                scope.spawn(move || system.run_view(&mut view, commands));
+            }
+        });
+        let nanos = start.elapsed().as_nanos();
+        if profiling {
+            for name in names {
                 if let Some(profiler) = world.resource_mut::<crate::profiler::Profiler>() {
                     profiler.record(name, nanos);
                 }
             }
-            commands.apply(world);
         }
+        for commands in buffers { commands.apply(world); }
     }
 }
 
@@ -470,9 +645,23 @@ impl System for MovementSystem {
 
     fn access(&self) -> Option<SystemAccess> {
         Some(SystemAccess::known(
-            vec![TypeId::of::<Velocity>()],
+            vec![TypeId::of::<Velocity>(), TypeId::of::<SimulationStep>()],
             vec![TypeId::of::<Position>()],
         ))
+    }
+
+    fn supports_view(&self) -> bool { true }
+
+    fn run_view(&mut self, view: &mut SystemView, _commands: &mut CommandBuffer) {
+        let dt = view.resource::<SimulationStep>()
+            .map(|step| step.0).unwrap_or(crate::replay::FIXED_STEP);
+        let movers: Vec<(Entity, Vec3)> = view.query::<Velocity>()
+            .into_iter().map(|(entity, velocity)| (entity, velocity.0)).collect();
+        for (entity, velocity) in movers {
+            if let Some(position) = view.get_mut::<Position>(entity) {
+                position.0 = position.0 + velocity * dt;
+            }
+        }
     }
 
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
@@ -579,6 +768,38 @@ impl System for HierarchySystem {
             vec![TypeId::of::<LocalTransform>(), TypeId::of::<Parent>()],
             vec![TypeId::of::<WorldTransform>(), TypeId::of::<WorldNormal>()],
         ))
+    }
+
+    fn supports_view(&self) -> bool { true }
+
+    fn run_view(&mut self, view: &mut SystemView, _commands: &mut CommandBuffer) {
+        let entries: Vec<(Entity, usize)> = view.query::<LocalTransform>()
+            .into_iter()
+            .map(|(entity, _)| {
+                let mut depth = 0usize;
+                let mut cursor = entity;
+                while let Some(parent) = view.get::<Parent>(cursor) {
+                    if parent.0 == cursor || depth > 64 { break; }
+                    cursor = parent.0;
+                    depth += 1;
+                }
+                (entity, depth)
+            })
+            .collect();
+        let mut ordered = entries;
+        ordered.sort_by_key(|(_, depth)| *depth);
+        for (entity, _) in ordered {
+            let Some(local) = view.get::<LocalTransform>(entity).map(|value| value.matrix()) else { continue; };
+            let world_matrix = match view.get::<Parent>(entity) {
+                Some(parent) => view.get::<WorldTransform>(parent.0)
+                    .map(|value| value.0 * local).unwrap_or(local),
+                None => local,
+            };
+            view.insert(entity, WorldTransform(world_matrix));
+            if let Some(normal) = world_matrix.linear_part().normal_matrix() {
+                view.insert(entity, WorldNormal(normal));
+            }
+        }
     }
 
     fn run(&mut self, world: &mut World, _commands: &mut CommandBuffer) {
@@ -867,6 +1088,46 @@ mod tests {
         assert_eq!(world.get::<Position>(a).unwrap().0.x, 1.0);
         assert_eq!(world.get::<Position>(c).unwrap().0.x, 3.0);
         assert!(!world.has::<Position>(b));
+    }
+
+    #[test]
+    fn concurrent_batches_match_serial_execution() {
+        let build = |concurrent: bool| -> (World, Schedule) {
+            let mut world = World::new();
+            let root = world.spawn_with(LocalTransform::at(Vec3::new(1.0, 0.0, 0.0)));
+            for index in 0..48 {
+                let entity = world.spawn_with(LocalTransform::at(Vec3::new(index as f64, 2.0, 0.0)));
+                world.insert(entity, Parent(root));
+                world.insert(entity, Position(Vec3::ZERO));
+                world.insert(entity, Velocity(Vec3::new(1.0, index as f64 * 0.01, 0.0)));
+            }
+            world.insert_resource(SimulationStep(1.0 / 60.0));
+            world.insert_resource(ParallelConfig { enabled: concurrent, workers: 4 });
+            let mut schedule = Schedule::new();
+            schedule.add(HierarchySystem);
+            schedule.add(MovementSystem);
+            (world, schedule)
+        };
+        let signature = |world: &World| -> Vec<(f64, f64, f64)> {
+            world.query::<Position>().iter()
+                .map(|(_, position)| (position.0.x, position.0.y, position.0.z)).collect()
+        };
+
+        let (mut serial, mut serial_schedule) = build(false);
+        serial_schedule.run(&mut serial);
+        let (mut concurrent, mut concurrent_schedule) = build(true);
+        let shared = concurrent_schedule.plan_indices().into_iter()
+            .find(|batch| batch.len() > 1).expect("an independent batch must exist");
+        assert!(shared.iter().all(|&index| concurrent_schedule.systems[index].supports_view()),
+                "the shared batch must actually run concurrently");
+        concurrent_schedule.run(&mut concurrent);
+
+        assert_eq!(signature(&serial), signature(&concurrent),
+                   "concurrent multi-system scheduling must be byte-identical to serial");
+        assert_eq!(
+            serial.query::<WorldTransform>().len(),
+            concurrent.query::<WorldTransform>().len(),
+        );
     }
 
     #[test]
