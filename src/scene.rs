@@ -582,6 +582,16 @@ impl Node {
                 "color": material.color.as_array(),
                 "roughness": material.roughness,
             })).unwrap_or(Value::Null),
+            "material_full": self.material.map(|material| json!({
+                "color": material.color.as_array(),
+                "specular": material.specular,
+                "shininess": material.shininess,
+                "checker_scale": material.checker_scale,
+                "metallic": material.metallic,
+                "roughness": material.roughness,
+                "emissive": material.emissive.as_array(),
+            })).unwrap_or(Value::Null),
+            "mesh_data": self.mesh.as_ref().map(MeshData::to_full_json).unwrap_or(Value::Null),
             "sprite": self.sprite.map(|sprite| json!({
                 "size": sprite.size,
                 "color": sprite.color.as_array(),
@@ -593,6 +603,74 @@ impl Node {
             "children": children,
         })
     }
+
+    /// Parse a node produced by `to_json`, including full mesh/material data.
+    pub fn from_json(value: &Value) -> Result<Self> {
+        let id = value.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+        let name = value.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+        let transform = value.get("transform")
+            .ok_or_else(|| KeystoneError::invalid("node needs a transform"))?;
+        let transform = Transform::from_json(transform)?;
+        let visible = value.get("visible").and_then(Value::as_bool).unwrap_or(true);
+        let layer = value.get("layer").and_then(Value::as_str).unwrap_or("default").to_string();
+        let tags = value.get("tags").and_then(Value::as_array)
+            .map(|entries| entries.iter().filter_map(Value::as_str).map(str::to_string).collect())
+            .unwrap_or_default();
+
+        let mesh = value.get("mesh_data").filter(|value| !value.is_null())
+            .map(MeshData::from_full_json).transpose()?;
+        let material = match value.get("material_full").filter(|value| !value.is_null()) {
+            Some(full) => {
+                let number = |key: &str| -> Result<f64> {
+                    full.get(key).and_then(Value::as_f64)
+                        .ok_or_else(|| KeystoneError::invalid(format!("material {key} must be a number")))
+                };
+                Some(Material::new(
+                    vec3_from(full, "color")?,
+                    number("specular")?, number("shininess")?, number("checker_scale")?,
+                    number("metallic")?, number("roughness")?, vec3_from(full, "emissive")?,
+                )?)
+            }
+            None => None,
+        };
+        let sprite = match value.get("sprite").filter(|value| !value.is_null()) {
+            Some(sprite) => Some(Sprite {
+                size: sprite.get("size").and_then(Value::as_f64).unwrap_or(1.0),
+                color: vec3_from(sprite, "color")?,
+                alpha: sprite.get("alpha").and_then(Value::as_f64).unwrap_or(1.0),
+            }),
+            None => None,
+        };
+        let prefab_link = value.get("prefab_link").filter(|value| !value.is_null())
+            .map(|value| PrefabLink::from_json(value)).transpose()?;
+        let prefab_base = value.get("prefab_base").filter(|value| !value.is_null()).cloned();
+        let scene_group = value.get("scene_group").filter(|value| !value.is_null())
+            .map(|value| SceneGroup::from_json(value)).transpose()?;
+        let children = value.get("children").and_then(Value::as_array)
+            .map(|entries| entries.iter().map(Self::from_json).collect::<Result<Vec<_>>>())
+            .transpose()?.unwrap_or_default();
+
+        let node = Self {
+            id, name, transform, visible, layer, tags,
+            mesh, material, sprite,
+            children, prefab_link, prefab_base, scene_group,
+            components: std::collections::HashMap::new(),
+        };
+        node.validate_ids()?;
+        Ok(node)
+    }
+}
+
+/// Read a 3-number vector from an arbitrary object field.
+fn vec3_from(value: &Value, key: &str) -> Result<Vec3> {
+    let parts = value.get(key).and_then(Value::as_array)
+        .ok_or_else(|| KeystoneError::invalid(format!("{key} must be an array")))?;
+    if parts.len() != 3 { return Err(KeystoneError::invalid(format!("{key} needs three numbers"))); }
+    Ok(Vec3::new(
+        parts[0].as_f64().ok_or_else(|| KeystoneError::invalid("vector needs finite numbers"))?,
+        parts[1].as_f64().ok_or_else(|| KeystoneError::invalid("vector needs finite numbers"))?,
+        parts[2].as_f64().ok_or_else(|| KeystoneError::invalid("vector needs finite numbers"))?,
+    ))
 }
 
 /// A camera in the scene: eye/target/up plus a perspective projection.
@@ -712,11 +790,90 @@ impl Scene {
             },
         })
     }
+
+    /// Parse a scene produced by `to_json`, restoring structural nodes, full
+    /// mesh/material data, camera and environment. Toggles not present in the
+    /// structural payload keep their defaults, so no hidden state leaks into
+    /// the serialized contract.
+    pub fn from_json(value: &Value) -> Result<Self> {
+        let name = value.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+        let root = value.get("root")
+            .ok_or_else(|| KeystoneError::invalid("scene needs a root node"))
+            .and_then(Node::from_json)?;
+        let camera_value = value.get("camera").ok_or_else(|| KeystoneError::invalid("scene needs a camera"))?;
+        let camera = crate::camera::PerspectiveCamera {
+            position: vec3_from(camera_value, "position")?,
+            yaw: camera_value.get("yaw").and_then(Value::as_f64).unwrap_or(0.0),
+            pitch: camera_value.get("pitch").and_then(Value::as_f64).unwrap_or(0.0),
+            fov_y: camera_value.get("fov_y").and_then(Value::as_f64).unwrap_or(60.0),
+            near: camera_value.get("near").and_then(Value::as_f64).unwrap_or(0.1),
+            far: camera_value.get("far").and_then(Value::as_f64).unwrap_or(1000.0),
+        };
+        let environment = value.get("environment")
+            .ok_or_else(|| KeystoneError::invalid("scene needs an environment"))?;
+        let light = environment.get("light")
+            .ok_or_else(|| KeystoneError::invalid("environment needs a light"))?;
+        let light = DirectionalLight::from_json(light)?;
+        let point_lights = environment.get("point_lights").and_then(Value::as_array)
+            .map(|entries| entries.iter().map(|entry| PointLight::from_json(entry)).collect::<Result<Vec<_>>>())
+            .transpose()?.unwrap_or_default();
+        let mut scene = Self {
+            name, root, camera, light, point_lights,
+            ..Self::default()
+        };
+        scene.ambient = vec3_from(environment, "ambient")?;
+        scene.background = vec3_from(environment, "background")?;
+        scene.sky = vec3_from(environment, "sky")?;
+        scene.fog_density = environment.get("fog_density").and_then(Value::as_f64).unwrap_or(0.012);
+        scene.next_id = scene.nodes().iter().filter_map(|node| {
+            node.id.strip_prefix("node-").and_then(|value| value.parse::<u64>().ok())
+        }).max().unwrap_or(0) + 1;
+        scene.root.validate_ids()?;
+        Ok(scene)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scene_json_round_trip_preserves_structure_and_geometry() {
+        let mut scene = Scene::new("roundtrip");
+        let mut cube = Node::new("cube").with_id("cube-1").unwrap()
+            .with_transform(Transform::with_position(Vec3::new(1.0, 2.0, 3.0)).unwrap());
+        cube.mesh = Some(crate::primitives::cube_default());
+        cube.material = Some(Material::new(
+            Vec3::new(0.2, 0.4, 0.6), 0.5, 16.0, 0.0, 0.25, 0.4, Vec3::ZERO,
+        ).unwrap());
+        let mut child = Node::new("child").with_id("child-1").unwrap();
+        child.sprite = Some(Sprite { size: 2.5, color: Vec3::new(1.0, 0.5, 0.25), alpha: 0.75 });
+        cube.add_child(child).unwrap();
+        scene.add(cube).unwrap();
+        scene.camera.yaw = 0.4;
+        scene.camera.fov_y = 75.0;
+        scene.ambient = Vec3::new(0.3, 0.2, 0.1);
+        scene.point_lights.push(PointLight::new(
+            Vec3::new(1.0, 2.0, 3.0), Vec3::new(0.9, 0.8, 0.7), 2.0, 15.0,
+        ).unwrap());
+
+        let encoded = scene.to_json();
+        let decoded = Scene::from_json(&encoded).unwrap();
+        assert_eq!(decoded.to_json(), encoded, "scene JSON must round-trip exactly");
+        assert_eq!(decoded.find("cube-1").unwrap().mesh.as_ref().unwrap().triangle_count(), 12);
+        assert_eq!(decoded.find("child-1").unwrap().sprite.unwrap().size, 2.5);
+        assert_eq!(decoded.nodes().len(), scene.nodes().len());
+        assert_eq!(decoded.point_lights.len(), 1);
+        assert_eq!(decoded.camera.fov_y, 75.0);
+    }
+
+    #[test]
+    fn malformed_scene_json_is_rejected() {
+        assert!(Scene::from_json(&json!({"name": "x"})).is_err());
+        let mut bad = Scene::new("bad").to_json();
+        bad["root"]["transform"] = json!({"broken": true});
+        assert!(Scene::from_json(&bad).is_err());
+    }
 
     #[derive(Debug, PartialEq)]
     struct Health(i32);

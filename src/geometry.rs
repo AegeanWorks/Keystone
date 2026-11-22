@@ -68,6 +68,103 @@ impl Default for MeshData {
 }
 
 impl MeshData {
+    /// Full geometry serialization for lossless scene round-trips.
+    ///
+    /// The structural `Node::to_json` only records vertex/triangle counts; this
+    /// payload keeps every attribute so a saved scene can be reloaded and
+    /// rendered identically.
+    pub fn to_full_json(&self) -> serde_json::Value {
+        serde_json::json!({
+            "positions": self.positions.iter().map(|value| value.as_array()).collect::<Vec<_>>(),
+            "normals": self.normals.iter().map(|value| value.as_array()).collect::<Vec<_>>(),
+            "uvs": self.uvs,
+            "indices": self.indices,
+            "colors": self.colors.iter().map(|value| value.as_array()).collect::<Vec<_>>(),
+            "joints": self.joints,
+            "weights": self.weights,
+            "skin_joints": self.skin_joints,
+            "skin_inverse_bind": self.skin_inverse_bind,
+        })
+    }
+
+    pub fn from_full_json(value: &serde_json::Value) -> Result<Self> {
+        use serde_json::Value;
+        let vectors = |key: &str| -> Result<Vec<Vec3>> {
+            value.get(key).and_then(Value::as_array)
+                .ok_or_else(|| KeystoneError::invalid(format!("mesh {key} must be an array")))?
+                .iter().map(|entry| {
+                    let parts = entry.as_array()
+                        .ok_or_else(|| KeystoneError::invalid("mesh vector needs three numbers"))?;
+                    if parts.len() != 3 { return Err(KeystoneError::invalid("mesh vector needs three numbers")); }
+                    Ok(Vec3::new(
+                        parts[0].as_f64().ok_or_else(|| KeystoneError::invalid("mesh vector needs finite numbers"))?,
+                        parts[1].as_f64().ok_or_else(|| KeystoneError::invalid("mesh vector needs finite numbers"))?,
+                        parts[2].as_f64().ok_or_else(|| KeystoneError::invalid("mesh vector needs finite numbers"))?,
+                    ))
+                }).collect()
+        };
+        let numbers = |key: &str| -> Result<Vec<usize>> {
+            value.get(key).and_then(Value::as_array)
+                .ok_or_else(|| KeystoneError::invalid(format!("mesh {key} must be an array")))?
+                .iter().map(|entry| entry.as_u64()
+                    .map(|number| number as usize)
+                    .ok_or_else(|| KeystoneError::invalid(format!("mesh {key} needs non-negative integers"))))
+                .collect()
+        };
+        let matrix_list = |key: &str| -> Result<Vec<[f64; 16]>> {
+            value.get(key).and_then(Value::as_array)
+                .ok_or_else(|| KeystoneError::invalid(format!("mesh {key} must be an array")))?
+                .iter().map(|entry| {
+                    let parts = entry.as_array()
+                        .ok_or_else(|| KeystoneError::invalid("matrix needs 16 numbers"))?;
+                    if parts.len() != 16 { return Err(KeystoneError::invalid("matrix needs 16 numbers")); }
+                    let mut matrix = [0.0; 16];
+                    for (index, item) in parts.iter().enumerate() {
+                        matrix[index] = item.as_f64()
+                            .ok_or_else(|| KeystoneError::invalid("matrix needs finite numbers"))?;
+                    }
+                    Ok(matrix)
+                }).collect()
+        };
+        let uvs = value.get("uvs").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("mesh uvs must be an array"))?
+            .iter().map(|entry| {
+                let parts = entry.as_array()
+                    .ok_or_else(|| KeystoneError::invalid("each uv must be a pair"))?;
+                if parts.len() != 2 { return Err(KeystoneError::invalid("each uv must be a pair")); }
+                Ok([
+                    parts[0].as_f64().ok_or_else(|| KeystoneError::invalid("uv needs numbers"))?,
+                    parts[1].as_f64().ok_or_else(|| KeystoneError::invalid("uv needs numbers"))?,
+                ])
+            }).collect::<Result<Vec<[f64; 2]>>>()?;
+        let joint_values = value.get("joints").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("mesh joints must be an array"))?
+            .iter().map(|entry| entry.as_array()
+                .ok_or_else(|| KeystoneError::invalid("mesh joints need integer arrays"))
+                .and_then(|parts| parts.iter().map(|item| item.as_u64()
+                    .map(|number| number as u32)
+                    .ok_or_else(|| KeystoneError::invalid("mesh joints need integers"))).collect()))
+            .collect::<Result<Vec<Vec<u32>>>>()?;
+        let weight_values = value.get("weights").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("mesh weights must be an array"))?
+            .iter().map(|entry| entry.as_array()
+                .ok_or_else(|| KeystoneError::invalid("mesh weights need number arrays"))
+                .and_then(|parts| parts.iter().map(|item| item.as_f64()
+                    .ok_or_else(|| KeystoneError::invalid("mesh weights need numbers"))).collect()))
+            .collect::<Result<Vec<Vec<f64>>>>()?;
+        let skin_names = value.get("skin_joints").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("mesh skin_joints must be an array"))?
+            .iter().map(|entry| entry.as_str()
+                .map(str::to_string)
+                .ok_or_else(|| KeystoneError::invalid("mesh skin_joints need strings")))
+            .collect::<Result<Vec<String>>>()?;
+        Self::new(
+            vectors("positions")?, vectors("normals")?, uvs, numbers("indices")?,
+            vectors("colors")?, joint_values, weight_values, skin_names,
+            matrix_list("skin_inverse_bind")?,
+        )
+    }
+
     /// Build and validate a mesh. `positions` and `normals` must have equal,
     /// non-zero length; indices must describe complete in-range triangles.
     pub fn new(
