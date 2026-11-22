@@ -97,6 +97,7 @@ pub mod overlay;
 pub mod particles;
 pub mod pathfinding;
 pub mod persistence;
+pub mod pbr;
 pub mod physics;
 pub mod physics_world;
 pub mod picking;

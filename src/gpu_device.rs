@@ -435,6 +435,180 @@ impl WgpuDevice {
         vertices
     }
 
+    /// Render authored meshes with the Cook-Torrance PBR pipeline.
+    ///
+    /// Material parameters, lights and tone mapping come from `pbr` so the CPU
+    /// reference and the WGSL shader share one specification.
+    #[cfg(feature = "gpu")]
+    pub fn render_scene_pbr(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        light: crate::scene::DirectionalLight,
+        ambient: crate::math3d::Vec3,
+        tone: crate::pbr::ToneMapping,
+        exposure: f64,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("render dimensions must be positive"));
+        }
+        let shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_pbr"), source: wgpu::ShaderSource::Wgsl(PBR_SHADER.into()),
+        });
+        let bind_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_pbr_uniform_layout"),
+            entries: &[wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: true,
+                    min_binding_size: std::num::NonZeroU64::new(512),
+                },
+                count: None,
+            }],
+        });
+        let layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_pbr_layout"),
+            bind_group_layouts: &[Some(&bind_layout)], immediate_size: 0,
+        });
+        let color_format = wgpu::TextureFormat::Rgba8Unorm;
+        let depth_format = wgpu::TextureFormat::Depth24Plus;
+        let pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_pbr_pipeline"), layout: Some(&layout),
+            vertex: wgpu::VertexState {
+                module: &shader, entry_point: Some("vs_main"),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 24, step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &[
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
+                        wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
+                    ],
+                })],
+                compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: color_format, blend: None, write_mask: wgpu::ColorWrites::ALL,
+                })],
+                compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
+                ..Default::default()
+            },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: depth_format, depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
+                stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+
+        let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let color_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_pbr_color"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: color_format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let depth_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_pbr_depth"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: depth_format, usage: wgpu::TextureUsages::RENDER_ATTACHMENT, view_formats: &[],
+        });
+        let color_view = color_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_view = depth_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let uniform_buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_pbr_uniform"), size: (512 * nodes.len().max(1)) as u64,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let bind_group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_pbr_bind_group"), layout: &bind_layout,
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                    buffer: &uniform_buffer, offset: 0,
+                    size: std::num::NonZeroU64::new(512),
+                }),
+            }],
+        });
+
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_pbr_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_pbr_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color { r: 0.02, g: 0.03, b: 0.06, a: 1.0 }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store,
+                    }), stencil_ops: None,
+                }),
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&pipeline);
+            for (slot_index, node) in nodes.iter().enumerate() {
+                if !node.visible { continue; }
+                let Some(mesh) = &node.mesh else { continue; };
+                let world = node.world_matrix(crate::math3d::Mat4::identity())?;
+                let mvp = view_projection * world;
+                let surface = node.material
+                    .map(|material| crate::pbr::Surface::from_material(&material))
+                    .transpose()?
+                    .unwrap_or(crate::pbr::Surface::new(
+                        crate::math3d::Vec3::new(0.8, 0.8, 0.85), 0.0, 0.7,
+                        crate::math3d::Vec3::ZERO,
+                    )?);
+                let uniforms = crate::pbr::PbrUniforms::new(
+                    surface, camera.position, light.direction * -1.0,
+                )?.with_tone(tone, exposure)?;
+                let mut packed = uniforms.pack();
+                for (slot, value) in mvp.m.iter().enumerate() { packed[slot] = *value as f32; }
+                for (slot, value) in world.m.iter().enumerate() { packed[16 + slot] = *value as f32; }
+                packed[48] = light.color.x as f32;
+                packed[49] = light.color.y as f32;
+                packed[50] = light.color.z as f32;
+                packed[52] = ambient.x as f32;
+                packed[53] = ambient.y as f32;
+                packed[54] = ambient.z as f32;
+                let offset = (slot_index * 512) as u64;
+                self.queue.write_buffer(&uniform_buffer, offset, bytemuck_cast(&packed));
+                pass.set_bind_group(0, &bind_group, &[(offset as u32)]);
+
+                let vertices = Self::interleaved_vertices(mesh);
+                let vertex_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                    label: Some("keystone_pbr_vertices"),
+                    contents: bytemuck_cast(&vertices), usage: wgpu::BufferUsages::VERTEX,
+                });
+                let indices: Vec<u32> = mesh.indices.iter().map(|index| *index as u32).collect();
+                let index_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                    label: Some("keystone_pbr_indices"),
+                    contents: bytemuck_cast(&indices), usage: wgpu::BufferUsages::INDEX,
+                });
+                pass.set_vertex_buffer(0, vertex_buffer.slice(..));
+                pass.set_index_buffer(index_buffer.slice(..), wgpu::IndexFormat::Uint32);
+                pass.draw_indexed(0..indices.len() as u32, 0, 0..1);
+            }
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&color_texture, width, height)
+    }
+
     /// Render authored scene meshes with directional + ambient lighting.
     pub fn render_scene_lit(
         &self, nodes: &[&crate::scene::Node],
@@ -916,6 +1090,9 @@ fn bytemuck_cast<T: Copy>(values: &[T]) -> &[u8] {
 }
 
 #[cfg(feature = "gpu")]
+const PBR_SHADER: &str = include_str!("../assets/shaders/pbr.wgsl");
+
+#[cfg(feature = "gpu")]
 const SHADOW_SHADER: &str = r"
 struct Params { light_mvp: mat4x4<f32> };
 @group(0) @binding(0) var<uniform> params: Params;
@@ -1175,6 +1352,39 @@ mod tests {
             &nodes, &camera, light, ambient, false, 64, 64).unwrap();
         assert_ne!(with_shadows, without_shadows,
                    "the shadow pass must visibly change the rendered frame");
+    }
+
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn wgpu_pbr_material_parameters_change_pixels() {
+        let Some(device) = WgpuDevice::new() else {
+            println!("no GPU adapter available; skipping PBR check");
+            return;
+        };
+        let camera = crate::camera::PerspectiveCamera::new(
+            crate::math3d::Vec3::new(0.0, 0.0, 5.0), 0.0, 0.0);
+        let light = crate::scene::DirectionalLight::new(
+            crate::math3d::Vec3::new(0.0, 0.0, -1.0), crate::math3d::Vec3::ONE, 2.0).unwrap();
+
+        let mut dielectric_cube = crate::scene::Node::new("cube").with_id("cube").unwrap();
+        dielectric_cube.mesh = Some(crate::primitives::cube_default());
+        let dielectric_nodes: Vec<&crate::scene::Node> = vec![&dielectric_cube];
+        let dielectric = device.render_scene_pbr(
+            &dielectric_nodes, &camera, light, crate::math3d::Vec3::ZERO,
+            crate::pbr::ToneMapping::None, 1.0, 64, 64).unwrap();
+
+        let mut metal_cube = crate::scene::Node::new("cube").with_id("cube").unwrap();
+        metal_cube.mesh = Some(crate::primitives::cube_default());
+        metal_cube.material = Some(crate::geometry::Material::new(
+            crate::math3d::Vec3::new(0.9, 0.1, 0.1), 0.35, 32.0, 0.0,
+            1.0, 0.1, crate::math3d::Vec3::ZERO,
+        ).unwrap());
+        let metal_nodes: Vec<&crate::scene::Node> = vec![&metal_cube];
+        let metal = device.render_scene_pbr(
+            &metal_nodes, &camera, light, crate::math3d::Vec3::ZERO,
+            crate::pbr::ToneMapping::Aces, 1.2, 64, 64).unwrap();
+        assert_ne!(dielectric, metal,
+                   "PBR material parameters and tone mapping must change GPU pixels");
     }
 
     #[test]
