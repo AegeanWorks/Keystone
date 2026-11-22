@@ -27,39 +27,36 @@ impl History {
     pub fn capacity(&self) -> usize { self.capacity }
     pub fn len(&self) -> usize { self.values.len() }
     pub fn is_empty(&self) -> bool { self.values.is_empty() }
-    pub fn can_undo(&self) -> bool { self.index > 0 }
-    pub fn can_redo(&self) -> bool {
-        self.index >= 0 && (self.index as usize) < self.values.len().saturating_sub(1)
+    fn cursor(&self) -> crate::history_core::Cursor {
+        crate::history_core::Cursor { len: self.values.len(), index: self.index }
     }
+
+    pub fn can_undo(&self) -> bool { crate::history_core::can_undo(self.cursor()) }
+    pub fn can_redo(&self) -> bool { crate::history_core::can_redo(self.cursor()) }
     pub fn redo_available(&self) -> bool { self.can_redo() }
 
-    /// Record a new snapshot and discard any redo branch.
+    /// Record a new snapshot. The pure core decides truncation and eviction;
+    /// this shell only clones the value and mutates the vector.
     pub fn push(&mut self, value: &Value) {
-        if self.index >= 0 && (self.index as usize) < self.values.len().saturating_sub(1) {
-            self.values.truncate(self.index as usize + 1);
-        }
+        let plan = crate::history_core::plan_push(self.cursor(), self.capacity);
+        if let Some(target) = plan.truncate_to { self.values.truncate(target); }
         self.values.push(value.clone());
-        self.index = self.values.len() as isize - 1;
-        while self.values.len() > self.capacity {
-            self.values.remove(0);
-            self.index = if self.index > 0 { self.index - 1 }
-                else if !self.values.is_empty() { 0 }
-                else { -1 };
-        }
+        for _ in 0..plan.drop_front { self.values.remove(0); }
+        self.index = plan.index;
     }
 
     /// Move to the previous snapshot and return it, or `None` at the bottom.
     pub fn undo(&mut self) -> Option<Value> {
-        if !self.can_undo() { return None; }
-        self.index -= 1;
-        self.values.get(self.index as usize).cloned()
+        let next = crate::history_core::plan_undo(self.cursor())?;
+        self.index = next;
+        self.values.get(next as usize).cloned()
     }
 
     /// Move to the next snapshot and return it, or `None` at the top.
     pub fn redo(&mut self) -> Option<Value> {
-        if !self.can_redo() { return None; }
-        self.index += 1;
-        self.values.get(self.index as usize).cloned()
+        let next = crate::history_core::plan_redo(self.cursor())?;
+        self.index = next;
+        self.values.get(next as usize).cloned()
     }
 
     /// The current snapshot without moving, or `None` when empty.
@@ -73,7 +70,7 @@ impl History {
 
     pub fn clear(&mut self) {
         self.values.clear();
-        self.index = -1;
+        self.index = crate::history_core::cleared().index;
     }
 }
 

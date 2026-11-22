@@ -77,6 +77,7 @@ pub mod gpu_passes;
 pub mod hash;
 pub mod headless;
 pub mod history;
+pub mod history_core;
 pub mod history_routes;
 pub mod input;
 pub mod instance_stream;
