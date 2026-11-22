@@ -66,6 +66,8 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
         println!("  gpu-devices              enumerate the opt-in GPU device tier");
         #[cfg(feature = "audio")]
         println!("  audio-devices            report the opt-in audio device tier");
+        #[cfg(feature = "shader")]
+        println!("  shader --list | validate <dir>  inspect and validate WGSL modules");
         return Ok(());
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
@@ -85,6 +87,40 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
     #[cfg(feature = "audio")]
     if args.first().map(String::as_str) == Some("audio-devices") {
         println!("{}", serde_json::to_string_pretty(&keystone::audio_device::report())
+            .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
+        return Ok(());
+    }
+    #[cfg(feature = "shader")]
+    if args.first().map(String::as_str) == Some("shader") {
+        let mut library = keystone::shader_asset::ShaderLibrary::new();
+        let document = match args.get(1).map(String::as_str) {
+            Some("validate") => {
+                let directory = args.get(2).ok_or_else(|| ActionableError::new(
+                    "shader validate needs a directory",
+                    "Example: keystone shader validate assets/shaders",
+                ).unwrap())?;
+                library.load_dir(directory)
+                    .map_err(ActionableError::from_keystone)?;
+                let reports = library.validate_all()
+                    .map_err(ActionableError::from_keystone)?;
+                serde_json::json!({
+                    "schema": 1,
+                    "valid": true,
+                    "shaders": reports.iter().map(|report| report.to_json()).collect::<Vec<_>>(),
+                })
+            }
+            _ => {
+                let builtins = keystone::shader_asset::builtin_library();
+                let reports = builtins.validate_all()
+                    .map_err(ActionableError::from_keystone)?;
+                serde_json::json!({
+                    "schema": 1,
+                    "builtins": builtins.report(),
+                    "validation": reports.iter().map(|report| report.to_json()).collect::<Vec<_>>(),
+                })
+            }
+        };
+        println!("{}", serde_json::to_string_pretty(&document)
             .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
         return Ok(());
     }

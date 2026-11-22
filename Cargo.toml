@@ -20,15 +20,20 @@ base64 = "0.22"
 wgpu = { version = "30", optional = true }
 pollster = { version = "0.4", optional = true }
 cpal = { version = "0.18", optional = true }
+naga = { version = "30", optional = true, features = ["wgsl-in"] }
+winit = { version = "0.31.0-beta.4", optional = true }
 
 [features]
 default = []
 # Opt-in device tier. The default headless engine keeps its deterministic
-# software rasterizer and in-memory audio mixer; `gpu` compiles a real wgpu
-# offscreen backend, `audio` exposes the pluggable audio device API.
+# software rasterizer and in-memory audio mixer. `gpu` compiles a real wgpu
+# offscreen backend, `audio` a cpal output device, `shader` WGSL validation,
+# and `window` a native windowed editor surface.
 gpu = ["dep:wgpu", "dep:pollster"]
 audio = ["dep:cpal"]
-full = ["gpu", "audio"]
+shader = ["dep:naga"]
+window = ["dep:winit"]
+full = ["gpu", "audio", "shader", "window"]
 
 [profile.release]
 strip = true
