@@ -72,9 +72,10 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
-- `content_pipeline` loads the authored `assets/scenes/sample_scene.json`
-  (materials, skinned character, LOD meshes) and the wgpu tier renders it with
-  textured PBR via `render_content_scene`.
+- `content_pipeline` loads the authored `assets/scenes/sample_scene.json` with
+  five real OBJ meshes and a PNG texture through `AssetServer`; the wgpu tier
+  renders every node with textured PBR via `render_content_scene`. See
+  `reports/keystone-parity-benchmark-2026-11-22.md` for measurable targets.
 - `lod` provides deterministic distance/screen-error level selection with
   hysteresis and a resident budget that evicts the farthest high-detail entries
   first; `tests/lod_parity.rs` pins the streaming policy offline.
