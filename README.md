@@ -94,7 +94,11 @@ pluggable device boundary with software/in-memory implementations:
 - `--features audio` — `audio_device` with a real cpal output device (verified
   on this machine) plus the deterministic in-memory mixer, and
   `keystone audio-devices`.
-- `--features full` — both. The wgpu backend renders authored scene meshes with
+- `--features shader` — `shader_asset` loads `.wgsl` modules from a directory
+  and validates them with naga; `keystone shader --list | validate <dir>`.
+- `--features window` — `window_surface` with an `EditorSurface` state mirror
+  and `NativeWindow` (winit) for a real OS editor window.
+- `--features full` — all four. The wgpu backend renders authored scene meshes with
   directional/ambient lighting and a shadow-map pass (WebGPU depth convention),
   reading pixels back; the cpal backend plays PCM buffers on the default output
   device. Neither changes the deterministic default build or replay logic.

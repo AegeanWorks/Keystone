@@ -74,6 +74,10 @@ remediation plan's six milestones are closed:
   shadow-map pass; the light projection uses WebGPU `[0,1]` depth convention.
 - The `audio` feature adds `CpalAudioDevice`, playing PCM buffers on the
   system default output device with rate validation.
+- The `shader` feature adds WGSL asset loading, naga validation and
+  `keystone shader --list | validate <dir>`.
+- The `window` feature adds `window_surface` with an editor state mirror and a
+  real winit window for the native editor surface.
 
 ## 0.45.0
 
