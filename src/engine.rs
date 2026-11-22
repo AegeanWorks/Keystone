@@ -39,9 +39,12 @@ impl<G: GameModule> Engine<G> {
         let mut world = crate::ecs::World::new();
         crate::runtime::sync_scene_to_world(&scene, &mut world);
         world.insert_resource(crate::ecs::RenderQueue::default());
+        world.insert_resource(crate::physics_world::Gravity::default());
+        world.insert_resource(crate::physics_world::PhysicsReport::default());
         let mut schedule = crate::ecs::Schedule::new();
         schedule.add(crate::ecs::HierarchySystem);
         schedule.add(crate::ecs::MovementSystem);
+        schedule.add(crate::physics_world::PhysicsSystem);
         schedule.add(crate::ecs::RenderSystem);
 
         Ok(Self {
@@ -282,7 +285,7 @@ mod tests {
 
         let mut engine = Engine::new(CubeGame, None).unwrap();
         assert_eq!(engine.world.len(), 1, "the scene node is mirrored into the ECS world");
-        assert_eq!(engine.schedule.names(), vec!["hierarchy", "movement", "render-queue"]);
+        assert_eq!(engine.schedule.names(), vec!["hierarchy", "movement", "physics", "render-queue"]);
         engine.run(1).unwrap();
         let queue = engine.world.resource::<RenderQueue>().unwrap();
         assert_eq!(queue.0.len(), 1, "RenderSystem must produce a draw command from the scene");

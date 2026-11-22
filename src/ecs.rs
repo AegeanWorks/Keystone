@@ -90,14 +90,12 @@ trait ComponentColumn: Any + Send + Sync {
     fn as_any(&self) -> &dyn Any;
     fn as_any_mut(&mut self) -> &mut dyn Any;
     fn remove_entity(&mut self, entity: Entity);
-    fn len(&self) -> usize;
 }
 
 impl<T: 'static + Send + Sync> ComponentColumn for SparseSet<T> {
     fn as_any(&self) -> &dyn Any { self }
     fn as_any_mut(&mut self) -> &mut dyn Any { self }
     fn remove_entity(&mut self, entity: Entity) { self.remove(entity); }
-    fn len(&self) -> usize { self.dense.len() }
 }
 
 /// The world holds entities, their components and global resources.

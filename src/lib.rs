@@ -89,6 +89,7 @@ pub mod particles;
 pub mod pathfinding;
 pub mod persistence;
 pub mod physics;
+pub mod physics_world;
 pub mod picking;
 pub mod play_mode_routes;
 pub mod playtest;

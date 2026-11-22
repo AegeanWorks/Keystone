@@ -27,9 +27,12 @@ impl<G: GameModule> Plugin<G> for CorePlugin {
     fn build(&self, app: &mut Application<G>) -> Result<()> {
         app.add_system(crate::ecs::HierarchySystem);
         app.add_system(MovementSystem);
+        app.add_system(crate::physics_world::PhysicsSystem);
         app.add_system(crate::ecs::RenderSystem);
         app.world_mut().insert_resource(TimeScale(1.0));
         app.world_mut().insert_resource(crate::ecs::RenderQueue::default());
+        app.world_mut().insert_resource(crate::physics_world::Gravity::default());
+        app.world_mut().insert_resource(crate::physics_world::PhysicsReport::default());
         Ok(())
     }
 }
@@ -269,7 +272,7 @@ mod tests {
         let snapshot = app.snapshot().unwrap();
         assert_eq!(snapshot["entities"], 1);
         assert_eq!(snapshot["systems"].as_array().unwrap(), &[
-            json!("hierarchy"), json!("movement"), json!("render-queue"),
+            json!("hierarchy"), json!("movement"), json!("physics"), json!("render-queue"),
         ]);
 
         app.advance_wall_time(1.0, &ActionState::default()).unwrap(); // prime the clock baseline
