@@ -174,10 +174,15 @@ pub fn load_content_assets(scene: &SampleScene) -> Result<LoadedContent> {
         }
         let mesh = server.get(handle.clone()).ok_or_else(|| KeystoneError::invalid("missing mesh"))?.clone();
         triangles += mesh.triangle_count();
-        let position = match id.as_str() {
-            "hero" => crate::math3d::Vec3::new(-1.5, 0.0, 0.0),
-            "crate" => crate::math3d::Vec3::new(1.5, 0.0, 0.0),
-            _ => crate::math3d::Vec3::ZERO,
+        let position = if let Some(index) = id.strip_prefix("rock_") {
+            let slot: f64 = index.parse::<u32>().unwrap_or(0) as f64;
+            crate::math3d::Vec3::new((slot % 4.0) * 1.1 - 1.65, 0.0, (slot / 4.0) * 1.1 - 1.1)
+        } else {
+            match id.as_str() {
+                "hero" => crate::math3d::Vec3::new(-1.5, 0.0, 0.0),
+                "crate" => crate::math3d::Vec3::new(1.5, 0.0, 0.0),
+                _ => crate::math3d::Vec3::ZERO,
+            }
         };
         let mut authored = crate::scene::Node::new(&id).with_id(&id).unwrap();
         authored.transform = crate::scene::Transform::with_position(position)?;

@@ -1887,6 +1887,35 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn wgpu_content_scene_throughput() {
+        use crate::content_pipeline::{load_content_assets, load_sample_scene, sample_scene_path};
+        use crate::texture::TextureData;
+
+        let Some(device) = WgpuDevice::new() else {
+            println!("no GPU adapter available; skipping throughput check");
+            return;
+        };
+        let scene = load_sample_scene(sample_scene_path()).unwrap();
+        let content = load_content_assets(&scene).unwrap();
+        let nodes: Vec<&crate::scene::Node> = content.nodes.iter().collect();
+        let camera = crate::camera::PerspectiveCamera::new(
+            crate::math3d::Vec3::new(0.0, 3.0, 8.0), 0.0, 0.0);
+        let light = crate::scene::DirectionalLight::new(
+            crate::math3d::Vec3::new(-0.4, -1.0, -0.6), crate::math3d::Vec3::ONE, 0.35).unwrap();
+        let texture = TextureData::checker(16, [0.1, 0.1, 0.1], [0.6, 0.6, 0.6], 4, "bench").unwrap();
+
+        let frames = 30u32;
+        let started = std::time::Instant::now();
+        for frame in 0..frames {
+            device.render_content_scene(&nodes, &camera, light, &texture, frame as usize, 320, 240).unwrap();
+        }
+        let elapsed = started.elapsed().as_secs_f64();
+        println!("gpu_throughput: frames={} nodes={} fps={:.2} avg_ms={:.3}",
+                 frames, nodes.len(), frames as f64 / elapsed, elapsed * 1000.0 / frames as f64);
+    }
+
     #[test]
     fn pipelines_get_deterministic_handles() {
         let mut device = SoftwareGpuDevice::default();

@@ -9,7 +9,12 @@
       "low_mesh": null,
       "animation_frames": 1,
       "joints": [],
-      "levels": [{ "name": "high", "triangles": 2 }]
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 2
+        }
+      ]
     },
     {
       "id": "hero",
@@ -17,10 +22,19 @@
       "mesh": "assets/meshes/hero.obj",
       "low_mesh": "assets/meshes/hero_low.obj",
       "animation_frames": 8,
-      "joints": ["root", "arm"],
+      "joints": [
+        "root",
+        "arm"
+      ],
       "levels": [
-        { "name": "high", "triangles": 24 },
-        { "name": "low", "triangles": 2 }
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 2
+        }
       ]
     },
     {
@@ -31,8 +45,230 @@
       "animation_frames": 1,
       "joints": [],
       "levels": [
-        { "name": "high", "triangles": 12 },
-        { "name": "low", "triangles": 4 }
+        {
+          "name": "high",
+          "triangles": 12
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_00",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_00_high.obj",
+      "low_mesh": "assets/meshes/rock_00_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_01",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_01_high.obj",
+      "low_mesh": "assets/meshes/rock_01_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_02",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_02_high.obj",
+      "low_mesh": "assets/meshes/rock_02_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_03",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_03_high.obj",
+      "low_mesh": "assets/meshes/rock_03_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_04",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_04_high.obj",
+      "low_mesh": "assets/meshes/rock_04_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_05",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_05_high.obj",
+      "low_mesh": "assets/meshes/rock_05_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_06",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_06_high.obj",
+      "low_mesh": "assets/meshes/rock_06_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_07",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_07_high.obj",
+      "low_mesh": "assets/meshes/rock_07_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_08",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_08_high.obj",
+      "low_mesh": "assets/meshes/rock_08_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_09",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_09_high.obj",
+      "low_mesh": "assets/meshes/rock_09_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_10",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_10_high.obj",
+      "low_mesh": "assets/meshes/rock_10_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
+      ]
+    },
+    {
+      "id": "rock_11",
+      "kind": "lod",
+      "mesh": "assets/meshes/rock_11_high.obj",
+      "low_mesh": "assets/meshes/rock_11_low.obj",
+      "animation_frames": 1,
+      "joints": [],
+      "levels": [
+        {
+          "name": "high",
+          "triangles": 24
+        },
+        {
+          "name": "low",
+          "triangles": 4
+        }
       ]
     }
   ]

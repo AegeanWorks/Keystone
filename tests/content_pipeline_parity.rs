@@ -44,11 +44,12 @@ fn all_authored_meshes_load_through_asset_server() {
     use keystone::content_pipeline::load_content_assets;
     let scene = load_sample_scene(Path::new(scene_path())).unwrap();
     let content = load_content_assets(&scene).unwrap();
-    assert_eq!(content.count(), 3);
-    assert!(content.triangles >= 38, "real OBJ meshes must carry real geometry");
+    assert_eq!(content.count(), 15, "the expanded LOD-streamed scene has 15 nodes");
+    assert!(content.triangles >= 250, "real OBJ meshes must carry real geometry");
     let ids: Vec<&str> = content.nodes.iter().map(|node| node.id.as_str()).collect();
-    assert_eq!(ids, vec!["ground", "hero", "crate"]);
-    assert_eq!(content.report()["nodes"], 3);
+    assert_eq!(ids[..3], ["ground", "hero", "crate"]);
+    assert!(ids.contains(&"rock_00") && ids.contains(&"rock_11"));
+    assert_eq!(content.report()["nodes"], 15);
 }
 
 #[test]

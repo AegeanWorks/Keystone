@@ -62,6 +62,7 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
         println!("  --headless --size WxH --out FILE.png  render the cube demo with the software rasterizer");
         println!("  schema [--diff FROM TO | --history]  print versions, a diff impact table, or full history");
         println!("  project validate <path>  load and validate a project directory");
+        println!("  bench [--frames N] [--size WxH] [--meshes N]  measured software FPS");
         #[cfg(feature = "gpu")]
         println!("  gpu-devices              enumerate the opt-in GPU device tier");
         #[cfg(feature = "audio")]
@@ -87,6 +88,27 @@ fn run(args: &[String]) -> Result<(), ActionableError> {
     #[cfg(feature = "audio")]
     if args.first().map(String::as_str) == Some("audio-devices") {
         println!("{}", serde_json::to_string_pretty(&keystone::audio_device::report())
+            .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
+        return Ok(());
+    }
+    if args.first().map(String::as_str) == Some("bench") {
+        let value_after = |flag: &str, default: u32| -> u32 {
+            args.iter().position(|a| a == flag)
+                .and_then(|index| args.get(index + 1))
+                .and_then(|value| value.parse::<u32>().ok())
+                .unwrap_or(default)
+        };
+        let size = args.iter().position(|a| a == "--size")
+            .and_then(|index| args.get(index + 1))
+            .map(String::as_str).unwrap_or("320x240");
+        let mut parts = size.split('x');
+        let width = parts.next().and_then(|value| value.parse::<u32>().ok()).unwrap_or(320);
+        let height = parts.next().and_then(|value| value.parse::<u32>().ok()).unwrap_or(240);
+        let config = keystone::benchmark::FrameBenchmark::new(
+            value_after("--frames", 120), width, height, value_after("--meshes", 16),
+        ).map_err(ActionableError::from_keystone)?;
+        let result = config.run_software().map_err(ActionableError::from_keystone)?;
+        println!("{}", serde_json::to_string_pretty(&result.to_json())
             .map_err(|error| ActionableError::from_keystone(keystone::KeystoneError::from(error)))?);
         return Ok(());
     }

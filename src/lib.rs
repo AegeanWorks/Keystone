@@ -25,6 +25,7 @@ pub mod assets;
 pub mod audio;
 pub mod audio_spatial;
 pub mod batch;
+pub mod benchmark;
 pub mod behavior_tree;
 pub mod bloom;
 pub mod bloom_fbo;
