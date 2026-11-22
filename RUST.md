@@ -135,6 +135,7 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `content_pipeline` | new engine architecture | Authored sample-scene DTOs and textured PBR GPU rendering |
 | `instance_stream` | new engine architecture | 100k-instance field, deterministic LOD plan, instanced GPU draw |
 | `benchmark` | new engine architecture | Measured wall-clock FPS for the software renderer |
+| `stream_state` | new engine architecture | Pure streaming state machine and I/O-at-edge shell |
 
 GPU rendering is headless; see `GPU_PARITY.md` for the call-by-call mapping from
 the Python OpenGL backend to the Rust deterministic renderer.
