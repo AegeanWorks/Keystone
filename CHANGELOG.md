@@ -87,6 +87,9 @@ remediation plan's six milestones are closed:
 - New `lod` module selects detail by distance/screen error with hysteresis and
   caps resident entries with a farthest-first budget; five offline tests pin
   the streaming decisions.
+- New `content_pipeline` loads the authored sample scene (textured PBR, skinned
+  character, LOD meshes) and the wgpu tier renders it with a textured PBR
+  shader; a hardware test verifies texture and animation change pixels.
 
 ## 0.45.0
 
