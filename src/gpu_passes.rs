@@ -60,6 +60,16 @@ impl PostPass {
         mapped * (1.0 - self.vignette * 0.5)
     }
 
+    /// Apply this pass's anti-alias mode to a packed RGB readback. Disabled
+    /// passes and `anti_alias: "none"` return a byte-for-byte copy.
+    pub fn apply_fxaa(&self, pixels: &[u8], width: usize, height: usize) -> Result<Vec<u8>> {
+        if self.enabled && self.anti_alias == "fxaa" {
+            crate::fxaa::filter_rgb(pixels, width, height, crate::fxaa::DEFAULT_EDGE_THRESHOLD)
+        } else {
+            Ok(pixels.to_vec())
+        }
+    }
+
     pub fn to_json(&self) -> Value {
         json!({"enabled": self.enabled, "tone": self.tone, "exposure": self.exposure,
                "vignette": self.vignette, "anti_alias": self.anti_alias})
@@ -167,6 +177,23 @@ impl InstancedDraw {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn post_fxaa_mode_actually_filters_pixels() {
+        let mut pixels = Vec::new();
+        for _ in 0..4 {
+            pixels.extend_from_slice(&[0, 0, 0]);
+            pixels.extend_from_slice(&[255, 255, 255]);
+        }
+        let none = PostPass::new(true, "none", 1.0, 0.0, "none").unwrap();
+        assert_eq!(none.apply_fxaa(&pixels, 2, 4).unwrap(), pixels);
+        let fxaa = PostPass::new(true, "none", 1.0, 0.0, "fxaa").unwrap();
+        let smoothed = fxaa.apply_fxaa(&pixels, 2, 4).unwrap();
+        assert!(smoothed[0] > pixels[0]);
+        assert!(smoothed[3] < pixels[3]);
+        let disabled = PostPass::new(false, "none", 1.0, 0.0, "fxaa").unwrap();
+        assert_eq!(disabled.apply_fxaa(&pixels, 2, 4).unwrap(), pixels);
+    }
 
     #[test]
     fn post_tones_and_bloom() {

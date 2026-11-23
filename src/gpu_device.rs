@@ -1806,6 +1806,25 @@ impl WgpuDevice {
         Ok(rgb)
     }
 
+    /// Render one path and apply a `PostPass` to its packed RGB readback.
+    ///
+    /// The render closure is the I/O edge (GPU commands, blocking readback);
+    /// the post pass's anti-alias decision is the pure `fxaa` core.
+    #[cfg(feature = "gpu")]
+    pub fn render_with_post<F>(
+        &self,
+        post: &crate::gpu_passes::PostPass,
+        width: u32,
+        height: u32,
+        render: F,
+    ) -> Result<Vec<u8>>
+    where
+        F: FnOnce() -> Result<Vec<u8>>,
+    {
+        let pixels = render()?;
+        post.apply_fxaa(&pixels, width as usize, height as usize)
+    }
+
     /// GPU execution time of one render call, bracketed by timestamp queries.
     ///
     /// The host wall clock (page faults, the blocking `poll`, the per-pixel RGB
@@ -2724,5 +2743,23 @@ mod tests {
         println!(
             "READBACK_TARGETS: release_only=true max_regression_factor={MAX_REGRESSION_FACTOR} budget_ms={READBACK_1080P_BUDGET_MS} pass={status}"
         );
+    }
+
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn render_with_post_applies_fxaa_to_a_real_frame() {
+        let Some(gpu) = WgpuDevice::new() else {
+            println!("no GPU adapter; skipping FXAA integration check");
+            return;
+        };
+        let (width, height) = (64u32, 64u32);
+        let post = crate::gpu_passes::PostPass::new(true, "none", 1.0, 0.0, "fxaa").unwrap();
+        let raw = gpu.render_triangle(width, height).unwrap();
+        let rendered = gpu.render_with_post(&post, width, height,
+            || Ok(raw.clone())).unwrap();
+        assert_eq!(rendered.len(), (width * height * 3) as usize);
+        let expected = crate::fxaa::filter_rgb(
+            &raw, width as usize, height as usize, crate::fxaa::DEFAULT_EDGE_THRESHOLD).unwrap();
+        assert_eq!(rendered, expected, "shell must delegate to the pure FXAA core");
     }
 }

@@ -10,6 +10,7 @@ README. The README keeps a one-paragraph summary and links here.
 - **Persistence**: `VersionedStore` with schema migrations, quarantine of corrupt documents, `.bak` fallback, a fresh default factory and an advisory lock with stale-lock reclamation.
 - **Assets**: `MeshData`, primitives, streaming OBJ, PNG/checker `TextureData`, and an id/digest registry with hot reload plus core scene rebinding.
 - **PBR materials**: specular/shininess plus metallic/roughness/emissive, wrapped/mipmapped textures and material graphs.
+- **Post-processing**: `PostPass` tone curves (Reinhard/ACES), exposure and vignette; `anti_alias: "fxaa"` now actually filters the readback through the pure `fxaa::filter_rgb` core, reachable through `WgpuDevice::render_with_post`. Previously the mode was accepted but never applied.
 - **Runtime**: fixed-step clock with bounded catch-up; headless one-step-per-frame determinism.
 - **Input**: rebindable `InputMap` across contexts, a game `bind_input` hook, and dead-binding diagnostics.
 - **Audio**: synth, named-bus mixer, deterministic mixdown, WAV I/O, distance-attenuated spatial mixes and reports; no hardware output.
