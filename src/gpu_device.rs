@@ -362,7 +362,15 @@ impl WgpuDevice {
             apply_limit_buckets: false,
         })).ok()?;
         let name = adapter.get_info().name;
-        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
+        // Timestamp queries let callers measure GPU execution time without a
+        // host-side wall clock that includes synchronous readback and polling.
+        let timestamp = adapter.features()
+            & (wgpu::Features::TIMESTAMP_QUERY
+               | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS);
+        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+            required_features: timestamp,
+            ..Default::default()
+        })).ok()?;
         Some(Self {
             device, queue,
             info: DeviceInfo { name, backend: GpuBackend::Native },
@@ -1796,6 +1804,73 @@ impl WgpuDevice {
         } // drop the view before unmapping
         buffer.unmap();
         Ok(rgb)
+    }
+
+    /// GPU execution time of one render call, bracketed by timestamp queries.
+    ///
+    /// The host wall clock (page faults, the blocking `poll`, the per-pixel RGB
+    /// conversion) is outside the measured interval; what remains is the time
+    /// the GPU spent between the two timestamp writes. The render call's own
+    /// `copy_texture_to_buffer` is GPU work and is still included, so this is
+    /// not a rasterisation-only figure.
+    #[cfg(feature = "gpu")]
+    pub fn gpu_time_ms<F, T>(&self, render: F) -> Result<f64>
+    where
+        F: FnOnce() -> Result<T>,
+    {
+        if !self.device.features().contains(wgpu::Features::TIMESTAMP_QUERY) {
+            return Err(KeystoneError::invalid(
+                "GPU timestamp queries are not supported by this adapter"));
+        }
+        let query_set = self.device.create_query_set(&wgpu::QuerySetDescriptor {
+            label: Some("keystone_gpu_time"),
+            ty: wgpu::QueryType::Timestamp,
+            count: 2,
+        });
+        let resolve = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_gpu_time_resolve"),
+            size: 16,
+            usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let read = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_gpu_time_read"),
+            size: 16,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut begin = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        begin.write_timestamp(&query_set, 0);
+        self.queue.submit(std::iter::once(begin.finish()));
+
+        render()?;
+
+        let mut end = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        end.write_timestamp(&query_set, 1);
+        end.resolve_query_set(&query_set, 0..2, &resolve, 0);
+        end.copy_buffer_to_buffer(&resolve, 0, &read, 0, 16);
+        self.queue.submit(std::iter::once(end.finish()));
+        let (sender, receiver) = std::sync::mpsc::channel();
+        read.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+            let _ = sender.send(result);
+        });
+        loop {
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU poll failed: {error}")))?;
+            if let Ok(result) = receiver.try_recv() {
+                result.map_err(|_| KeystoneError::invalid("GPU timestamp readback failed"))?;
+                break;
+            }
+        }
+        let nanos = {
+            let view = read.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU timestamp map failed"))?;
+            let begin = u64::from_le_bytes(view[0..8].try_into().unwrap_or_default());
+            let end = u64::from_le_bytes(view[8..16].try_into().unwrap_or_default());
+            end.saturating_sub(begin)
+        };
+        read.unmap();
+        Ok(nanos as f64 / 1_000_000.0)
     }
 
     /// Render one colored triangle offscreen and read back RGBA pixels.
