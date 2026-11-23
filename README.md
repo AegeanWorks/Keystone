@@ -68,7 +68,10 @@ renderer statistics.
   transform hierarchy and render queue. `engine::Engine::capture` rasterizes
   the authored scene with scene lighting and post-processing.
 - `physics_world`, `asset_server` — deterministic rigid-body integration and
-  handle-based asset loading resolved at frame boundaries.
+  handle-based asset loading resolved at frame boundaries. `physics_world`
+  resolves sphere/sphere, sphere/AABB and AABB/AABB contacts (shallowest-axis
+  normal) with a sequential-impulse solver; its broadphase indexes positions
+  once per step rather than searching them inside the pair loop.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
@@ -116,7 +119,11 @@ pluggable device boundary with software/in-memory implementations:
 
 - `--features gpu` — `gpu_device` with a real wgpu offscreen renderer (tested
   on an AMD Radeon RX 9060 XT), device enumeration, pipeline descriptors, and
-  `keystone gpu-devices`. The software rasterizer stays as a fallback.
+  `keystone gpu-devices`. `WgpuDevice::gpu_time_ms` brackets a render call with
+  timestamp queries so frame-budget checks measure GPU execution instead of a
+  host wall clock that includes synchronous readback; `gpu_timestamp_budget`
+  applies a 16.67 ms median/p90 target to all eight render paths at 1080p and
+  320x240. The software rasterizer stays as a fallback.
 - `--features audio` — `audio_device` with a real cpal output device (verified
   on this machine) plus the deterministic in-memory mixer, and
   `keystone audio-devices`.

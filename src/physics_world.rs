@@ -1,7 +1,7 @@
 //! Deterministic rigid-body physics integrated with the ECS world.
 //!
-//! A fixed-step semi-implicit integrator with sphere/sphere and sphere/AABB
-//! contacts and a sequential-impulse resolver. All iteration is in stable
+//! A fixed-step semi-implicit integrator with sphere/sphere, sphere/AABB and
+//! AABB/AABB contacts and a sequential-impulse resolver. All iteration is in stable
 //! entity order, so replay hashes stay identical across processes.
 
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
@@ -86,13 +86,18 @@ impl PhysicsReport {
 /// Broadphase pair: two entities whose bounding spheres overlap.
 fn overlapping_pairs(world: &World) -> Vec<(Entity, Entity)> {
     let bodies = world.query::<PhysicsBody>();
-    let positions = world.query::<Position>();
+    // One pass to index positions, then O(1) lookups in the pair loop. The old
+    // `positions.iter().find()` inside the inner loop made this O(n^3).
+    let positions: std::collections::HashMap<Entity, Vec3> = world.query::<Position>()
+        .into_iter()
+        .map(|(entity, position)| (entity, position.0))
+        .collect();
     let mut pairs = Vec::new();
     for index in 0..bodies.len() {
         let (a, body_a) = bodies[index];
-        let Some(pos_a) = positions.iter().find(|(entity, _)| *entity == a).map(|(_, p)| p.0) else { continue; };
+        let Some(&pos_a) = positions.get(&a) else { continue; };
         for (b, body_b) in bodies.iter().skip(index + 1) {
-            let Some(pos_b) = positions.iter().find(|(entity, _)| *entity == *b).map(|(_, p)| p.0) else { continue; };
+            let Some(&pos_b) = positions.get(b) else { continue; };
             let reach = body_a.collider.bounding_radius() + body_b.collider.bounding_radius();
             if (pos_b - pos_a).length_squared() <= reach * reach {
                 pairs.push((a, *b));
@@ -132,7 +137,33 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
         (Collider::Box { half: _ }, Collider::Sphere { radius: _ }) => {
             contact(world, b, a).map(|(normal, depth)| (normal * -1.0, depth))
         }
-        (Collider::Box { .. }, Collider::Box { .. }) => None, // box/box deferred
+        // Axis-aligned boxes: the shallowest overlap axis is the contact
+        // normal. A tie is resolved deterministically toward the positive
+        // axis so replay hashes stay stable.
+        (Collider::Box { half: half_a }, Collider::Box { half: half_b }) => {
+            let delta = pos_b - pos_a;
+            let overlap_x = half_a.x + half_b.x - delta.x.abs();
+            let overlap_y = half_a.y + half_b.y - delta.y.abs();
+            let overlap_z = half_a.z + half_b.z - delta.z.abs();
+            if overlap_x <= 0.0 || overlap_y <= 0.0 || overlap_z <= 0.0 {
+                return None;
+            }
+            let (axis, depth) = if overlap_x <= overlap_y && overlap_x <= overlap_z {
+                (0, overlap_x)
+            } else if overlap_y <= overlap_z {
+                (1, overlap_y)
+            } else {
+                (2, overlap_z)
+            };
+            let component = [delta.x, delta.y, delta.z][axis];
+            let sign = if component < 0.0 { -1.0 } else { 1.0 };
+            let normal = match axis {
+                0 => Vec3::new(sign, 0.0, 0.0),
+                1 => Vec3::new(0.0, sign, 0.0),
+                _ => Vec3::new(0.0, 0.0, sign),
+            };
+            Some((normal, depth))
+        }
     }
 }
 
@@ -253,6 +284,73 @@ mod tests {
         schedule.add(PhysicsSystem);
         schedule.run(&mut world);
         assert_eq!(world.get::<Position>(ground).unwrap().0, Vec3::ZERO);
+    }
+
+    #[test]
+    fn box_box_contact_uses_the_minimum_overlap_axis() {
+        let mut world = world_with_bodies();
+        let a = world.spawn_with(Position(Vec3::ZERO));
+        world.insert(a, PhysicsBody::new(Collider::box_(Vec3::new(1.0, 1.0, 1.0)).unwrap(), 1.0, 0.0).unwrap());
+        // 1.5 apart with half extents of 1: overlap is 2.0 on x/z but only 0.5 on y.
+        let b = world.spawn_with(Position(Vec3::new(0.0, 1.5, 0.0)));
+        world.insert(b, PhysicsBody::new(Collider::box_(Vec3::new(1.0, 1.0, 1.0)).unwrap(), 1.0, 0.0).unwrap());
+
+        let (normal, depth) = contact(&world, a, b).expect("overlapping boxes must produce a contact");
+        assert_eq!(depth, 0.5);
+        assert_eq!(normal, Vec3::UP, "normal must point from a to b on the shallowest axis");
+        let (reverse_normal, reverse_depth) = contact(&world, b, a).unwrap();
+        assert_eq!(reverse_normal, Vec3::new(0.0, -1.0, 0.0));
+        assert_eq!(reverse_depth, 0.5);
+    }
+
+    #[test]
+    fn separated_boxes_have_no_contact() {
+        let mut world = world_with_bodies();
+        let a = world.spawn_with(Position(Vec3::ZERO));
+        world.insert(a, PhysicsBody::new(Collider::box_(Vec3::new(1.0, 1.0, 1.0)).unwrap(), 1.0, 0.0).unwrap());
+        let b = world.spawn_with(Position(Vec3::new(2.5, 0.0, 0.0)));
+        world.insert(b, PhysicsBody::new(Collider::box_(Vec3::new(1.0, 1.0, 1.0)).unwrap(), 1.0, 0.0).unwrap());
+        assert!(contact(&world, a, b).is_none(), "touching-at-distance boxes must not contact");
+    }
+
+    #[test]
+    fn boxes_collide_and_separate_along_the_shallow_axis() {
+        let mut world = world_with_bodies();
+        let a = world.spawn_with(Position(Vec3::new(0.0, 0.0, 0.0)));
+        world.insert(a, Velocity(Vec3::new(1.0, 0.0, 0.0)));
+        world.insert(a, PhysicsBody::new(Collider::box_(Vec3::new(0.5, 0.5, 0.5)).unwrap(), 1.0, 1.0).unwrap());
+        let b = world.spawn_with(Position(Vec3::new(0.8, 0.0, 0.0)));
+        world.insert(b, Velocity(Vec3::new(-1.0, 0.0, 0.0)));
+        world.insert(b, PhysicsBody::new(Collider::box_(Vec3::new(0.5, 0.5, 0.5)).unwrap(), 1.0, 1.0).unwrap());
+        let mut schedule = Schedule::new();
+        schedule.add(PhysicsSystem);
+        schedule.run(&mut world);
+        let report = world.resource::<PhysicsReport>().unwrap();
+        assert_eq!(report.contacts, 1);
+        assert_eq!(report.resolved, 1);
+        assert!(world.get::<Velocity>(a).unwrap().0.x < 0.0, "first box must reverse");
+        assert!(world.get::<Velocity>(b).unwrap().0.x > 0.0, "second box must reverse");
+    }
+
+    #[test]
+    fn many_bodies_step_within_a_generous_time_bound() {
+        let mut world = world_with_bodies();
+        for index in 0..300 {
+            let entity = world.spawn_with(Position(Vec3::new(
+                (index % 20) as f64 * 0.7,
+                (index / 20) as f64 * 0.7,
+                0.0,
+            )));
+            world.insert(entity, PhysicsBody::new(Collider::sphere(0.4).unwrap(), 1.0, 0.5).unwrap());
+        }
+        let mut schedule = Schedule::new();
+        schedule.add(PhysicsSystem);
+        let started = std::time::Instant::now();
+        schedule.run(&mut world);
+        let elapsed = started.elapsed();
+        println!("PHYSICS_300: {} in {:?}", elapsed.as_secs_f64() * 1000.0, elapsed);
+        assert!(elapsed.as_secs() < 5, "300 bodies must not take seconds");
+        assert!(world.resource::<PhysicsReport>().unwrap().contacts > 0);
     }
 
     #[test]
