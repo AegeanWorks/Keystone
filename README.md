@@ -121,9 +121,12 @@ pluggable device boundary with software/in-memory implementations:
   on an AMD Radeon RX 9060 XT), device enumeration, pipeline descriptors, and
   `keystone gpu-devices`. `WgpuDevice::gpu_time_ms` brackets a render call with
   timestamp queries so frame-budget checks measure GPU execution instead of a
-  host wall clock that includes synchronous readback; `gpu_timestamp_budget`
-  applies a 16.67 ms median/p90 target to all eight render paths at 1080p and
-  320x240. The software rasterizer stays as a fallback.
+  host wall clock that includes synchronous readback. The 16.67 ms median/p90
+  target is gated on GPU time in **both debug and release**, for all eight render
+  paths at 1080p (`render_paths_speed_target`) and 320x240
+  (`gpu_timestamp_budget`, `render_paths_speed_320`). Wall-clock numbers are
+  reported for context but are not the verdict. The software rasterizer stays
+  as a fallback.
 - `--features audio` — `audio_device` with a real cpal output device (verified
   on this machine) plus the deterministic in-memory mixer, and
   `keystone audio-devices`.
