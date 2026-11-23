@@ -1,8 +1,15 @@
 //! Controlled 1080p benchmark for every render path.
 //!
-//! External target: a 60 FPS frame lasts 16.67 ms (1000/60). Any single
-//! offscreen render path must complete within one such frame. Measurements are
-//! taken in one process after warm-up to reduce host noise.
+//! External target: a 60 FPS frame lasts 16.67 ms (1000/60). Sources:
+//!   - Apple Metal Best Practices Guide, "Frame Rate": "Most apps target a
+//!     frame rate of 60 FPS, equivalent to 16.67 ms per frame"; minimum
+//!     acceptable real-time gaming rate 30 FPS (33.33 ms).
+//!     https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/FrameRate.html
+//!   - Sentry "Frames Delay" specification: expected frame duration at 60 fps
+//!     is 16.67 ms; https://develop.sentry.dev/sdk/telemetry/traces/frames-delay/
+//! Any single offscreen render path must complete within one such frame, and
+//! no individual frame may exceed it (frame stability). Measurements are taken
+//! in one process after warm-up to reduce host noise.
 
 #![cfg(feature = "gpu")]
 
@@ -14,10 +21,11 @@ const WIDTH: u32 = 1920;
 const HEIGHT: u32 = 1080;
 const FRAME_BUDGET_MS: f64 = 1000.0 / 60.0;
 
-fn report(label: &str, frames: u32, started: std::time::Instant) -> f64 {
+fn report(label: &str, frames: u32, started: std::time::Instant, worst_ms: f64) -> f64 {
     let avg = started.elapsed().as_secs_f64() * 1000.0 / frames as f64;
-    println!("SPEED_1080P: {label:<20} avg_ms={avg:.3} budget_ms={FRAME_BUDGET_MS:.2} pass={}",
-             avg < FRAME_BUDGET_MS);
+    println!("SPEED_1080P: {label:<20} avg_ms={avg:.3} worst_ms={worst_ms:.3} \
+              budget_ms={FRAME_BUDGET_MS:.2} pass={}",
+             avg < FRAME_BUDGET_MS && worst_ms < FRAME_BUDGET_MS);
     avg
 }
 
@@ -46,8 +54,13 @@ fn every_render_path_meets_the_60fps_frame_budget() {
         ($label:expr, $body:expr) => {{
             for _ in 0..2 { let _ = $body; }
             let started = std::time::Instant::now();
-            for _ in 0..frames { let _ = $body; }
-            results.push(report($label, frames, started));
+            let mut worst_ms: f64 = 0.0;
+            for _ in 0..frames {
+                let frame_start = std::time::Instant::now();
+                let _ = $body;
+                worst_ms = worst_ms.max(frame_start.elapsed().as_secs_f64() * 1000.0);
+            }
+            results.push(report($label, frames, started, worst_ms));
         }};
     }
 
