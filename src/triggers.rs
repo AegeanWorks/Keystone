@@ -48,10 +48,10 @@ impl TriggerTracker {
             .filter(|volume| volume.contains(body))
             .map(|volume| volume.name.clone())
             .collect();
-        let entered: Vec<String> = current.difference(&self.active).cloned().collect();
-        let exited: Vec<String> = self.active.difference(&current).cloned().collect();
-        self.active = current.clone();
-        TriggerEvents { entered, exited, active: current }
+        let names: Vec<String> = current.iter().cloned().collect();
+        let diff = crate::edge_state_cores::triggers::diff(&self.active, &names);
+        self.active = current;
+        TriggerEvents { entered: diff.entered, exited: diff.exited, active: self.active.clone() }
     }
 
     pub fn reset(&mut self) { self.active.clear(); }

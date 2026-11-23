@@ -116,39 +116,32 @@ impl RootMotionPlayer {
 
     pub fn reset(&mut self) { self.time = 0.0; self.looped = false; }
 
+    /// Pure core decides the window and loop count; this shell samples the clip.
     pub fn advance(&mut self, dt: f64) -> Result<(BTreeMap<String, Transform>, RootMotion)> {
-        if !dt.is_finite() || dt < 0.0 { return Err(KeystoneError::invalid("root motion player dt must be non-negative and finite")); }
-        let distance = dt * self.speed;
-        if distance / self.duration().max(1e-12) > 1000.0 {
-            return Err(KeystoneError::invalid("root motion player dt spans too many loops"));
-        }
-        self.looped = false;
+        use crate::root_motion_core::{transition, MotionState};
         let duration = self.duration();
-        if !self.loop_enabled {
-            let begin = self.time.min(duration);
-            let finish = (self.time + distance).min(duration);
-            self.time = finish;
-            let motion = if finish > begin {
-                extract_root_motion(&self.clip, &self.node_id, begin, Some(finish), self.planar)?
+        let plan = transition(
+            MotionState::new(self.time), dt, self.speed, duration, self.loop_enabled,
+        ).map_err(KeystoneError::invalid)?;
+        self.time = plan.time;
+        self.looped = plan.looped;
+
+        if plan.non_loop {
+            let motion = if plan.finish > plan.begin {
+                extract_root_motion(&self.clip, &self.node_id, plan.begin, Some(plan.finish), self.planar)?
             } else { RootMotion::identity() };
-            return Ok((self.clip.sample(finish)?, motion));
+            return Ok((self.clip.sample(plan.finish)?, motion));
         }
-        let phase = self.time % duration;
-        let end_absolute = phase + distance;
-        let cycles = (end_absolute / duration) as u64;
-        let end = end_absolute - cycles as f64 * duration;
-        let motion = if cycles == 0 {
-            extract_root_motion(&self.clip, &self.node_id, phase, Some(end), self.planar)?
+        let motion = if plan.cycles == 0 {
+            extract_root_motion(&self.clip, &self.node_id, plan.begin, Some(plan.end), self.planar)?
         } else {
-            let mut motion = extract_root_motion(&self.clip, &self.node_id, phase, Some(duration), self.planar)?;
+            let mut motion = extract_root_motion(&self.clip, &self.node_id, plan.begin, Some(duration), self.planar)?;
             let cycle = extract_root_motion(&self.clip, &self.node_id, 0.0, Some(duration), self.planar)?;
-            for _ in 1..cycles { motion = compose(motion, cycle)?; }
-            motion = compose(motion, extract_root_motion(&self.clip, &self.node_id, 0.0, Some(end), self.planar)?)?;
-            self.looped = true;
+            for _ in 1..plan.cycles { motion = compose(motion, cycle)?; }
+            motion = compose(motion, extract_root_motion(&self.clip, &self.node_id, 0.0, Some(plan.end), self.planar)?)?;
             motion
         };
-        self.time += distance;
-        Ok((self.clip.sample(end)?, motion))
+        Ok((self.clip.sample(plan.end)?, motion))
     }
 
     pub fn report(&self, motion: &RootMotion) -> Value {

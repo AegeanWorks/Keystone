@@ -83,8 +83,9 @@ impl NavAgent {
         let start = self.current_cell()?;
         let result = find_path(&self.grid, start, goal, self.diagonal)?;
         if !result.found() {
-            self.goal = None;
-            self.last_plan_found = false;
+            let state = crate::edge_state_cores::nav_agent::goal_transition(self.goal, None, false);
+            self.goal = state.goal;
+            self.last_plan_found = state.found;
             self.follower = PathFollower::new(Vec::new(), self.speed, self.arrive_radius)?;
             return Ok(false);
         }
@@ -107,7 +108,10 @@ impl NavAgent {
         if !dt.is_finite() || dt <= 0.0 { return Err(KeystoneError::invalid("nav agent dt must be positive")); }
         let (mut wish, finished) = self.follower.advance(self.body.position)?;
         if finished {
-            self.goal = None;
+            let state = crate::edge_state_cores::nav_agent::goal_transition(
+                self.goal, self.goal, true);
+            self.goal = state.goal;
+            self.last_plan_found = state.found;
             return self.report();
         }
         if self.separation_weight > 0.0 {

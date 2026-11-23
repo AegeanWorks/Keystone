@@ -83,7 +83,8 @@ impl CameraShake {
             return Err(KeystoneError::invalid("camera shake dt must be non-negative"));
         }
         self.elapsed += dt;
-        self.trauma = (self.trauma - self.decay * dt).max(0.0);
+        self.trauma = crate::edge_state_cores::shake::decay(self.trauma, dt, self.decay)
+            .map_err(KeystoneError::invalid)?;
         Ok(())
     }
 
