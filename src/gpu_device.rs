@@ -2567,32 +2567,42 @@ mod tests {
             gpu.read_texture_rgba(&texture, width, height).unwrap();
         }
 
-        let iterations = 10;
-        let mut legacy_total = 0.0f64;
-        let mut single_total = 0.0f64;
+        // 30 alternating samples per path; median and p90 resist host-noise
+        // outliers that made shorter runs report conflicting winners.
+        let iterations = 30usize;
+        let mut legacy_samples = Vec::with_capacity(iterations);
+        let mut single_samples = Vec::with_capacity(iterations);
         for i in 0..iterations {
+            let mut run = |single: bool| {
+                let started = std::time::Instant::now();
+                if single {
+                    gpu.read_texture_rgba(&texture, width, height).unwrap();
+                } else {
+                    read_texture_rgba_legacy(&gpu, &texture, width, height).unwrap();
+                }
+                started.elapsed().as_secs_f64() * 1000.0
+            };
             if i % 2 == 0 {
-                let t = std::time::Instant::now();
-                read_texture_rgba_legacy(&gpu, &texture, width, height).unwrap();
-                legacy_total += t.elapsed().as_secs_f64();
-                let t = std::time::Instant::now();
-                gpu.read_texture_rgba(&texture, width, height).unwrap();
-                single_total += t.elapsed().as_secs_f64();
+                legacy_samples.push(run(false));
+                single_samples.push(run(true));
             } else {
-                let t = std::time::Instant::now();
-                gpu.read_texture_rgba(&texture, width, height).unwrap();
-                single_total += t.elapsed().as_secs_f64();
-                let t = std::time::Instant::now();
-                read_texture_rgba_legacy(&gpu, &texture, width, height).unwrap();
-                legacy_total += t.elapsed().as_secs_f64();
+                single_samples.push(run(true));
+                legacy_samples.push(run(false));
             }
         }
-        let legacy_avg_ms = legacy_total * 1000.0 / iterations as f64;
-        let single_avg_ms = single_total * 1000.0 / iterations as f64;
-        let winner = if legacy_avg_ms < single_avg_ms { "legacy" } else { "single" };
+        fn percentile(samples: &mut Vec<f64>, fraction: f64) -> f64 {
+            samples.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            samples[(samples.len() as f64 * fraction) as usize]
+        }
+        let legacy_median = percentile(&mut legacy_samples, 0.5);
+        let single_median = percentile(&mut single_samples, 0.5);
+        let legacy_p90 = percentile(&mut legacy_samples, 0.9);
+        let single_p90 = percentile(&mut single_samples, 0.9);
+        let winner = if legacy_median < single_median { "legacy" } else { "single" };
         println!(
-            "READBACK_AB: legacy_avg_ms={:.3} single_avg_ms={:.3} winner={}",
-            legacy_avg_ms, single_avg_ms, winner
+            "READBACK_AB: samples={} legacy_median_ms={:.3} single_median_ms={:.3} \
+             legacy_p90_ms={:.3} single_p90_ms={:.3} winner={}",
+            iterations, legacy_median, single_median, legacy_p90, single_p90, winner
         );
         // Explicit Speed targets for the remaining readback cost:
         //  * the new path must not regress by more than 10% against legacy;
@@ -2604,12 +2614,12 @@ mod tests {
         const READBACK_1080P_BUDGET_MS: f64 = 5.0;
         if !cfg!(debug_assertions) {
             assert!(
-                single_avg_ms <= legacy_avg_ms * MAX_REGRESSION_FACTOR,
-                "single-buffer readback regressed: {single_avg_ms:.3} ms vs {legacy_avg_ms:.3} ms"
+                single_median <= legacy_median * MAX_REGRESSION_FACTOR,
+                "single-buffer readback regressed: {single_median:.3} ms vs {legacy_median:.3} ms"
             );
             assert!(
-                single_avg_ms < READBACK_1080P_BUDGET_MS,
-                "1080p readback exceeded the {READBACK_1080P_BUDGET_MS} ms budget: {single_avg_ms:.3} ms"
+                single_p90 < READBACK_1080P_BUDGET_MS,
+                "1080p readback p90 exceeded the {READBACK_1080P_BUDGET_MS} ms budget: {single_p90:.3} ms"
             );
         }
         println!(
