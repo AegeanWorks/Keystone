@@ -2526,11 +2526,29 @@ mod tests {
         Ok(rgb)
     }
 
+    const MAX_REGRESSION_FACTOR: f64 = 1.10;
+    const READBACK_1080P_BUDGET_MS: f64 = 5.0;
+
+    /// Pure verdict for the readback speed targets. Kept separate from the
+    /// printed line so a run can never report `pass=true` when the targets did
+    /// not hold (or when the release-only asserts were disabled in debug).
+    fn readback_targets_pass(single_median: f64, legacy_median: f64, single_p90: f64) -> bool {
+        single_median <= legacy_median * MAX_REGRESSION_FACTOR
+            && single_p90 < READBACK_1080P_BUDGET_MS
+    }
+
+    #[test]
+    fn readback_targets_verdict_is_failing_and_bounded() {
+        assert!(readback_targets_pass(2.850, 2.964, 3.106));
+        assert!(!readback_targets_pass(2.850, 2.964, 69.990), "p90 over budget");
+        assert!(!readback_targets_pass(4.0, 2.964, 3.106), "regression over 10%");
+    }
+
     /// Controlled, single-process A/B of the two readback implementations.
     /// Both read the SAME static 1920x1080 texture, so host noise and render
     /// cost are removed; only the copy/map/poll path is measured. Alternating
-    /// order cancels drift, and each path is timed separately. Measurement, not
-    /// a correctness gate: asserts nothing about relative speed.
+    /// order cancels drift, and each path is timed separately. The speed
+    /// asserts are release-only; the printed verdict says `unchecked` in debug.
     #[cfg(feature = "gpu")]
     #[test]
     fn ab_readback_legacy_vs_single() {
@@ -2610,8 +2628,7 @@ mod tests {
         //    60 FPS frame is 16.67 ms, so one offscreen readback may consume at
         //    most ~30% of a frame and still leave the rest for simulation and
         //    rasterisation.
-        const MAX_REGRESSION_FACTOR: f64 = 1.10;
-        const READBACK_1080P_BUDGET_MS: f64 = 5.0;
+        let verdict = readback_targets_pass(single_median, legacy_median, single_p90);
         if !cfg!(debug_assertions) {
             assert!(
                 single_median <= legacy_median * MAX_REGRESSION_FACTOR,
@@ -2622,8 +2639,15 @@ mod tests {
                 "1080p readback p90 exceeded the {READBACK_1080P_BUDGET_MS} ms budget: {single_p90:.3} ms"
             );
         }
+        let status = if cfg!(debug_assertions) {
+            "unchecked"
+        } else if verdict {
+            "true"
+        } else {
+            "false"
+        };
         println!(
-            "READBACK_TARGETS: release_only=true max_regression_factor={MAX_REGRESSION_FACTOR} budget_ms={READBACK_1080P_BUDGET_MS} pass=true"
+            "READBACK_TARGETS: release_only=true max_regression_factor={MAX_REGRESSION_FACTOR} budget_ms={READBACK_1080P_BUDGET_MS} pass={status}"
         );
     }
 }
