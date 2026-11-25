@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795583803.7125752,
+    "updated_at": 1795585257.668373,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "lease_until": 1795591003.7125752,
+    "lease_until": 1795592457.668373,
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "continuations": [],
     "workspaces": [
@@ -18,65 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:1",
-      "description": "[1/1] Add a viewport bookmark bar for saved camera views",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Each saved view is a chip in the viewport; clicking jumps the camera to it.",
-        "mitigation": "Browser-verify bar renders and applying a bookmark moves camera, 121 web tests, 11/11 gates, strict exit 0.",
-        "risks": "contract: new bookmark bar; dependency: reuses viewBookmarks and viewer.applyCameraBookmark; concurrency: none; state: chip list from bookmarks.",
-        "why": "Saved camera views were reachable only through a collapsed section dropdown; engines offer one-click view presets."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "83af64f0a6393ff685fc0843177da52cc1226b72a87a4c6c82fd0db208bfe92f",
-      "status": "in_progress",
-      "task_id": "keystone-web-bookmark-bar-v1",
-      "timestamp": 1795262533.564108,
-      "timestamp_str": "2026-11-21 15:02:13",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "description": "[1/1] Verified - bookmark chip applies saved view, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-web-bookmark-bar-v1",
-      "timestamp": 1795263106.207471,
-      "timestamp_str": "2026-11-21 15:11:46",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:1",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          "."
-        ]
-      },
-      "description": "Task 'keystone-web-bookmark-bar-v1' completed successfully.",
-      "head": "9558bba030dc1747b193f33df03364df839abf0f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-web-bookmark-bar-v1",
-      "timestamp": 1795263109.2494848,
-      "timestamp_str": "2026-11-21 15:11:49"
-    },
     {
       "agent": "opencode:1",
       "description": "[1/1] Merge the Foundry project into Keystone as a foundry/ sub-namespace",
@@ -436,6 +377,85 @@
       "task_id": "keystone-transparent-materials-v1",
       "timestamp": 1795583803.7125752,
       "timestamp_str": "2026-11-25 08:16:43",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[2/4] Adding failing-first material opacity contracts; implementation will preserve opaque JSON and the pinned default material digest",
+      "files_affected": [],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795584788.5617375,
+      "timestamp_str": "2026-11-25 08:33:08",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[2/4] Verification: opacity contract 7/7 and full default cargo suite pass; opaque JSON/digest parity preserved; running project gate",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "README.md",
+        "src/analysis.rs",
+        "src/content.rs",
+        "src/geometry.rs",
+        "src/gltf.rs",
+        "src/material_graph.rs",
+        "src/material_library.rs",
+        "src/scene.rs",
+        "tests/material_opacity_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795585167.512993,
+      "timestamp_str": "2026-11-25 08:39:27",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "[milestone 2/4] Material opacity contract shipped: 7/7 new tests and full default suite pass; 10/10 project gates pass; legacy opaque JSON and digest pins unchanged; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "README.md",
+        "src/analysis.rs",
+        "src/content.rs",
+        "src/geometry.rs",
+        "src/gltf.rs",
+        "src/material_graph.rs",
+        "src/material_library.rs",
+        "src/scene.rs",
+        "tests/material_opacity_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795585257.668373,
+      "timestamp_str": "2026-11-25 08:40:57",
       "workspaces": [
         {
           "name": "keystone",
