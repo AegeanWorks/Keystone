@@ -16,6 +16,7 @@ pub struct Material {
     pub metallic: f64,
     pub roughness: f64,
     pub emissive: Vec3,
+    pub opacity: f64,
 }
 
 impl Default for Material {
@@ -23,6 +24,7 @@ impl Default for Material {
         Self {
             color: Vec3::new(0.78, 0.78, 0.82), specular: 0.35, shininess: 32.0,
             checker_scale: 0.0, metallic: 0.0, roughness: 0.7, emissive: Vec3::ZERO,
+            opacity: 1.0,
         }
     }
 }
@@ -39,7 +41,16 @@ impl Material {
         if checker_scale < 0.0 { return Err(KeystoneError::invalid("checker_scale must be non-negative")); }
         if !(0.0..=1.0).contains(&metallic) { return Err(KeystoneError::invalid("metallic must be within [0, 1]")); }
         if !(0.0..=1.0).contains(&roughness) { return Err(KeystoneError::invalid("roughness must be within [0, 1]")); }
-        Ok(Self { color, specular, shininess, checker_scale, metallic, roughness, emissive })
+        Ok(Self { color, specular, shininess, checker_scale, metallic, roughness, emissive, opacity: 1.0 })
+    }
+
+    /// Set validated surface opacity, where 0 is invisible and 1 is opaque.
+    pub fn with_opacity(mut self, opacity: f64) -> Result<Self> {
+        if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
+            return Err(KeystoneError::invalid("material opacity must be finite and within [0, 1]"));
+        }
+        self.opacity = opacity;
+        Ok(self)
     }
 }
 

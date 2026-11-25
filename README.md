@@ -109,6 +109,10 @@ renderer statistics.
 - `pbr` is the pure-Rust Cook-Torrance reference (GGX/Smith/Schlick,
   multi-light, emissive, ACES/Reinhard) that the GPU PBR shader mirrors;
   `tests/pbr_parity.rs` verifies it offline without a GPU.
+- `Material::with_opacity` validates authored transparency in `[0, 1]`.
+  Transparent values survive scene/library JSON, material graphs, content
+  digests and glTF `BLEND`/`MASK` import; omitted opacity remains opaque so
+  existing schema-1 documents and default content ids stay compatible.
 - `Scene::from_json` restores a scene (including full mesh/material data)
   losslessly from `to_json`; `shadow_ground_y` sets the shadow receiver plane.
 - `editor_state` provides stateful `/api/scene`, `/api/selection`, `/api/node`

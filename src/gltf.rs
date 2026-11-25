@@ -210,6 +210,7 @@ pub fn load_gltf(source: &GltfSource) -> Result<GltfImport> {
         for raw in raw_materials {
             let name = raw.get("name").and_then(Value::as_str).unwrap_or("material");
             let mut material = Material::default();
+            let mut base_alpha = 1.0;
             if let Some(pbr) = raw.get("pbrMetallicRoughness") {
                 if let Some(color) = pbr.get("baseColorFactor").and_then(Value::as_array) {
                     if color.len() >= 3 {
@@ -219,12 +220,32 @@ pub fn load_gltf(source: &GltfSource) -> Result<GltfImport> {
                             color[2].as_f64().unwrap_or(1.0),
                         );
                     }
+                    if color.len() >= 4 {
+                        base_alpha = color[3].as_f64().filter(|value| value.is_finite())
+                            .ok_or_else(|| KeystoneError::invalid("glTF baseColorFactor alpha must be finite"))?;
+                        if !(0.0..=1.0).contains(&base_alpha) {
+                            return Err(KeystoneError::invalid("glTF baseColorFactor alpha must be within [0, 1]"));
+                        }
+                    }
                 }
                 if let Some(metallic) = pbr.get("metallicFactor").and_then(Value::as_f64) { material.metallic = metallic; }
                 if let Some(roughness) = pbr.get("roughnessFactor").and_then(Value::as_f64) { material.roughness = roughness; }
             }
+            let alpha_mode = raw.get("alphaMode").and_then(Value::as_str).unwrap_or("OPAQUE");
+            let opacity = match alpha_mode {
+                "OPAQUE" => 1.0,
+                "BLEND" => base_alpha,
+                "MASK" => {
+                    let cutoff = raw.get("alphaCutoff").and_then(Value::as_f64).unwrap_or(0.5);
+                    if !cutoff.is_finite() || !(0.0..=1.0).contains(&cutoff) {
+                        return Err(KeystoneError::invalid("glTF alphaCutoff must be finite and within [0, 1]"));
+                    }
+                    if base_alpha < cutoff { 0.0 } else { 1.0 }
+                }
+                _ => return Err(KeystoneError::invalid(format!("unsupported glTF alphaMode: {alpha_mode}"))),
+            };
             let _ = name;
-            materials.push(material);
+            materials.push(material.with_opacity(opacity)?);
         }
     }
     let mut meshes = Vec::new();

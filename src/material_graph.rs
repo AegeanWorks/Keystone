@@ -253,7 +253,7 @@ fn evaluate_node(
             Ok(EvalValue::Material(Material::new(
                 color, specular, 64.0, 0.0,
                 metallic.clamp(0.0, 1.0), roughness.clamp(0.0, 1.0), emissive,
-            )?))
+            )?.with_opacity(number(node, "opacity", 1.0)?)?))
         }
         _ => Err(KeystoneError::invalid("unknown material graph node kind")),
     }

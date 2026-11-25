@@ -585,15 +585,21 @@ impl Node {
                 "color": material.color.as_array(),
                 "roughness": material.roughness,
             })).unwrap_or(Value::Null),
-            "material_full": self.material.map(|material| json!({
-                "color": material.color.as_array(),
-                "specular": material.specular,
-                "shininess": material.shininess,
-                "checker_scale": material.checker_scale,
-                "metallic": material.metallic,
-                "roughness": material.roughness,
-                "emissive": material.emissive.as_array(),
-            })).unwrap_or(Value::Null),
+            "material_full": self.material.map(|material| {
+                let mut full = json!({
+                    "color": material.color.as_array(),
+                    "specular": material.specular,
+                    "shininess": material.shininess,
+                    "checker_scale": material.checker_scale,
+                    "metallic": material.metallic,
+                    "roughness": material.roughness,
+                    "emissive": material.emissive.as_array(),
+                });
+                if material.opacity != 1.0 {
+                    full["opacity"] = json!(material.opacity);
+                }
+                full
+            }).unwrap_or(Value::Null),
             "mesh_data": self.mesh.as_ref().map(MeshData::to_full_json).unwrap_or(Value::Null),
             "sprite": self.sprite.map(|sprite| json!({
                 "size": sprite.size,
@@ -628,11 +634,16 @@ impl Node {
                     full.get(key).and_then(Value::as_f64)
                         .ok_or_else(|| KeystoneError::invalid(format!("material {key} must be a number")))
                 };
+                let opacity = match full.get("opacity") {
+                    None => 1.0,
+                    Some(value) => value.as_f64().filter(|number| number.is_finite())
+                        .ok_or_else(|| KeystoneError::invalid("material opacity must be a finite number"))?,
+                };
                 Some(Material::new(
                     vec3_from(full, "color")?,
                     number("specular")?, number("shininess")?, number("checker_scale")?,
                     number("metallic")?, number("roughness")?, vec3_from(full, "emissive")?,
-                )?)
+                )?.with_opacity(opacity)?)
             }
             None => None,
         };

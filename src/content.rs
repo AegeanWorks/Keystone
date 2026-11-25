@@ -61,16 +61,25 @@ pub fn mesh_digest(mesh: &MeshData) -> Result<String> {
 /// Stable SHA-256 content digest of one material payload (no texture attached).
 pub fn material_digest(material: &Material) -> Result<String> {
     if ![material.specular, material.shininess, material.checker_scale,
-         material.metallic, material.roughness].iter().all(|value| value.is_finite()) {
+         material.metallic, material.roughness, material.opacity].iter().all(|value| value.is_finite()) {
         return Err(KeystoneError::invalid("material values must be finite"));
     }
-    let mut data = Vec::with_capacity(11 * 8);
+    if !(0.0..=1.0).contains(&material.opacity) {
+        return Err(KeystoneError::invalid("material opacity must be within [0, 1]"));
+    }
+    let mut data = Vec::with_capacity(12 * 8);
     for value in material.color.as_array() { data.extend_from_slice(&f64_bytes(value)); }
     for value in [material.specular, material.shininess, material.checker_scale,
                   material.metallic, material.roughness] {
         data.extend_from_slice(&f64_bytes(value));
     }
     for value in material.emissive.as_array() { data.extend_from_slice(&f64_bytes(value)); }
+    // Opaque is the legacy value: omitting it keeps existing content ids and
+    // parity vectors stable while transparent materials gain distinct ids.
+    if material.opacity != 1.0 {
+        data.extend_from_slice(b"opacity");
+        data.extend_from_slice(&f64_bytes(material.opacity));
+    }
     Ok(hex(&data))
 }
 

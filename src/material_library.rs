@@ -44,7 +44,7 @@ pub fn material_from_document(data: &Value) -> Result<Material> {
     if schema != MATERIAL_SCHEMA_VERSION as i64 {
         return Err(KeystoneError::invalid(format!("unsupported material schema {schema}")));
     }
-    let allowed = ["schema", "name", "color", "specular", "shininess", "checker_scale", "metallic", "roughness", "emissive", "texture"];
+    let allowed = ["schema", "name", "color", "specular", "shininess", "checker_scale", "metallic", "roughness", "emissive", "opacity", "texture"];
     if let Some(key) = obj.keys().find(|key| !allowed.contains(&key.as_str())) {
         return Err(KeystoneError::invalid(format!("material has unknown keys: {key}")));
     }
@@ -56,12 +56,12 @@ pub fn material_from_document(data: &Value) -> Result<Material> {
         number(obj.get("metallic"), "metallic", 0.0)?,
         number(obj.get("roughness"), "roughness", 0.7)?,
         vec3(obj.get("emissive"), "emissive")?.require_finite("material emissive")?,
-    )
+    )?.with_opacity(number(obj.get("opacity"), "opacity", 1.0)?)
 }
 
 /// Return a JSON-safe material document.
 pub fn material_to_document(name: &str, material: &Material) -> Value {
-    json!({
+    let mut document = json!({
         "schema": MATERIAL_SCHEMA_VERSION,
         "name": name,
         "color": material.color.as_array(),
@@ -72,7 +72,11 @@ pub fn material_to_document(name: &str, material: &Material) -> Value {
         "roughness": material.roughness,
         "emissive": material.emissive.as_array(),
         "texture": Value::Null,
-    })
+    });
+    if material.opacity != 1.0 {
+        document["opacity"] = json!(material.opacity);
+    }
+    document
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -83,6 +87,7 @@ pub struct MaterialEntry {
     pub metallic: Option<f64>,
     pub roughness: Option<f64>,
     pub emissive: Option<Vec3>,
+    pub opacity: Option<f64>,
     pub error: Option<String>,
 }
 
@@ -95,6 +100,7 @@ impl MaterialEntry {
             "metallic": self.metallic,
             "roughness": self.roughness,
             "emissive": self.emissive.map(|v| json!(v.as_array())).unwrap_or(Value::Null),
+            "opacity": self.opacity,
             "texture": Value::Null,
             "error": self.error,
         })
@@ -179,11 +185,11 @@ impl MaterialLibrary {
             Ok(material) => Ok(MaterialEntry {
                 name: name.to_string(), path, color: Some(material.color),
                 metallic: Some(material.metallic), roughness: Some(material.roughness),
-                emissive: Some(material.emissive), error: None,
+                emissive: Some(material.emissive), opacity: Some(material.opacity), error: None,
             }),
             Err(error) => Ok(MaterialEntry {
                 name: name.to_string(), path, color: None, metallic: None,
-                roughness: None, emissive: None, error: Some(error.to_string()),
+                roughness: None, emissive: None, opacity: None, error: Some(error.to_string()),
             }),
         }
     }
@@ -203,7 +209,7 @@ impl MaterialLibrary {
                 Ok(_) => entries.push(self.entry(name)?),
                 Err(error) => entries.push(MaterialEntry {
                     name: name.to_string(), path, color: None, metallic: None,
-                    roughness: None, emissive: None, error: Some(error.to_string()),
+                    roughness: None, emissive: None, opacity: None, error: Some(error.to_string()),
                 }),
             }
         }

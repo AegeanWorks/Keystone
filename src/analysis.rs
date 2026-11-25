@@ -22,7 +22,7 @@ pub fn report_schema() -> Value {
             "fx": ["alive", "drawn", "enabled"],
             "node": ["id", "name", "parent", "parent_id", "visible", "tags", "layer", "components", "world", "screen", "bbox", "triangles", "material", "sprite"],
             "sprite": ["size", "color", "alpha"],
-            "material": ["color", "specular", "shininess", "checker_scale", "metallic", "roughness", "emissive", "texture"],
+            "material": ["color", "specular", "shininess", "checker_scale", "metallic", "roughness", "emissive", "opacity", "texture"],
             "texture": ["name", "width", "height", "sha256"],
             "ui": ["visible", "paused", "labels", "buttons"],
             "ui_label": ["text", "x", "y", "scale", "color"],
