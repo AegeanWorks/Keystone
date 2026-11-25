@@ -1,137 +1,40 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "keystone-foundry-shooter-skips-v1",
+    "task_id": "keystone-transparent-materials-v1",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795284937.9479735,
-    "owner": "opencode:1",
-    "lease_until": 1795292137.9479735,
-    "started_by": "opencode:1",
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795583803.7125752,
+    "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+    "lease_until": 1795591003.7125752,
+    "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "continuations": [],
     "workspaces": [
       {
         "name": "keystone",
         "path": "projects/keystone"
       }
-    ],
-    "completed_at": 1795284987.2318926,
-    "completed_head": "e98665fdfd3ab19a23a699ef03c6772c3d3b6d91",
-    "completed_tree": "10c9b976fa872a150fc40bf60c64849973a75561"
+    ]
   },
   "checkpoints": [
     {
-      "task_id": "keystone-web-inspector-properties-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - inspector edits name/layer/tags/visible, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795258571.6977756,
-      "timestamp_str": "2026-11-21 13:56:11",
       "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-inspector-properties-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-inspector-properties-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795258572.4979467,
-      "timestamp_str": "2026-11-21 13:56:12",
-      "agent": "opencode:1",
-      "head": "04eaea8c1158cacd1ea77b6b26d109595ce420e4",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-validation-hud-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Add a validation status badge to the viewport HUD",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795260118.4386072,
-      "timestamp_str": "2026-11-21 14:21:58",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Scene validation results were hidden in a collapsed section; errors and warnings need to be visible while editing.",
-        "benefits": "HUD shows OK/errors/warnings count, colored red when errors exist.",
-        "risks": "contract: one HUD span; dependency: reuses editor.validation; concurrency: none; state: text only.",
-        "mitigation": "Browser-verify validation badge reflects scene status, 121 web tests, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "8c265fed42cdb701e723350faf242638c0640f7302b2c38fb42301c6e5cc005f",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-validation-hud-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - HUD shows OK after validation, 121 web tests and 11/11 gates pass",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795261934.2831726,
-      "timestamp_str": "2026-11-21 14:52:14",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-web-validation-hud-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-validation-hud-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795261937.7990792,
-      "timestamp_str": "2026-11-21 14:52:17",
-      "agent": "opencode:1",
-      "head": "2da5db76ddcf5c6b53f57a8e8df0d45329fe76de",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-web-bookmark-bar-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
       "description": "[1/1] Add a viewport bookmark bar for saved camera views",
       "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795262533.5641081,
-      "timestamp_str": "2026-11-21 15:02:13",
-      "agent": "opencode:1",
       "impact_assessment": {
-        "why": "Saved camera views were reachable only through a collapsed section dropdown; engines offer one-click view presets.",
         "benefits": "Each saved view is a chip in the viewport; clicking jumps the camera to it.",
+        "mitigation": "Browser-verify bar renders and applying a bookmark moves camera, 121 web tests, 11/11 gates, strict exit 0.",
         "risks": "contract: new bookmark bar; dependency: reuses viewBookmarks and viewer.applyCameraBookmark; concurrency: none; state: chip list from bookmarks.",
-        "mitigation": "Browser-verify bar renders and applying a bookmark moves camera, 121 web tests, 11/11 gates, strict exit 0."
+        "why": "Saved camera views were reachable only through a collapsed section dropdown; engines offer one-click view presets."
       },
+      "phase": "phase 2",
+      "phase_num": 2,
       "plan_digest": "83af64f0a6393ff685fc0843177da52cc1226b72a87a4c6c82fd0db208bfe92f",
+      "status": "in_progress",
+      "task_id": "keystone-web-bookmark-bar-v1",
+      "timestamp": 1795262533.564108,
+      "timestamp_str": "2026-11-21 15:02:13",
       "workspaces": [
         {
           "name": "keystone",
@@ -140,16 +43,16 @@
       ]
     },
     {
-      "task_id": "keystone-web-bookmark-bar-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
+      "agent": "opencode:1",
+      "checklists": "passed",
       "description": "[1/1] Verified - bookmark chip applies saved view, 121 web tests and 11/11 gates pass",
       "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "keystone-web-bookmark-bar-v1",
       "timestamp": 1795263106.207471,
       "timestamp_str": "2026-11-21 15:11:46",
-      "agent": "opencode:1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "keystone",
@@ -158,39 +61,39 @@
       ]
     },
     {
-      "task_id": "keystone-web-bookmark-bar-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-web-bookmark-bar-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795263109.2494848,
-      "timestamp_str": "2026-11-21 15:11:49",
       "agent": "opencode:1",
-      "head": "9558bba030dc1747b193f33df03364df839abf0f",
       "delivery": {
+        "forced": false,
         "roots": [
           "."
-        ],
-        "forced": false
-      }
+        ]
+      },
+      "description": "Task 'keystone-web-bookmark-bar-v1' completed successfully.",
+      "head": "9558bba030dc1747b193f33df03364df839abf0f",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-web-bookmark-bar-v1",
+      "timestamp": 1795263109.2494848,
+      "timestamp_str": "2026-11-21 15:11:49"
     },
     {
-      "task_id": "keystone-foundry-merge-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
+      "agent": "opencode:1",
       "description": "[1/1] Merge the Foundry project into Keystone as a foundry/ sub-namespace",
       "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Keystone gains Foundry's target adapters, pack generators, validators, tools and starter packs; one repo, one test/gate flow.",
+        "mitigation": "Move with filesystem copy, fix layout paths, include only shooter-independent tests in the unified suite with documented exclusion, run full 11/11 gates and strict, verify Keystone web tests stay green.",
+        "risks": "contract: new foundry/ namespace and relocated module imports; dependency: adapters/layout.py path resolution and test sys.path; concurrency: shooter-dependent tests currently fail because projects/shooter is absent; state: no runtime state.",
+        "why": "Foundry is a Keystone extension maintained as a separate project; the user asked to make them one project."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "aa43b0cb0e0b0fb09fd00e448db51aed8acda4c8d4c92821393e61614603e2a0",
       "status": "in_progress",
+      "task_id": "keystone-foundry-merge-v1",
       "timestamp": 1795265609.284502,
       "timestamp_str": "2026-11-21 15:53:29",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Foundry is a Keystone extension maintained as a separate project; the user asked to make them one project.",
-        "benefits": "Keystone gains Foundry's target adapters, pack generators, validators, tools and starter packs; one repo, one test/gate flow.",
-        "risks": "contract: new foundry/ namespace and relocated module imports; dependency: adapters/layout.py path resolution and test sys.path; concurrency: shooter-dependent tests currently fail because projects/shooter is absent; state: no runtime state.",
-        "mitigation": "Move with filesystem copy, fix layout paths, include only shooter-independent tests in the unified suite with documented exclusion, run full 11/11 gates and strict, verify Keystone web tests stay green."
-      },
-      "plan_digest": "aa43b0cb0e0b0fb09fd00e448db51aed8acda4c8d4c92821393e61614603e2a0",
       "workspaces": [
         {
           "name": "keystone",
@@ -199,16 +102,16 @@
       ]
     },
     {
-      "task_id": "keystone-foundry-merge-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
+      "agent": "opencode:1",
+      "checklists": "passed",
       "description": "[1/1] Verified - full suite green with 15 merged tests, pack verifies through AssetRegistry, 11/11 gates pass",
       "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "keystone-foundry-merge-v1",
       "timestamp": 1795270552.3496182,
       "timestamp_str": "2026-11-21 17:15:52",
-      "agent": "opencode:1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "keystone",
@@ -217,39 +120,39 @@
       ]
     },
     {
-      "task_id": "keystone-foundry-merge-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-foundry-merge-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795270553.1331205,
-      "timestamp_str": "2026-11-21 17:15:53",
       "agent": "opencode:1",
-      "head": "fc8d6d6d66aa68163655cd0695822d8308b02bb7",
       "delivery": {
+        "forced": false,
         "roots": [
           "."
-        ],
-        "forced": false
-      }
+        ]
+      },
+      "description": "Task 'keystone-foundry-merge-v1' completed successfully.",
+      "head": "fc8d6d6d66aa68163655cd0695822d8308b02bb7",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-foundry-merge-v1",
+      "timestamp": 1795270553.1331203,
+      "timestamp_str": "2026-11-21 17:15:53"
     },
     {
-      "task_id": "keystone-foundry-docs-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
+      "agent": "opencode:1",
       "description": "[1/1] Register the merged Foundry tooling in README.md and docs/TREE.md",
       "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Both inventories now include Foundry, and the KB freshness check passes.",
+        "mitigation": "Browser/docs checks pass, KB --check clean, 11/11 gates, strict exit 0.",
+        "risks": "contract: docs only; dependency: none; concurrency: none; state: none.",
+        "why": "The merge added tracked files that the README and detailed tree did not list, failing the guidelines gate."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f0907aabcb4e3c905ca4eda72590461b798785424166260286e0934c192d328c",
       "status": "in_progress",
+      "task_id": "keystone-foundry-docs-v1",
       "timestamp": 1795270939.1424675,
       "timestamp_str": "2026-11-21 17:22:19",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "The merge added tracked files that the README and detailed tree did not list, failing the guidelines gate.",
-        "benefits": "Both inventories now include Foundry, and the KB freshness check passes.",
-        "risks": "contract: docs only; dependency: none; concurrency: none; state: none.",
-        "mitigation": "Browser/docs checks pass, KB --check clean, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "f0907aabcb4e3c905ca4eda72590461b798785424166260286e0934c192d328c",
       "workspaces": [
         {
           "name": "keystone",
@@ -258,16 +161,16 @@
       ]
     },
     {
-      "task_id": "keystone-foundry-docs-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
+      "agent": "opencode:1",
+      "checklists": "passed",
       "description": "[1/1] Verified - README and TREE inventories current, KB check clean",
       "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "keystone-foundry-docs-v1",
       "timestamp": 1795270946.7197983,
       "timestamp_str": "2026-11-21 17:22:26",
-      "agent": "opencode:1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "keystone",
@@ -276,98 +179,39 @@
       ]
     },
     {
-      "task_id": "keystone-foundry-docs-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-foundry-docs-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795270952.6314867,
-      "timestamp_str": "2026-11-21 17:22:32",
       "agent": "opencode:1",
-      "head": "462a28370ff2e659372b3f6341c39dbcc60c4846",
       "delivery": {
+        "forced": false,
         "roots": [
           "."
-        ],
-        "forced": false
-      }
+        ]
+      },
+      "description": "Task 'keystone-foundry-docs-v1' completed successfully.",
+      "head": "462a28370ff2e659372b3f6341c39dbcc60c4846",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-foundry-docs-v1",
+      "timestamp": 1795270952.631487,
+      "timestamp_str": "2026-11-21 17:22:32"
     },
     {
-      "task_id": "keystone-foundry-links-v1",
-      "phase": "phase 2",
-      "phase_num": 2,
+      "agent": "opencode:1",
       "description": "[1/1] Fix Foundry doc links to the Keystone-root legal files",
       "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795278744.7280262,
-      "timestamp_str": "2026-11-21 19:32:24",
-      "agent": "opencode:1",
       "impact_assessment": {
-        "why": "After the merge, FOUNDRY.md still linked LICENSE and COMMERCIAL.md inside foundry/, which no longer exist there.",
         "benefits": "Both legal links resolve to the Keystone root.",
+        "mitigation": "KB link check clean, 11/11 gates, strict exit 0.",
         "risks": "contract: docs links only; dependency: none; concurrency: none; state: none.",
-        "mitigation": "KB link check clean, 11/11 gates, strict exit 0."
+        "why": "After the merge, FOUNDRY.md still linked LICENSE and COMMERCIAL.md inside foundry/, which no longer exist there."
       },
-      "plan_digest": "95825e359ab5efc12d969c2145ee2e50bf28ecd235fe927ac7e8f727d597c774",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-foundry-links-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - legal links resolve, KB check clean",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795278755.220619,
-      "timestamp_str": "2026-11-21 19:32:35",
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "task_id": "keystone-foundry-links-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-foundry-links-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795278762.7475648,
-      "timestamp_str": "2026-11-21 19:32:42",
-      "agent": "opencode:1",
-      "head": "0ceb18fe6b2d51d804a919ad1aeb7f40528fe509",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "keystone-foundry-shooter-skips-v1",
       "phase": "phase 2",
       "phase_num": 2,
-      "description": "[1/1] Replace Shooter test exclusions with explicit collected SkipTest and guard the optional adapter import",
-      "files_affected": [],
+      "plan_digest": "95825e359ab5efc12d969c2145ee2e50bf28ecd235fe927ac7e8f727d597c774",
       "status": "in_progress",
-      "timestamp": 1795284924.6731133,
-      "timestamp_str": "2026-11-21 21:15:24",
-      "agent": "opencode:1",
-      "impact_assessment": {
-        "why": "Excluded modules were invisible in collection; the user asked to fix the Foundry caveat.",
-        "benefits": "All Foundry modules are collected; four Shooter modules skip with a clear reason and resume when the source returns.",
-        "risks": "contract: registry import guard and four module-level skips; dependency: optional Shooter absent; concurrency: none; state: none.",
-        "mitigation": "pytest shows 15 passed + 4 explicit skips, full suite green, 11/11 gates, strict exit 0."
-      },
-      "plan_digest": "2a340d53114714faa5311d275b20d53e59568d45ac1b31e9296e34cc12c0d1fa",
+      "task_id": "keystone-foundry-links-v1",
+      "timestamp": 1795278744.7280262,
+      "timestamp_str": "2026-11-21 19:32:24",
       "workspaces": [
         {
           "name": "keystone",
@@ -376,16 +220,16 @@
       ]
     },
     {
-      "task_id": "keystone-foundry-shooter-skips-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified - 4 explicit skips, 15 passed, full suite green, 11/11 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795284937.9479735,
-      "timestamp_str": "2026-11-21 21:15:37",
       "agent": "opencode:1",
       "checklists": "passed",
+      "description": "[1/1] Verified - legal links resolve, KB check clean",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-foundry-links-v1",
+      "timestamp": 1795278755.220619,
+      "timestamp_str": "2026-11-21 19:32:35",
       "workspaces": [
         {
           "name": "keystone",
@@ -394,21 +238,210 @@
       ]
     },
     {
-      "task_id": "keystone-foundry-shooter-skips-v1",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'keystone-foundry-shooter-skips-v1' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795284988.7708583,
-      "timestamp_str": "2026-11-21 21:16:28",
       "agent": "opencode:1",
-      "head": "e98665fdfd3ab19a23a699ef03c6772c3d3b6d91",
       "delivery": {
+        "forced": false,
         "roots": [
           "."
-        ],
-        "forced": false
-      }
+        ]
+      },
+      "description": "Task 'keystone-foundry-links-v1' completed successfully.",
+      "head": "0ceb18fe6b2d51d804a919ad1aeb7f40528fe509",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-foundry-links-v1",
+      "timestamp": 1795278762.7475648,
+      "timestamp_str": "2026-11-21 19:32:42"
+    },
+    {
+      "agent": "opencode:1",
+      "description": "[1/1] Replace Shooter test exclusions with explicit collected SkipTest and guard the optional adapter import",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "All Foundry modules are collected; four Shooter modules skip with a clear reason and resume when the source returns.",
+        "mitigation": "pytest shows 15 passed + 4 explicit skips, full suite green, 11/11 gates, strict exit 0.",
+        "risks": "contract: registry import guard and four module-level skips; dependency: optional Shooter absent; concurrency: none; state: none.",
+        "why": "Excluded modules were invisible in collection; the user asked to fix the Foundry caveat."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2a340d53114714faa5311d275b20d53e59568d45ac1b31e9296e34cc12c0d1fa",
+      "status": "in_progress",
+      "task_id": "keystone-foundry-shooter-skips-v1",
+      "timestamp": 1795284924.673113,
+      "timestamp_str": "2026-11-21 21:15:24",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:1",
+      "checklists": "passed",
+      "description": "[1/1] Verified - 4 explicit skips, 15 passed, full suite green, 11/11 gates",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-foundry-shooter-skips-v1",
+      "timestamp": 1795284937.9479735,
+      "timestamp_str": "2026-11-21 21:15:37",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:1",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          "."
+        ]
+      },
+      "description": "Task 'keystone-foundry-shooter-skips-v1' completed successfully.",
+      "head": "e98665fdfd3ab19a23a699ef03c6772c3d3b6d91",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-foundry-shooter-skips-v1",
+      "timestamp": 1795284988.7708583,
+      "timestamp_str": "2026-11-21 21:16:28"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone repository; baseline cargo test has 338 passing unit tests and one editor performance failure; AIKit check reports stale Python gates, BOMs, stale tree/map and a missing subprocess timeout",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795555718.9331615,
+      "timestamp_str": "2026-11-25 00:28:38",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/4] Restore the Rust verification baseline and editor transition performance; [2/4] Add validated material opacity with backward-compatible scene/library/glTF serialization and content digests; [3/4] Render transparent materials back-to-front with deterministic depth-tested alpha blending in the software renderer and Engine; [4/4] Synchronize documentation/maps and verify default, full-feature, release and dogfood gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A trustworthy Rust delivery gate, faster immutable editor transitions, authored opacity that survives content round-trips, and correct layered transparent rendering without changing opaque pixels or simulation hashes",
+        "mitigation": "Preserve Material::new and default digests, validate opacity at boundaries, add failing-first integration tests, keep opaque rendering on the existing path, sort transparent draws by deterministic camera distance, and run complete project/device gates before each commit",
+        "risks": "contract: Material and scene/library JSON gain optional opacity while existing callers and documents must remain compatible; dependency: none; concurrency: none beyond existing test threads; state: authored material and scene files must default missing opacity to 1 without invalidating existing schema-1 data",
+        "why": "Keystone cannot advance toward Unity/Unreal parity while its canonical gate tests a removed Python engine and transparent materials have no renderable opacity contract"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e0369c934a615bde233671b16358c3b36bc9c77d032b63c8d68dff98334a615e",
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795555744.714698,
+      "timestamp_str": "2026-11-25 00:29:04",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/4] Implementing Rust gate alignment, hygiene repairs and allocation-reduced node cloning; existing editor performance regression remains the acceptance test",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795555756.7540796,
+      "timestamp_str": "2026-11-25 00:29:16",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/4] Verification: editor parity 7/7 in 0.25s, trace pin 1/1, hygiene clean; running the restored Rust project gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/project.json",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui.json",
+        "README.md",
+        "docs/TREE.md",
+        "src/bin/keystone.rs",
+        "src/editor_core.rs",
+        "src/font.rs",
+        "src/instance_stream.rs",
+        "src/scene.rs",
+        "tests/adaptive_culling_parity.rs",
+        "tests/editor_core_parity.rs",
+        "verify_baseline.py"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795583649.6025496,
+      "timestamp_str": "2026-11-25 08:14:09",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "[milestone 1/4] Rust verification baseline restored: 10/10 project gates pass; editor parity 7/7 in 0.25s; trace hash pinned; hygiene, README/tree, ADR and release build verified; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/project.json",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui.json",
+        "README.md",
+        "docs/TREE.md",
+        "src/bin/keystone.rs",
+        "src/editor_core.rs",
+        "src/font.rs",
+        "src/instance_stream.rs",
+        "src/scene.rs",
+        "tests/adaptive_culling_parity.rs",
+        "tests/editor_core_parity.rs",
+        "verify_baseline.py"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795583803.7125752,
+      "timestamp_str": "2026-11-25 08:16:43",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ]
 }
