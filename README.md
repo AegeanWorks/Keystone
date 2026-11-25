@@ -10,6 +10,14 @@ engine. Python-derived values are pinned as parity vectors in `tests/parity.rs`.
   Windows because the MSVC linker is not installed in this environment).
 - No display or GPU is required: rendering is deterministic and headless.
 
+## Cold-Start Quick Reference
+
+- **Runtime Prerequisites**: Rust 1.100+ with the GNU toolchain selected by `rust-toolchain.toml`; no display or GPU is required for the default engine.
+- **Canonical Regression Shield Gate**:
+```bash
+cargo test --quiet
+```
+
 ## Build and test
 
 ```bash
@@ -151,16 +159,30 @@ A game implements the `GameModule` trait (five operations: `name`,
 genre rules. Games can be driven headlessly through `engine::Engine` or
 `headless::run_simulation`.
 
-## Layout
+## What's Inside
 
-```
-Cargo.toml          package manifest
-src/                one Rust module per former Python module + core layers
-tests/parity.rs     Python-derived parity vectors
-RUST.md             full module map
-GPU_PARITY.md       OpenGL -> headless renderer mapping
-rust_frame.png      generated sample screenshot
-assets/foundry/     preserved Foundry packs, schemas and targets (data only)
+```text
+keystone/
+├── .aikit/
+├── .cargo/
+├── assets/
+├── docs/
+├── LICENSES/
+├── src/
+├── tests/
+├── .gitattributes
+├── .gitignore
+├── Cargo.lock
+├── Cargo.toml
+├── CHANGELOG.md
+├── COMMERCIAL.md
+├── GPU_PARITY.md
+├── LICENSE
+├── README.md
+├── REUSE.toml
+├── RUST.md
+├── rust-toolchain.toml
+└── verify_baseline.py
 ```
 
 The former Foundry Python tooling was removed after the Rust port; its authored

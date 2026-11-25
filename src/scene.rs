@@ -447,19 +447,22 @@ impl Node {
 
     /// Deep structural clone (components are opaque Rust values and are not cloned).
     pub fn clone_tree(&self) -> Node {
-        let mut node = Node::new(&self.name).with_transform(self.transform);
-        node.id = self.id.clone();
-        node.visible = self.visible;
-        node.layer = self.layer.clone();
-        node.tags = self.tags.clone();
-        node.mesh = self.mesh.clone();
-        node.material = self.material;
-        node.sprite = self.sprite;
-        node.prefab_link = self.prefab_link.clone();
-        node.prefab_base = self.prefab_base.clone();
-        node.scene_group = self.scene_group.clone();
-        for child in &self.children { node.children.push(child.clone_tree()); }
-        node
+        Node {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            transform: self.transform,
+            visible: self.visible,
+            layer: self.layer.clone(),
+            tags: self.tags.clone(),
+            mesh: self.mesh.clone(),
+            material: self.material,
+            sprite: self.sprite,
+            children: self.children.iter().map(Node::clone_tree).collect(),
+            prefab_link: self.prefab_link.clone(),
+            prefab_base: self.prefab_base.clone(),
+            scene_group: self.scene_group.clone(),
+            components: HashMap::new(),
+        }
     }
 
     pub fn remove_child(&mut self, id: &str) -> Option<Node> {

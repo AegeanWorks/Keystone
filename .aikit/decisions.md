@@ -2462,3 +2462,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The node-editing branches are a cohesive part of editor_action and need their own mixin.
 - **Decision**: Add keystone.web.node_edit_routes with NodeEditRoutesMixin; WebProblem/scene passed, lookup and lock helpers injected.
 - **Consequences**: Resource isolated without cycle; 121 web tests remain the behaviour gate.
+
+### ADR-311: Restore the Rust verification baseline and persistent editor deltas
+- **Date**: 2026-11-25
+- **Status**: Accepted
+- **Context**: The project gate still invoked the removed Python package, its README and tree documented deleted Python paths, three Rust files carried UTF-8 BOMs, and the debug editor transition test exceeded its ten-second budget because every add cloned the full scene.
+- **Decision**: Make Cargo the canonical test/build contract, pin the observed Rust trace hash, describe the CLI as the current UI surface, repair encoding and timeout hygiene, and replace whole-scene editor clones with a bounded persistent scene-delta chain that materializes on read. Keep all existing editor event semantics and assertions.
+- **Consequences**: The project gate now exercises the shipped Rust engine and release build. The editor regression drops from about 9.90 seconds to 0.25 seconds for seven tests, including 2,000 immutable additions, delta compaction and undo checks. Existing opaque rendering and simulation behavior remain unchanged; the Rust module map stays in RUST.md while the generated AST map indexes the remaining Python verifier.

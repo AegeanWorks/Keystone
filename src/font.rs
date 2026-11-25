@@ -1,4 +1,4 @@
-﻿// 1:1 counterpart of Python keystone/ui/font.py
+// 1:1 counterpart of Python keystone/ui/font.py
 //! Deterministic bitmap-font metrics (no texture atlas needed in Rust).
 
 use crate::error::{KeystoneError, Result};

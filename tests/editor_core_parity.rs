@@ -57,6 +57,33 @@ fn illegal_events_are_typed_rejections_not_panics() {
 }
 
 #[test]
+fn immutable_transitions_do_not_mutate_the_prior_state() {
+    let original = core();
+    let added = apply(&original, EditorEvent::AddNode(node("cube"))).unwrap();
+    assert_eq!(original.scene().nodes().len(), 1);
+    assert_eq!(added.scene().nodes().len(), 2);
+
+    let removed = apply(&added, EditorEvent::RemoveNode("cube".into())).unwrap();
+    assert_eq!(added.scene().nodes().len(), 2);
+    assert_eq!(removed.scene().nodes().len(), 1);
+}
+
+#[test]
+fn delta_compaction_preserves_scene_edits_and_undo() {
+    let mut state = core();
+    for index in 0..1_100 {
+        state = apply(&state, EditorEvent::AddNode(node(&format!("n{index}")))).unwrap();
+    }
+    assert_eq!(state.scene().nodes().len(), 1_101);
+    let mut moved = node("n1099");
+    moved.transform = Transform::with_position(Vec3::new(4.0, 0.0, 0.0)).unwrap();
+    let state = apply(&state, EditorEvent::UpdateNode("n1099".into(), moved)).unwrap();
+    let undone = apply(&state, EditorEvent::Undo).unwrap();
+    assert_eq!(undone.scene().find("n1099").unwrap().transform.position, Vec3::ZERO);
+    assert_eq!(undone.scene().nodes().len(), 1_101);
+}
+
+#[test]
 fn core_is_deterministic_and_cheap() {
     let mut a = core();
     let mut b = core();

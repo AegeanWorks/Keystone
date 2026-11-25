@@ -1,4 +1,4 @@
-﻿//! Failing-first tests for the adaptive culling decision.
+//! Failing-first tests for the adaptive culling decision.
 //!
 //! The decision is a pure function of reported facts (instance count, pixel
 //! count, cheap visible-fraction sample) so it can be tested offline without a

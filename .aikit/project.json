@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "keystone",
-  "test_command": "python -m pytest -q",
+  "test_command": "cargo test --quiet",
   "topics": [
     "aikit",
     "aikit-integrated",
@@ -10,39 +10,38 @@
     "commercial-license",
     "3d-engine",
     "game-engine",
-    "opengl",
-    "python"
+    "rust",
+    "wgpu"
   ],
   "gates": {
-    "describe": "python -m keystone --describe",
-    "determinism": "python -m keystone --verify-determinism --frames 120",
-    "golden_hash": "python -m keystone --simulate --frames 120 --expect-hash 772cac5232a0947b8f6d1914a5cf0cde",
-    "headless": "python -m keystone --headless --frames 1 --size 64x48 --no-ui --out .git/keystone-gate-frame.png"
+    "describe": "cargo run --quiet -- --describe",
+    "determinism": "cargo test --quiet testing::tests",
+    "golden_hash": "cargo test --quiet --bin keystone simulate_trace_hash_is_pinned",
+    "headless": "cargo run --quiet -- --headless --frames 1 --size 64x48 --out .git/keystone-gate-frame.png",
+    "release": "cargo build --release"
   },
-  "ui_required": true,
+  "ui_required": false,
   "mechanics_required": true,
   "created": "2026-10-30",
-  "has_ui": true,
-  "ui_kind": "web",
+  "has_ui": false,
+  "ui_kind": "cli",
   "ui_evidence": [
-    "keystone/web/static/index.html"
+    "src/bin/keystone.rs"
   ],
-  "ui_checked_at": "2026-11-18",
-  "ui_source": "detected",
+  "ui_checked_at": "2026-11-25",
+  "ui_source": "manual",
   "mechanics": {
     "core": [
-      "keystone/app.py",
-      "keystone/plugin.py",
-      "keystone/input.py",
-      "keystone/clock.py",
-      "keystone/physics.py",
-      "keystone/replay.py",
-      "keystone/serialization.py",
-      "keystone/headless.py",
-      "keystone/analysis.py",
-      "keystone/testing.py",
-      "keystone/gpu/renderer.py"
+      "src/engine.rs",
+      "src/runtime.rs",
+      "src/ecs.rs",
+      "src/physics_world.rs",
+      "src/input.rs",
+      "src/render.rs",
+      "src/animation.rs",
+      "src/navigation.rs",
+      "src/audio.rs"
     ],
-    "test": "python -m keystone --simulate --frames 1"
+    "test": "cargo run --quiet -- --simulate 1"
   }
 }

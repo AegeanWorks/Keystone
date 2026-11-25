@@ -7,7 +7,7 @@ COMMIT = "92c98bf"
 def git(*args):
     return subprocess.run(
         ["git", *args], capture_output=True, text=True, check=True,
-        encoding="utf-8", errors="replace",
+        encoding="utf-8", errors="replace", timeout=30,
     ).stdout
 
 

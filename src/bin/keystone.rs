@@ -237,6 +237,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn simulate_trace_hash_is_pinned() {
+        assert_eq!(
+            simulate(120, 7),
+            "frames=120 seed=7 steps=119 accumulator=0.000000000000 trace_sha256=7cf39e2554556841cfa4e2ebb2fcd17682bf3224bb6b929d1f3496c4e9aaaba4"
+        );
+    }
+
+    #[test]
     fn schema_command_and_actionable_errors() {
         assert!(run(&["schema".to_string()]).is_ok());
         assert!(run(&[

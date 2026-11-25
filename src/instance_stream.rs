@@ -1,4 +1,4 @@
-﻿//! Large-scale instance streaming with deterministic LOD selection.
+//! Large-scale instance streaming with deterministic LOD selection.
 //!
 //! Generates a reproducible 100k-instance field, assigns a detail level per
 //! instance from camera distance, and exposes a packed model-matrix stream for

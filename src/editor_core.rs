@@ -1,34 +1,117 @@
 //! Pure functional core for editor state (selection, scene, undo/redo).
 //!
 //! No I/O, no JSON, no clocks: typed events and a total transition returning
-//! a new state or a typed rejection. Undo/redo are stored as inverse/forward
-//! event pairs, not full scene clones — this keeps `AddNode` O(1) instead of
-//! O(scene size). See `reports/keystone-architecture-audit-2026-11-22.md`.
+//! a new state or a typed rejection. Scene mutations are stored as a persistent
+//! delta chain and materialized only when the scene is read, so adding nodes
+//! does not clone the whole scene for every immutable transition.
 
 use crate::scene::{Node, Scene};
+use std::sync::{Arc, OnceLock};
+
+const MAX_SCENE_DELTA: usize = 1024;
 
 /// Pure editor state; cloneable so transitions are value-based.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct EditorCoreState {
-    scene: Scene,
+    scene_base: Arc<Scene>,
+    scene_delta: Option<Arc<SceneDelta>>,
+    scene_cache: Arc<OnceLock<Scene>>,
     selection: Vec<String>,
     undo: Vec<HistoryEntry>,
     redo: Vec<HistoryEntry>,
     revision: u64,
 }
 
+impl PartialEq for EditorCoreState {
+    fn eq(&self, other: &Self) -> bool {
+        self.scene() == other.scene()
+            && self.selection == other.selection
+            && self.undo == other.undo
+            && self.redo == other.redo
+            && self.revision == other.revision
+    }
+}
+
 impl EditorCoreState {
     pub const MAX_UNDO: usize = 32;
 
     pub fn new(scene: Scene) -> Self {
-        Self { scene, selection: Vec::new(), undo: Vec::new(), redo: Vec::new(), revision: 0 }
+        Self {
+            scene_base: Arc::new(scene),
+            scene_delta: None,
+            scene_cache: Arc::new(OnceLock::new()),
+            selection: Vec::new(),
+            undo: Vec::new(),
+            redo: Vec::new(),
+            revision: 0,
+        }
     }
 
-    pub fn scene(&self) -> &Scene { &self.scene }
+    pub fn scene(&self) -> &Scene {
+        self.scene_cache.get_or_init(|| {
+            let mut scene = self.scene_base.as_ref().clone();
+            let mut events = Vec::with_capacity(self.delta_len());
+            let mut cursor = self.scene_delta.as_deref();
+            while let Some(delta) = cursor {
+                events.push(delta.event.clone());
+                cursor = delta.previous.as_deref();
+            }
+            events.reverse();
+            for event in events {
+                replay_scene_event(&mut scene, event);
+            }
+            scene
+        })
+    }
+
     pub fn selection(&self) -> &[String] { &self.selection }
     pub fn revision(&self) -> u64 { self.revision }
     pub fn undo_depth(&self) -> usize { self.undo.len() }
     pub fn redo_depth(&self) -> usize { self.redo.len() }
+
+    fn delta_len(&self) -> usize {
+        self.scene_delta.as_ref().map(|delta| delta.len).unwrap_or(0)
+    }
+
+    fn push_scene_event(&mut self, event: EditorEvent) {
+        if self.delta_len() >= MAX_SCENE_DELTA {
+            let scene = self.scene().clone();
+            self.scene_base = Arc::new(scene);
+            self.scene_delta = None;
+            self.scene_cache = Arc::new(OnceLock::new());
+        }
+        let len = self.delta_len() + 1;
+        self.scene_delta = Some(Arc::new(SceneDelta {
+            event,
+            previous: self.scene_delta.take(),
+            len,
+        }));
+        self.scene_cache = Arc::new(OnceLock::new());
+    }
+
+    /// Fast path for the common add-only editor workload. Mutations that can
+    /// change existing identities materialize once before the lookup.
+    fn contains_id(&self, id: &str) -> bool {
+        let mut cursor = self.scene_delta.as_deref();
+        while let Some(delta) = cursor {
+            match &delta.event {
+                EditorEvent::AddNode(node) if node.find_by_id(id).is_some() => return true,
+                EditorEvent::RemoveNode(_) | EditorEvent::UpdateNode(_, _) => {
+                    return self.scene().find(id).is_some();
+                }
+                _ => {}
+            }
+            cursor = delta.previous.as_deref();
+        }
+        self.scene_base.find(id).is_some()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct SceneDelta {
+    event: EditorEvent,
+    previous: Option<Arc<SceneDelta>>,
+    len: usize,
 }
 
 /// Typed facts the core accepts. They contain data, not I/O results.
@@ -70,6 +153,24 @@ impl EditorRejection {
     }
 }
 
+/// Replay an already-validated scene event without fallible I/O or allocation
+/// beyond the owned event payload. Duplicate-id validation happened at append.
+fn replay_scene_event(scene: &mut Scene, event: EditorEvent) {
+    match event {
+        EditorEvent::SetScene(next) => *scene = next,
+        EditorEvent::AddNode(node) => scene.root.children.push(node),
+        EditorEvent::RemoveNode(id) => {
+            scene.root.children.retain(|child| child.id != id);
+        }
+        EditorEvent::UpdateNode(id, node) => {
+            if let Some(target) = scene.root.find_by_id_mut(&id) {
+                *target = node;
+            }
+        }
+        EditorEvent::Select(_) | EditorEvent::Undo | EditorEvent::Redo => {}
+    }
+}
+
 /// Total, pure transition. Never panics; illegal events become rejections.
 pub fn apply(state: &EditorCoreState, event: EditorEvent) -> Result<EditorCoreState, EditorRejection> {
     apply_inner(state, event, true)
@@ -82,43 +183,46 @@ fn apply_inner(
     match event {
         EditorEvent::Select(ids) => {
             for id in &ids {
-                if next.scene.find(id).is_none() && id != "root" {
+                if !next.contains_id(id) && id != "root" {
                     return Err(EditorRejection::UnknownId(id.clone()));
                 }
             }
             next.selection = ids;
         }
         EditorEvent::SetScene(scene) => {
-            let inverse = EditorEvent::SetScene(next.scene.clone());
+            let inverse = EditorEvent::SetScene(next.scene().clone());
             let forward = EditorEvent::SetScene(scene.clone());
-            next.scene = scene;
-            next.selection.retain(|id| next.scene.find(id).is_some());
+            next.scene_base = Arc::new(scene);
+            next.scene_delta = None;
+            next.scene_cache = Arc::new(OnceLock::new());
+            next.selection.retain(|id| next.scene_base.find(id).is_some());
             if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
         }
         EditorEvent::AddNode(node) => {
+            if !node.id.is_empty() && next.contains_id(&node.id) {
+                return Err(EditorRejection::RootRemoval);
+            }
             let inverse = EditorEvent::RemoveNode(node.id.clone());
             let forward = EditorEvent::AddNode(node.clone());
-            next.scene.add(node).map_err(|_| EditorRejection::RootRemoval)?;
+            next.push_scene_event(EditorEvent::AddNode(node));
             if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
         }
         EditorEvent::RemoveNode(id) => {
             if id == "root" { return Err(EditorRejection::RootRemoval); }
-            let removed = next.scene.find(&id).cloned()
+            let removed = next.scene().find(&id).cloned()
                 .ok_or_else(|| EditorRejection::UnknownId(id.clone()))?;
             let inverse = EditorEvent::AddNode(removed);
             let forward = EditorEvent::RemoveNode(id.clone());
-            next.scene.root.children.retain(|child| child.id != id);
             next.selection.retain(|selected| selected != &id);
+            next.push_scene_event(EditorEvent::RemoveNode(id));
             if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
         }
         EditorEvent::UpdateNode(id, node) => {
-            let old = next.scene.find(&id).cloned()
+            let old = next.scene().find(&id).cloned()
                 .ok_or_else(|| EditorRejection::UnknownId(id.clone()))?;
             let inverse = EditorEvent::UpdateNode(id.clone(), old);
             let forward = EditorEvent::UpdateNode(id.clone(), node.clone());
-            let target = next.scene.root.find_by_id_mut(&id)
-                .ok_or_else(|| EditorRejection::UnknownId(id.clone()))?;
-            *target = node;
+            next.push_scene_event(EditorEvent::UpdateNode(id, node));
             if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
         }
         EditorEvent::Undo => {
