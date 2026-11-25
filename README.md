@@ -112,7 +112,10 @@ renderer statistics.
 - `Material::with_opacity` validates authored transparency in `[0, 1]`.
   Transparent values survive scene/library JSON, material graphs, content
   digests and glTF `BLEND`/`MASK` import; omitted opacity remains opaque so
-  existing schema-1 documents and default content ids stay compatible.
+  existing schema-1 documents and default content ids stay compatible. The
+  software `Engine` and `gpu::Renderer` draw opaque meshes first, then blend
+  transparent meshes far-to-near with depth testing and no transparent depth
+  writes. The optional wgpu tier does not yet forward material opacity.
 - `Scene::from_json` restores a scene (including full mesh/material data)
   losslessly from `to_json`; `shadow_ground_y` sets the shadow receiver plane.
 - `editor_state` provides stateful `/api/scene`, `/api/selection`, `/api/node`

@@ -7,9 +7,9 @@ use crate::input::{ActionState, InputMap};
 use crate::persistence::write_json_atomic;
 use crate::plugin::{describe_game, GameModule};
 use crate::png;
-use crate::render::{render_mesh_lit, Framebuffer, Lighting};
+use crate::render::{collect_render_draws, render_draws, Framebuffer, Lighting};
 use crate::rng::sha256;
-use crate::scene::{Node, Scene};
+use crate::scene::Scene;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -122,31 +122,6 @@ impl<G: GameModule> Engine<G> {
         Ok(ran)
     }
 
-    /// Recursively rasterize a scene node and its children with world matrices.
-    fn render_scene(
-        node: &Node, parent: crate::math3d::Mat4,
-        view_projection: &crate::math3d::Mat4, frame: &mut Framebuffer,
-        lighting: &Lighting,
-    ) -> Result<()> {
-        if !node.visible { return Ok(()); }
-        let world = node.world_matrix(parent)?;
-        if let Some(mesh) = &node.mesh {
-            let color = node.material.map(|material| {
-                let c = material.color;
-                [
-                    (c.x.clamp(0.0, 1.0) * 255.0).round() as u8,
-                    (c.y.clamp(0.0, 1.0) * 255.0).round() as u8,
-                    (c.z.clamp(0.0, 1.0) * 255.0).round() as u8,
-                ]
-            }).unwrap_or([200, 200, 200]);
-            render_mesh_lit(frame, mesh, &world, view_projection, color, lighting)?;
-        }
-        for child in &node.children {
-            Self::render_scene(child, world, view_projection, frame, lighting)?;
-        }
-        Ok(())
-    }
-
     /// Capture a PNG and JSON frame report for the current frame.
     ///
     /// Renders the authored scene (visible nodes with meshes) through the
@@ -177,7 +152,13 @@ impl<G: GameModule> Engine<G> {
                 .map(|light| (light.position, light.color, light.intensity, light.radius))
                 .collect(),
         };
-        Self::render_scene(&self.scene.root, crate::math3d::Mat4::identity(), &view_projection, &mut frame, &lighting)?;
+        let mut draws = Vec::new();
+        collect_render_draws(
+            &self.scene.root, crate::math3d::Mat4::identity(), &mut draws,
+        )?;
+        render_draws(
+            &mut frame, &draws, &view_projection, self.scene.camera.position, &lighting,
+        )?;
 
         let camera = crate::scene::Camera {
             position: self.scene.camera.position,

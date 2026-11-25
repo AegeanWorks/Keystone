@@ -6,7 +6,7 @@
 use crate::error::Result;
 use crate::geometry::MeshData;
 use crate::math3d::Vec3;
-use crate::scene::{Camera, Transform};
+use crate::scene::{Camera, Node, Transform};
 use std::path::Path;
 
 /// An RGB framebuffer with a per-pixel depth buffer.
@@ -49,6 +49,21 @@ impl Framebuffer {
         }
     }
 
+    fn put_blended(&mut self, x: usize, y: usize, z: f64, color: [u8; 3], alpha: u8) {
+        let index = y * self.width + x;
+        if alpha == 0 || z >= self.depth[index] { return; }
+        let alpha = alpha as u32;
+        let inverse = 255 - alpha;
+        let offset = index * 3;
+        for channel in 0..3 {
+            let source = color[channel] as u32;
+            let destination = self.color[offset + channel] as u32;
+            self.color[offset + channel] =
+                ((source * alpha + destination * inverse + 127) / 255) as u8;
+        }
+        // Transparent draws test against opaque depth but never replace it.
+    }
+
     /// Write a pixel directly, ignoring depth (used for screen-space UI).
     pub fn set_pixel(&mut self, x: usize, y: usize, color: [u8; 3]) {
         if x < self.width && y < self.height {
@@ -68,8 +83,27 @@ impl Framebuffer {
         crate::png::save_rgb8(path, self.width as u32, self.height as u32, &self.color)
     }
 
-    /// Rasterize one triangle whose vertices are already in NDC space.
+    /// Rasterize one opaque triangle whose vertices are already in NDC space.
     pub fn rasterize_ndc(&mut self, a: Vec3, b: Vec3, c: Vec3, color: [u8; 3]) {
+        self.rasterize_ndc_inner(a, b, c, color, None);
+    }
+
+    /// Rasterize one alpha-blended triangle without writing transparent depth.
+    pub fn rasterize_ndc_blended(
+        &mut self, a: Vec3, b: Vec3, c: Vec3, color: [u8; 3], opacity: f64,
+    ) -> Result<()> {
+        if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
+            return Err(crate::error::KeystoneError::invalid(
+                "triangle opacity must be finite and within [0, 1]",
+            ));
+        }
+        self.rasterize_ndc_inner(a, b, c, color, Some((opacity * 255.0).round() as u8));
+        Ok(())
+    }
+
+    fn rasterize_ndc_inner(
+        &mut self, a: Vec3, b: Vec3, c: Vec3, color: [u8; 3], blended: Option<u8>,
+    ) {
         let to_screen = |v: Vec3| -> Vec3 {
             Vec3::new(
                 (v.x + 1.0) * 0.5 * self.width as f64,
@@ -98,7 +132,10 @@ impl Framebuffer {
                 let total = w0 + w1 + w2;
                 if total.abs() < 1e-12 { continue; }
                 let z = (a.z * w0 + b.z * w1 + c.z * w2) / total;
-                self.put(x, y, z, color);
+                match blended {
+                    Some(alpha) => self.put_blended(x, y, z, color, alpha),
+                    None => self.put(x, y, z, color),
+                }
             }
         }
     }
@@ -152,6 +189,20 @@ pub fn render_mesh_lit(
     model: &crate::math3d::Mat4, view_projection: &crate::math3d::Mat4,
     base_color: [u8; 3], lighting: &Lighting,
 ) -> Result<()> {
+    render_mesh_lit_opacity(framebuffer, mesh, model, view_projection, base_color, lighting, 1.0)
+}
+
+pub(crate) fn render_mesh_lit_opacity(
+    framebuffer: &mut Framebuffer, mesh: &MeshData,
+    model: &crate::math3d::Mat4, view_projection: &crate::math3d::Mat4,
+    base_color: [u8; 3], lighting: &Lighting, opacity: f64,
+) -> Result<()> {
+    if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
+        return Err(crate::error::KeystoneError::invalid(
+            "material opacity must be finite and within [0, 1]",
+        ));
+    }
+    if opacity == 0.0 { return Ok(()); }
     let light = lighting.direction.normalized();
     for triangle in mesh.indices.chunks_exact(3) {
         let (i0, i1, i2) = (triangle[0], triangle[1], triangle[2]);
@@ -178,7 +229,105 @@ pub fn render_mesh_lit(
             (base_color[1] as f64 * shade).round().clamp(0.0, 255.0) as u8,
             (base_color[2] as f64 * shade).round().clamp(0.0, 255.0) as u8,
         ];
-        framebuffer.rasterize_ndc(p[0], p[1], p[2], color);
+        if opacity == 1.0 {
+            framebuffer.rasterize_ndc(p[0], p[1], p[2], color);
+        } else {
+            framebuffer.rasterize_ndc_blended(p[0], p[1], p[2], color, opacity)?;
+        }
+    }
+    Ok(())
+}
+
+/// One visible mesh and its cached world transform.
+pub(crate) struct RenderDraw<'a> {
+    pub node: &'a Node,
+    pub world: crate::math3d::Mat4,
+    pub center: Vec3,
+    pub order: usize,
+}
+
+/// Collect visible meshes in deterministic hierarchy order with world matrices.
+pub(crate) fn collect_render_draws<'a>(
+    root: &'a Node,
+    parent: crate::math3d::Mat4,
+    out: &mut Vec<RenderDraw<'a>>,
+) -> Result<()> {
+    fn visit<'a>(
+        node: &'a Node,
+        parent: crate::math3d::Mat4,
+        out: &mut Vec<RenderDraw<'a>>,
+    ) -> Result<()> {
+        if !node.visible { return Ok(()); }
+        let world = node.world_matrix(parent)?;
+        if let Some(mesh) = &node.mesh {
+            let (low, high) = mesh.bounds()?;
+            let center = world.transform_point((low + high) * 0.5)?;
+            out.push(RenderDraw { node, world, center, order: out.len() });
+        }
+        for child in &node.children {
+            visit(child, world, out)?;
+        }
+        Ok(())
+    }
+    visit(root, parent, out)
+}
+
+fn draw_color(node: &Node) -> [u8; 3] {
+    node.material.map(|material| {
+        let color = material.color;
+        [
+            (color.x.clamp(0.0, 1.0) * 255.0).round() as u8,
+            (color.y.clamp(0.0, 1.0) * 255.0).round() as u8,
+            (color.z.clamp(0.0, 1.0) * 255.0).round() as u8,
+        ]
+    }).unwrap_or([200, 200, 200])
+}
+
+/// Render opaque draws first, then transparent draws from far to near.
+pub(crate) fn render_draws(
+    framebuffer: &mut Framebuffer,
+    draws: &[RenderDraw<'_>],
+    view_projection: &crate::math3d::Mat4,
+    camera_position: Vec3,
+    lighting: &Lighting,
+) -> Result<()> {
+    let mut opaque = Vec::new();
+    let mut transparent = Vec::new();
+    for (index, draw) in draws.iter().enumerate() {
+        if draw.node.mesh.is_none() { continue; }
+        let opacity = draw.node.material.map(|material| material.opacity).unwrap_or(1.0);
+        if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
+            return Err(crate::error::KeystoneError::invalid(
+                "material opacity must be finite and within [0, 1]",
+            ));
+        }
+        if opacity == 0.0 { continue; }
+        if opacity == 1.0 {
+            opaque.push(index);
+        } else {
+            transparent.push(index);
+        }
+    }
+    for index in opaque {
+        let draw = &draws[index];
+        let Some(mesh) = &draw.node.mesh else { continue; };
+        render_mesh_lit(
+            framebuffer, mesh, &draw.world, view_projection, draw_color(draw.node), lighting,
+        )?;
+    }
+    transparent.sort_by(|left, right| {
+        let left_depth = (draws[*left].center - camera_position).length_squared();
+        let right_depth = (draws[*right].center - camera_position).length_squared();
+        right_depth.total_cmp(&left_depth).then_with(|| draws[*left].order.cmp(&draws[*right].order))
+    });
+    for index in transparent {
+        let draw = &draws[index];
+        let Some(mesh) = &draw.node.mesh else { continue; };
+        let color = draw_color(draw.node);
+        render_mesh_lit_opacity(
+            framebuffer, mesh, &draw.world, view_projection, color, lighting,
+            draw.node.material.map(|material| material.opacity).unwrap_or(1.0),
+        )?;
     }
     Ok(())
 }

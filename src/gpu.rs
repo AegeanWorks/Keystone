@@ -8,7 +8,7 @@ use crate::culling::{aabb_visible, extract_planes, world_bounds};
 use crate::error::{KeystoneError, Result};
 use crate::geometry::MeshData;
 use crate::input::InputSource;
-use crate::render::{render_mesh, Framebuffer};
+use crate::render::{collect_render_draws, render_draws, Framebuffer, Lighting};
 use crate::scene::{Camera, Scene};
 use crate::texture::TextureData;
 use serde_json::{json, Value};
@@ -180,25 +180,21 @@ impl Renderer {
         let mut draws = 0usize;
         let mut triangles = 0usize;
         let mut culled = 0usize;
-        let mut nodes = Vec::new();
-        scene.root.traverse(&mut nodes);
-        for node in nodes {
-            if !node.visible { continue; }
-            let Some(mesh) = &node.mesh else { continue; };
+        let mut collected = Vec::new();
+        collect_render_draws(&scene.root, crate::math3d::Mat4::identity(), &mut collected)?;
+        let mut visible = Vec::new();
+        for draw in collected {
+            let Some(mesh) = &draw.node.mesh else { continue; };
             draws += 1;
             triangles += mesh.triangle_count();
-            let model = node.transform.matrix()?;
-            if let Ok((low, high)) = world_bounds(mesh, model) {
+            if let Ok((low, high)) = world_bounds(mesh, draw.world) {
                 if !aabb_visible(low, high, &planes) { culled += 1; continue; }
             }
-            render_mesh(
-                &mut frame, mesh, &node.transform, camera,
-                node.material.map(|m| {
-                    let c = m.color;
-                    [(c.x * 255.0) as u8, (c.y * 255.0) as u8, (c.z * 255.0) as u8]
-                }).unwrap_or([200, 200, 200]),
-            )?;
+            visible.push(draw);
         }
+        render_draws(
+            &mut frame, &visible, &view_projection, camera.position, &Lighting::default(),
+        )?;
         let plan = plan_batches(scene)?;
         self.last_stats = json!({
             "draw_calls": draws,

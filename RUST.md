@@ -37,7 +37,7 @@ SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
 | `primitives` | `keystone/primitives.py` | Cube, plane, cone, cylinder, UV sphere |
 | `mesh_builder` | `keystone/mesh_builder.py` | Quad/box/mesh merging, optional skinning fields |
 | `png` | (new) | Minimal RGB8 PNG encoder with CRC32 and stored deflate |
-| `render` | `keystone/gpu/renderer.py`, `keystone/headless.py` | Software triangle rasterizer with depth buffer |
+| `render` | `keystone/gpu/renderer.py`, `keystone/headless.py` | Software triangle rasterizer with depth, alpha blending and deterministic transparent sorting |
 | `camera` | `keystone/camera.py` | PerspectiveCamera basis, view/projection, fly movement |
 | `camera_rig` | `keystone/camera_rig.py` | Overlay-layer rig that follows the camera pose |
 | `camera_shake` | `keystone/camera_shake.py` | Trauma decay and seeded sine-noise offsets |
