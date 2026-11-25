@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795587524.8453941,
+    "updated_at": 1795588951.006096,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "lease_until": 1795594724.8453941,
+    "lease_until": 1795596151.006096,
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "continuations": [],
     "workspaces": [
@@ -18,89 +18,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:1",
-      "description": "[1/1] Register the merged Foundry tooling in README.md and docs/TREE.md",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Both inventories now include Foundry, and the KB freshness check passes.",
-        "mitigation": "Browser/docs checks pass, KB --check clean, 11/11 gates, strict exit 0.",
-        "risks": "contract: docs only; dependency: none; concurrency: none; state: none.",
-        "why": "The merge added tracked files that the README and detailed tree did not list, failing the guidelines gate."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "f0907aabcb4e3c905ca4eda72590461b798785424166260286e0934c192d328c",
-      "status": "in_progress",
-      "task_id": "keystone-foundry-docs-v1",
-      "timestamp": 1795270939.1424675,
-      "timestamp_str": "2026-11-21 17:22:19",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:1",
-      "checklists": "passed",
-      "description": "[1/1] Verified - README and TREE inventories current, KB check clean",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-foundry-docs-v1",
-      "timestamp": 1795270946.7197983,
-      "timestamp_str": "2026-11-21 17:22:26",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:1",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          "."
-        ]
-      },
-      "description": "Task 'keystone-foundry-docs-v1' completed successfully.",
-      "head": "462a28370ff2e659372b3f6341c39dbcc60c4846",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-foundry-docs-v1",
-      "timestamp": 1795270952.631487,
-      "timestamp_str": "2026-11-21 17:22:32"
-    },
-    {
-      "agent": "opencode:1",
-      "description": "[1/1] Fix Foundry doc links to the Keystone-root legal files",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Both legal links resolve to the Keystone root.",
-        "mitigation": "KB link check clean, 11/11 gates, strict exit 0.",
-        "risks": "contract: docs links only; dependency: none; concurrency: none; state: none.",
-        "why": "After the merge, FOUNDRY.md still linked LICENSE and COMMERCIAL.md inside foundry/, which no longer exist there."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "95825e359ab5efc12d969c2145ee2e50bf28ecd235fe927ac7e8f727d597c774",
-      "status": "in_progress",
-      "task_id": "keystone-foundry-links-v1",
-      "timestamp": 1795278744.7280262,
-      "timestamp_str": "2026-11-21 19:32:24",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:1",
       "checklists": "passed",
@@ -471,6 +388,96 @@
       "task_id": "keystone-transparent-materials-v1",
       "timestamp": 1795587524.845394,
       "timestamp_str": "2026-11-25 09:18:44",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[4/4] Adding closed-stdin CLI dogfooding, correcting Rust/device docs, then running default/full-feature/release verification",
+      "files_affected": [],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795587842.4591317,
+      "timestamp_str": "2026-11-25 09:24:02",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/5] Restore Rust verification and editor performance; [2/5] Add authored material opacity contracts; [3/5] Render deterministic software transparency; [4/5] Add CLI dogfooding and correct Rust/device docs; [5/5] Correct wgpu timestamp boundaries to exclude synchronous readback and verify full-feature frame budgets",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f90ab3b5bead0782ddb8946acf2e0c8ea0b99920d618bf383cf9e23973b49208",
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795588599.3189237,
+      "timestamp_str": "2026-11-25 09:36:39",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[4/5] Verification: CLI dogfood 2/2 passes; Rust/device docs corrected; running default project gate with dogfood enabled",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/project.json",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "GPU_PARITY.md",
+        "RUST.md",
+        "tests/dogfood.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795588694.6209888,
+      "timestamp_str": "2026-11-25 09:38:14",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "[milestone 4/5] CLI dogfooding and Rust/device docs shipped: dogfood 2/2 and 11/11 default project gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/project.json",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "GPU_PARITY.md",
+        "RUST.md",
+        "tests/dogfood.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-materials-v1",
+      "timestamp": 1795588951.006096,
+      "timestamp_str": "2026-11-25 09:42:31",
       "workspaces": [
         {
           "name": "keystone",
