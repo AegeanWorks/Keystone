@@ -1,8 +1,22 @@
 # Changelog
 
-All notable changes to Keystone. The version below is the single release
-identifier; `keystone/_version.py` and `pyproject.toml` must agree with it
-(`tests/test_version.py` fails on drift).
+All notable changes to Keystone. The released version is declared in
+`Cargo.toml` and mirrored by `src/version.rs`; Rust tests fail on drift.
+
+## Unreleased
+
+- Restored the AIKit project gate to the Rust-only engine: Cargo tests, CLI
+  mechanics, deterministic trace pin, headless frame, release build, hygiene,
+  secrets and documentation freshness.
+- Replaced whole-scene editor clones with bounded persistent deltas; the
+  2,000-transition debug regression now completes in about 0.25 seconds.
+- Added validated `Material.opacity`, backward-compatible scene/library JSON,
+  material graphs, content digests and glTF `BLEND`/`MASK` import.
+- Added deterministic software alpha blending: opaque draws first, transparent
+  draws far-to-near, depth testing without transparent depth writes. The
+  optional wgpu tier does not yet forward opacity.
+- Added closed-stdin CLI dogfooding for describe/simulate/headless golden paths,
+  cross-process trace equality and actionable hostile-input failures.
 
 ## 0.46.0
 

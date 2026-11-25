@@ -14,9 +14,11 @@ cargo run -- --headless --size 320x240 --out rust_frame.png --frames 1
 ```
 
 The pinned `rust-toolchain.toml` selects the GNU toolchain because `link.exe`
-(MSVC) is not installed on this machine. The only dependencies are `serde_json`
-and its transitive crates; all core algorithms (SHA-256, BLAKE2b-128, the
-SplitMix64 stream, fixed-step clock, A*, broadphase) are implemented in-tree.
+(MSVC) is not installed on this machine. The default build uses `serde_json`,
+`png` and `base64`; optional features add `wgpu`/`pollster`, `cpal`, `naga` and
+`winit`. Core algorithms (SHA-256, BLAKE2b-128, the SplitMix64 stream,
+fixed-step clock, A*, broadphase and the software rasterizer) are implemented
+in-tree.
 
 ## Ported modules
 
