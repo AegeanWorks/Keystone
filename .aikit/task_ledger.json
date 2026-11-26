@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795723578.24153,
-    "completed_head": "05859bad16fd0299335f3af353a3c93fce11aabe",
-    "completed_tree": "2e306b21235bdbaeba0cd55e0ded87e6760fad0a",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795729375.50226,
+    "lease_until": 1795731686.61321,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-joint-springs-v1",
-    "updated_at": 1795722175.50226,
+    "status": "in_progress",
+    "task_id": "keystone-prediction-smoothing-v1",
+    "updated_at": 1795724486.61321,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first off-center normal impulse, static-body torque, centered no-spin, energy and determinism contracts; [2/3] Extend narrowphase with deterministic contact points and solve normal impulses using contact levers plus world inverse inertia; [3/3] Update docs and verify default/full-feature/release gates plus physics dogfooding",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Primitive contacts gain deterministic angular normal response, static bodies remain torque-invariant, centered impacts stay spin-free and impulse strength respects world-space inertia",
-        "mitigation": "Keep existing linear Coulomb friction unchanged, compute support/midpoint contact points deterministically, skip invalid orientations, include angular effective mass in normal impulses and prove no energy injection plus repeatability",
-        "risks": "contract: private contact representation and collision response change; dependency: none; concurrency: stable entity/pair order retained; state: no persistence schema change",
-        "why": "Normal collisions currently change only linear velocity, so off-center impacts cannot spin bodies and effective mass ignores rotational inertia at the contact point"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "b54814ca33c3022bc765fbd3fda1531bd0779058778e6eda076e62ad1aee5d46",
-      "status": "in_progress",
-      "task_id": "keystone-angular-contact-v1",
-      "timestamp": 1795710243.49643,
-      "timestamp_str": "2026-11-26 19:24:03",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first angular normal-contact response contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-angular-contact-v1",
-      "timestamp": 1795710249.61337,
-      "timestamp_str": "2026-11-26 19:24:09",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic contact points and angular normal-impulse response with world inertia, static invariance, energy and determinism proofs",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "503e3193d254f7bb07cbf43ad094e37e3997005a1cc9286fdb3d0d72ca752964",
-      "status": "in_progress",
-      "task_id": "keystone-angular-contact-v1",
-      "timestamp": 1795711483.3033,
-      "timestamp_str": "2026-11-26 19:44:43",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Angular contact contracts 5/5, physics unit 8/8, friction 8/8, oriented collision 6/6, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_angular_contact_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-angular-contact-v1",
-      "timestamp": 1795711490.85142,
-      "timestamp_str": "2026-11-26 19:44:50",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Angular contact response delivered: 5/5 new contracts, physics unit 8/8, friction 8/8, oriented collision 6/6, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_angular_contact_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-angular-contact-v1",
-      "timestamp": 1795712432.781,
-      "timestamp_str": "2026-11-26 20:00:32",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-angular-contact-v1' completed successfully.",
-      "head": "b01cc3d146f1832af935c06e283be35779c1565f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-angular-contact-v1",
-      "timestamp": 1795712520.39415,
-      "timestamp_str": "2026-11-26 20:02:00"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at abf9e05; revolute joints align anchors and constrain perpendicular spin but have no motor drive or angular range limits",
@@ -455,6 +318,140 @@
       "task_id": "keystone-joint-springs-v1",
       "timestamp": 1795723578.24153,
       "timestamp_str": "2026-11-26 23:06:18"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at d9a0da8; prediction reconciles authoritative corrections instantly, causing visible snapping despite deterministic simulation",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795723962.88398,
+      "timestamp_str": "2026-11-26 23:12:42",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first correction smoothing, decay and default-snap contracts; [2/2] Implement optional deterministic render-only correction blending and verify all gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Games can fade authoritative correction over deterministic render steps without affecting predicted simulation, input replay or network state",
+        "mitigation": "Keep smoothing opt-in with default instant snap, validate factor range, ignore shape-changing corrections, decay per explicit render step and prove values with failing-first tests",
+        "risks": "contract: optional PredictionClient smoothing API; dependency: none; concurrency: single-threaded state unchanged; state: bounded per-value correction vector",
+        "why": "Hard reconciliation snaps the rendered client state even though simulation determinism is correct, producing visible jitter on packet loss or misprediction"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "880e5a774e306228384b3f98cef6b4c03147b4740092d3ce66f3fca538caf261",
+      "status": "in_progress",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795723982.11357,
+      "timestamp_str": "2026-11-26 23:13:02",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first prediction correction smoothing contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795723997.80906,
+      "timestamp_str": "2026-11-26 23:13:17",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver optional deterministic render-only prediction correction smoothing with full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "12ad8f26c8defcc3df315b2b89d422287e2601745b5a9009ae75231da6a12f2f",
+      "status": "in_progress",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795724236.58017,
+      "timestamp_str": "2026-11-26 23:17:16",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Smoothing contracts 5/5, existing prediction 5/5, full-feature suite and release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/prediction.rs",
+        "tests/netcode_prediction_smoothing_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795724252.70427,
+      "timestamp_str": "2026-11-26 23:17:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Prediction smoothing delivered: 5/5 new contracts, prediction 5/5, full-feature suite and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/prediction.rs",
+        "tests/netcode_prediction_smoothing_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795724486.61321,
+      "timestamp_str": "2026-11-26 23:21:26",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
