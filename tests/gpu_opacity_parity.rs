@@ -90,6 +90,70 @@ fn pbr_scene_blends_and_sorts_transparent_nodes() {
 }
 
 #[test]
+fn shadowed_scene_blends_and_sorts_transparent_nodes() {
+    let Some(device) = WgpuDevice::new() else { return; };
+    let far = colored_quad("far", Vec3::new(1.0, 0.0, 0.0), 0.25, 0.0);
+    let near = colored_quad("near", Vec3::new(0.0, 0.0, 1.0), 0.75, 1.0);
+    let light = DirectionalLight::new(Vec3::new(0.0, 0.0, -1.0), Vec3::ONE, 1.0).unwrap();
+    let forward = device.render_scene_shadowed(
+        &[&far, &near], &camera(), light, Vec3::new(0.2, 0.2, 0.2), true, false, 32, 32,
+    ).unwrap();
+    let reverse = device.render_scene_shadowed(
+        &[&near, &far], &camera(), light, Vec3::new(0.2, 0.2, 0.2), true, false, 32, 32,
+    ).unwrap();
+    assert!(forward == reverse, "shadowed transparent order must be stable");
+    let near_only = device.render_scene_shadowed(
+        &[&near], &camera(), light, Vec3::new(0.2, 0.2, 0.2), true, false, 32, 32,
+    ).unwrap();
+    assert!(center(&forward, 32, 32)[0] > center(&near_only, 32, 32)[0],
+            "far shadowed red must contribute through alpha");
+}
+
+#[test]
+fn textured_content_blends_and_sorts_transparent_nodes() {
+    let Some(device) = WgpuDevice::new() else { return; };
+    let far = colored_quad("far", Vec3::new(1.0, 0.0, 0.0), 0.25, 0.0);
+    let near = colored_quad("near", Vec3::new(0.0, 0.0, 1.0), 0.75, 1.0);
+    let light = DirectionalLight::new(Vec3::new(0.0, 0.0, -1.0), Vec3::ONE, 1.0).unwrap();
+    let texture = keystone::texture::TextureData::new(
+        2, 2, vec![255; 16], "white",
+    ).unwrap();
+    let forward = device.render_content_scene(&[&far, &near], &camera(), light, &texture, 0, 32, 32).unwrap();
+    let reverse = device.render_content_scene(&[&near, &far], &camera(), light, &texture, 0, 32, 32).unwrap();
+    assert!(forward == reverse, "content transparent order must be stable");
+    let near_only = device.render_content_scene(&[&near], &camera(), light, &texture, 0, 32, 32).unwrap();
+    assert!(center(&forward, 32, 32)[0] > center(&near_only, 32, 32)[0],
+            "far textured red must contribute through alpha");
+}
+
+#[test]
+fn content_and_shadowed_paths_skip_zero_and_reject_invalid_opacity() {
+    let Some(device) = WgpuDevice::new() else { return; };
+    let hidden = colored_quad("hidden", Vec3::new(1.0, 0.0, 0.0), 0.0, 0.0);
+    let texture = keystone::texture::TextureData::new(
+        2, 2, vec![255; 16], "white",
+    ).unwrap();
+    let light = DirectionalLight::default();
+    let clear_content = device.render_content_scene(&[], &camera(), light, &texture, 0, 32, 32).unwrap();
+    let hidden_content = device.render_content_scene(&[&hidden], &camera(), light, &texture, 0, 32, 32).unwrap();
+    assert!(clear_content == hidden_content, "zero-opacity content must be invisible");
+    let clear_shadow = device.render_scene_shadowed(
+        &[], &camera(), light, Vec3::ZERO, true, false, 32, 32,
+    ).unwrap();
+    let hidden_shadow = device.render_scene_shadowed(
+        &[&hidden], &camera(), light, Vec3::ZERO, true, false, 32, 32,
+    ).unwrap();
+    assert!(clear_shadow == hidden_shadow, "zero-opacity shadowed content must be invisible");
+
+    let mut invalid = colored_quad("invalid", Vec3::ONE, 0.5, 0.0);
+    invalid.material.as_mut().unwrap().opacity = f64::NAN;
+    assert!(device.render_content_scene(&[&invalid], &camera(), light, &texture, 0, 32, 32).is_err());
+    assert!(device.render_scene_shadowed(
+        &[&invalid], &camera(), light, Vec3::ZERO, true, false, 32, 32,
+    ).is_err());
+}
+
+#[test]
 fn opaque_nodes_keep_distinct_dynamic_uniforms() {
     let Some(device) = WgpuDevice::new() else { return; };
     let mut left = colored_quad("left", Vec3::new(1.0, 0.0, 0.0), 1.0, 0.0);

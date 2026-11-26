@@ -35,12 +35,14 @@ against opaque geometry and do not write transparent depth. This path is used
 by both `Engine::capture` and `gpu::Renderer`. Sorting is per mesh, not per
 triangle, so intersecting transparent meshes remain a limitation.
 
-The optional wgpu `render_scene`, `render_scene_lit` and `render_scene_pbr`
-paths forward `Material.opacity`, draw opaque nodes first and then blend
-transparent nodes far-to-near with depth writes disabled. PBR uses the reserved
-`exposure.w` uniform slot without changing its 128-float layout. Aligned dynamic
-uniform slots keep each node's color and opacity independent. Content and
-shadowed wgpu paths still retain opaque behavior and are explicit future work.
+The optional wgpu `render_scene`, `render_scene_lit`, `render_scene_pbr`,
+`render_content_scene` and `render_scene_shadowed` paths forward
+`Material.opacity`, draw opaque nodes first and then blend transparent nodes
+far-to-near with depth writes disabled. PBR uses the reserved `exposure.w`
+uniform slot without changing its 128-float layout. Content preserves its
+legacy 8-float opaque batch and adds a separate 9-float transparent batch with
+material/texture alpha. Shadowed hard and soft pipelines both gain blended
+variants. Transparent sorting remains per mesh rather than per triangle.
 
 ## What is intentionally different
 

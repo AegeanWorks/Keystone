@@ -23,7 +23,11 @@ All notable changes to Keystone. The released version is declared in
 - Added wgpu opacity for unlit, lit and PBR scene paths with sorted alpha
   blending, no transparent depth writes and aligned per-node dynamic uniforms.
   PBR forwards opacity through the reserved `exposure.w` slot without changing
-  its 128-float layout; content and shadowed GPU paths remain explicitly opaque.
+  its 128-float layout.
+- Extended wgpu opacity to textured content and hard/soft shadowed paths.
+  Content retains its original opaque batch and adds a separate transparent
+  material/texture-alpha batch; both paths sort transparent nodes far-to-near
+  and disable transparent depth writes.
 
 ## 0.46.0
 

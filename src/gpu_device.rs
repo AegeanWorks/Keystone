@@ -225,6 +225,7 @@ struct InstancedCache {
 #[cfg(feature = "gpu")]
 struct ContentCache {
     pipeline: wgpu::RenderPipeline,
+    transparent_pipeline: wgpu::RenderPipeline,
     bind_group: wgpu::BindGroup,
     uniform_buffer: wgpu::Buffer,
     /// Lifetime anchors for the cached bind group. The bind group keeps Arc
@@ -239,6 +240,9 @@ struct ContentCache {
     vertex_buffer: wgpu::Buffer,
     index_buffer: wgpu::Buffer,
     index_count: u32,
+    transparent_vertex_buffer: wgpu::Buffer,
+    transparent_index_buffer: wgpu::Buffer,
+    transparent_index_count: u32,
     geometry_key: GeometryKey,
     targets: TargetCache,
 }
@@ -320,6 +324,7 @@ struct ShadowCache {
     shadow_bind: wgpu::BindGroup,
     shadow_view: wgpu::TextureView,
     lit_pipelines: [wgpu::RenderPipeline; 2],
+    lit_transparent_pipelines: [wgpu::RenderPipeline; 2],
     lit_uniform: wgpu::Buffer,
     lit_bind: wgpu::BindGroup,
     capacity: usize,
@@ -742,7 +747,16 @@ impl WgpuDevice {
             label: Some("keystone_lit_shadow_pipeline_layout"),
             bind_group_layouts: &[Some(&lit_bind_layout)], immediate_size: 0,
         });
-        let lit_pipelines = [LIT_SHADOW_SHADER, LIT_SHADOW_SOFT_SHADER].map(|source| {
+        let opaque_targets = [Some(wgpu::ColorTargetState {
+            format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+            write_mask: wgpu::ColorWrites::ALL,
+        })];
+        let transparent_targets = [Some(wgpu::ColorTargetState {
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+            write_mask: wgpu::ColorWrites::ALL,
+        })];
+        let make_lit_pipeline = |source: &'static str, targets: &[Option<wgpu::ColorTargetState>], depth_write: bool| {
             let shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some("keystone_lit_shadow"), source: wgpu::ShaderSource::Wgsl(source.into()),
             });
@@ -756,23 +770,24 @@ impl WgpuDevice {
                 },
                 fragment: Some(wgpu::FragmentState {
                     module: &shader, entry_point: Some("fs_main"),
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })], compilation_options: Default::default(),
+                    targets, compilation_options: Default::default(),
                 }),
                 primitive: wgpu::PrimitiveState {
                     topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
                     ..Default::default()
                 },
                 depth_stencil: Some(wgpu::DepthStencilState {
-                    format: wgpu::TextureFormat::Depth24Plus, depth_write_enabled: Some(true),
+                    format: wgpu::TextureFormat::Depth24Plus, depth_write_enabled: Some(depth_write),
                     depth_compare: Some(wgpu::CompareFunction::Less),
                     stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
                 }),
                 multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
             })
-        });
+        };
+        let lit_pipelines = [LIT_SHADOW_SHADER, LIT_SHADOW_SOFT_SHADER]
+            .map(|source| make_lit_pipeline(source, &opaque_targets, true));
+        let lit_transparent_pipelines = [LIT_SHADOW_SHADER, LIT_SHADOW_SOFT_SHADER]
+            .map(|source| make_lit_pipeline(source, &transparent_targets, false));
         let lit_uniform = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("keystone_lit_shadow_uniform"), size: (256 * capacity) as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
@@ -799,7 +814,7 @@ impl WgpuDevice {
         });
         let entry = ShadowCache {
             shadow_pipeline, shadow_uniform, shadow_bind, shadow_view,
-            lit_pipelines, lit_uniform, lit_bind, capacity,
+            lit_pipelines, lit_transparent_pipelines, lit_uniform, lit_bind, capacity,
         };
         cache.shadow = Some(entry.clone());
         cache.stats.pipeline_builds += 1;
@@ -828,6 +843,7 @@ impl WgpuDevice {
         let light_projection = webgpu_orthographic(-10.0, 10.0, -10.0, 10.0, 0.1, 40.0)?;
         let light_vp = light_projection * light_view;
         let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let (opaque, transparent) = Self::partition_scene_nodes(nodes, camera.position)?;
         let resources = self.shadow_resources(nodes.len().max(1));
         let target = self.shared_target(width, height);
 
@@ -848,7 +864,7 @@ impl WgpuDevice {
                 timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
             });
             pass.set_pipeline(&resources.shadow_pipeline);
-            for (slot_index, node) in nodes.iter().enumerate() {
+            for (slot_index, node) in opaque.iter().copied().enumerate() {
                 if !node.visible { continue; }
                 let Some(mesh) = &node.mesh else { continue; };
                 let world = node.world_matrix(crate::math3d::Mat4::identity())?;
@@ -892,18 +908,19 @@ impl WgpuDevice {
                 timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
             });
             pass.set_pipeline(&resources.lit_pipelines[usize::from(soft)]);
-            for (slot_index, node) in nodes.iter().enumerate() {
-                if !node.visible { continue; }
-                let Some(mesh) = &node.mesh else { continue; };
-                let world = node.world_matrix(crate::math3d::Mat4::identity())?;
+            let draw_node = |pass: &mut wgpu::RenderPass<'_>, node: &Node, slot: usize| -> Result<()> {
+                let mesh = node.mesh.as_ref().ok_or_else(|| {
+                    KeystoneError::invalid("shadowed draw requires a mesh")
+                })?;
+                let world = node.world_matrix(Mat4::identity())?;
                 let mvp = view_projection * world;
                 let mut uniform = [0f32; 64];
                 for (slot, value) in mvp.m.iter().enumerate() { uniform[slot] = *value as f32; }
                 for (slot, value) in light_vp.m.iter().enumerate() { uniform[16 + slot] = *value as f32; }
                 for (slot, value) in world.m.iter().enumerate() { uniform[32 + slot] = *value as f32; }
-                let color = node.material.map(|material| material.color)
-                    .unwrap_or(crate::math3d::Vec3::new(0.8, 0.8, 0.85));
-                uniform[48..52].copy_from_slice(&[color.x as f32, color.y as f32, color.z as f32, 1.0]);
+                let (color, opacity) = node.material.map(|material| (material.color, material.opacity))
+                    .unwrap_or((Vec3::new(0.8, 0.8, 0.85), 1.0));
+                uniform[48..52].copy_from_slice(&[color.x as f32, color.y as f32, color.z as f32, opacity as f32]);
                 uniform[52..56].copy_from_slice(&[
                     direction.x as f32, direction.y as f32, direction.z as f32, intensity as f32,
                 ]);
@@ -911,7 +928,7 @@ impl WgpuDevice {
                     ambient.x as f32, ambient.y as f32, ambient.z as f32,
                     if shadows { 1.0 } else { 0.0 },
                 ]);
-                let offset = (slot_index * 256) as u64;
+                let offset = (slot * 256) as u64;
                 self.queue.write_buffer(&resources.lit_uniform, offset, bytemuck_cast(&uniform));
                 pass.set_bind_group(0, &resources.lit_bind, &[(offset as u32)]);
 
@@ -922,6 +939,15 @@ impl WgpuDevice {
                 pass.set_vertex_buffer(0, geometry.vertex.slice(..));
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
+                Ok(())
+            };
+            let opaque_len = opaque.len();
+            for (slot, node) in opaque.into_iter().enumerate() {
+                draw_node(&mut pass, node, slot)?;
+            }
+            pass.set_pipeline(&resources.lit_transparent_pipelines[usize::from(soft)]);
+            for (slot, node) in transparent.into_iter().enumerate() {
+                draw_node(&mut pass, node, opaque_len + slot)?;
             }
             self.stamp_gpu_end(&mut pass);
         }
@@ -1180,11 +1206,13 @@ impl WgpuDevice {
             return Err(KeystoneError::invalid("render dimensions must be positive"));
         }
 
+        let (opaque, transparent) = Self::partition_scene_nodes(nodes, camera.position)?;
         let mut vertices = Vec::new();
         let mut indices: Vec<u32> = Vec::new();
-        for node in nodes {
-            if !node.visible { continue; }
-            let Some(mesh) = &node.mesh else { continue; };
+        for node in opaque {
+            let mesh = node.mesh.as_ref().ok_or_else(|| {
+                KeystoneError::invalid("content draw requires a mesh")
+            })?;
             let interleaved = mesh.interleaved();
             let base = vertices.len() / 8;
             for index in 0..mesh.vertex_count() {
@@ -1195,10 +1223,29 @@ impl WgpuDevice {
             }
             indices.extend(mesh.indices.iter().map(|index| base as u32 + *index as u32));
         }
+        let mut transparent_vertices = Vec::new();
+        let mut transparent_indices: Vec<u32> = Vec::new();
+        for node in transparent {
+            let mesh = node.mesh.as_ref().ok_or_else(|| {
+                KeystoneError::invalid("transparent content draw requires a mesh")
+            })?;
+            let opacity = node.material.map(|material| material.opacity).unwrap_or(1.0);
+            let interleaved = mesh.interleaved();
+            let base = transparent_vertices.len() / 36;
+            for index in 0..mesh.vertex_count() {
+                let slot = index * 11;
+                for value in interleaved[slot..slot + 8].iter().copied()
+                    .chain(std::iter::once(opacity)) {
+                    transparent_vertices.extend_from_slice(&(value as f32).to_le_bytes());
+                }
+            }
+            transparent_indices.extend(mesh.indices.iter().map(|index| base as u32 + *index as u32));
+        }
         let geometry_key = GeometryKey {
-            vertices: vertices.len() / 32,
-            indices: indices.len(),
-            hash: stable_hash(&vertices) ^ stable_hash(&indices),
+            vertices: vertices.len() / 8 + transparent_vertices.len() / 36,
+            indices: indices.len() + transparent_indices.len(),
+            hash: stable_hash(&vertices) ^ stable_hash(&indices)
+                ^ stable_hash(&transparent_vertices) ^ stable_hash(&transparent_indices),
         };
         let texture_key = TextureKey::of(texture);
 
@@ -1213,6 +1260,10 @@ impl WgpuDevice {
         if rebuild {
             let shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some("keystone_content"), source: wgpu::ShaderSource::Wgsl(PBR_TEXTURED_SHADER.into()),
+            });
+            let transparent_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("keystone_content_transparent"),
+                source: wgpu::ShaderSource::Wgsl(PBR_TEXTURED_TRANSPARENT_SHADER.into()),
             });
             let bind_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
                 label: Some("keystone_content_layout"),
@@ -1241,38 +1292,57 @@ impl WgpuDevice {
                 label: Some("keystone_content_pipeline_layout"),
                 bind_group_layouts: &[Some(&bind_layout)], immediate_size: 0,
             });
-            let pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("keystone_content_pipeline"), layout: Some(&layout),
-                vertex: wgpu::VertexState {
-                    module: &shader, entry_point: Some("vs_main"),
-                    buffers: &[Some(wgpu::VertexBufferLayout {
-                        array_stride: 32, step_mode: wgpu::VertexStepMode::Vertex,
-                        attributes: &[
-                            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
-                            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
-                            wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x2, offset: 24, shader_location: 2 },
-                        ],
-                    })],
-                    compilation_options: Default::default(),
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &shader, entry_point: Some("fs_main"),
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })], compilation_options: Default::default(),
-                }),
-                primitive: wgpu::PrimitiveState {
-                    topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
-                    ..Default::default()
-                },
-                depth_stencil: Some(wgpu::DepthStencilState {
-                    format: wgpu::TextureFormat::Depth24Plus, depth_write_enabled: Some(true),
-                    depth_compare: Some(wgpu::CompareFunction::Less),
-                    stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
-                }),
-                multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
-            });
+            let opaque_targets = [Some(wgpu::ColorTargetState {
+                format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                write_mask: wgpu::ColorWrites::ALL,
+            })];
+            let transparent_targets = [Some(wgpu::ColorTargetState {
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                write_mask: wgpu::ColorWrites::ALL,
+            })];
+            let opaque_attributes = [
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x2, offset: 24, shader_location: 2 },
+            ];
+            let transparent_attributes = [
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x2, offset: 24, shader_location: 2 },
+                wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32, offset: 32, shader_location: 3 },
+            ];
+            let make_pipeline = |module: &wgpu::ShaderModule, targets: &[Option<wgpu::ColorTargetState>], depth_write: bool, stride: u64, attributes: &[wgpu::VertexAttribute]| {
+                self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                    label: Some("keystone_content_pipeline"), layout: Some(&layout),
+                    vertex: wgpu::VertexState {
+                        module, entry_point: Some("vs_main"),
+                        buffers: &[Some(wgpu::VertexBufferLayout {
+                            array_stride: stride, step_mode: wgpu::VertexStepMode::Vertex,
+                            attributes,
+                        })],
+                        compilation_options: Default::default(),
+                    },
+                    fragment: Some(wgpu::FragmentState {
+                        module, entry_point: Some("fs_main"),
+                        targets, compilation_options: Default::default(),
+                    }),
+                    primitive: wgpu::PrimitiveState {
+                        topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
+                        ..Default::default()
+                    },
+                    depth_stencil: Some(wgpu::DepthStencilState {
+                        format: wgpu::TextureFormat::Depth24Plus, depth_write_enabled: Some(depth_write),
+                        depth_compare: Some(wgpu::CompareFunction::Less),
+                        stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
+                    }),
+                    multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+                })
+            };
+            let pipeline = make_pipeline(&shader, &opaque_targets, true, 32, &opaque_attributes);
+            let transparent_pipeline = make_pipeline(
+                &transparent_shader, &transparent_targets, false, 36, &transparent_attributes,
+            );
 
             let texture_gpu = self.device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("keystone_content_texture"),
@@ -1326,10 +1396,24 @@ impl WgpuDevice {
                 contents: if indices.is_empty() { bytemuck_cast(&[0u32]) } else { bytemuck_cast(&indices) },
                 usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
             });
+            let transparent_vertex_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("keystone_content_transparent_vertices"),
+                contents: if transparent_vertices.is_empty() { bytemuck_cast(&[0f32; 9]) } else { &transparent_vertices },
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            });
+            let transparent_index_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("keystone_content_transparent_indices"),
+                contents: if transparent_indices.is_empty() { bytemuck_cast(&[0u32]) } else { bytemuck_cast(&transparent_indices) },
+                usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
+            });
             cache.content = Some(ContentCache {
-                pipeline, bind_group, uniform_buffer, texture: texture_gpu, texture_view, sampler,
+                pipeline, transparent_pipeline,
+                bind_group, uniform_buffer, texture: texture_gpu, texture_view, sampler,
                 texture_key, vertex_buffer, index_buffer,
-                index_count: indices.len() as u32, geometry_key,
+                index_count: indices.len() as u32,
+                transparent_vertex_buffer, transparent_index_buffer,
+                transparent_index_count: transparent_indices.len() as u32,
+                geometry_key,
                 targets: TargetCache::new(&self.device, width, height),
             });
         }
@@ -1382,12 +1466,18 @@ impl WgpuDevice {
                 }),
                 timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
             });
+            pass.set_bind_group(0, &entry.bind_group, &[]);
             if entry.index_count > 0 {
                 pass.set_pipeline(&entry.pipeline);
-                pass.set_bind_group(0, &entry.bind_group, &[]);
                 pass.set_vertex_buffer(0, entry.vertex_buffer.slice(..));
                 pass.set_index_buffer(entry.index_buffer.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..entry.index_count, 0, 0..1);
+            }
+            if entry.transparent_index_count > 0 {
+                pass.set_pipeline(&entry.transparent_pipeline);
+                pass.set_vertex_buffer(0, entry.transparent_vertex_buffer.slice(..));
+                pass.set_index_buffer(entry.transparent_index_buffer.slice(..), wgpu::IndexFormat::Uint32);
+                pass.draw_indexed(0..entry.transparent_index_count, 0, 0..1);
             }
             self.stamp_gpu_end(&mut pass);
         }
@@ -2133,6 +2223,8 @@ const SKINNED_SHADER: &str = include_str!("../assets/shaders/skinned.wgsl");
 
 #[cfg(feature = "gpu")]
 const PBR_TEXTURED_SHADER: &str = include_str!("../assets/shaders/pbr_textured.wgsl");
+#[cfg(feature = "gpu")]
+const PBR_TEXTURED_TRANSPARENT_SHADER: &str = include_str!("../assets/shaders/pbr_textured_transparent.wgsl");
 
 #[cfg(feature = "gpu")]
 const INSTANCED_SHADER: &str = include_str!("../assets/shaders/instanced.wgsl");
@@ -2187,7 +2279,7 @@ fn fs_main(in: Varyings) -> @location(0) vec4<f32> {
     let visibility = mix(1.0, occluded, uniforms.ambient.w);
     let ndl = max(dot(normalize(in.normal), -uniforms.light_dir.xyz), 0.0);
     let light = uniforms.ambient.r + uniforms.light_dir.w * ndl * visibility;
-    return vec4<f32>(uniforms.color.rgb * light, 1.0);
+    return vec4<f32>(uniforms.color.rgb * light, uniforms.color.a);
 }
 ";
 
@@ -2244,7 +2336,7 @@ fn fs_main(in: Varyings) -> @location(0) vec4<f32> {
     let visibility = mix(1.0, occluded, uniforms.ambient.w);
     let ndl = max(dot(normalize(in.normal), -uniforms.light_dir.xyz), 0.0);
     let light = uniforms.ambient.r + uniforms.light_dir.w * ndl * visibility;
-    return vec4<f32>(uniforms.color.rgb * light, 1.0);
+    return vec4<f32>(uniforms.color.rgb * light, uniforms.color.a);
 }
 ";
 
