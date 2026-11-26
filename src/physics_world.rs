@@ -1,8 +1,8 @@
 //! Deterministic rigid-body physics integrated with the ECS world.
 //!
-//! A fixed-step semi-implicit integrator with sphere/sphere, sphere/AABB and
-//! AABB/AABB contacts and a sequential-impulse resolver. All iteration is in stable
-//! entity order, so replay hashes stay identical across processes.
+//! A fixed-step semi-implicit integrator with sphere/sphere, sphere/oriented-box
+//! and oriented-box contacts plus a sequential-impulse resolver. All iteration is
+//! in stable entity order, so replay hashes stay identical across processes.
 
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
 use crate::math3d::{Quat, Vec3};
@@ -202,7 +202,78 @@ fn overlapping_pairs(world: &World) -> Vec<(Entity, Entity)> {
     pairs
 }
 
-/// Narrowphase contact for two sphere bodies, or a sphere against a box.
+fn box_axes(orientation: Quat) -> Option<[Vec3; 3]> {
+    Some([
+        orientation.rotate(Vec3::RIGHT).ok()?,
+        orientation.rotate(Vec3::UP).ok()?,
+        orientation.rotate(Vec3::new(0.0, 0.0, 1.0)).ok()?,
+    ])
+}
+
+fn projected_box_radius(half: Vec3, axes: &[Vec3; 3], axis: Vec3) -> f64 {
+    half.x * axes[0].dot(axis).abs()
+        + half.y * axes[1].dot(axis).abs()
+        + half.z * axes[2].dot(axis).abs()
+}
+
+fn nearest_box_exit(half: Vec3, local: Vec3) -> Vec3 {
+    let distances = [
+        half.x - local.x.abs(),
+        half.y - local.y.abs(),
+        half.z - local.z.abs(),
+    ];
+    let mut axis = 0;
+    for candidate in 1..3 {
+        if distances[candidate] < distances[axis] {
+            axis = candidate;
+        }
+    }
+    let components = [local.x, local.y, local.z];
+    let sign = if components[axis] < 0.0 { -1.0 } else { 1.0 };
+    match axis {
+        0 => Vec3::new(sign, 0.0, 0.0),
+        1 => Vec3::new(0.0, sign, 0.0),
+        _ => Vec3::new(0.0, 0.0, sign),
+    }
+}
+
+fn oriented_box_contact(
+    position_a: Vec3,
+    half_a: Vec3,
+    axes_a: &[Vec3; 3],
+    position_b: Vec3,
+    half_b: Vec3,
+    axes_b: &[Vec3; 3],
+) -> Option<(Vec3, f64)> {
+    let delta = position_b - position_a;
+    let mut candidates = Vec::with_capacity(15);
+    candidates.extend_from_slice(axes_a);
+    candidates.extend_from_slice(axes_b);
+    for first in axes_a {
+        for second in axes_b {
+            let cross = first.cross(*second);
+            if cross.length_squared() > 1e-18 {
+                candidates.push(cross.normalized());
+            }
+        }
+    }
+    let mut best: Option<(f64, Vec3)> = None;
+    for axis in candidates {
+        let overlap = projected_box_radius(half_a, axes_a, axis)
+            + projected_box_radius(half_b, axes_b, axis)
+            - delta.dot(axis).abs();
+        if overlap <= 0.0 {
+            return None;
+        }
+        if best.map_or(true, |(depth, _)| overlap < depth) {
+            let normal = if delta.dot(axis) < 0.0 { axis * -1.0 } else { axis };
+            best = Some((overlap, normal));
+        }
+    }
+    best.map(|(depth, normal)| (normal, depth))
+}
+
+/// Narrowphase contact for spheres and oriented boxes.
 fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
     let (body_a, body_b) = (world.get::<PhysicsBody>(a)?, world.get::<PhysicsBody>(b)?);
     let pos_a = world.get::<Position>(a)?.0;
@@ -217,7 +288,8 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
             Some((normal, penetration))
         }
         (Collider::Sphere { radius }, Collider::Box { half }) => {
-            let local = pos_a - pos_b;
+            let orientation = body_orientation(world, b)?;
+            let local = orientation.conjugate().rotate(pos_a - pos_b).ok()?;
             let clamped = Vec3::new(
                 local.x.clamp(-half.x, half.x),
                 local.y.clamp(-half.y, half.y),
@@ -226,38 +298,21 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
             let delta = local - clamped;
             let distance = delta.length();
             if distance >= radius { return None; }
-            let normal = if distance > 1e-9 { delta / distance } else { Vec3::UP };
-            Some((normal, radius - distance))
+            let local_normal = if distance > 1e-9 {
+                delta * (-1.0 / distance)
+            } else {
+                nearest_box_exit(half, local) * -1.0
+            };
+            Some((orientation.rotate(local_normal).ok()?, radius - distance))
         }
         (Collider::Box { half: _ }, Collider::Sphere { radius: _ }) => {
             contact(world, b, a).map(|(normal, depth)| (normal * -1.0, depth))
         }
-        // Axis-aligned boxes: the shallowest overlap axis is the contact
-        // normal. A tie is resolved deterministically toward the positive
-        // axis so replay hashes stay stable.
         (Collider::Box { half: half_a }, Collider::Box { half: half_b }) => {
-            let delta = pos_b - pos_a;
-            let overlap_x = half_a.x + half_b.x - delta.x.abs();
-            let overlap_y = half_a.y + half_b.y - delta.y.abs();
-            let overlap_z = half_a.z + half_b.z - delta.z.abs();
-            if overlap_x <= 0.0 || overlap_y <= 0.0 || overlap_z <= 0.0 {
-                return None;
-            }
-            let (axis, depth) = if overlap_x <= overlap_y && overlap_x <= overlap_z {
-                (0, overlap_x)
-            } else if overlap_y <= overlap_z {
-                (1, overlap_y)
-            } else {
-                (2, overlap_z)
-            };
-            let component = [delta.x, delta.y, delta.z][axis];
-            let sign = if component < 0.0 { -1.0 } else { 1.0 };
-            let normal = match axis {
-                0 => Vec3::new(sign, 0.0, 0.0),
-                1 => Vec3::new(0.0, sign, 0.0),
-                _ => Vec3::new(0.0, 0.0, sign),
-            };
-            Some((normal, depth))
+            let (orientation_a, orientation_b) =
+                (body_orientation(world, a)?, body_orientation(world, b)?);
+            let (axes_a, axes_b) = (box_axes(orientation_a)?, box_axes(orientation_b)?);
+            oriented_box_contact(pos_a, half_a, &axes_a, pos_b, half_b, &axes_b)
         }
     }
 }

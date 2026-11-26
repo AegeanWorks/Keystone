@@ -87,15 +87,16 @@ renderer statistics.
   the authored scene with scene lighting and post-processing.
 - `physics_world`, `asset_server` — deterministic rigid-body integration and
   handle-based asset loading resolved at frame boundaries. `physics_world`
-  resolves sphere/sphere, sphere/AABB and AABB/AABB contacts (shallowest-axis
-  normal) with a sequential-impulse solver, Coulomb friction and deterministic
-  revolute joints. Dynamic bodies integrate angular velocity into normalized
+  resolves sphere/sphere, sphere/oriented-box and oriented-box contacts (15-axis
+  SAT with deterministic minimum-overlap normals) with a sequential-impulse
+  solver, Coulomb friction and deterministic revolute joints. Dynamic bodies
+  integrate angular velocity into normalized
   quaternion orientation; joint anchors and hinge axes rotate with their bodies.
   Sphere and solid-box local inertia tensors rotate into world space for angular
   impulses, and hinge constraints solve their perpendicular effective-mass
-  matrix. Contact response remains center/linear and box narrowphase remains
-  AABB-based; orientation-aware contact geometry is future work. Its broadphase
-  indexes positions once per step.
+  matrix. Contact response remains center/linear rather than using angular
+  contact impulses or a multi-manifold solver. Its broadphase indexes positions
+  once per step.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven

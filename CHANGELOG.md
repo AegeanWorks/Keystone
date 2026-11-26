@@ -36,6 +36,9 @@ All notable changes to Keystone. The released version is declared in
 - Added shape-derived sphere and solid-box inertia tensors with world-space
   inverse-inertia application. Revolute hinge constraints now solve their
   perpendicular effective-mass matrix instead of assuming isotropic inertia.
+- Added orientation-aware narrowphase: sphere/box tests convert into box-local
+  space and box/box contacts use deterministic 15-axis SAT with minimum-overlap
+  normals. Identity orientation preserves the previous positive-axis tie break.
 - Added the `netcode` multiplayer foundation: versioned CRC32-checked binary
   packets, nonblocking UDP transport and bounded deterministic lockstep input
   assembly with duplicate/conflict/tick validation and loopback integration tests.
