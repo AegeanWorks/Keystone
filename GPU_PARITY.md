@@ -35,9 +35,12 @@ against opaque geometry and do not write transparent depth. This path is used
 by both `Engine::capture` and `gpu::Renderer`. Sorting is per mesh, not per
 triangle, so intersecting transparent meshes remain a limitation.
 
-The optional wgpu pipelines currently retain their authored opaque behavior;
-material opacity forwarding and sorted GPU transparent passes are separate
-future work. CPU pixel guarantees must not be attributed to wgpu.
+The optional wgpu `render_scene` and `render_scene_lit` paths forward
+`Material.opacity` through their WGSL color alpha, draw opaque nodes first and
+then blend transparent nodes far-to-near with depth writes disabled. Aligned
+dynamic uniform slots keep each node's color and opacity independent. PBR,
+content and shadowed wgpu paths still retain opaque behavior and are explicit
+future work.
 
 ## What is intentionally different
 

@@ -9,7 +9,9 @@ use crate::error::{KeystoneError, Result};
 #[cfg(feature = "gpu")]
 use crate::geometry::MAX_SKIN_INFLUENCES;
 #[cfg(feature = "gpu")]
-use crate::math3d::Mat4;
+use crate::math3d::{Mat4, Vec3};
+#[cfg(feature = "gpu")]
+use crate::scene::Node;
 use serde_json::{json, Value};
 
 macro_rules! timed_render_pass {
@@ -293,6 +295,7 @@ struct GeometryEntry {
 #[derive(Clone)]
 struct PipelineBundle {
     pipeline: wgpu::RenderPipeline,
+    transparent_pipeline: wgpu::RenderPipeline,
     /// Lifetime anchor for the bind group; the pipeline owns the same layout.
     #[allow(dead_code)]
     bind_layout: wgpu::BindGroupLayout,
@@ -446,34 +449,44 @@ impl WgpuDevice {
         let layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some(key), bind_group_layouts: &[Some(&bind_layout)], immediate_size: 0,
         });
-        let fragment = fragment_entry.map(|entry| wgpu::FragmentState {
-            module: &shader, entry_point: Some(entry),
-            targets: &[Some(wgpu::ColorTargetState {
-                format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
-                write_mask: wgpu::ColorWrites::ALL,
-            })], compilation_options: Default::default(),
-        });
-        let pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some(key), layout: Some(&layout),
-            vertex: wgpu::VertexState {
-                module: &shader, entry_point: Some("vs_main"),
-                buffers: &[Some(wgpu::VertexBufferLayout {
-                    array_stride: stride, step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &attributes,
-                })], compilation_options: Default::default(),
-            },
-            fragment,
-            primitive: wgpu::PrimitiveState {
-                topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
-                ..Default::default()
-            },
-            depth_stencil: depth.then(|| wgpu::DepthStencilState {
-                format: wgpu::TextureFormat::Depth24Plus, depth_write_enabled: Some(true),
-                depth_compare: Some(wgpu::CompareFunction::Less),
-                stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
-            }),
-            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
-        });
+        let opaque_targets = [Some(wgpu::ColorTargetState {
+            format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+            write_mask: wgpu::ColorWrites::ALL,
+        })];
+        let transparent_targets = [Some(wgpu::ColorTargetState {
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+            write_mask: wgpu::ColorWrites::ALL,
+        })];
+        let make_pipeline = |label: &'static str, targets: &[Option<wgpu::ColorTargetState>], depth_write: bool| {
+            let fragment = fragment_entry.map(|entry| wgpu::FragmentState {
+                module: &shader, entry_point: Some(entry),
+                targets, compilation_options: Default::default(),
+            });
+            self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(label), layout: Some(&layout),
+                vertex: wgpu::VertexState {
+                    module: &shader, entry_point: Some("vs_main"),
+                    buffers: &[Some(wgpu::VertexBufferLayout {
+                        array_stride: stride, step_mode: wgpu::VertexStepMode::Vertex,
+                        attributes: &attributes,
+                    })], compilation_options: Default::default(),
+                },
+                fragment,
+                primitive: wgpu::PrimitiveState {
+                    topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
+                    ..Default::default()
+                },
+                depth_stencil: depth.then(|| wgpu::DepthStencilState {
+                    format: wgpu::TextureFormat::Depth24Plus, depth_write_enabled: Some(depth_write),
+                    depth_compare: Some(wgpu::CompareFunction::Less),
+                    stencil: wgpu::StencilState::default(), bias: wgpu::DepthBiasState::default(),
+                }),
+                multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+            })
+        };
+        let pipeline = make_pipeline(key, &opaque_targets, true);
+        let transparent_pipeline = make_pipeline("keystone_transparent", &transparent_targets, false);
         let uniform = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some(key), size: uniform_size,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
@@ -489,7 +502,7 @@ impl WgpuDevice {
             label: Some(key), layout: &bind_layout,
             entries: &[wgpu::BindGroupEntry { binding: 0, resource }],
         });
-        let bundle = PipelineBundle { pipeline, bind_layout, uniform, bind_group };
+        let bundle = PipelineBundle { pipeline, transparent_pipeline, bind_layout, uniform, bind_group };
         cache.bundles.insert(key, bundle.clone());
         cache.stats.pipeline_builds += 1;
         bundle
@@ -1573,6 +1586,35 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    fn partition_scene_nodes<'a>(
+        nodes: &[&'a Node],
+        camera_position: Vec3,
+    ) -> Result<(Vec<&'a Node>, Vec<&'a Node>)> {
+        let mut opaque = Vec::new();
+        let mut transparent = Vec::new();
+        for (order, node) in nodes.iter().copied().enumerate() {
+            if !node.visible { continue; }
+            let Some(mesh) = &node.mesh else { continue; };
+            let opacity = node.material.map(|material| material.opacity).unwrap_or(1.0);
+            if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
+                return Err(KeystoneError::invalid("material opacity must be finite and within [0, 1]"));
+            }
+            if opacity == 0.0 { continue; }
+            if opacity == 1.0 {
+                opaque.push(node);
+            } else {
+                let world = node.world_matrix(Mat4::identity())?;
+                let (low, high) = mesh.bounds()?;
+                let center = world.transform_point((low + high) * 0.5)?;
+                transparent.push(((center - camera_position).length_squared(), order, node));
+            }
+        }
+        transparent.sort_by(|left, right| {
+            right.0.total_cmp(&left.0).then_with(|| left.1.cmp(&right.1))
+        });
+        Ok((opaque, transparent.into_iter().map(|(_, _, node)| node).collect()))
+    }
+
     /// Render authored scene meshes with directional + ambient lighting.
     /// Uses the shared persistent pipeline, uniform, geometry and target pool.
     #[cfg(feature = "gpu")]
@@ -1591,7 +1633,7 @@ impl WgpuDevice {
             &[wgpu::BindGroupLayoutEntry {
                 binding: 0, visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
                 ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false,
+                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: true,
                     min_binding_size: None,
                 }, count: None,
             }],
@@ -1600,12 +1642,13 @@ impl WgpuDevice {
                 wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0 },
                 wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x3, offset: 12, shader_location: 1 },
             ],
-            128, None, true, Some("fs_main"),
+            (256 * nodes.len().max(1)) as u64, Some(128), true, Some("fs_main"),
         );
         let target = self.shared_target(width, height);
         let view_projection = camera.view_projection(width as f64 / height as f64)?;
         let direction = light.direction.normalized();
         let intensity = if light.intensity.is_finite() { light.intensity } else { 1.0 };
+        let (opaque, transparent) = Self::partition_scene_nodes(nodes, camera.position)?;
 
         let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("keystone_lit_encoder"),
@@ -1629,24 +1672,26 @@ impl WgpuDevice {
                 timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
             });
             pass.set_pipeline(&bundle.pipeline);
-            pass.set_bind_group(0, &bundle.bind_group, &[]);
-            for node in nodes {
-                if !node.visible { continue; }
-                let Some(mesh) = &node.mesh else { continue; };
-                let world = node.world_matrix(crate::math3d::Mat4::identity())?;
+            let draw_node = |pass: &mut wgpu::RenderPass<'_>, node: &Node, slot: usize| -> Result<()> {
+                let mesh = node.mesh.as_ref().ok_or_else(|| {
+                    KeystoneError::invalid("scene draw requires a mesh")
+                })?;
+                let world = node.world_matrix(Mat4::identity())?;
                 let mvp = view_projection * world;
                 let mut uniform = [0f32; 32];
                 for (slot, value) in mvp.m.iter().enumerate() { uniform[slot] = *value as f32; }
-                let color = node.material.map(|material| material.color)
-                    .unwrap_or(crate::math3d::Vec3::new(0.8, 0.8, 0.85));
-                uniform[16..20].copy_from_slice(&[color.x as f32, color.y as f32, color.z as f32, 1.0]);
+                let (color, opacity) = node.material.map(|material| (material.color, material.opacity))
+                    .unwrap_or((crate::math3d::Vec3::new(0.8, 0.8, 0.85), 1.0));
+                uniform[16..20].copy_from_slice(&[color.x as f32, color.y as f32, color.z as f32, opacity as f32]);
                 uniform[20..24].copy_from_slice(&[
                     direction.x as f32, direction.y as f32, direction.z as f32, intensity as f32,
                 ]);
                 uniform[24..28].copy_from_slice(&[
                     ambient.x as f32, ambient.y as f32, ambient.z as f32, 0.0,
                 ]);
-                self.queue.write_buffer(&bundle.uniform, 0, bytemuck_cast(&uniform));
+                let offset = (slot * 256) as u64;
+                self.queue.write_buffer(&bundle.uniform, offset, bytemuck_cast(&uniform));
+                pass.set_bind_group(0, &bundle.bind_group, &[(slot * 256) as u32]);
 
                 let mut vertices = Vec::with_capacity(mesh.positions.len() * 6);
                 for (index, position) in mesh.positions.iter().enumerate() {
@@ -1663,6 +1708,15 @@ impl WgpuDevice {
                 pass.set_vertex_buffer(0, geometry.vertex.slice(..));
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
+                Ok(())
+            };
+            let opaque_len = opaque.len();
+            for (slot, node) in opaque.into_iter().enumerate() {
+                draw_node(&mut pass, node, slot)?;
+            }
+            pass.set_pipeline(&bundle.transparent_pipeline);
+            for (slot, node) in transparent.into_iter().enumerate() {
+                draw_node(&mut pass, node, opaque_len + slot)?;
             }
             self.stamp_gpu_end(&mut pass);
         }
@@ -1686,7 +1740,7 @@ impl WgpuDevice {
             &[wgpu::BindGroupLayoutEntry {
                 binding: 0, visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
                 ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false,
+                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: true,
                     min_binding_size: None,
                 }, count: None,
             }],
@@ -1694,10 +1748,11 @@ impl WgpuDevice {
             vec![wgpu::VertexAttribute {
                 format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0,
             }],
-            96, None, true, Some("fs_main"),
+            (256 * nodes.len().max(1)) as u64, Some(96), true, Some("fs_main"),
         );
         let target = self.shared_target(width, height);
         let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let (opaque, transparent) = Self::partition_scene_nodes(nodes, camera.position)?;
 
         let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("keystone_scene_encoder"),
@@ -1721,24 +1776,25 @@ impl WgpuDevice {
                 timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
             });
             pass.set_pipeline(&bundle.pipeline);
-            pass.set_bind_group(0, &bundle.bind_group, &[]);
-
-            for node in nodes {
-                if !node.visible { continue; }
-                let Some(mesh) = &node.mesh else { continue; };
-                let world = node.world_matrix(crate::math3d::Mat4::identity())?;
+            let draw_node = |pass: &mut wgpu::RenderPass<'_>, node: &Node, slot: usize| -> Result<()> {
+                let mesh = node.mesh.as_ref().ok_or_else(|| {
+                    KeystoneError::invalid("scene draw requires a mesh")
+                })?;
+                let world = node.world_matrix(Mat4::identity())?;
                 let model_view_projection = view_projection * world;
                 let mut uniform = [0f32; 24];
                 for (slot, value) in model_view_projection.m.iter().enumerate() {
                     uniform[slot] = *value as f32;
                 }
-                let color = node.material.map(|material| material.color)
-                    .unwrap_or(crate::math3d::Vec3::new(0.8, 0.8, 0.85));
+                let (color, opacity) = node.material.map(|material| (material.color, material.opacity))
+                    .unwrap_or((crate::math3d::Vec3::new(0.8, 0.8, 0.85), 1.0));
                 uniform[16] = color.x as f32;
                 uniform[17] = color.y as f32;
                 uniform[18] = color.z as f32;
-                uniform[19] = 1.0;
-                self.queue.write_buffer(&bundle.uniform, 0, bytemuck_cast(&uniform));
+                uniform[19] = opacity as f32;
+                let offset = (slot * 256) as u64;
+                self.queue.write_buffer(&bundle.uniform, offset, bytemuck_cast(&uniform));
+                pass.set_bind_group(0, &bundle.bind_group, &[(slot * 256) as u32]);
 
                 let vertices: Vec<f32> = mesh.positions.iter()
                     .flat_map(|position| [position.x as f32, position.y as f32, position.z as f32])
@@ -1749,6 +1805,15 @@ impl WgpuDevice {
                 pass.set_vertex_buffer(0, geometry.vertex.slice(..));
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
+                Ok(())
+            };
+            let opaque_len = opaque.len();
+            for (slot, node) in opaque.into_iter().enumerate() {
+                draw_node(&mut pass, node, slot)?;
+            }
+            pass.set_pipeline(&bundle.transparent_pipeline);
+            for (slot, node) in transparent.into_iter().enumerate() {
+                draw_node(&mut pass, node, opaque_len + slot)?;
             }
             self.stamp_gpu_end(&mut pass);
         }
@@ -2202,7 +2267,7 @@ fn fs_main(in: Varyings) -> @location(0) vec4<f32> {
     let surface_normal = normalize(in.normal);
     let ndl = max(dot(surface_normal, -uniforms.light_dir.xyz), 0.0);
     let light = uniforms.ambient.r + uniforms.light_dir.w * ndl;
-    return vec4<f32>(uniforms.color.rgb * light, 1.0);
+    return vec4<f32>(uniforms.color.rgb * light, uniforms.color.a);
 }
 ";
 
