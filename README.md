@@ -72,8 +72,11 @@ renderer statistics.
   the former OpenGL backend to the headless renderer.
 - `netcode` — versioned/checksummed binary game packets, nonblocking UDP
   transport and bounded deterministic lockstep input assembly. It rejects
-  duplicate conflicts, late/future ticks and unregistered clients; prediction,
-  interpolation and reconnection remain future work.
+  duplicate conflicts, late/future ticks and unregistered clients.
+  `netcode::replication` adds bounded numeric world snapshots, initial sync,
+  out-of-order history, deterministic interpolation, per-client cumulative
+  acknowledgements and explicit oldest-first retransmission. Prediction,
+  entity-level delta compression and reconnection remain future work.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
   entities/components with sparse-set storage and change detection, ordered
   systems with deferred commands, plugins, a fixed-step application loop,

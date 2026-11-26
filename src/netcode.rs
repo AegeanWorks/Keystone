@@ -3,7 +3,10 @@
 //! The wire format is binary, versioned and checksummed. The scheduler is pure
 //! in-memory state: it assembles a tick only after every registered client has
 //! supplied exactly one matching input, so multiplayer follows the same fixed-step
-//! determinism contract as single-player simulation.
+//! determinism contract as single-player simulation. The [`replication`] module
+//! adds authoritative snapshots, interpolation and reliable delivery tracking.
+
+pub mod replication;
 
 use crate::error::{KeystoneError, Result};
 use std::collections::{BTreeMap, BTreeSet};

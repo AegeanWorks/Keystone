@@ -37,6 +37,10 @@ All notable changes to Keystone. The released version is declared in
 - Added the `netcode` multiplayer foundation: versioned CRC32-checked binary
   packets, nonblocking UDP transport and bounded deterministic lockstep input
   assembly with duplicate/conflict/tick validation and loopback integration tests.
+- Added authoritative snapshot replication over the existing snapshot packet:
+  finite numeric state, bounded out-of-order client history, deterministic
+  interpolation, late-client initial sync, per-client contiguous acknowledgements
+  and explicit oldest-first retransmission with eviction-aware expiry.
 
 ## 0.46.0
 
