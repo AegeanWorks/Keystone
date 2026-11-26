@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795684987.78199,
+    "completed_head": "53e83f1fd11a63ca4a1d7ede8ed4c7dfc184f503",
+    "completed_tree": "7c65954010acf8c02e7d977e3480539b6a9e9e94",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795692073.60625,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-physics-constraints-v1",
     "updated_at": 1795684873.60625,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 04a987b; wgpu unlit/lit opacity is complete; PBR Uniforms has an unused exposure.w slot and render_scene_pbr already uses aligned dynamic uniforms",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-pbr-opacity-v1",
-      "timestamp": 1795679680.12117,
-      "timestamp_str": "2026-11-26 10:54:40",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first PBR opacity contracts and forward Material.opacity through Surface/PbrUniforms/WGSL; [2/2] Sort and blend transparent PBR draws with the existing no-depth-write pipeline, update docs and verify default/full/release gates",
@@ -456,6 +442,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-physics-constraints-v1' completed successfully.",
+      "head": "53e83f1fd11a63ca4a1d7ede8ed4c7dfc184f503",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-physics-constraints-v1",
+      "timestamp": 1795684987.78199,
+      "timestamp_str": "2026-11-26 12:23:07"
     }
   ],
   "version": 1
