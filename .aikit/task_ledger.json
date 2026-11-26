@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795706507.47569,
+    "completed_head": "81a48e92d6edbbe19ab8850bb4c531e3914f478f",
+    "completed_tree": "737488c2b33726c4a2c893098e75bbcb6940d763",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795713501.0771,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-snapshot-replication-v1",
     "updated_at": 1795706301.0771,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone after verified push at 91eafbb; revolute joints now constrain anchors and angular velocity but body orientation is not integrated and anchors/axes remain in local space",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795687904.88632,
-      "timestamp_str": "2026-11-26 13:11:44",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first orientation integration and world-space revolute-joint contracts; [2/2] Implement quaternion multiplication, dynamic-body orientation stepping and rotated joint anchors/axes, update docs and run all gates",
@@ -458,6 +444,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-snapshot-replication-v1' completed successfully.",
+      "head": "81a48e92d6edbbe19ab8850bb4c531e3914f478f",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795706507.47569,
+      "timestamp_str": "2026-11-26 18:21:47"
     }
   ],
   "version": 1
