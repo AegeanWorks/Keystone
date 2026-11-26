@@ -43,6 +43,10 @@ All notable changes to Keystone. The released version is declared in
   Contact effective mass includes world inverse inertia at each lever arm, so
   off-center impacts spin dynamic bodies while static bodies stay torque-free;
   existing linear Coulomb friction remains unchanged.
+- Added optional revolute-joint velocity motors and signed angular limits.
+  Motor impulses respect torque times fixed dt, limits recover from outside the
+  authored range and override outward motor motion at the boundary, all through
+  the existing world-space axial effective-mass solve.
 - Added the `netcode` multiplayer foundation: versioned CRC32-checked binary
   packets, nonblocking UDP transport and bounded deterministic lockstep input
   assembly with duplicate/conflict/tick validation and loopback integration tests.

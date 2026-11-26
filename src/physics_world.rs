@@ -130,6 +130,20 @@ pub struct AngularVelocity(pub Vec3);
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Orientation(pub Quat);
 
+/// Optional velocity motor for a revolute joint.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RevoluteMotor {
+    pub target_velocity: f64,
+    pub max_torque: f64,
+}
+
+/// Signed relative-angle limits in radians, within `[-PI, PI]`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RevoluteLimits {
+    pub min: f64,
+    pub max: f64,
+}
+
 /// A deterministic revolute joint between two body anchors.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RevoluteJoint {
@@ -137,6 +151,8 @@ pub struct RevoluteJoint {
     pub anchor_a: Vec3,
     pub anchor_b: Vec3,
     pub axis: Vec3,
+    pub motor: Option<RevoluteMotor>,
+    pub limits: Option<RevoluteLimits>,
 }
 
 impl RevoluteJoint {
@@ -152,7 +168,36 @@ impl RevoluteJoint {
         if axis.length_squared() < 1e-12 {
             return Err(crate::error::KeystoneError::invalid("revolute axis must be non-zero"));
         }
-        Ok(Self { other, anchor_a, anchor_b, axis: axis.normalized() })
+        Ok(Self {
+            other,
+            anchor_a,
+            anchor_b,
+            axis: axis.normalized(),
+            motor: None,
+            limits: None,
+        })
+    }
+
+    pub fn with_motor(mut self, target_velocity: f64, max_torque: f64) -> crate::error::Result<Self> {
+        if !target_velocity.is_finite() {
+            return Err(crate::error::KeystoneError::invalid("revolute motor target must be finite"));
+        }
+        if !max_torque.is_finite() || max_torque < 0.0 {
+            return Err(crate::error::KeystoneError::invalid("revolute motor torque must be finite and non-negative"));
+        }
+        self.motor = Some(RevoluteMotor { target_velocity, max_torque });
+        Ok(self)
+    }
+
+    pub fn with_limits(mut self, min: f64, max: f64) -> crate::error::Result<Self> {
+        if !min.is_finite() || !max.is_finite() || min > max {
+            return Err(crate::error::KeystoneError::invalid("revolute limits must be finite and ordered"));
+        }
+        if min < -std::f64::consts::PI || max > std::f64::consts::PI {
+            return Err(crate::error::KeystoneError::invalid("revolute limits must be within [-PI, PI]"));
+        }
+        self.limits = Some(RevoluteLimits { min, max });
+        Ok(self)
     }
 }
 
@@ -384,7 +429,35 @@ fn add_angular_velocity(world: &mut World, entity: Entity, delta: Vec3) {
     }
 }
 
-fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport) {
+const LIMIT_RECOVERY_SPEED: f64 = 8.0;
+
+fn signed_axis_angle(orientation_a: Quat, orientation_b: Quat, axis: Vec3) -> Option<f64> {
+    let relative = orientation_a.conjugate() * orientation_b;
+    let projection = relative.x * axis.x + relative.y * axis.y + relative.z * axis.z;
+    let mut angle = 2.0 * projection.atan2(relative.w);
+    if angle > std::f64::consts::PI {
+        angle -= 2.0 * std::f64::consts::PI;
+    } else if angle < -std::f64::consts::PI {
+        angle += 2.0 * std::f64::consts::PI;
+    }
+    Some(angle)
+}
+
+fn joint_axial_deltas(
+    body_a: PhysicsBody,
+    body_b: PhysicsBody,
+    orientation_a: Quat,
+    orientation_b: Quat,
+    axis: Vec3,
+    impulse: f64,
+) -> crate::error::Result<(Vec3, Vec3)> {
+    Ok((
+        body_a.apply_inverse_inertia(orientation_a, axis * -impulse)?,
+        body_b.apply_inverse_inertia(orientation_b, axis * impulse)?,
+    ))
+}
+
+fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport, dt: f64) {
     let joints: Vec<(Entity, RevoluteJoint)> = world.query::<RevoluteJoint>()
         .into_iter().map(|(entity, joint)| (entity, *joint)).collect();
     for (a, joint) in joints {
@@ -459,6 +532,71 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport) {
                 ) {
                     add_angular_velocity(world, a, delta_a * -1.0);
                     add_angular_velocity(world, b, delta_b);
+                }
+            }
+        }
+
+        // Optional motor and limits act on the remaining hinge-axis degree of
+        // freedom using the same combined world-space inverse inertia.
+        if let Ok(axis_response) = combined_inverse(axis) {
+            let effective_axis = axis.dot(axis_response);
+            if effective_axis.is_finite() && effective_axis > 0.0 {
+                if let Some(motor) = joint.motor {
+                    if dt.is_finite() && dt > 0.0
+                        && motor.target_velocity.is_finite()
+                        && motor.max_torque.is_finite()
+                        && motor.max_torque >= 0.0
+                    {
+                        let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
+                        let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
+                        let speed = (angular_b - angular_a).dot(axis);
+                        let max_impulse = motor.max_torque * dt;
+                        if max_impulse.is_finite() {
+                            let impulse = ((motor.target_velocity - speed) / effective_axis)
+                                .clamp(-max_impulse, max_impulse);
+                            if let Ok((delta_a, delta_b)) = joint_axial_deltas(
+                                body_a, body_b, orientation_a, orientation_b, axis, impulse,
+                            ) {
+                                add_angular_velocity(world, a, delta_a);
+                                add_angular_velocity(world, b, delta_b);
+                            }
+                        }
+                    }
+                }
+                if let Some(limits) = joint.limits {
+                    if dt.is_finite() && dt > 0.0
+                        && limits.min.is_finite()
+                        && limits.max.is_finite()
+                        && limits.min <= limits.max
+                        && limits.min >= -std::f64::consts::PI
+                        && limits.max <= std::f64::consts::PI
+                    {
+                        let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
+                        let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
+                        let speed = (angular_b - angular_a).dot(axis);
+                        let target = signed_axis_angle(orientation_a, orientation_b, axis).and_then(|angle| {
+                            if angle < limits.min {
+                                Some(((limits.min - angle) / dt).min(LIMIT_RECOVERY_SPEED))
+                            } else if angle > limits.max {
+                                Some(-((angle - limits.max) / dt).min(LIMIT_RECOVERY_SPEED))
+                            } else if (angle - limits.min).abs() < 1e-9 && speed < 0.0 {
+                                Some(0.0)
+                            } else if (angle - limits.max).abs() < 1e-9 && speed > 0.0 {
+                                Some(0.0)
+                            } else {
+                                None
+                            }
+                        });
+                        if let Some(target) = target {
+                            let impulse = (target - speed) / effective_axis;
+                            if let Ok((delta_a, delta_b)) = joint_axial_deltas(
+                                body_a, body_b, orientation_a, orientation_b, axis, impulse,
+                            ) {
+                                add_angular_velocity(world, a, delta_a);
+                                add_angular_velocity(world, b, delta_b);
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -575,7 +713,7 @@ impl System for PhysicsSystem {
             add_angular_velocity(world, b, delta_angular_b);
             report.resolved += 1;
         }
-        solve_revolute_joints(world, &mut report);
+        solve_revolute_joints(world, &mut report, dt);
         world.insert_resource(report);
     }
 }
