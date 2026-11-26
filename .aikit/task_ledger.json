@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795680665.7791,
+    "completed_head": "718f35657a6dcd7682536412877a4d026478d4b0",
+    "completed_tree": "b4e0d6b746a230c5ee0e4ce10ebda658c13ff53b",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795687733.62025,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-pbr-opacity-v1",
     "updated_at": 1795680533.62025,
     "workspaces": [
@@ -17,34 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "[milestone 4/5] CLI dogfooding and Rust/device docs shipped: dogfood 2/2 and 11/11 default project gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/project.json",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "GPU_PARITY.md",
-        "RUST.md",
-        "tests/dogfood.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795588951.006096,
-      "timestamp_str": "2026-11-25 09:42:31",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[5/5] Correcting wgpu timestamp boundaries and adding a host-delay regression before rerunning full-feature budgets",
@@ -466,6 +441,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-pbr-opacity-v1' completed successfully.",
+      "head": "718f35657a6dcd7682536412877a4d026478d4b0",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795680665.7791,
+      "timestamp_str": "2026-11-26 11:11:05"
     }
   ],
   "version": 1
