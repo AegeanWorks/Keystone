@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795701130.68711,
+    "completed_head": "e872d3725432a24637e1f85d70a131a527cdb348",
+    "completed_tree": "8ffae8205679b156fcf7223f6437068d960b4dcc",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795708179.76259,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-netcode-v1",
     "updated_at": 1795700979.76259,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 2a0b5e3; rigid bodies have mass/restitution and sequential normal impulses but no friction, angular state or joint constraints",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795683450.47972,
-      "timestamp_str": "2026-11-26 11:57:30",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first friction and revolute-joint physics contracts; [2/3] Implement Coulomb contact friction plus deterministic anchor/axis joint impulses; [3/3] Update docs and verify default/full-feature/release gates",
@@ -456,6 +442,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-netcode-v1' completed successfully.",
+      "head": "e872d3725432a24637e1f85d70a131a527cdb348",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-netcode-v1",
+      "timestamp": 1795701130.68711,
+      "timestamp_str": "2026-11-26 16:52:10"
     }
   ],
   "version": 1
