@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795710116.70139,
-    "completed_head": "522aab88ce943ffe86dc40ce5274a7ad971bcee7",
-    "completed_tree": "d6cde055cd229d79fa1f53275233930f85035d47",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795717200.42831,
+    "lease_until": 1795719632.781,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-oriented-collision-v1",
-    "updated_at": 1795710000.42831,
+    "status": "in_progress",
+    "task_id": "keystone-angular-contact-v1",
+    "updated_at": 1795712432.781,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first deterministic prediction, input packet, reconciliation replay, stale/conflict, bounds and transactional-error contracts; [2/3] Implement a game-agnostic Predictor-based PredictionClient over existing Input and Snapshot packets; [3/3] Update docs and verify default/full-feature/release gates plus deterministic replay dogfooding",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Games can predict finite numeric state every input tick, send ordinary Input packets, and deterministically replay bounded unacknowledged inputs over each newer authoritative snapshot",
-        "mitigation": "Validate payload/state size, shape, finiteness and tick continuity before committing mutations; reject stale conflicts and full horizons; test identical replay across clients, server-ahead snaps, tick exhaustion and predictor failures without partial state changes",
-        "risks": "contract: new public prediction trait/client API; dependency: std only and existing packet formats unchanged; concurrency: single-threaded client state with ordered BTreeMap input history; state: bounded pending inputs and monotonic authoritative snapshots",
-        "why": "Authoritative snapshots arrive after network latency, so a client that only waits for them cannot render responsive local movement or safely reconcile mispredicted state"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9b83c8fac50334e2a83780834f76f73fed1e99277d9031c087b521ece7079f6e",
-      "status": "in_progress",
-      "task_id": "keystone-client-prediction-v1",
-      "timestamp": 1795706787.7996,
-      "timestamp_str": "2026-11-26 18:26:27",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first client prediction and authoritative reconciliation contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-client-prediction-v1",
-      "timestamp": 1795706792.1848,
-      "timestamp_str": "2026-11-26 18:26:32",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic client prediction, ordered Input packets, bounded authoritative replay, redundant resend and transactional validation with full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "2dd1c485f682ddc29c024e3cf4305efcf5d73a88102df9d097477a81320e3532",
-      "status": "in_progress",
-      "task_id": "keystone-client-prediction-v1",
-      "timestamp": 1795707463.43965,
-      "timestamp_str": "2026-11-26 18:37:43",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Prediction/reconciliation contracts 8/8, existing netcode 6/6 and replication 12/12, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/prediction.rs",
-        "tests/netcode_prediction_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-client-prediction-v1",
-      "timestamp": 1795707471.4373,
-      "timestamp_str": "2026-11-26 18:37:51",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Deterministic client prediction delivered: 8/8 new contracts, netcode 6/6, replication 12/12, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/prediction.rs",
-        "tests/netcode_prediction_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-client-prediction-v1",
-      "timestamp": 1795707598.79324,
-      "timestamp_str": "2026-11-26 18:39:58",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-client-prediction-v1' completed successfully.",
-      "head": "b5870d4b534a231bc70e69caac858dcbc491aa0a",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-client-prediction-v1",
-      "timestamp": 1795707740.89772,
-      "timestamp_str": "2026-11-26 18:42:20"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at b0ca3e2; rigid bodies still use one scalar inverse inertia for every shape and angular impulse, so anisotropic boxes and rotated inertia tensors cannot respond correctly",
@@ -457,6 +318,140 @@
       "task_id": "keystone-oriented-collision-v1",
       "timestamp": 1795710116.70139,
       "timestamp_str": "2026-11-26 19:21:56"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at cab297d; narrowphase returns only a center-based normal and penetration, so normal contact impulses cannot apply off-center torques or use world inertia at a contact point",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-angular-contact-v1",
+      "timestamp": 1795710229.72954,
+      "timestamp_str": "2026-11-26 19:23:49",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first off-center normal impulse, static-body torque, centered no-spin, energy and determinism contracts; [2/3] Extend narrowphase with deterministic contact points and solve normal impulses using contact levers plus world inverse inertia; [3/3] Update docs and verify default/full-feature/release gates plus physics dogfooding",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Primitive contacts gain deterministic angular normal response, static bodies remain torque-invariant, centered impacts stay spin-free and impulse strength respects world-space inertia",
+        "mitigation": "Keep existing linear Coulomb friction unchanged, compute support/midpoint contact points deterministically, skip invalid orientations, include angular effective mass in normal impulses and prove no energy injection plus repeatability",
+        "risks": "contract: private contact representation and collision response change; dependency: none; concurrency: stable entity/pair order retained; state: no persistence schema change",
+        "why": "Normal collisions currently change only linear velocity, so off-center impacts cannot spin bodies and effective mass ignores rotational inertia at the contact point"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "b54814ca33c3022bc765fbd3fda1531bd0779058778e6eda076e62ad1aee5d46",
+      "status": "in_progress",
+      "task_id": "keystone-angular-contact-v1",
+      "timestamp": 1795710243.49643,
+      "timestamp_str": "2026-11-26 19:24:03",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first angular normal-contact response contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-angular-contact-v1",
+      "timestamp": 1795710249.61337,
+      "timestamp_str": "2026-11-26 19:24:09",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver deterministic contact points and angular normal-impulse response with world inertia, static invariance, energy and determinism proofs",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "503e3193d254f7bb07cbf43ad094e37e3997005a1cc9286fdb3d0d72ca752964",
+      "status": "in_progress",
+      "task_id": "keystone-angular-contact-v1",
+      "timestamp": 1795711483.3033,
+      "timestamp_str": "2026-11-26 19:44:43",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Angular contact contracts 5/5, physics unit 8/8, friction 8/8, oriented collision 6/6, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_angular_contact_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-angular-contact-v1",
+      "timestamp": 1795711490.85142,
+      "timestamp_str": "2026-11-26 19:44:50",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Angular contact response delivered: 5/5 new contracts, physics unit 8/8, friction 8/8, oriented collision 6/6, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_angular_contact_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-angular-contact-v1",
+      "timestamp": 1795712432.781,
+      "timestamp_str": "2026-11-26 20:00:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
