@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795714622.29013,
+    "completed_head": "1f14a5e75ac10da418eb3bbfb968b3029d369721",
+    "completed_tree": "891d1277a5bb15fe654540eab24f6d2a8390f432",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795721738.31071,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-joint-drives-v1",
     "updated_at": 1795714538.31071,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 80fa642; box narrowphase still ignores Orientation and treats every box as axis-aligned, so rotated geometry produces false contacts and incorrect separation normals",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795709007.1069,
-      "timestamp_str": "2026-11-26 19:03:27",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first rotated sphere-box and OBB SAT separation/normal contracts while pinning identity AABB compatibility; [2/3] Implement orientation-aware sphere-box local conversion and deterministic 15-axis box-box SAT; [3/3] Update docs and verify default/full-feature/release gates plus deterministic collision dogfooding",
@@ -452,6 +438,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-joint-drives-v1' completed successfully.",
+      "head": "1f14a5e75ac10da418eb3bbfb968b3029d369721",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-joint-drives-v1",
+      "timestamp": 1795714622.29013,
+      "timestamp_str": "2026-11-26 20:37:02"
     }
   ],
   "version": 1
