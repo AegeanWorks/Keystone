@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795679598.00331,
-    "completed_head": "08c53f677c7d240ebfddad2e0a51d1b26029607a",
-    "completed_tree": "4d6b1d41b00d8f8b5de45d748daedc859b626ab0",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795686671.39631,
+    "lease_until": 1795687733.62025,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-gpu-opacity-v1",
-    "updated_at": 1795679471.39631,
+    "status": "in_progress",
+    "task_id": "keystone-pbr-opacity-v1",
+    "updated_at": 1795680533.62025,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[3/4] Adding failing-first transparent pixel contracts before changing the software rasterizer and Engine scene traversal",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795585559.7542934,
-      "timestamp_str": "2026-11-25 08:45:59",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[3/4] Verification: transparent pixel contracts 6/6 pass after shared opaque/transparent draw path; full default suite passed; running project gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "README.md",
-        "RUST.md",
-        "src/engine.rs",
-        "src/gpu.rs",
-        "src/render.rs",
-        "tests/transparent_rendering_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795586997.90292,
-      "timestamp_str": "2026-11-25 09:09:57",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "[milestone 3/4] Deterministic software transparency shipped: pixel contracts 6/6 and full default suite pass; 10/10 project gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "README.md",
-        "RUST.md",
-        "src/engine.rs",
-        "src/gpu.rs",
-        "src/render.rs",
-        "tests/transparent_rendering_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795587524.845394,
-      "timestamp_str": "2026-11-25 09:18:44",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[4/4] Adding closed-stdin CLI dogfooding, correcting Rust/device docs, then running default/full-feature/release verification",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795587842.4591317,
-      "timestamp_str": "2026-11-25 09:24:02",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/5] Restore Rust verification and editor performance; [2/5] Add authored material opacity contracts; [3/5] Render deterministic software transparency; [4/5] Add CLI dogfooding and correct Rust/device docs; [5/5] Correct wgpu timestamp boundaries to exclude synchronous readback and verify full-feature frame budgets",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "f90ab3b5bead0782ddb8946acf2e0c8ea0b99920d618bf383cf9e23973b49208",
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795588599.3189237,
-      "timestamp_str": "2026-11-25 09:36:39",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[4/5] Verification: CLI dogfood 2/2 passes; Rust/device docs corrected; running default project gate with dogfood enabled",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/project.json",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "GPU_PARITY.md",
-        "RUST.md",
-        "tests/dogfood.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795588694.6209888,
-      "timestamp_str": "2026-11-25 09:38:14",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "checklists": "passed",
@@ -467,6 +328,144 @@
       "task_id": "keystone-gpu-opacity-v1",
       "timestamp": 1795679598.00331,
       "timestamp_str": "2026-11-26 10:53:18"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 04a987b; wgpu unlit/lit opacity is complete; PBR Uniforms has an unused exposure.w slot and render_scene_pbr already uses aligned dynamic uniforms",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795679680.12117,
+      "timestamp_str": "2026-11-26 10:54:40",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first PBR opacity contracts and forward Material.opacity through Surface/PbrUniforms/WGSL; [2/2] Sort and blend transparent PBR draws with the existing no-depth-write pipeline, update docs and verify default/full/release gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "PBR scenes gain deterministic transparency without increasing uniform layout size or changing opaque output",
+        "mitigation": "Default opacity to 1, use the unused exposure.w uniform slot, preserve existing constructors and pack length, reuse the transparent pipeline/dynamic offsets, and add hardware plus offline parity tests before full gates",
+        "risks": "contract: Surface and PbrUniforms gain opacity semantics while constructors and the 128-float layout remain compatible; dependency: none; concurrency: existing cache/readback locks unchanged; state: none",
+        "why": "PBR is Keystone's flagship material path but still forces every GPU fragment opaque, so authored glass and layered PBR content cannot use the new opacity contract"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2dca097aca8bee043fe61785cee768579967ddbfe1f11cd81a69aa10b593b120",
+      "status": "in_progress",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795679698.65158,
+      "timestamp_str": "2026-11-26 10:54:58",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding offline uniform and hardware PBR opacity regressions before implementation",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795679708.75837,
+      "timestamp_str": "2026-11-26 10:55:08",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver PBR opacity with offline/hardware contracts, reserved uniform forwarding, sorted blended draws, documentation and full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "a342837e021909b4f078cbbe8e220df30ca967324f6ee269b36201a9303eca44",
+      "status": "in_progress",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795680369.42288,
+      "timestamp_str": "2026-11-26 11:06:09",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "PBR opacity contracts 6/6 offline and 5/5 hardware, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "GPU_PARITY.md",
+        "README.md",
+        "assets/shaders/pbr.wgsl",
+        "src/gpu_device.rs",
+        "src/pbr.rs",
+        "tests/gpu_opacity_parity.rs",
+        "tests/pbr_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795680393.20189,
+      "timestamp_str": "2026-11-26 11:06:33",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "PBR opacity delivered: offline/hardware contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "GPU_PARITY.md",
+        "README.md",
+        "assets/shaders/pbr.wgsl",
+        "src/gpu_device.rs",
+        "src/pbr.rs",
+        "tests/gpu_opacity_parity.rs",
+        "tests/pbr_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-pbr-opacity-v1",
+      "timestamp": 1795680533.62025,
+      "timestamp_str": "2026-11-26 11:08:53",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
