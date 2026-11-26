@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795706507.47569,
-    "completed_head": "81a48e92d6edbbe19ab8850bb4c531e3914f478f",
-    "completed_tree": "737488c2b33726c4a2c893098e75bbcb6940d763",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795713501.0771,
+    "lease_until": 1795714798.79324,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-snapshot-replication-v1",
-    "updated_at": 1795706301.0771,
+    "status": "in_progress",
+    "task_id": "keystone-client-prediction-v1",
+    "updated_at": 1795707598.79324,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first orientation integration and world-space revolute-joint contracts; [2/2] Implement quaternion multiplication, dynamic-body orientation stepping and rotated joint anchors/axes, update docs and run all gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Connected mechanisms rotate deterministically, hinge anchors follow authored local offsets and joint axes remain correct under body rotation",
-        "mitigation": "Default missing orientation to identity for compatibility, integrate only finite dynamic-body angular velocity, normalize quaternions each step, skip invalid orientation in joint solving, and prove behavior with deterministic rotation/world-anchor/axis tests",
-        "risks": "contract: new Orientation component and quaternion multiplication change public math/physics surfaces; dependency: none; concurrency: fixed-step solver remains single-threaded/entity-ordered; state: no persisted schema change",
-        "why": "The new revolute joint is still a point-mass approximation because angular velocity never changes body orientation and joint anchors/axes ignore body rotation"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d92d571509771d31c534e6213c3d712f6e3a86af193d7b05f4e0f20c1923b780",
-      "status": "in_progress",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795687916.57168,
-      "timestamp_str": "2026-11-26 13:11:56",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first quaternion/orientation and world-space joint tests",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795687930.52498,
-      "timestamp_str": "2026-11-26 13:12:10",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic quaternion body orientation and world-space revolute anchors/axes with failing-first contracts, documentation and full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "387a2f22ce686c63b04bfe30d956376459e843753d8923bcca70df666fc927f3",
-      "status": "in_progress",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795688729.47796,
-      "timestamp_str": "2026-11-26 13:25:29",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Orientation contracts 5/5, existing constraints 8/8, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/math3d.rs",
-        "src/physics_world.rs",
-        "tests/physics_orientation_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795688739.12124,
-      "timestamp_str": "2026-11-26 13:25:39",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Body orientation and world-space revolute joints delivered: 5/5 new contracts, 8/8 existing constraints, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/math3d.rs",
-        "src/physics_world.rs",
-        "tests/physics_orientation_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795688798.71148,
-      "timestamp_str": "2026-11-26 13:26:38",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-physics-orientation-v1' completed successfully.",
-      "head": "ebe228e35710c91dd59972ccea341fd65305f0a6",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-physics-orientation-v1",
-      "timestamp": 1795688978.45827,
-      "timestamp_str": "2026-11-26 13:29:38"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 88b2ee4; networking currently stops at the editor HTTP JSON API, with no game packet protocol, UDP transport or deterministic multiplayer command scheduling",
@@ -461,6 +322,142 @@
       "task_id": "keystone-snapshot-replication-v1",
       "timestamp": 1795706507.47569,
       "timestamp_str": "2026-11-26 18:21:47"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 6ad3c75; snapshot replication can correct client history but clients cannot predict between authoritative updates or replay unacknowledged inputs after correction",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795706744.28449,
+      "timestamp_str": "2026-11-26 18:25:44",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first deterministic prediction, input packet, reconciliation replay, stale/conflict, bounds and transactional-error contracts; [2/3] Implement a game-agnostic Predictor-based PredictionClient over existing Input and Snapshot packets; [3/3] Update docs and verify default/full-feature/release gates plus deterministic replay dogfooding",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Games can predict finite numeric state every input tick, send ordinary Input packets, and deterministically replay bounded unacknowledged inputs over each newer authoritative snapshot",
+        "mitigation": "Validate payload/state size, shape, finiteness and tick continuity before committing mutations; reject stale conflicts and full horizons; test identical replay across clients, server-ahead snaps, tick exhaustion and predictor failures without partial state changes",
+        "risks": "contract: new public prediction trait/client API; dependency: std only and existing packet formats unchanged; concurrency: single-threaded client state with ordered BTreeMap input history; state: bounded pending inputs and monotonic authoritative snapshots",
+        "why": "Authoritative snapshots arrive after network latency, so a client that only waits for them cannot render responsive local movement or safely reconcile mispredicted state"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "9b83c8fac50334e2a83780834f76f73fed1e99277d9031c087b521ece7079f6e",
+      "status": "in_progress",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795706787.7996,
+      "timestamp_str": "2026-11-26 18:26:27",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first client prediction and authoritative reconciliation contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795706792.1848,
+      "timestamp_str": "2026-11-26 18:26:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver deterministic client prediction, ordered Input packets, bounded authoritative replay, redundant resend and transactional validation with full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2dd1c485f682ddc29c024e3cf4305efcf5d73a88102df9d097477a81320e3532",
+      "status": "in_progress",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795707463.43965,
+      "timestamp_str": "2026-11-26 18:37:43",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Prediction/reconciliation contracts 8/8, existing netcode 6/6 and replication 12/12, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode.rs",
+        "src/netcode/prediction.rs",
+        "tests/netcode_prediction_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795707471.4373,
+      "timestamp_str": "2026-11-26 18:37:51",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Deterministic client prediction delivered: 8/8 new contracts, netcode 6/6, replication 12/12, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode.rs",
+        "src/netcode/prediction.rs",
+        "tests/netcode_prediction_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795707598.79324,
+      "timestamp_str": "2026-11-26 18:39:58",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
