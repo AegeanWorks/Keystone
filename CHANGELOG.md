@@ -17,6 +17,9 @@ All notable changes to Keystone. The released version is declared in
   optional wgpu tier does not yet forward opacity.
 - Added closed-stdin CLI dogfooding for describe/simulate/headless golden paths,
   cross-process trace equality and actionable hostile-input failures.
+- Corrected wgpu frame timing: the end timestamp now belongs to the render
+  command stream before readback, excluding host polling and pixel conversion;
+  uninstrumented closures fail instead of returning misleading timings.
 
 ## 0.46.0
 

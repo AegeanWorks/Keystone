@@ -12,6 +12,15 @@ use crate::geometry::MAX_SKIN_INFLUENCES;
 use crate::math3d::Mat4;
 use serde_json::{json, Value};
 
+macro_rules! timed_render_pass {
+    ($device:expr, $encoder:expr, { $($field:tt)* }) => {{
+        let descriptor = wgpu::RenderPassDescriptor { $($field)* };
+        let mut pass = $encoder.begin_render_pass(&descriptor);
+        $device.stamp_gpu_begin(&mut pass);
+        pass
+    }};
+}
+
 /// Backend kind reported by a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GpuBackend {
@@ -339,6 +348,15 @@ struct ReadbackCache {
     reuses: u64,
 }
 
+#[cfg(feature = "gpu")]
+struct TimestampScope {
+    query_set: wgpu::QuerySet,
+    resolve: wgpu::Buffer,
+    read: wgpu::Buffer,
+    began: std::sync::atomic::AtomicBool,
+    ended: std::sync::atomic::AtomicBool,
+}
+
 /// A real offscreen GPU device powered by wgpu (feature `gpu`).
 #[cfg(feature = "gpu")]
 pub struct WgpuDevice {
@@ -348,6 +366,7 @@ pub struct WgpuDevice {
     pipelines: Vec<wgpu::RenderPipeline>,
     cache: std::sync::Mutex<RenderCache>,
     readback: std::sync::Mutex<ReadbackCache>,
+    timestamp: std::sync::Mutex<Option<std::sync::Arc<TimestampScope>>>,
 }
 
 #[cfg(feature = "gpu")]
@@ -366,7 +385,8 @@ impl WgpuDevice {
         // host-side wall clock that includes synchronous readback and polling.
         let timestamp = adapter.features()
             & (wgpu::Features::TIMESTAMP_QUERY
-               | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS);
+               | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS
+               | wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES);
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             required_features: timestamp,
             ..Default::default()
@@ -379,6 +399,7 @@ impl WgpuDevice {
             readback: std::sync::Mutex::new(ReadbackCache {
                 buffer: None, builds: 0, reuses: 0,
             }),
+            timestamp: std::sync::Mutex::new(None),
         })
     }
 
@@ -840,7 +861,7 @@ impl WgpuDevice {
             label: Some("keystone_lit_shadow_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_lit_shadow_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &target.color_view, depth_slice: None, resolve_target: None,
@@ -889,6 +910,7 @@ impl WgpuDevice {
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
             }
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&target.color, width, height)
@@ -1098,7 +1120,7 @@ impl WgpuDevice {
             label: Some("keystone_instanced_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_instanced_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &entry.targets.color_view, depth_slice: None, resolve_target: None,
@@ -1121,6 +1143,7 @@ impl WgpuDevice {
             pass.set_vertex_buffer(1, entry.instance_buffer.slice(..));
             pass.set_index_buffer(entry.index_buffer.slice(..), wgpu::IndexFormat::Uint32);
             pass.draw_indexed(0..entry.index_count, 0, 0..count as u32);
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&entry.targets.color, width, height)
@@ -1329,7 +1352,7 @@ impl WgpuDevice {
             label: Some("keystone_content_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_content_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &entry.targets.color_view, depth_slice: None, resolve_target: None,
@@ -1353,6 +1376,7 @@ impl WgpuDevice {
                 pass.set_index_buffer(entry.index_buffer.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..entry.index_count, 0, 0..1);
             }
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&entry.targets.color, width, height)
@@ -1420,7 +1444,7 @@ impl WgpuDevice {
             label: Some("keystone_skinned_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_skinned_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &target.color_view, depth_slice: None, resolve_target: None,
@@ -1442,6 +1466,7 @@ impl WgpuDevice {
             pass.set_vertex_buffer(0, geometry.vertex.slice(..));
             pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
             pass.draw_indexed(0..geometry.index_count, 0, 0..1);
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&target.color, width, height)
@@ -1488,7 +1513,7 @@ impl WgpuDevice {
             label: Some("keystone_pbr_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_pbr_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &target.color_view, depth_slice: None, resolve_target: None,
@@ -1542,6 +1567,7 @@ impl WgpuDevice {
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
             }
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&target.color, width, height)
@@ -1585,7 +1611,7 @@ impl WgpuDevice {
             label: Some("keystone_lit_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_lit_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &target.color_view, depth_slice: None, resolve_target: None,
@@ -1638,6 +1664,7 @@ impl WgpuDevice {
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
             }
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&target.color, width, height)
@@ -1676,7 +1703,7 @@ impl WgpuDevice {
             label: Some("keystone_scene_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_scene_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &target.color_view, depth_slice: None, resolve_target: None,
@@ -1723,6 +1750,7 @@ impl WgpuDevice {
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
             }
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&target.color, width, height)
@@ -1825,13 +1853,33 @@ impl WgpuDevice {
         post.apply_fxaa(&pixels, width as usize, height as usize)
     }
 
-    /// GPU execution time of one render call, bracketed by timestamp queries.
+    /// Write the begin timestamp inside the render pass, after host-side culling
+    /// and resource preparation and before any draw commands.
+    fn stamp_gpu_begin(&self, pass: &mut wgpu::RenderPass<'_>) {
+        let timestamp = self.timestamp.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let Some(scope) = timestamp.as_ref() else { return; };
+        if !scope.began.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            pass.write_timestamp(&scope.query_set, 0);
+        }
+    }
+
+    /// Write the end timestamp inside the render pass after all draw commands.
+    fn stamp_gpu_end(&self, pass: &mut wgpu::RenderPass<'_>) {
+        let timestamp = self.timestamp.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let Some(scope) = timestamp.as_ref() else { return; };
+        if !scope.ended.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            pass.write_timestamp(&scope.query_set, 1);
+        }
+    }
+
+    /// GPU execution time of one instrumented device render call.
     ///
-    /// The host wall clock (page faults, the blocking `poll`, the per-pixel RGB
-    /// conversion) is outside the measured interval; what remains is the time
-    /// the GPU spent between the two timestamp writes. The render call's own
-    /// `copy_texture_to_buffer` is GPU work and is still included, so this is
-    /// not a rasterisation-only figure.
+    /// Both timestamps are written by the render method inside its render pass,
+    /// around the draw commands and before readback. Host culling, resource
+    /// preparation, polling, row conversion and later work cannot enter the
+    /// result. Values are converted with the queue's timestamp period, and an
+    /// uninstrumented closure is rejected instead of reporting a misleading
+    /// host-side interval.
     #[cfg(feature = "gpu")]
     pub fn gpu_time_ms<F, T>(&self, render: F) -> Result<f64>
     where
@@ -1841,36 +1889,49 @@ impl WgpuDevice {
             return Err(KeystoneError::invalid(
                 "GPU timestamp queries are not supported by this adapter"));
         }
-        let query_set = self.device.create_query_set(&wgpu::QuerySetDescriptor {
-            label: Some("keystone_gpu_time"),
-            ty: wgpu::QueryType::Timestamp,
-            count: 2,
+        let scope = std::sync::Arc::new(TimestampScope {
+            query_set: self.device.create_query_set(&wgpu::QuerySetDescriptor {
+                label: Some("keystone_gpu_time"),
+                ty: wgpu::QueryType::Timestamp,
+                count: 2,
+            }),
+            resolve: self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("keystone_gpu_time_resolve"),
+                size: 16,
+                usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            }),
+            read: self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("keystone_gpu_time_read"),
+                size: 16,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            }),
+            began: std::sync::atomic::AtomicBool::new(false),
+            ended: std::sync::atomic::AtomicBool::new(false),
         });
-        let resolve = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("keystone_gpu_time_resolve"),
-            size: 16,
-            usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
-            mapped_at_creation: false,
-        });
-        let read = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("keystone_gpu_time_read"),
-            size: 16,
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-        let mut begin = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        begin.write_timestamp(&query_set, 0);
-        self.queue.submit(std::iter::once(begin.finish()));
-
-        render()?;
+        {
+            let mut timestamp = self.timestamp.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            if timestamp.is_some() {
+                return Err(KeystoneError::invalid("another GPU timestamp measurement is active"));
+            }
+            *timestamp = Some(scope.clone());
+        }
+        let result = render();
+        let scope = self.timestamp.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+            .take().ok_or_else(|| KeystoneError::invalid("GPU timestamp scope was lost"))?;
+        result?;
+        if !scope.began.load(std::sync::atomic::Ordering::SeqCst)
+            || !scope.ended.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err(KeystoneError::invalid("render closure did not emit GPU begin/end timestamps"));
+        }
 
         let mut end = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        end.write_timestamp(&query_set, 1);
-        end.resolve_query_set(&query_set, 0..2, &resolve, 0);
-        end.copy_buffer_to_buffer(&resolve, 0, &read, 0, 16);
+        end.resolve_query_set(&scope.query_set, 0..2, &scope.resolve, 0);
+        end.copy_buffer_to_buffer(&scope.resolve, 0, &scope.read, 0, 16);
         self.queue.submit(std::iter::once(end.finish()));
         let (sender, receiver) = std::sync::mpsc::channel();
-        read.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+        scope.read.slice(..).map_async(wgpu::MapMode::Read, move |result| {
             let _ = sender.send(result);
         });
         loop {
@@ -1882,14 +1943,14 @@ impl WgpuDevice {
             }
         }
         let nanos = {
-            let view = read.get_mapped_range(..)
+            let view = scope.read.get_mapped_range(..)
                 .map_err(|_| KeystoneError::invalid("GPU timestamp map failed"))?;
             let begin = u64::from_le_bytes(view[0..8].try_into().unwrap_or_default());
             let end = u64::from_le_bytes(view[8..16].try_into().unwrap_or_default());
             end.saturating_sub(begin)
         };
-        read.unmap();
-        Ok(nanos as f64 / 1_000_000.0)
+        scope.read.unmap();
+        Ok(nanos as f64 * self.queue.get_timestamp_period() as f64 / 1_000_000.0)
     }
 
     /// Render one colored triangle offscreen and read back RGBA pixels.
@@ -1940,7 +2001,7 @@ impl WgpuDevice {
             label: Some("keystone_triangle_encoder"),
         });
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut pass = timed_render_pass!(self, &mut encoder, {
                 label: Some("keystone_triangle_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &target.color_view, depth_slice: None, resolve_target: None,
@@ -1954,6 +2015,7 @@ impl WgpuDevice {
             });
             pass.set_pipeline(&pipeline);
             pass.draw(0..3, 0..1);
+            self.stamp_gpu_end(&mut pass);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.read_texture_rgba(&target.color, width, height)

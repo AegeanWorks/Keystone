@@ -134,9 +134,11 @@ pluggable device boundary with software/in-memory implementations:
 
 - `--features gpu` — `gpu_device` with a real wgpu offscreen renderer (tested
   on an AMD Radeon RX 9060 XT), device enumeration, pipeline descriptors, and
-  `keystone gpu-devices`. `WgpuDevice::gpu_time_ms` brackets a render call with
-  timestamp queries so frame-budget checks measure GPU execution instead of a
-  host wall clock that includes synchronous readback. The 16.67 ms median/p90
+  `keystone gpu-devices`. `WgpuDevice::gpu_time_ms` writes both timestamps
+  inside the render pass around its draw commands, before synchronous readback,
+  so frame-budget checks measure GPU draw execution rather than host culling,
+  polling or pixel conversion;
+  uninstrumented closures are rejected. The 16.67 ms median/p90
   target is gated on GPU time in **both debug and release**, for all eight render
   paths at 1080p (`render_paths_speed_target`) and 320x240
   (`gpu_timestamp_budget`, `render_paths_speed_320`). Wall-clock numbers are

@@ -1,9 +1,9 @@
 //! GPU-timestamp frame budget for every render path at 1080p and 320x240.
 //!
-//! Timing uses `WgpuDevice::gpu_time_ms`, which brackets one render call with
-//! timestamp queries. The host wall clock — synchronous poll, per-pixel RGB
-//! conversion, allocation — is outside the measured interval. The render
-//! call's own `copy_texture_to_buffer` is GPU work and remains included.
+//! Timing uses `WgpuDevice::gpu_time_ms`, whose begin/end timestamps are written
+//! inside the render pass around its draws. Host culling, synchronous poll,
+//! texture-to-buffer copy, per-pixel RGB conversion and allocation are outside
+//! the measured GPU draw interval.
 //!
 //! External target (verified against Apple's Metal Best Practices Guide,
 //! "Frame Rate"): 60 FPS means less than 16.67 ms per frame, with the GPU
@@ -86,4 +86,31 @@ fn every_path_meets_the_gpu_frame_budget_at_both_resolutions() {
         all_pass &= measure(&device, &label("instances_culled"), || device.render_instances_culled(&mesh, &models, &camera, Vec3::new(0.0, -1.0, 0.0), width, height));
     }
     assert!(all_pass, "a render path exceeded the GPU frame budget");
+}
+
+#[test]
+fn timestamp_excludes_host_delay_after_render_submission() {
+    let Some(device) = WgpuDevice::new() else {
+        println!("no GPU adapter; skipping timestamp boundary check");
+        return;
+    };
+    let baseline = device.gpu_time_ms(|| device.render_triangle(320, 240)).unwrap();
+    let delayed = device.gpu_time_ms(|| {
+        let pixels = device.render_triangle(320, 240)?;
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        Ok(pixels)
+    }).unwrap();
+    assert!(
+        delayed < baseline + 20.0,
+        "host work after GPU submission must not enter GPU time: baseline={baseline:.3}ms delayed={delayed:.3}ms"
+    );
+}
+
+#[test]
+fn timestamp_requires_an_instrumented_device_render() {
+    let Some(device) = WgpuDevice::new() else {
+        println!("no GPU adapter; skipping timestamp contract check");
+        return;
+    };
+    assert!(device.gpu_time_ms(|| Ok::<(), keystone::KeystoneError>(())).is_err());
 }
