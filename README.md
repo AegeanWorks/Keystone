@@ -79,9 +79,10 @@ renderer statistics.
   handle-based asset loading resolved at frame boundaries. `physics_world`
   resolves sphere/sphere, sphere/AABB and AABB/AABB contacts (shallowest-axis
   normal) with a sequential-impulse solver, Coulomb friction and deterministic
-  revolute joints. Joints align body anchors and constrain relative angular
-  velocity to the hinge axis; the solver uses isotropic inertia and does not yet
-  integrate body orientation. Its broadphase indexes positions once per step.
+  revolute joints. Dynamic bodies integrate angular velocity into normalized
+  quaternion orientation; joint anchors and hinge axes rotate with their bodies.
+  The solver still uses isotropic inertia rather than full inertia tensors. Its
+  broadphase indexes positions once per step.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven

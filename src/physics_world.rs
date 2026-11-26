@@ -5,7 +5,7 @@
 //! entity order, so replay hashes stay identical across processes.
 
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
-use crate::math3d::Vec3;
+use crate::math3d::{Quat, Vec3};
 use serde_json::{json, Value};
 
 /// Collision shape attached to a body.
@@ -79,10 +79,13 @@ impl PhysicsBody {
     }
 }
 
-/// Angular velocity used by joint constraints. Orientation integration remains
-/// outside this point-mass solver, but hinge-axis angular impulses are modeled.
+/// Angular velocity integrated into body orientation by the fixed-step solver.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct AngularVelocity(pub Vec3);
+
+/// Body orientation used for world-space joint anchors and hinge axes.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Orientation(pub Quat);
 
 /// A deterministic revolute joint between two body anchors.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -217,6 +220,29 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
     }
 }
 
+fn integrate_orientations(world: &mut World, dt: f64) {
+    let moving: Vec<(Entity, Vec3)> = world.query2::<AngularVelocity, PhysicsBody>()
+        .into_iter().filter_map(|(entity, angular, body)| {
+            (body.mass > 0.0 && angular.0.x.is_finite() && angular.0.y.is_finite() && angular.0.z.is_finite())
+                .then_some((entity, angular.0))
+        }).collect();
+    for (entity, angular) in moving {
+        let speed = angular.length();
+        if speed <= 1e-12 { continue; }
+        let current = world.get::<Orientation>(entity).map(|value| value.0).unwrap_or(Quat::IDENTITY);
+        let Ok(delta) = Quat::from_axis_angle(angular, speed * dt) else { continue; };
+        let Ok(next) = (delta * current).normalized() else { continue; };
+        world.insert(entity, Orientation(next));
+    }
+}
+
+fn body_orientation(world: &World, entity: Entity) -> Option<Quat> {
+    match world.get::<Orientation>(entity) {
+        Some(orientation) => orientation.0.normalized().ok(),
+        None => Some(Quat::IDENTITY),
+    }
+}
+
 fn add_velocity(world: &mut World, entity: Entity, delta: Vec3) {
     if let Some(velocity) = world.get_mut::<Velocity>(entity) {
         velocity.0 = velocity.0 + delta;
@@ -246,10 +272,17 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport) {
         let inv_b = body_b.inverse_mass();
         let inv_sum = inv_a + inv_b;
         if inv_sum == 0.0 { continue; }
+        let (Some(orientation_a), Some(orientation_b)) =
+            (body_orientation(world, a), body_orientation(world, b)) else { continue; };
+        let (Some(offset_a), Some(offset_b), Some(axis)) = (
+            orientation_a.rotate(joint.anchor_a).ok(),
+            orientation_b.rotate(joint.anchor_b).ok(),
+            orientation_a.rotate(joint.axis).ok(),
+        ) else { continue; };
         let (Some(position_a), Some(position_b)) =
             (world.get::<Position>(a).copied(), world.get::<Position>(b).copied()) else { continue; };
-        let anchor_a = position_a.0 + joint.anchor_a;
-        let anchor_b = position_b.0 + joint.anchor_b;
+        let anchor_a = position_a.0 + offset_a;
+        let anchor_b = position_b.0 + offset_b;
         let error = anchor_b - anchor_a;
         let correction = error * (0.8 / inv_sum);
         if let Some(position) = world.get_mut::<Position>(a) { position.0 = position.0 + correction * inv_a; }
@@ -259,19 +292,19 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport) {
         let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
         let velocity_a = world.get::<Velocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
         let velocity_b = world.get::<Velocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
-        let anchor_velocity_a = velocity_a + angular_a.cross(joint.anchor_a);
-        let anchor_velocity_b = velocity_b + angular_b.cross(joint.anchor_b);
+        let anchor_velocity_a = velocity_a + angular_a.cross(offset_a);
+        let anchor_velocity_b = velocity_b + angular_b.cross(offset_b);
         let impulse = (anchor_velocity_b - anchor_velocity_a) * (-1.0 / inv_sum);
         add_velocity(world, a, impulse * (-inv_a));
         add_velocity(world, b, impulse * inv_b);
-        add_angular_velocity(world, a, joint.anchor_a.cross(impulse * (-inv_a)) * body_a.inverse_inertia());
-        add_angular_velocity(world, b, joint.anchor_b.cross(impulse * inv_b) * body_b.inverse_inertia());
+        add_angular_velocity(world, a, offset_a.cross(impulse * (-inv_a)) * body_a.inverse_inertia());
+        add_angular_velocity(world, b, offset_b.cross(impulse * inv_b) * body_b.inverse_inertia());
 
         // A revolute joint permits relative spin only around its hinge axis.
         let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
         let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
         let relative = angular_b - angular_a;
-        let perpendicular = relative - joint.axis * relative.dot(joint.axis);
+        let perpendicular = relative - axis * relative.dot(axis);
         let inv_inertia_sum = body_a.inverse_inertia() + body_b.inverse_inertia();
         if inv_inertia_sum > 0.0 && perpendicular.length_squared() > 1e-18 {
             let angular_impulse = perpendicular * (-1.0 / inv_inertia_sum);
@@ -307,7 +340,10 @@ impl System for PhysicsSystem {
             if let Some(position) = world.get_mut::<Position>(entity) { position.0 = position.0 + delta; }
         }
 
-        // 3. Detect and resolve contacts in stable order.
+        // 3. Integrate dynamic-body orientation from angular velocity.
+        integrate_orientations(world, dt);
+
+        // 4. Detect and resolve contacts in stable order.
         let pairs = overlapping_pairs(world);
         let mut report = world.resource::<PhysicsReport>().copied().unwrap_or_default();
         report.steps += 1;

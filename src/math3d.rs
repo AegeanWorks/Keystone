@@ -613,6 +613,8 @@ mod tests {
         assert!(vec_close(q.rotate(Vec3::RIGHT).unwrap(), Vec3::new(0.0, 0.0, -1.0)));
         let m = q.to_mat4().unwrap();
         assert!(vec_close(m.transform_point(Vec3::RIGHT).unwrap(), Vec3::new(0.0, 0.0, -1.0)));
+        let doubled = q * q;
+        assert!(vec_close(doubled.rotate(Vec3::RIGHT).unwrap(), Vec3::new(-1.0, 0.0, 0.0)));
         let half = Quat::from_axis_angle(Vec3::UP, std::f64::consts::FRAC_PI_4).unwrap();
         let mid = Quat::identity().slerp(q, 0.5).unwrap();
         assert!(mid.almost_equal(half, 6));

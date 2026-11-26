@@ -30,7 +30,9 @@ All notable changes to Keystone. The released version is declared in
   and disable transparent depth writes.
 - Added deterministic Coulomb contact friction and revolute-joint constraints
   with anchor alignment, relative angular-axis limits and joint reporting.
-  Existing bodies remain frictionless by default; orientation integration and
+  Existing bodies remain frictionless by default.
+- Integrated dynamic-body angular velocity into normalized quaternion
+  orientation. Revolute anchors and hinge axes now rotate with their bodies;
   full inertia tensors remain future work.
 
 ## 0.46.0
