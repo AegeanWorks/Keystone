@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795680665.7791,
-    "completed_head": "718f35657a6dcd7682536412877a4d026478d4b0",
-    "completed_tree": "b4e0d6b746a230c5ee0e4ce10ebda658c13ff53b",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795687733.62025,
+    "lease_until": 1795690267.17005,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-pbr-opacity-v1",
-    "updated_at": 1795680533.62025,
+    "status": "in_progress",
+    "task_id": "keystone-content-shadow-opacity-v1",
+    "updated_at": 1795683067.17005,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,139 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[5/5] Correcting wgpu timestamp boundaries and adding a host-delay regression before rerunning full-feature budgets",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795589262.4518104,
-      "timestamp_str": "2026-11-25 09:47:42",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[5/5] Verification: full-feature suite passes (359 unit tests plus all integration/GPU gates); full release build succeeds; running final default project gate",
-      "files_affected": [
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "src/gpu_device.rs",
-        "tests/gpu_timestamp_budget.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795677413.9046,
-      "timestamp_str": "2026-11-26 10:16:53",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Impact assessment for milestone 5 GPU timestamp correction",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Frame budgets now measure render-pass GPU execution with valid timestamp ordering and period conversion",
-        "mitigation": "Require timestamp-inside-passes, write both queries inside each render pass, guard one active scope, add host-delay and uninstrumented-closure regressions, and keep the existing budget assertions unchanged",
-        "risks": "contract: gpu_time_ms now rejects uninstrumented closures and excludes host preparation/readback; dependency: none; concurrency: simultaneous timestamp measurements must be serialized; state: none",
-        "why": "The full-feature frame gate measured host readback and CPU culling as GPU time, producing false failures and misleading performance claims"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795677432.09469,
-      "timestamp_str": "2026-11-26 10:17:12",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[5/5] Final verification: full-feature suite and full release build pass; running 11-gate default project check",
-      "files_affected": [
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "src/gpu_device.rs",
-        "tests/gpu_timestamp_budget.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795677443.89965,
-      "timestamp_str": "2026-11-26 10:17:23",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "[milestone 5/5] GPU timing corrected: full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "src/gpu_device.rs",
-        "tests/gpu_timestamp_budget.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795677500.74651,
-      "timestamp_str": "2026-11-26 10:18:20",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-transparent-materials-v1' completed successfully.",
-      "head": "c3afb8961bacfd6aad6de0d29c0719ac0738fb4c",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795677658.16964,
-      "timestamp_str": "2026-11-26 10:20:58"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 42fce3b; CPU opacity and render-pass GPU timing are complete; wgpu scene/lit shaders still force alpha 1 and use only opaque pipelines",
@@ -458,6 +322,140 @@
       "task_id": "keystone-pbr-opacity-v1",
       "timestamp": 1795680665.7791,
       "timestamp_str": "2026-11-26 11:11:05"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 7be73bd; content and shadowed wgpu paths still force alpha 1, and content merges nodes into one opaque draw while ignoring per-node opacity/transforms",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795680943.88114,
+      "timestamp_str": "2026-11-26 11:15:43",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first content/shadow opacity hardware contracts; [2/3] Implement sorted per-node content transparency with opacity vertex data and shadowed transparent pipelines; [3/3] Update docs and verify default/full-feature/release gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Content and shadowed GPU captures honor zero/partial opacity, sort transparent nodes deterministically and preserve opaque depth behavior",
+        "mitigation": "Keep default opacity 1, split opaque/transparent content geometry, disable transparent depth writes, reuse dynamic shadow uniforms, validate opacity before encoding, and prove behavior with hardware pixel tests plus unchanged frame-budget gates",
+        "risks": "contract: content vertex layout gains an opacity attribute and honors node transforms; shadowed pipelines gain blended variants; dependency: none; concurrency: existing cache/readback locks unchanged; state: none",
+        "why": "The two remaining wgpu scene paths still discard authored opacity, so textured content and shadowed materials cannot represent layered transparent surfaces"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "9c2cc6721fe0d2cc01d351187d8c975985f093c21e44763ecc42dc7215371c13",
+      "status": "in_progress",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795680980.07084,
+      "timestamp_str": "2026-11-26 11:16:20",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding hardware opacity regressions for textured content and shadowed paths before implementation",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795680989.37119,
+      "timestamp_str": "2026-11-26 11:16:29",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver content-textured and shadowed wgpu opacity with hardware contracts, preserved opaque batching, documentation and full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "cc4eccf4232ac70e2ef673c0f580caf53a9241c3933ed4642d5a37af8df85b0f",
+      "status": "in_progress",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795682960.15338,
+      "timestamp_str": "2026-11-26 11:49:20",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Content/shadow opacity contracts 8/8, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "GPU_PARITY.md",
+        "README.md",
+        "src/gpu_device.rs",
+        "tests/gpu_opacity_parity.rs",
+        "assets/shaders/pbr_textured_transparent.wgsl"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795682972.71849,
+      "timestamp_str": "2026-11-26 11:49:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Content/shadowed wgpu opacity delivered: 8/8 hardware contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "GPU_PARITY.md",
+        "README.md",
+        "src/gpu_device.rs",
+        "tests/gpu_opacity_parity.rs",
+        "assets/shaders/pbr_textured_transparent.wgsl"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795683067.17005,
+      "timestamp_str": "2026-11-26 11:51:07",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
