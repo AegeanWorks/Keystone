@@ -1,8 +1,9 @@
 //! Deterministic rigid-body physics integrated with the ECS world.
 //!
 //! A fixed-step semi-implicit integrator with sphere/sphere, sphere/oriented-box
-//! and oriented-box contacts plus a sequential-impulse resolver. All iteration is
-//! in stable entity order, so replay hashes stay identical across processes.
+//! and oriented-box contacts plus a sequential-impulse resolver with angular
+//! normal response at deterministic contact points. All iteration is in stable
+//! entity order, so replay hashes stay identical across processes.
 
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
 use crate::math3d::{Quat, Vec3};
@@ -237,6 +238,25 @@ fn nearest_box_exit(half: Vec3, local: Vec3) -> Vec3 {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+struct Contact {
+    normal: Vec3,
+    penetration: f64,
+    point: Vec3,
+}
+
+fn box_support(center: Vec3, half: Vec3, axes: &[Vec3; 3], direction: Vec3) -> Vec3 {
+    let extent = |projection: f64, half_extent: f64| {
+        if projection > 1e-12 { half_extent }
+        else if projection < -1e-12 { -half_extent }
+        else { 0.0 }
+    };
+    let x = extent(axes[0].dot(direction), half.x);
+    let y = extent(axes[1].dot(direction), half.y);
+    let z = extent(axes[2].dot(direction), half.z);
+    center + axes[0] * x + axes[1] * y + axes[2] * z
+}
+
 fn oriented_box_contact(
     position_a: Vec3,
     half_a: Vec3,
@@ -274,7 +294,7 @@ fn oriented_box_contact(
 }
 
 /// Narrowphase contact for spheres and oriented boxes.
-fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
+fn contact(world: &World, a: Entity, b: Entity) -> Option<Contact> {
     let (body_a, body_b) = (world.get::<PhysicsBody>(a)?, world.get::<PhysicsBody>(b)?);
     let pos_a = world.get::<Position>(a)?.0;
     let pos_b = world.get::<Position>(b)?.0;
@@ -285,7 +305,7 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
             let penetration = ra + rb - distance;
             if penetration <= 0.0 { return None; }
             let normal = if distance > 1e-9 { delta / distance } else { Vec3::RIGHT };
-            Some((normal, penetration))
+            Some(Contact { normal, penetration, point: pos_a + normal * ra })
         }
         (Collider::Sphere { radius }, Collider::Box { half }) => {
             let orientation = body_orientation(world, b)?;
@@ -303,16 +323,24 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
             } else {
                 nearest_box_exit(half, local) * -1.0
             };
-            Some((orientation.rotate(local_normal).ok()?, radius - distance))
+            let normal = orientation.rotate(local_normal).ok()?;
+            Some(Contact { normal, penetration: radius - distance, point: pos_a + normal * radius })
         }
         (Collider::Box { half: _ }, Collider::Sphere { radius: _ }) => {
-            contact(world, b, a).map(|(normal, depth)| (normal * -1.0, depth))
+            contact(world, b, a).map(|mut result| {
+                result.normal = result.normal * -1.0;
+                result
+            })
         }
         (Collider::Box { half: half_a }, Collider::Box { half: half_b }) => {
             let (orientation_a, orientation_b) =
                 (body_orientation(world, a)?, body_orientation(world, b)?);
             let (axes_a, axes_b) = (box_axes(orientation_a)?, box_axes(orientation_b)?);
-            oriented_box_contact(pos_a, half_a, &axes_a, pos_b, half_b, &axes_b)
+            let (normal, penetration) =
+                oriented_box_contact(pos_a, half_a, &axes_a, pos_b, half_b, &axes_b)?;
+            let support_a = box_support(pos_a, half_a, &axes_a, normal);
+            let support_b = box_support(pos_b, half_b, &axes_b, normal * -1.0);
+            Some(Contact { normal, penetration, point: (support_a + support_b) * 0.5 })
         }
     }
 }
@@ -472,7 +500,8 @@ impl System for PhysicsSystem {
         report.steps += 1;
         report.contacts += pairs.len() as u64;
         for (a, b) in pairs {
-            let Some((normal, penetration)) = contact(world, a, b) else { continue; };
+            let Some(result) = contact(world, a, b) else { continue; };
+            let Contact { normal, penetration, point } = result;
             let (body_a, body_b) = match (world.get::<PhysicsBody>(a), world.get::<PhysicsBody>(b)) {
                 (Some(x), Some(y)) => (*x, *y),
                 _ => continue,
@@ -481,21 +510,52 @@ impl System for PhysicsSystem {
             let inv_b = body_b.inverse_mass();
             let inv_sum = inv_a + inv_b;
             if inv_sum == 0.0 { continue; }
+            let (Some(orientation_a), Some(orientation_b)) =
+                (body_orientation(world, a), body_orientation(world, b)) else { continue; };
+            let (Some(position_a), Some(position_b)) =
+                (world.get::<Position>(a).copied(), world.get::<Position>(b).copied()) else { continue; };
+            let lever_a = point - position_a.0;
+            let lever_b = point - position_b.0;
 
             // Positional correction prevents sinking.
             let correction = normal * (penetration / inv_sum * 0.8);
             if let Some(p) = world.get_mut::<Position>(a) { p.0 = p.0 - correction * inv_a; }
             if let Some(p) = world.get_mut::<Position>(b) { p.0 = p.0 + correction * inv_b; }
 
-            // Sequential impulse along the contact normal.
+            // Sequential impulse along the contact normal, including the
+            // rotational effective mass at the deterministic contact point.
             let mut va = world.get::<Velocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
             let mut vb = world.get::<Velocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
-            let closing = (vb - va).dot(normal);
+            let angular_a = world.get::<AngularVelocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
+            let angular_b = world.get::<AngularVelocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
+            let contact_velocity_a = va + angular_a.cross(lever_a);
+            let contact_velocity_b = vb + angular_b.cross(lever_b);
+            let closing = (contact_velocity_b - contact_velocity_a).dot(normal);
             if closing >= 0.0 { continue; }
-            let impulse = -(1.0 + body_a.restitution.min(body_b.restitution)) * closing / inv_sum;
-            let delta_v = normal * impulse;
-            va = va - delta_v * inv_a;
-            vb = vb + delta_v * inv_b;
+            let angular_lever_a = lever_a.cross(normal);
+            let angular_lever_b = lever_b.cross(normal);
+            let (Ok(response_a), Ok(response_b)) = (
+                body_a.apply_inverse_inertia(orientation_a, angular_lever_a),
+                body_b.apply_inverse_inertia(orientation_b, angular_lever_b),
+            ) else { continue; };
+            let effective_mass = inv_sum
+                + angular_lever_a.dot(response_a)
+                + angular_lever_b.dot(response_b);
+            if !effective_mass.is_finite() || effective_mass <= 0.0 { continue; }
+            let impulse = -(1.0 + body_a.restitution.min(body_b.restitution)) * closing / effective_mass;
+            let impulse_vector = normal * impulse;
+            va = va - impulse_vector * inv_a;
+            vb = vb + impulse_vector * inv_b;
+            let (Ok(delta_angular_a), Ok(delta_angular_b)) = (
+                body_a.apply_inverse_inertia(
+                    orientation_a,
+                    lever_a.cross(impulse_vector * -inv_a),
+                ),
+                body_b.apply_inverse_inertia(
+                    orientation_b,
+                    lever_b.cross(impulse_vector * inv_b),
+                ),
+            ) else { continue; };
 
             // Coulomb friction opposes tangential slip and is capped by the
             // normal impulse. The geometric mean combines authored coefficients.
@@ -511,6 +571,8 @@ impl System for PhysicsSystem {
             }
             if let Some(v) = world.get_mut::<Velocity>(a) { v.0 = va; }
             if let Some(v) = world.get_mut::<Velocity>(b) { v.0 = vb; }
+            add_angular_velocity(world, a, delta_angular_a);
+            add_angular_velocity(world, b, delta_angular_b);
             report.resolved += 1;
         }
         solve_revolute_joints(world, &mut report);
@@ -585,12 +647,12 @@ mod tests {
         let b = world.spawn_with(Position(Vec3::new(0.0, 1.5, 0.0)));
         world.insert(b, PhysicsBody::new(Collider::box_(Vec3::new(1.0, 1.0, 1.0)).unwrap(), 1.0, 0.0).unwrap());
 
-        let (normal, depth) = contact(&world, a, b).expect("overlapping boxes must produce a contact");
-        assert_eq!(depth, 0.5);
-        assert_eq!(normal, Vec3::UP, "normal must point from a to b on the shallowest axis");
-        let (reverse_normal, reverse_depth) = contact(&world, b, a).unwrap();
-        assert_eq!(reverse_normal, Vec3::new(0.0, -1.0, 0.0));
-        assert_eq!(reverse_depth, 0.5);
+        let result = contact(&world, a, b).expect("overlapping boxes must produce a contact");
+        assert_eq!(result.penetration, 0.5);
+        assert_eq!(result.normal, Vec3::UP, "normal must point from a to b on the shallowest axis");
+        let reverse = contact(&world, b, a).unwrap();
+        assert_eq!(reverse.normal, Vec3::new(0.0, -1.0, 0.0));
+        assert_eq!(reverse.penetration, 0.5);
     }
 
     #[test]
