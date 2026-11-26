@@ -61,6 +61,8 @@ All notable changes to Keystone. The released version is declared in
   fixed-step Predictor, clients emit ordered Input packets, replay bounded
   unacknowledged inputs over newer authority and expose pending packets for
   redundant resend. Invalid transitions and replay failures are transactional.
+- Added optional render-only prediction correction smoothing with deterministic
+  exponential decay. Simulation, confirmation and input history stay unchanged.
 
 ## 0.46.0
 

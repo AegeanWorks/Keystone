@@ -2588,3 +2588,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Revolute joints could be motor-driven and range-limited but had no passive angular return or destructive failure path for authored mechanisms.
 - **Decision**: Add optional validated RevoluteSpring target/stiffness/damping/max-torque configuration and a break_torque threshold. Springs use wrapped signed angle error and relative angular damping, clamp torque, and apply an axial impulse through world inverse inertia. Anchor, hinge, motor, spring and limit impulses are checked as impulse magnitude divided by fixed dt; exceeding break torque removes only the RevoluteJoint component before applying that breaking impulse. Defaults remain inert.
 - **Consequences**: Eight integration contracts cover validation, angle return, damping, torque caps, spring and motor overload removal, sub-threshold integrity and deterministic replay. Existing motor, limit and joint contracts remain green. Break load is per-step rather than accumulated fatigue, and springs/limits remain single-turn signed configurations.
+
+### ADR-329: Add deterministic prediction correction smoothing
+- **Date**: 2026-11-26
+- **Status**: Accepted
+- **Context**: Prediction reconciled authoritative snapshots instantly, causing visible state snapping even though the simulation timeline was deterministic.
+- **Decision**: Add optional PredictionClient smoothing. On reconciliation, store the render-only difference between the previous predicted state and the replayed state; render_state applies that correction to the new predicted values, and decay_correction multiplies it by an explicit [0, 1] factor. Default zero smoothing preserves instant snap and never changes confirmed state, predicted simulation or input history.
+- **Consequences**: Five integration contracts cover factor validation, unchanged default behavior, visible correction decay, zero smoothing and deterministic replay across clients. Existing prediction contracts remain green. Smoothing is render-only and has no wall-clock component.

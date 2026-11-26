@@ -32,6 +32,8 @@ pub struct PredictionClient {
     predicted: Option<Snapshot>,
     inputs: BTreeMap<u32, InputRecord>,
     next_sequence: u32,
+    smoothing: f64,
+    correction: Option<Vec<f64>>,
 }
 
 impl PredictionClient {
@@ -51,7 +53,21 @@ impl PredictionClient {
             predicted: None,
             inputs: BTreeMap::new(),
             next_sequence: 0,
+            smoothing: 0.0,
+            correction: None,
         })
+    }
+
+    /// Enable deterministic render-only smoothing of reconciliation corrections.
+    pub fn with_smoothing(mut self, smoothing: f64) -> Result<Self> {
+        if !smoothing.is_finite() || !(0.0..=1.0).contains(&smoothing) {
+            return Err(KeystoneError::invalid("prediction smoothing must be in [0, 1]"));
+        }
+        self.smoothing = smoothing;
+        if smoothing == 0.0 {
+            self.correction = None;
+        }
+        Ok(self)
     }
 
     /// Predict one tick and return the input datagram to send to the server.
@@ -127,10 +143,50 @@ impl PredictionClient {
             replayed = next;
         }
 
+        let correction = if self.smoothing > 0.0 {
+            match (&self.predicted, &replayed) {
+                (Some(previous), next) if previous.values.len() == next.values.len() => {
+                    let error = previous.values.iter().zip(&next.values)
+                        .map(|(before, after)| before - after)
+                        .collect::<Vec<_>>();
+                    let nonzero = error.iter().any(|value| *value != 0.0);
+                    nonzero.then_some(error)
+                }
+                _ => None,
+            }
+        } else {
+            None
+        };
         self.inputs.retain(|tick, _| *tick > snapshot.tick);
         self.confirmed = Some(snapshot);
         self.predicted = Some(replayed);
+        self.correction = correction;
         Ok(true)
+    }
+
+    /// Render state with any remaining authoritative correction applied.
+    pub fn render_state(&self) -> Result<Option<Snapshot>> {
+        let Some(predicted) = &self.predicted else { return Ok(None); };
+        let Some(correction) = &self.correction else { return Ok(Some(predicted.clone())); };
+        if correction.len() != predicted.values.len() {
+            return Ok(Some(predicted.clone()));
+        }
+        let values = predicted.values.iter().zip(correction)
+            .map(|(value, error)| value + error)
+            .collect();
+        Ok(Some(Snapshot::new(predicted.tick, values)?))
+    }
+
+    /// Multiply the remaining render correction by the configured factor.
+    pub fn decay_correction(&mut self) {
+        if let Some(correction) = &mut self.correction {
+            for value in correction.iter_mut() {
+                *value *= self.smoothing;
+            }
+            if correction.iter().all(|value| value.abs() < 1e-12) {
+                self.correction = None;
+            }
+        }
     }
 
     pub fn confirmed(&self) -> Option<&Snapshot> {
