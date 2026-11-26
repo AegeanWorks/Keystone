@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795688978.45827,
+    "completed_head": "ebe228e35710c91dd59972ccea341fd65305f0a6",
+    "completed_tree": "f953e660f333869d00f7ec1c92b4cca005a93fe8",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795695998.71148,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-physics-orientation-v1",
     "updated_at": 1795688798.71148,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 7be73bd; content and shadowed wgpu paths still force alpha 1, and content merges nodes into one opaque draw while ignoring per-node opacity/transforms",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-content-shadow-opacity-v1",
-      "timestamp": 1795680943.88114,
-      "timestamp_str": "2026-11-26 11:15:43",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first content/shadow opacity hardware contracts; [2/3] Implement sorted per-node content transparency with opacity vertex data and shadowed transparent pipelines; [3/3] Update docs and verify default/full-feature/release gates",
@@ -454,6 +440,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-physics-orientation-v1' completed successfully.",
+      "head": "ebe228e35710c91dd59972ccea341fd65305f0a6",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-physics-orientation-v1",
+      "timestamp": 1795688978.45827,
+      "timestamp_str": "2026-11-26 13:29:38"
     }
   ],
   "version": 1
