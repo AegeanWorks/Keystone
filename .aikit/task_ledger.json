@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795683222.50129,
+    "completed_head": "913c641764b243063fec7b8e69cd30cae697dc70",
+    "completed_tree": "67be8e1fe46f6ff4b7f70e5b0a2b137d5acfde2e",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795690267.17005,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-content-shadow-opacity-v1",
     "updated_at": 1795683067.17005,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 42fce3b; CPU opacity and render-pass GPU timing are complete; wgpu scene/lit shaders still force alpha 1 and use only opaque pipelines",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-gpu-opacity-v1",
-      "timestamp": 1795677784.94488,
-      "timestamp_str": "2026-11-26 10:23:04",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first wgpu opacity pixel contracts and deterministic node partitioning; [2/3] Forward opacity through unlit/lit WGSL and blended no-depth-write pipelines with far-to-near transparent draws; [3/3] Update parity docs and verify default/full-feature/release gates",
@@ -456,6 +442,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-content-shadow-opacity-v1' completed successfully.",
+      "head": "913c641764b243063fec7b8e69cd30cae697dc70",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-content-shadow-opacity-v1",
+      "timestamp": 1795683222.50129,
+      "timestamp_str": "2026-11-26 11:53:42"
     }
   ],
   "version": 1
