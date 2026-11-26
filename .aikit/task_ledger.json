@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795708885.65808,
+    "completed_head": "19b1bcf6c47af587432ef4193edc85d03b3e2e43",
+    "completed_tree": "4433491e35b1b92a7908b2b34533f8540d254064",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795715998.76953,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-inertia-tensors-v1",
     "updated_at": 1795708798.76953,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 20f1242; netcode has raw snapshot packets but no typed state history, interpolation, per-client delivery acknowledgement or retransmission",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795705340.29696,
-      "timestamp_str": "2026-11-26 18:02:20",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first typed snapshot, out-of-order history, interpolation, acknowledgement and retransmission contracts; [2/3] Implement bounded snapshot replication over the existing binary Snapshot packet; [3/3] Update docs and verify default/full-feature/release gates plus loopback replication",
@@ -456,6 +442,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-inertia-tensors-v1' completed successfully.",
+      "head": "19b1bcf6c47af587432ef4193edc85d03b3e2e43",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708885.65808,
+      "timestamp_str": "2026-11-26 19:01:25"
     }
   ],
   "version": 1
