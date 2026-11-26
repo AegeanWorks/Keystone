@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795714622.29013,
-    "completed_head": "1f14a5e75ac10da418eb3bbfb968b3029d369721",
-    "completed_tree": "891d1277a5bb15fe654540eab24f6d2a8390f432",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795721738.31071,
+    "lease_until": 1795729375.50226,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-joint-drives-v1",
-    "updated_at": 1795714538.31071,
+    "status": "in_progress",
+    "task_id": "keystone-joint-springs-v1",
+    "updated_at": 1795722175.50226,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first rotated sphere-box and OBB SAT separation/normal contracts while pinning identity AABB compatibility; [2/3] Implement orientation-aware sphere-box local conversion and deterministic 15-axis box-box SAT; [3/3] Update docs and verify default/full-feature/release gates plus deterministic collision dogfooding",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Rotated primitive geometry gains correct local sphere-box conversion and OBB overlap/separation detection without external dependencies or changing the fixed-step solver",
-        "mitigation": "Preserve identity-orientation formulas and positive-axis tie breaking, skip invalid orientations, normalize SAT axes, test false-positive separation and rotated normals, and keep contact impulse/friction code unchanged",
-        "risks": "contract: private narrowphase behavior and public physics results change for oriented boxes; dependency: none; concurrency: stable pair/entity order retained; state: no schema change",
-        "why": "Box colliders currently ignore quaternion orientation, causing rotated objects to collide using unrelated world-axis overlaps and normals"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d880b40a4fdf625590924ffd863ce232d6a6fb68138a8e03adbc46227919867a",
-      "status": "in_progress",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795709019.49439,
-      "timestamp_str": "2026-11-26 19:03:39",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first oriented sphere-box and OBB SAT collision contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795709034.01981,
-      "timestamp_str": "2026-11-26 19:03:54",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver orientation-aware sphere/box conversion and deterministic OBB SAT narrowphase with identity compatibility and full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "16701a3838197873dc51b7c154e274c1dec7679bc4b94040ba0d6f7dd12809ac",
-      "status": "in_progress",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795709897.22057,
-      "timestamp_str": "2026-11-26 19:18:17",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Oriented collision contracts 6/6, physics unit 8/8, constraints 8/8, orientation 5/5, inertia 7/7, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_oriented_collision_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795709906.43292,
-      "timestamp_str": "2026-11-26 19:18:26",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Oriented collision delivered: 6/6 new contracts, physics unit 8/8, constraints 8/8, orientation 5/5, inertia 7/7, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_oriented_collision_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795710000.42831,
-      "timestamp_str": "2026-11-26 19:20:00",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-oriented-collision-v1' completed successfully.",
-      "head": "522aab88ce943ffe86dc40ce5274a7ad971bcee7",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-oriented-collision-v1",
-      "timestamp": 1795710116.70139,
-      "timestamp_str": "2026-11-26 19:21:56"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at cab297d; narrowphase returns only a center-based normal and penetration, so normal contact impulses cannot apply off-center torques or use world inertia at a contact point",
@@ -455,6 +318,140 @@
       "task_id": "keystone-joint-drives-v1",
       "timestamp": 1795714622.29013,
       "timestamp_str": "2026-11-26 20:37:02"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 700d107; revolute joints now support motors and limits but cannot spring toward an angle or detach when constraint load exceeds an authored threshold",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-joint-springs-v1",
+      "timestamp": 1795721146.86575,
+      "timestamp_str": "2026-11-26 22:25:46",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first spring target/damping/torque-cap and break-threshold contracts; [2/3] Implement optional validated spring and break torque configuration with axial impulses and deterministic joint removal; [3/3] Update docs and verify default/full-feature/release gates plus joint dogfooding",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Springs provide deterministic angle/damping return with bounded torque, and breakable joints detach when per-step constraint torque exceeds a configured threshold",
+        "mitigation": "Validate finite non-negative coefficients, wrap signed angle error, clamp spring torque, compare impulse magnitude divided by fixed dt to break torque before applying it, remove only the joint component and prove behavior with failing-first tests",
+        "risks": "contract: RevoluteJoint gains optional spring/break fields; dependency: none; concurrency: stable joint iteration and ECS removal retained; state: no persistence schema change",
+        "why": "Authored mechanisms need passive angular return and destructive failure, but revolute joints currently only provide motors and hard limits"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "97c3e609b46cac9eee23ee74fd05b60ed797dd2f98d294573c8625bb89a35eee",
+      "status": "in_progress",
+      "task_id": "keystone-joint-springs-v1",
+      "timestamp": 1795721154.71266,
+      "timestamp_str": "2026-11-26 22:25:54",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first revolute spring and break-threshold contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-joint-springs-v1",
+      "timestamp": 1795721168.25689,
+      "timestamp_str": "2026-11-26 22:26:08",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver damped revolute springs and breakable joints with validated torque bounds, pre-impulse threshold removal and full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "78a73698f24c004232634cb31858f938518f9bacb4bf527b59193d2f3894391e",
+      "status": "in_progress",
+      "task_id": "keystone-joint-springs-v1",
+      "timestamp": 1795721986.84824,
+      "timestamp_str": "2026-11-26 22:39:46",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Joint spring contracts 8/8, existing drives 8/8, constraints 8/8, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_joint_spring_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-joint-springs-v1",
+      "timestamp": 1795722019.29007,
+      "timestamp_str": "2026-11-26 22:40:19",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Revolute springs and break thresholds delivered: 8/8 new contracts, drives 8/8, constraints 8/8, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_joint_spring_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-joint-springs-v1",
+      "timestamp": 1795722175.50226,
+      "timestamp_str": "2026-11-26 22:42:55",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
