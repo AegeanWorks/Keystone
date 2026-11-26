@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795707740.89772,
+    "completed_head": "b5870d4b534a231bc70e69caac858dcbc491aa0a",
+    "completed_tree": "10113718d7ba1eead29dc865542140c5995c2f62",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795714798.79324,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-client-prediction-v1",
     "updated_at": 1795707598.79324,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 88b2ee4; networking currently stops at the editor HTTP JSON API, with no game packet protocol, UDP transport or deterministic multiplayer command scheduling",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795700181.92116,
-      "timestamp_str": "2026-11-26 16:36:21",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first binary protocol, malformed-packet and lockstep ordering contracts; [2/3] Implement checksummed netcode packets, nonblocking UDP transport and deterministic multi-client tick assembly; [3/3] Update docs and verify default/full-feature/release gates plus loopback dogfooding",
@@ -458,6 +444,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-client-prediction-v1' completed successfully.",
+      "head": "b5870d4b534a231bc70e69caac858dcbc491aa0a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-client-prediction-v1",
+      "timestamp": 1795707740.89772,
+      "timestamp_str": "2026-11-26 18:42:20"
     }
   ],
   "version": 1
