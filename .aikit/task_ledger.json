@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795707740.89772,
-    "completed_head": "b5870d4b534a231bc70e69caac858dcbc491aa0a",
-    "completed_tree": "10113718d7ba1eead29dc865542140c5995c2f62",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795714798.79324,
+    "lease_until": 1795715998.76953,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-client-prediction-v1",
-    "updated_at": 1795707598.79324,
+    "status": "in_progress",
+    "task_id": "keystone-inertia-tensors-v1",
+    "updated_at": 1795708798.76953,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first binary protocol, malformed-packet and lockstep ordering contracts; [2/3] Implement checksummed netcode packets, nonblocking UDP transport and deterministic multi-client tick assembly; [3/3] Update docs and verify default/full-feature/release gates plus loopback dogfooding",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A bounded Rust wire protocol with integrity checks, real UDP I/O and deterministic lockstep input assembly establishes the foundation for multiplayer without external dependencies",
-        "mitigation": "Cap packet/payload and queue sizes, checksum every frame, reject duplicate/conflicting/out-of-order input, use loopback-only integration tests with timeouts and explicit socket cleanup, and keep default single-player behavior unchanged",
-        "risks": "contract: new public netcode API and packet format; dependency: none beyond std; concurrency: UDP sockets are nonblocking and the lockstep core is single-threaded/entity-ordered; state: packet sequence/tick state is in-memory and bounded",
-        "why": "Keystone lacks game networking beyond its editor HTTP API, so deterministic multiplayer, dedicated servers and remote replication cannot be built on the engine today"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "343f77b38eee35f0c7fdb684ad210f7a1eb1ec2138a134dc7ec91ed408f3c1e2",
-      "status": "in_progress",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795700197.28358,
-      "timestamp_str": "2026-11-26 16:36:37",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first netcode protocol and deterministic lockstep tests",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795700207.61335,
-      "timestamp_str": "2026-11-26 16:36:47",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic Rust netcode protocol, UDP transport and lockstep scheduling with failing-first contracts, documentation and full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "847bf8e67ea1a4fa827661285c07c65ebce9c7c18e430773c86f19c72de4a950",
-      "status": "in_progress",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795700869.09558,
-      "timestamp_str": "2026-11-26 16:47:49",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Netcode contracts 6/6 including loopback UDP, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/lib.rs",
-        "src/netcode.rs",
-        "tests/netcode_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795700879.32016,
-      "timestamp_str": "2026-11-26 16:47:59",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Deterministic netcode delivered: 6/6 protocol/UDP/lockstep contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/lib.rs",
-        "src/netcode.rs",
-        "tests/netcode_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795700979.76259,
-      "timestamp_str": "2026-11-26 16:49:39",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-netcode-v1' completed successfully.",
-      "head": "e872d3725432a24637e1f85d70a131a527cdb348",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-netcode-v1",
-      "timestamp": 1795701130.68711,
-      "timestamp_str": "2026-11-26 16:52:10"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 20f1242; netcode has raw snapshot packets but no typed state history, interpolation, per-client delivery acknowledgement or retransmission",
@@ -461,6 +322,140 @@
       "task_id": "keystone-client-prediction-v1",
       "timestamp": 1795707740.89772,
       "timestamp_str": "2026-11-26 18:42:20"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at b0ca3e2; rigid bodies still use one scalar inverse inertia for every shape and angular impulse, so anisotropic boxes and rotated inertia tensors cannot respond correctly",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708001.35279,
+      "timestamp_str": "2026-11-26 18:46:41",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first sphere/box inertia, rotated inverse-inertia and anisotropic revolute-constraint contracts; [2/3] Implement shape-derived local inertia diagonals, world-space tensor application and a two-axis hinge effective-mass solve; [3/3] Update docs and verify default/full-feature/release gates plus deterministic physics dogfooding",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Primitive bodies gain physically derived inertia tensors, rotated world-space inverse inertia and anisotropic revolute-joint response while preserving deterministic entity order and existing sphere behavior",
+        "mitigation": "Validate finite positive inertia and orientation, keep static inertia zero, preserve sphere formulas and existing friction/contact behavior, solve hinge perpendicular motion in a deterministic orthonormal basis, and prove formulas/rotation/constraint cancellation with failing-first tests",
+        "risks": "contract: new public PhysicsBody inertia API and changed private angular solver; dependency: none; concurrency: fixed-step single-threaded solver unchanged; state: no persistence schema change",
+        "why": "The current scalar inverse inertia treats solid boxes as isotropic and ignores orientation, producing incorrect angular impulses and hinge constraint response for rotating rigid bodies"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "95190ccbbc87306db183b76d39b9985eaf88ab03950b9bacb0e822f088ce9da4",
+      "status": "in_progress",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708009.81457,
+      "timestamp_str": "2026-11-26 18:46:49",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first rigid-body inertia tensor and anisotropic hinge contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708016.77551,
+      "timestamp_str": "2026-11-26 18:46:56",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver shape-derived local inertia, world-space inverse-inertia application and anisotropic revolute effective-mass solving with full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2cef02359cf4f54e03b8b9ae210e140c0bf7eb1ce777c68b80bd00a51686cca5",
+      "status": "in_progress",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708708.50164,
+      "timestamp_str": "2026-11-26 18:58:28",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Inertia contracts 7/7, existing constraints 8/8 and orientation 5/5, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_inertia_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708715.83382,
+      "timestamp_str": "2026-11-26 18:58:35",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Rigid-body inertia tensors delivered: 7/7 new contracts, constraints 8/8, orientation 5/5, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_inertia_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-inertia-tensors-v1",
+      "timestamp": 1795708798.76953,
+      "timestamp_str": "2026-11-26 18:59:58",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
