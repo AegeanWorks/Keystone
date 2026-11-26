@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795701130.68711,
-    "completed_head": "e872d3725432a24637e1f85d70a131a527cdb348",
-    "completed_tree": "8ffae8205679b156fcf7223f6437068d960b4dcc",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795708179.76259,
+    "lease_until": 1795713501.0771,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-netcode-v1",
-    "updated_at": 1795700979.76259,
+    "status": "in_progress",
+    "task_id": "keystone-snapshot-replication-v1",
+    "updated_at": 1795706301.0771,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first friction and revolute-joint physics contracts; [2/3] Implement Coulomb contact friction plus deterministic anchor/axis joint impulses; [3/3] Update docs and verify default/full-feature/release gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Sliding contacts lose tangential energy predictably and revolute joints hold anchors while restricting rotation to one axis",
-        "mitigation": "Default friction to zero, validate all coefficients/axes, preserve existing normal-impulse behavior, solve joints after contacts in stable order, add deterministic/negative-path tests and run every project/device gate",
-        "risks": "contract: PhysicsBody gains optional friction and new AngularVelocity/RevoluteJoint components while existing constructors remain compatible; dependency: none; concurrency: solver remains single-threaded and entity-ordered; state: PhysicsReport gains a joint counter",
-        "why": "Keystone's deterministic rigid-body solver cannot model surface friction or connected mechanisms, two baseline requirements for Unity/Unreal-style gameplay physics"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "700bbcb7c774404ad264c73db3c1f20c81bd60b6338e6bf9fc82ae754a013b87",
-      "status": "in_progress",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795683461.83641,
-      "timestamp_str": "2026-11-26 11:57:41",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first deterministic friction and revolute-joint integration tests",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795683470.08408,
-      "timestamp_str": "2026-11-26 11:57:50",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic Coulomb friction and revolute joints with failing-first integration contracts, documentation and full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "3fa8fdc62279ef418858f5eadf020dcd0f22f15799e450f972600933c70a144e",
-      "status": "in_progress",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795684794.23479,
-      "timestamp_str": "2026-11-26 12:19:54",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Physics constraints 8/8, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_constraints_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795684809.97251,
-      "timestamp_str": "2026-11-26 12:20:09",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Friction and revolute joints delivered: 8/8 physics contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_constraints_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795684873.60625,
-      "timestamp_str": "2026-11-26 12:21:13",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-physics-constraints-v1' completed successfully.",
-      "head": "53e83f1fd11a63ca4a1d7ede8ed4c7dfc184f503",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-physics-constraints-v1",
-      "timestamp": 1795684987.78199,
-      "timestamp_str": "2026-11-26 12:23:07"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone after verified push at 91eafbb; revolute joints now constrain anchors and angular velocity but body orientation is not integrated and anchors/axes remain in local space",
@@ -459,6 +322,142 @@
       "task_id": "keystone-netcode-v1",
       "timestamp": 1795701130.68711,
       "timestamp_str": "2026-11-26 16:52:10"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 20f1242; netcode has raw snapshot packets but no typed state history, interpolation, per-client delivery acknowledgement or retransmission",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795705340.29696,
+      "timestamp_str": "2026-11-26 18:02:20",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first typed snapshot, out-of-order history, interpolation, acknowledgement and retransmission contracts; [2/3] Implement bounded snapshot replication over the existing binary Snapshot packet; [3/3] Update docs and verify default/full-feature/release gates plus loopback replication",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Servers can publish numeric world-state snapshots, clients can reorder and interpolate them deterministically, and each client gets independent acknowledgement and explicit retransmission tracking",
+        "mitigation": "Cap history and payload sizes, require finite values and monotonic server publication, accept out-of-order client history within the retained horizon, reject conflicting snapshots, use contiguous acknowledgement frontiers, expire evicted deliveries and prove behavior with loopback UDP tests",
+        "risks": "contract: new public netcode replication API; dependency: std only and existing Packet format unchanged; concurrency: single-threaded in-memory state with ordered BTree collections; state: bounded per-server history and per-client delivery queues",
+        "why": "Raw snapshot datagrams cannot reliably reproduce authoritative world state after packet loss or jitter, and Keystone has no bounded client history or deterministic render interpolation"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "fdf3ca417e9b98a24882bb63a8c4641386f29c81a07d4cb6a9836156a8285c77",
+      "status": "in_progress",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795705395.73087,
+      "timestamp_str": "2026-11-26 18:03:15",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first snapshot codec, history, interpolation, acknowledgement, retransmission and UDP replication contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795705414.78801,
+      "timestamp_str": "2026-11-26 18:03:34",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver bounded authoritative snapshot replication with typed finite state, out-of-order interpolation, initial sync, per-client acknowledgements, retransmission and loopback verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2f52c9df27d5aff689accd7077479fb9cdf3b5c2ccaaa8b65fbb12628facba49",
+      "status": "in_progress",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795706209.86879,
+      "timestamp_str": "2026-11-26 18:16:49",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Snapshot replication contracts 12/12 including loopback UDP, existing netcode 6/6, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode.rs",
+        "src/netcode/replication.rs",
+        "tests/netcode_replication_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795706217.09414,
+      "timestamp_str": "2026-11-26 18:16:57",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Authoritative snapshot replication delivered: 12/12 new contracts including initial sync and loopback UDP, existing netcode 6/6, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode.rs",
+        "src/netcode/replication.rs",
+        "tests/netcode_replication_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-snapshot-replication-v1",
+      "timestamp": 1795706301.0771,
+      "timestamp_str": "2026-11-26 18:18:21",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
