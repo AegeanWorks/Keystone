@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795724608.17048,
+    "completed_head": "3b5ead9b0904a842aea38dfb9587fba39e651691",
+    "completed_tree": "7876e07c1dc861844ffc49e7e1b62ca0f9b8f7dd",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795731686.61321,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-prediction-smoothing-v1",
     "updated_at": 1795724486.61321,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at abf9e05; revolute joints align anchors and constrain perpendicular spin but have no motor drive or angular range limits",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-joint-drives-v1",
-      "timestamp": 1795713708.36711,
-      "timestamp_str": "2026-11-26 20:21:48",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first motor target/torque-cap and angular-limit recovery/boundary contracts; [2/3] Implement optional validated joint motor/limit configuration and axial effective-mass impulses; [3/3] Update docs and verify default/full-feature/release gates plus deterministic joint dogfooding",
@@ -452,6 +438,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-prediction-smoothing-v1' completed successfully.",
+      "head": "3b5ead9b0904a842aea38dfb9587fba39e651691",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-prediction-smoothing-v1",
+      "timestamp": 1795724608.17048,
+      "timestamp_str": "2026-11-26 23:23:28"
     }
   ],
   "version": 1
