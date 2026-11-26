@@ -47,6 +47,9 @@ All notable changes to Keystone. The released version is declared in
   Motor impulses respect torque times fixed dt, limits recover from outside the
   authored range and override outward motor motion at the boundary, all through
   the existing world-space axial effective-mass solve.
+- Added damped revolute springs with signed targets and bounded torque, plus
+  optional break thresholds. Constraint impulses whose per-step torque exceeds
+  the threshold detach the joint before that impulse is applied.
 - Added the `netcode` multiplayer foundation: versioned CRC32-checked binary
   packets, nonblocking UDP transport and bounded deterministic lockstep input
   assembly with duplicate/conflict/tick validation and loopback integration tests.

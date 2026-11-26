@@ -144,6 +144,15 @@ pub struct RevoluteLimits {
     pub max: f64,
 }
 
+/// Optional angular spring toward a signed relative target angle.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RevoluteSpring {
+    pub target_angle: f64,
+    pub stiffness: f64,
+    pub damping: f64,
+    pub max_torque: f64,
+}
+
 /// A deterministic revolute joint between two body anchors.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RevoluteJoint {
@@ -153,6 +162,8 @@ pub struct RevoluteJoint {
     pub axis: Vec3,
     pub motor: Option<RevoluteMotor>,
     pub limits: Option<RevoluteLimits>,
+    pub spring: Option<RevoluteSpring>,
+    pub break_torque: Option<f64>,
 }
 
 impl RevoluteJoint {
@@ -175,6 +186,8 @@ impl RevoluteJoint {
             axis: axis.normalized(),
             motor: None,
             limits: None,
+            spring: None,
+            break_torque: None,
         })
     }
 
@@ -197,6 +210,37 @@ impl RevoluteJoint {
             return Err(crate::error::KeystoneError::invalid("revolute limits must be within [-PI, PI]"));
         }
         self.limits = Some(RevoluteLimits { min, max });
+        Ok(self)
+    }
+
+    pub fn with_spring(
+        mut self,
+        target_angle: f64,
+        stiffness: f64,
+        damping: f64,
+        max_torque: f64,
+    ) -> crate::error::Result<Self> {
+        if !target_angle.is_finite()
+            || target_angle < -std::f64::consts::PI
+            || target_angle > std::f64::consts::PI
+        {
+            return Err(crate::error::KeystoneError::invalid("revolute spring target must be within [-PI, PI]"));
+        }
+        if !stiffness.is_finite() || stiffness < 0.0
+            || !damping.is_finite() || damping < 0.0
+            || !max_torque.is_finite() || max_torque < 0.0
+        {
+            return Err(crate::error::KeystoneError::invalid("revolute spring coefficients must be finite and non-negative"));
+        }
+        self.spring = Some(RevoluteSpring { target_angle, stiffness, damping, max_torque });
+        Ok(self)
+    }
+
+    pub fn with_break_torque(mut self, torque: f64) -> crate::error::Result<Self> {
+        if !torque.is_finite() || torque < 0.0 {
+            return Err(crate::error::KeystoneError::invalid("revolute break torque must be finite and non-negative"));
+        }
+        self.break_torque = Some(torque);
         Ok(self)
     }
 }
@@ -443,6 +487,26 @@ fn signed_axis_angle(orientation_a: Quat, orientation_b: Quat, axis: Vec3) -> Op
     Some(angle)
 }
 
+fn wrapped_angle_error(current: f64, target: f64) -> f64 {
+    let mut error = target - current;
+    while error > std::f64::consts::PI {
+        error -= 2.0 * std::f64::consts::PI;
+    }
+    while error < -std::f64::consts::PI {
+        error += 2.0 * std::f64::consts::PI;
+    }
+    error
+}
+
+fn exceeds_break_torque(joint: &RevoluteJoint, impulse: f64, dt: f64) -> bool {
+    if dt <= 0.0 || !dt.is_finite() {
+        return false;
+    }
+    joint.break_torque.is_some_and(|threshold| {
+        threshold.is_finite() && threshold >= 0.0 && impulse.abs() / dt > threshold
+    })
+}
+
 fn joint_axial_deltas(
     body_a: PhysicsBody,
     body_b: PhysicsBody,
@@ -493,6 +557,12 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport, dt: f64)
         let anchor_velocity_a = velocity_a + angular_a.cross(offset_a);
         let anchor_velocity_b = velocity_b + angular_b.cross(offset_b);
         let impulse = (anchor_velocity_b - anchor_velocity_a) * (-1.0 / inv_sum);
+        let anchor_torque_impulse = offset_a.cross(impulse * (-inv_a)).length()
+            .max(offset_b.cross(impulse * inv_b).length());
+        if exceeds_break_torque(&joint, anchor_torque_impulse, dt) {
+            let _ = world.remove::<RevoluteJoint>(a);
+            continue;
+        }
         let (Ok(anchor_delta_a), Ok(anchor_delta_b)) = (
             body_a.apply_inverse_inertia(orientation_a, offset_a.cross(impulse * (-inv_a))),
             body_b.apply_inverse_inertia(orientation_b, offset_b.cross(impulse * inv_b)),
@@ -526,6 +596,10 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport, dt: f64)
                 let impulse_u = (-relative_u * kvv + kuv * relative_v) / determinant;
                 let impulse_v = (-kuu * relative_v + kuv * relative_u) / determinant;
                 let angular_impulse = u * impulse_u + v * impulse_v;
+                if exceeds_break_torque(&joint, angular_impulse.length(), dt) {
+                    let _ = world.remove::<RevoluteJoint>(a);
+                    continue;
+                }
                 if let (Ok(delta_a), Ok(delta_b)) = (
                     body_a.apply_inverse_inertia(orientation_a, angular_impulse),
                     body_b.apply_inverse_inertia(orientation_b, angular_impulse),
@@ -554,11 +628,51 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport, dt: f64)
                         if max_impulse.is_finite() {
                             let impulse = ((motor.target_velocity - speed) / effective_axis)
                                 .clamp(-max_impulse, max_impulse);
+                            if exceeds_break_torque(&joint, impulse, dt) {
+                                let _ = world.remove::<RevoluteJoint>(a);
+                                continue;
+                            }
                             if let Ok((delta_a, delta_b)) = joint_axial_deltas(
                                 body_a, body_b, orientation_a, orientation_b, axis, impulse,
                             ) {
                                 add_angular_velocity(world, a, delta_a);
                                 add_angular_velocity(world, b, delta_b);
+                            }
+                        }
+                    }
+                }
+                if let Some(spring) = joint.spring {
+                    if dt.is_finite() && dt > 0.0
+                        && spring.target_angle.is_finite()
+                        && spring.target_angle >= -std::f64::consts::PI
+                        && spring.target_angle <= std::f64::consts::PI
+                        && spring.stiffness.is_finite()
+                        && spring.stiffness >= 0.0
+                        && spring.damping.is_finite()
+                        && spring.damping >= 0.0
+                        && spring.max_torque.is_finite()
+                        && spring.max_torque >= 0.0
+                    {
+                        let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
+                        let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
+                        let speed = (angular_b - angular_a).dot(axis);
+                        let angle = signed_axis_angle(orientation_a, orientation_b, axis);
+                        if let Some(angle) = angle {
+                            let error = wrapped_angle_error(angle, spring.target_angle);
+                            let torque = (spring.stiffness * error - spring.damping * speed)
+                                .clamp(-spring.max_torque, spring.max_torque);
+                            if torque.is_finite() {
+                                let impulse = torque * dt;
+                                if exceeds_break_torque(&joint, impulse, dt) {
+                                    let _ = world.remove::<RevoluteJoint>(a);
+                                    continue;
+                                }
+                                if let Ok((delta_a, delta_b)) = joint_axial_deltas(
+                                    body_a, body_b, orientation_a, orientation_b, axis, impulse,
+                                ) {
+                                    add_angular_velocity(world, a, delta_a);
+                                    add_angular_velocity(world, b, delta_b);
+                                }
                             }
                         }
                     }
@@ -589,6 +703,10 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport, dt: f64)
                         });
                         if let Some(target) = target {
                             let impulse = (target - speed) / effective_axis;
+                            if exceeds_break_torque(&joint, impulse, dt) {
+                                let _ = world.remove::<RevoluteJoint>(a);
+                                continue;
+                            }
                             if let Ok((delta_a, delta_b)) = joint_axial_deltas(
                                 body_a, body_b, orientation_a, orientation_b, axis, impulse,
                             ) {

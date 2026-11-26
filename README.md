@@ -90,9 +90,9 @@ renderer statistics.
   resolves sphere/sphere, sphere/oriented-box and oriented-box contacts (15-axis
   SAT with deterministic minimum-overlap normals) with a sequential-impulse
   solver, Coulomb friction and deterministic revolute joints with optional
-  velocity motors and signed angular limits. Dynamic bodies integrate angular
-  velocity into normalized quaternion orientation; joint anchors and hinge axes
-  rotate with their bodies.
+  velocity motors, signed angular limits, damped springs and break thresholds.
+  Dynamic bodies integrate angular velocity into normalized quaternion
+  orientation; joint anchors and hinge axes rotate with their bodies.
   Sphere and solid-box local inertia tensors rotate into world space for angular
   impulses, and hinge constraints solve their perpendicular effective-mass
   matrix. Normal contact impulses use deterministic contact points, rotational
