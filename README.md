@@ -75,8 +75,11 @@ renderer statistics.
   duplicate conflicts, late/future ticks and unregistered clients.
   `netcode::replication` adds bounded numeric world snapshots, initial sync,
   out-of-order history, deterministic interpolation, per-client cumulative
-  acknowledgements and explicit oldest-first retransmission. Prediction,
-  entity-level delta compression and reconnection remain future work.
+  acknowledgements and explicit oldest-first retransmission.
+  `netcode::prediction` adds game-supplied fixed-step client prediction, Input
+  packet generation, bounded authoritative replay and redundant pending-input
+  resend. Visual correction smoothing, entity-level delta compression and
+  reconnection remain future work.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
   entities/components with sparse-set storage and change detection, ordered
   systems with deferred commands, plugins, a fixed-step application loop,

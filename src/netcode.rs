@@ -4,8 +4,10 @@
 //! in-memory state: it assembles a tick only after every registered client has
 //! supplied exactly one matching input, so multiplayer follows the same fixed-step
 //! determinism contract as single-player simulation. The [`replication`] module
-//! adds authoritative snapshots, interpolation and reliable delivery tracking.
+//! adds authoritative snapshots, interpolation and reliable delivery tracking;
+//! [`prediction`] adds client-side prediction and authoritative replay.
 
+pub mod prediction;
 pub mod replication;
 
 use crate::error::{KeystoneError, Result};
@@ -169,7 +171,7 @@ impl Packet {
     }
 }
 
-fn validate_payload(payload: &[u8]) -> Result<()> {
+pub(super) fn validate_payload(payload: &[u8]) -> Result<()> {
     if payload.len() > MAX_PAYLOAD_BYTES {
         return Err(KeystoneError::invalid("network payload exceeds 1024 bytes"));
     }

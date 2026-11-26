@@ -41,6 +41,10 @@ All notable changes to Keystone. The released version is declared in
   finite numeric state, bounded out-of-order client history, deterministic
   interpolation, late-client initial sync, per-client contiguous acknowledgements
   and explicit oldest-first retransmission with eviction-aware expiry.
+- Added deterministic client prediction and reconciliation: games supply a pure
+  fixed-step Predictor, clients emit ordered Input packets, replay bounded
+  unacknowledged inputs over newer authority and expose pending packets for
+  redundant resend. Invalid transitions and replay failures are transactional.
 
 ## 0.46.0
 
