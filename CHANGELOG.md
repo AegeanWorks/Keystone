@@ -32,8 +32,10 @@ All notable changes to Keystone. The released version is declared in
   with anchor alignment, relative angular-axis limits and joint reporting.
   Existing bodies remain frictionless by default.
 - Integrated dynamic-body angular velocity into normalized quaternion
-  orientation. Revolute anchors and hinge axes now rotate with their bodies;
-  full inertia tensors remain future work.
+  orientation. Revolute anchors and hinge axes now rotate with their bodies.
+- Added shape-derived sphere and solid-box inertia tensors with world-space
+  inverse-inertia application. Revolute hinge constraints now solve their
+  perpendicular effective-mass matrix instead of assuming isotropic inertia.
 - Added the `netcode` multiplayer foundation: versioned CRC32-checked binary
   packets, nonblocking UDP transport and bounded deterministic lockstep input
   assembly with duplicate/conflict/tick validation and loopback integration tests.

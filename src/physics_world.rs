@@ -56,7 +56,9 @@ impl PhysicsBody {
         if !restitution.is_finite() || !(0.0..=1.0).contains(&restitution) {
             return Err(crate::error::KeystoneError::invalid("restitution must be in [0, 1]"));
         }
-        Ok(Self { collider, mass, restitution, friction: 0.0 })
+        let body = Self { collider, mass, restitution, friction: 0.0 };
+        body.local_inertia()?;
+        Ok(body)
     }
 
     pub fn with_friction(mut self, friction: f64) -> crate::error::Result<Self> {
@@ -69,13 +71,53 @@ impl PhysicsBody {
 
     fn inverse_mass(&self) -> f64 { if self.mass == 0.0 { 0.0 } else { 1.0 / self.mass } }
 
-    fn inverse_inertia(&self) -> f64 {
-        if self.mass == 0.0 { return 0.0; }
+    /// Diagonal inertia in body-local coordinates for the collision primitive.
+    pub fn local_inertia(&self) -> crate::error::Result<Vec3> {
+        if self.mass == 0.0 {
+            return Ok(Vec3::ZERO);
+        }
         let inertia = match self.collider {
-            Collider::Sphere { radius } => 0.4 * self.mass * radius * radius,
-            Collider::Box { half } => self.mass * (half.x * half.x + half.y * half.y + half.z * half.z) / 3.0,
+            Collider::Sphere { radius } => {
+                let scalar = 0.4 * self.mass * radius * radius;
+                Vec3::new(scalar, scalar, scalar)
+            }
+            Collider::Box { half } => Vec3::new(
+                self.mass * (half.y * half.y + half.z * half.z) / 3.0,
+                self.mass * (half.x * half.x + half.z * half.z) / 3.0,
+                self.mass * (half.x * half.x + half.y * half.y) / 3.0,
+            ),
         };
-        if inertia > 0.0 { 1.0 / inertia } else { 0.0 }
+        if [inertia.x, inertia.y, inertia.z].iter()
+            .any(|value| !value.is_finite() || *value <= 0.0)
+        {
+            return Err(crate::error::KeystoneError::invalid("body inertia must be finite and positive"));
+        }
+        let inverse = Vec3::new(1.0 / inertia.x, 1.0 / inertia.y, 1.0 / inertia.z);
+        if [inverse.x, inverse.y, inverse.z].iter().any(|value| !value.is_finite()) {
+            return Err(crate::error::KeystoneError::invalid("body inertia must be safely invertible"));
+        }
+        Ok(inertia)
+    }
+
+    /// Apply the world-space inverse inertia tensor to a world-space torque.
+    pub fn apply_inverse_inertia(
+        &self,
+        orientation: Quat,
+        torque: Vec3,
+    ) -> crate::error::Result<Vec3> {
+        torque.require_finite("inertia torque")?;
+        let orientation = orientation.normalized()?;
+        if self.mass == 0.0 {
+            return Ok(Vec3::ZERO);
+        }
+        let inertia = self.local_inertia()?;
+        let local = orientation.conjugate().rotate(torque)?;
+        let local_response = Vec3::new(
+            local.x / inertia.x,
+            local.y / inertia.y,
+            local.z / inertia.z,
+        );
+        orientation.rotate(local_response)
     }
 }
 
@@ -295,21 +337,47 @@ fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport) {
         let anchor_velocity_a = velocity_a + angular_a.cross(offset_a);
         let anchor_velocity_b = velocity_b + angular_b.cross(offset_b);
         let impulse = (anchor_velocity_b - anchor_velocity_a) * (-1.0 / inv_sum);
+        let (Ok(anchor_delta_a), Ok(anchor_delta_b)) = (
+            body_a.apply_inverse_inertia(orientation_a, offset_a.cross(impulse * (-inv_a))),
+            body_b.apply_inverse_inertia(orientation_b, offset_b.cross(impulse * inv_b)),
+        ) else { continue; };
         add_velocity(world, a, impulse * (-inv_a));
         add_velocity(world, b, impulse * inv_b);
-        add_angular_velocity(world, a, offset_a.cross(impulse * (-inv_a)) * body_a.inverse_inertia());
-        add_angular_velocity(world, b, offset_b.cross(impulse * inv_b) * body_b.inverse_inertia());
+        add_angular_velocity(world, a, anchor_delta_a);
+        add_angular_velocity(world, b, anchor_delta_b);
 
         // A revolute joint permits relative spin only around its hinge axis.
+        // Solve the two perpendicular components with the combined world-space
+        // inverse inertia instead of assuming an isotropic scalar response.
         let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
         let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
         let relative = angular_b - angular_a;
-        let perpendicular = relative - axis * relative.dot(axis);
-        let inv_inertia_sum = body_a.inverse_inertia() + body_b.inverse_inertia();
-        if inv_inertia_sum > 0.0 && perpendicular.length_squared() > 1e-18 {
-            let angular_impulse = perpendicular * (-1.0 / inv_inertia_sum);
-            add_angular_velocity(world, a, angular_impulse * (-body_a.inverse_inertia()));
-            add_angular_velocity(world, b, angular_impulse * body_b.inverse_inertia());
+        let reference = if axis.x.abs() < 0.9 { Vec3::RIGHT } else { Vec3::UP };
+        let u = axis.cross(reference).normalized();
+        let v = axis.cross(u).normalized();
+        let combined_inverse = |vector: Vec3| -> crate::error::Result<Vec3> {
+            Ok(body_a.apply_inverse_inertia(orientation_a, vector)?
+                + body_b.apply_inverse_inertia(orientation_b, vector)?)
+        };
+        if let (Ok(sum_u), Ok(sum_v)) = (combined_inverse(u), combined_inverse(v)) {
+            let kuu = u.dot(sum_u);
+            let kuv = u.dot(sum_v);
+            let kvv = v.dot(sum_v);
+            let determinant = kuu * kvv - kuv * kuv;
+            if kuu > 0.0 && kvv > 0.0 && determinant > kuu * kvv * 1e-12 {
+                let relative_u = relative.dot(u);
+                let relative_v = relative.dot(v);
+                let impulse_u = (-relative_u * kvv + kuv * relative_v) / determinant;
+                let impulse_v = (-kuu * relative_v + kuv * relative_u) / determinant;
+                let angular_impulse = u * impulse_u + v * impulse_v;
+                if let (Ok(delta_a), Ok(delta_b)) = (
+                    body_a.apply_inverse_inertia(orientation_a, angular_impulse),
+                    body_b.apply_inverse_inertia(orientation_b, angular_impulse),
+                ) {
+                    add_angular_velocity(world, a, delta_a * -1.0);
+                    add_angular_velocity(world, b, delta_b);
+                }
+            }
         }
         report.joints += 1;
     }
