@@ -1521,6 +1521,7 @@ impl WgpuDevice {
         );
         let target = self.shared_target(width, height);
         let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let (opaque, transparent) = Self::partition_scene_nodes(nodes, camera.position)?;
 
         let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("keystone_pbr_encoder"),
@@ -1544,17 +1545,17 @@ impl WgpuDevice {
                 timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
             });
             pass.set_pipeline(&bundle.pipeline);
-            for (slot_index, node) in nodes.iter().enumerate() {
-                if !node.visible { continue; }
-                let Some(mesh) = &node.mesh else { continue; };
-                let world = node.world_matrix(crate::math3d::Mat4::identity())?;
+            let draw_node = |pass: &mut wgpu::RenderPass<'_>, node: &Node, slot: usize| -> Result<()> {
+                let mesh = node.mesh.as_ref().ok_or_else(|| {
+                    KeystoneError::invalid("PBR draw requires a mesh")
+                })?;
+                let world = node.world_matrix(Mat4::identity())?;
                 let mvp = view_projection * world;
                 let surface = node.material
                     .map(|material| crate::pbr::Surface::from_material(&material))
                     .transpose()?
                     .unwrap_or(crate::pbr::Surface::new(
-                        crate::math3d::Vec3::new(0.8, 0.8, 0.85), 0.0, 0.7,
-                        crate::math3d::Vec3::ZERO,
+                        Vec3::new(0.8, 0.8, 0.85), 0.0, 0.7, Vec3::ZERO,
                     )?);
                 let uniforms = crate::pbr::PbrUniforms::new(
                     surface, camera.position, light.direction * -1.0,
@@ -1568,7 +1569,7 @@ impl WgpuDevice {
                 packed[52] = ambient.x as f32;
                 packed[53] = ambient.y as f32;
                 packed[54] = ambient.z as f32;
-                let offset = (slot_index * 512) as u64;
+                let offset = (slot * 512) as u64;
                 self.queue.write_buffer(&bundle.uniform, offset, bytemuck_cast(&packed));
                 pass.set_bind_group(0, &bundle.bind_group, &[(offset as u32)]);
 
@@ -1579,6 +1580,15 @@ impl WgpuDevice {
                 pass.set_vertex_buffer(0, geometry.vertex.slice(..));
                 pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
                 pass.draw_indexed(0..geometry.index_count, 0, 0..1);
+                Ok(())
+            };
+            let opaque_len = opaque.len();
+            for (slot, node) in opaque.into_iter().enumerate() {
+                draw_node(&mut pass, node, slot)?;
+            }
+            pass.set_pipeline(&bundle.transparent_pipeline);
+            for (slot, node) in transparent.into_iter().enumerate() {
+                draw_node(&mut pass, node, opaque_len + slot)?;
             }
             self.stamp_gpu_end(&mut pass);
         }

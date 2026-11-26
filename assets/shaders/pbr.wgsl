@@ -94,5 +94,5 @@ fn fs_main(in: Varyings) -> @location(0) vec4<f32> {
     } else if (tone_code > 0.5) {
         mapped = exposed / (vec3<f32>(1.0) + exposed);
     }
-    return vec4<f32>(clamp(mapped, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+    return vec4<f32>(clamp(mapped, vec3<f32>(0.0), vec3<f32>(1.0)), u.exposure.w);
 }

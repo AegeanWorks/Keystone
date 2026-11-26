@@ -115,9 +115,9 @@ renderer statistics.
   existing schema-1 documents and default content ids stay compatible. The
   software `Engine` and `gpu::Renderer` draw opaque meshes first, then blend
   transparent meshes far-to-near with depth testing and no transparent depth
-  writes. The optional wgpu unlit and lit scene paths now do the same with a
-  blended no-depth-write pipeline and aligned per-node uniforms; PBR, content
-  and shadowed GPU paths remain opaque for now.
+  writes. The optional wgpu unlit, lit and PBR scene paths now do the same with
+  a blended no-depth-write pipeline and aligned per-node uniforms; content and
+  shadowed GPU paths remain opaque for now.
 - `Scene::from_json` restores a scene (including full mesh/material data)
   losslessly from `to_json`; `shadow_ground_y` sets the shadow receiver plane.
 - `editor_state` provides stateful `/api/scene`, `/api/selection`, `/api/node`

@@ -20,9 +20,10 @@ All notable changes to Keystone. The released version is declared in
 - Corrected wgpu frame timing: both timestamps now belong to the render pass
   around its draws, excluding host preparation, polling and pixel conversion;
   uninstrumented closures fail instead of returning misleading timings.
-- Added wgpu opacity for unlit and lit scene paths with sorted alpha blending,
-  no transparent depth writes and aligned per-node dynamic uniforms. PBR,
-  content and shadowed GPU paths remain explicitly opaque.
+- Added wgpu opacity for unlit, lit and PBR scene paths with sorted alpha
+  blending, no transparent depth writes and aligned per-node dynamic uniforms.
+  PBR forwards opacity through the reserved `exposure.w` slot without changing
+  its 128-float layout; content and shadowed GPU paths remain explicitly opaque.
 
 ## 0.46.0
 

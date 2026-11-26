@@ -67,6 +67,29 @@ fn lit_scene_forwards_opacity_without_losing_alpha() {
 }
 
 #[test]
+fn pbr_scene_blends_and_sorts_transparent_nodes() {
+    let Some(device) = WgpuDevice::new() else { return; };
+    let far = colored_quad("far", Vec3::new(1.0, 0.0, 0.0), 0.25, 0.0);
+    let near = colored_quad("near", Vec3::new(0.0, 0.0, 1.0), 0.75, 1.0);
+    let light = DirectionalLight::new(Vec3::new(0.0, 0.0, -1.0), Vec3::ONE, 1.0).unwrap();
+    let forward = device.render_scene_pbr(
+        &[&far, &near], &camera(), light, Vec3::new(0.2, 0.2, 0.2),
+        keystone::pbr::ToneMapping::None, 1.0, 32, 32,
+    ).unwrap();
+    let reverse = device.render_scene_pbr(
+        &[&near, &far], &camera(), light, Vec3::new(0.2, 0.2, 0.2),
+        keystone::pbr::ToneMapping::None, 1.0, 32, 32,
+    ).unwrap();
+    assert!(forward == reverse, "PBR transparent order must be stable");
+    let near_only = device.render_scene_pbr(
+        &[&near], &camera(), light, Vec3::new(0.2, 0.2, 0.2),
+        keystone::pbr::ToneMapping::None, 1.0, 32, 32,
+    ).unwrap();
+    let pixel = center(&forward, 32, 32);
+    assert!(pixel[0] > center(&near_only, 32, 32)[0], "far PBR red must contribute through alpha");
+}
+
+#[test]
 fn opaque_nodes_keep_distinct_dynamic_uniforms() {
     let Some(device) = WgpuDevice::new() else { return; };
     let mut left = colored_quad("left", Vec3::new(1.0, 0.0, 0.0), 1.0, 0.0);

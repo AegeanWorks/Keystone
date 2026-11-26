@@ -110,3 +110,18 @@ fn pbr_uniform_pack_and_material_conversion() {
     assert!(Surface::new(Vec3::ONE, -0.1, 0.5, Vec3::ZERO).is_err());
     assert!(Surface::new(Vec3::ONE, 0.1, 2.0, Vec3::ZERO).is_err());
 }
+
+#[test]
+fn pbr_opacity_uses_the_reserved_uniform_slot_without_changing_layout() {
+    let opaque = Surface::new(Vec3::ONE, 0.0, 0.5, Vec3::ZERO).unwrap();
+    assert_eq!(opaque.opacity, 1.0);
+    let transparent = opaque.with_opacity(0.4).unwrap();
+    let packed = PbrUniforms::new(transparent, Vec3::UP, Vec3::UP).unwrap().pack();
+    assert_eq!(packed.len(), 128);
+    assert!((packed[59] - 0.4).abs() < 1e-6);
+    for invalid in [-0.1, 1.1, f64::NAN, f64::INFINITY] {
+        assert!(opaque.with_opacity(invalid).is_err());
+    }
+    let material = Material::default().with_opacity(0.25).unwrap();
+    assert_eq!(Surface::from_material(&material).unwrap().opacity, 0.25);
+}

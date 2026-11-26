@@ -21,6 +21,7 @@ pub struct Surface {
     pub metallic: f64,
     pub roughness: f64,
     pub emissive: Vec3,
+    pub opacity: f64,
 }
 
 impl Surface {
@@ -33,11 +34,20 @@ impl Surface {
         if !roughness.is_finite() || !(0.0..=1.0).contains(&roughness) {
             return Err(KeystoneError::invalid("roughness must be in [0, 1]"));
         }
-        Ok(Self { base_color, metallic, roughness, emissive })
+        Ok(Self { base_color, metallic, roughness, emissive, opacity: 1.0 })
+    }
+
+    pub fn with_opacity(mut self, opacity: f64) -> Result<Self> {
+        if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
+            return Err(KeystoneError::invalid("surface opacity must be finite and within [0, 1]"));
+        }
+        self.opacity = opacity;
+        Ok(self)
     }
 
     pub fn from_material(material: &Material) -> Result<Self> {
-        Self::new(material.color, material.metallic, material.roughness, material.emissive)
+        Self::new(material.color, material.metallic, material.roughness, material.emissive)?
+            .with_opacity(material.opacity)
     }
 }
 
@@ -293,6 +303,7 @@ impl PbrUniforms {
             ToneMapping::Aces => 2.0,
         };
         packed[56] = self.exposure as f32;
+        packed[59] = self.surface.opacity as f32;
         packed
     }
 }

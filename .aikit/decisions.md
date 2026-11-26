@@ -2504,3 +2504,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Material opacity was authored and CPU-rendered, but wgpu scene/lit shaders forced alpha 1 and their pipelines disabled blending. Multi-node draws also reused one uniform offset, so the last node's color could leak into earlier draws.
 - **Decision**: Add a second alpha-blended pipeline with depth writes disabled, forward Material.opacity through lit WGSL color alpha, partition visible nodes into opaque and far-to-near transparent lists, and use aligned dynamic uniform offsets for every scene/lit draw. Keep opaque draws on the existing pipeline and leave PBR, content and shadowed GPU paths explicitly out of scope.
 - **Consequences**: Four hardware tests pass: unlit and lit transparency are order-independent, zero opacity is invisible, invalid opacity is rejected, and adjacent opaque nodes retain distinct uniforms. Existing GPU device tests and timestamp budgets stay green. Transparent sorting remains per mesh, so intersecting transparent meshes remain a documented limitation.
+
+### ADR-317: Forward opacity through the wgpu PBR scene path
+- **Date**: 2026-11-26
+- **Status**: Accepted
+- **Context**: PBR was the flagship remaining opaque GPU scene path. Its 128-float uniform block had an unused exposure.w component, and render_scene_pbr already used aligned dynamic offsets, so transparency could be added without a layout migration.
+- **Decision**: Add validated Surface.opacity defaulting to 1, derive it from Material, pack it into PbrUniforms slot 59, return it from the PBR WGSL fragment, and partition PBR nodes into opaque and far-to-near transparent draws using the existing blended no-depth-write pipeline. Preserve Surface::new, PbrUniforms::new and the 128-float pack length.
+- **Consequences**: Offline PBR parity now pins default/transparent/invalid opacity and the reserved slot. A fifth hardware test proves far PBR layers contribute through alpha with order-independent output. Existing PBR tests and opaque pixels remain compatible; content and shadowed wgpu paths are still explicitly opaque.
