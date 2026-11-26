@@ -2532,3 +2532,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Revolute joints constrained local-space anchors and a fixed local axis while AngularVelocity never changed body orientation, so rotating mechanisms remained a point-mass approximation.
 - **Decision**: Add an Orientation quaternion component, integrate finite dynamic-body angular velocity with normalized quaternion multiplication each fixed step, and solve revolute constraints using orientation-rotated anchor offsets and hinge axes. Missing orientation defaults to identity for compatibility; invalid orientation is skipped rather than silently normalized.
 - **Consequences**: Five new tests cover deterministic 180-degree rotation, static/zero-spin stability, world-space anchor alignment, body-rotated hinge axes and invalid-orientation rejection. Existing friction/joint tests remain green. Full inertia tensors and orientation-aware collision response remain future work.
+
+### ADR-321: Add deterministic netcode protocol and lockstep transport
+- **Date**: 2026-11-26
+- **Status**: Accepted
+- **Context**: Keystone had only an editor HTTP JSON API and no game-network packet format, UDP adapter or deterministic multiplayer command scheduler, so remote simulation could not share the engine's fixed-step replay contract.
+- **Decision**: Add a std-only netcode module with a versioned CRC32-checked binary Packet format, bounded payloads, nonblocking UdpTransport and a LockstepServer that assembles ticks only from complete registered-client input sets. Reject conflicting duplicates, late/future ticks, unknown clients and oversized queues; keep prediction, interpolation and reconnection explicitly out of scope.
+- **Consequences**: Six integration tests cover every packet variant, corruption/truncation/version/size rejection, deterministic client ordering, duplicate/conflict handling, queue horizons, client removal and real loopback UDP exchange. Single-player simulation and existing hashes remain unchanged.

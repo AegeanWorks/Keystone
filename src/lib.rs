@@ -104,6 +104,7 @@ pub mod nav_authoring;
 pub mod navigation;
 pub mod navigation_core;
 pub mod navigation_routes;
+pub mod netcode;
 pub mod node_authoring_routes;
 pub mod node_edit_routes;
 pub mod obj_loader;

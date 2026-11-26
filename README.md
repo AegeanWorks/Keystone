@@ -70,6 +70,10 @@ renderer statistics.
 - `gpu`, `gpu_passes`, `render`, `png`, `ui*`, `audio*`, `web*` — rendering,
   interface, audio and console layers. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
+- `netcode` — versioned/checksummed binary game packets, nonblocking UDP
+  transport and bounded deterministic lockstep input assembly. It rejects
+  duplicate conflicts, late/future ticks and unregistered clients; prediction,
+  interpolation and reconnection remain future work.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
   entities/components with sparse-set storage and change detection, ordered
   systems with deferred commands, plugins, a fixed-step application loop,

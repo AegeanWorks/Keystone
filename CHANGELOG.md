@@ -34,6 +34,9 @@ All notable changes to Keystone. The released version is declared in
 - Integrated dynamic-body angular velocity into normalized quaternion
   orientation. Revolute anchors and hinge axes now rotate with their bodies;
   full inertia tensors remain future work.
+- Added the `netcode` multiplayer foundation: versioned CRC32-checked binary
+  packets, nonblocking UDP transport and bounded deterministic lockstep input
+  assembly with duplicate/conflict/tick validation and loopback integration tests.
 
 ## 0.46.0
 

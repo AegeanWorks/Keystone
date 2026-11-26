@@ -95,6 +95,7 @@ in-tree.
 | `ui` | `keystone/ui/*` | Canvas, text/button/shape elements, menu, overlay reports |
 | `audio` | `keystone/audio.py` | PCM clips, synthesis, bus mixer and audio reports |
 | `web` | `keystone/web/*` | JSON API routes and minimal HTTP server |
+| `netcode` | new engine architecture | Checksummed binary packets, nonblocking UDP and deterministic lockstep scheduling |
 | `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
 | `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
 | `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |
