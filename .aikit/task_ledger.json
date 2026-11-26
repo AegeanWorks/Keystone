@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795708885.65808,
-    "completed_head": "19b1bcf6c47af587432ef4193edc85d03b3e2e43",
-    "completed_tree": "4433491e35b1b92a7908b2b34533f8540d254064",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795715998.76953,
+    "lease_until": 1795717200.42831,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-inertia-tensors-v1",
-    "updated_at": 1795708798.76953,
+    "status": "in_progress",
+    "task_id": "keystone-oriented-collision-v1",
+    "updated_at": 1795710000.42831,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first typed snapshot, out-of-order history, interpolation, acknowledgement and retransmission contracts; [2/3] Implement bounded snapshot replication over the existing binary Snapshot packet; [3/3] Update docs and verify default/full-feature/release gates plus loopback replication",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Servers can publish numeric world-state snapshots, clients can reorder and interpolate them deterministically, and each client gets independent acknowledgement and explicit retransmission tracking",
-        "mitigation": "Cap history and payload sizes, require finite values and monotonic server publication, accept out-of-order client history within the retained horizon, reject conflicting snapshots, use contiguous acknowledgement frontiers, expire evicted deliveries and prove behavior with loopback UDP tests",
-        "risks": "contract: new public netcode replication API; dependency: std only and existing Packet format unchanged; concurrency: single-threaded in-memory state with ordered BTree collections; state: bounded per-server history and per-client delivery queues",
-        "why": "Raw snapshot datagrams cannot reliably reproduce authoritative world state after packet loss or jitter, and Keystone has no bounded client history or deterministic render interpolation"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "fdf3ca417e9b98a24882bb63a8c4641386f29c81a07d4cb6a9836156a8285c77",
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795705395.73087,
-      "timestamp_str": "2026-11-26 18:03:15",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first snapshot codec, history, interpolation, acknowledgement, retransmission and UDP replication contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795705414.78801,
-      "timestamp_str": "2026-11-26 18:03:34",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver bounded authoritative snapshot replication with typed finite state, out-of-order interpolation, initial sync, per-client acknowledgements, retransmission and loopback verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "2f52c9df27d5aff689accd7077479fb9cdf3b5c2ccaaa8b65fbb12628facba49",
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795706209.86879,
-      "timestamp_str": "2026-11-26 18:16:49",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Snapshot replication contracts 12/12 including loopback UDP, existing netcode 6/6, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/replication.rs",
-        "tests/netcode_replication_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795706217.09414,
-      "timestamp_str": "2026-11-26 18:16:57",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Authoritative snapshot replication delivered: 12/12 new contracts including initial sync and loopback UDP, existing netcode 6/6, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/replication.rs",
-        "tests/netcode_replication_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795706301.0771,
-      "timestamp_str": "2026-11-26 18:18:21",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-snapshot-replication-v1' completed successfully.",
-      "head": "81a48e92d6edbbe19ab8850bb4c531e3914f478f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-snapshot-replication-v1",
-      "timestamp": 1795706507.47569,
-      "timestamp_str": "2026-11-26 18:21:47"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 6ad3c75; snapshot replication can correct client history but clients cannot predict between authoritative updates or replay unacknowledged inputs after correction",
@@ -459,6 +320,140 @@
       "task_id": "keystone-inertia-tensors-v1",
       "timestamp": 1795708885.65808,
       "timestamp_str": "2026-11-26 19:01:25"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 80fa642; box narrowphase still ignores Orientation and treats every box as axis-aligned, so rotated geometry produces false contacts and incorrect separation normals",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-oriented-collision-v1",
+      "timestamp": 1795709007.1069,
+      "timestamp_str": "2026-11-26 19:03:27",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first rotated sphere-box and OBB SAT separation/normal contracts while pinning identity AABB compatibility; [2/3] Implement orientation-aware sphere-box local conversion and deterministic 15-axis box-box SAT; [3/3] Update docs and verify default/full-feature/release gates plus deterministic collision dogfooding",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Rotated primitive geometry gains correct local sphere-box conversion and OBB overlap/separation detection without external dependencies or changing the fixed-step solver",
+        "mitigation": "Preserve identity-orientation formulas and positive-axis tie breaking, skip invalid orientations, normalize SAT axes, test false-positive separation and rotated normals, and keep contact impulse/friction code unchanged",
+        "risks": "contract: private narrowphase behavior and public physics results change for oriented boxes; dependency: none; concurrency: stable pair/entity order retained; state: no schema change",
+        "why": "Box colliders currently ignore quaternion orientation, causing rotated objects to collide using unrelated world-axis overlaps and normals"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "d880b40a4fdf625590924ffd863ce232d6a6fb68138a8e03adbc46227919867a",
+      "status": "in_progress",
+      "task_id": "keystone-oriented-collision-v1",
+      "timestamp": 1795709019.49439,
+      "timestamp_str": "2026-11-26 19:03:39",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first oriented sphere-box and OBB SAT collision contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-oriented-collision-v1",
+      "timestamp": 1795709034.01981,
+      "timestamp_str": "2026-11-26 19:03:54",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver orientation-aware sphere/box conversion and deterministic OBB SAT narrowphase with identity compatibility and full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "16701a3838197873dc51b7c154e274c1dec7679bc4b94040ba0d6f7dd12809ac",
+      "status": "in_progress",
+      "task_id": "keystone-oriented-collision-v1",
+      "timestamp": 1795709897.22057,
+      "timestamp_str": "2026-11-26 19:18:17",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Oriented collision contracts 6/6, physics unit 8/8, constraints 8/8, orientation 5/5, inertia 7/7, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_oriented_collision_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-oriented-collision-v1",
+      "timestamp": 1795709906.43292,
+      "timestamp_str": "2026-11-26 19:18:26",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Oriented collision delivered: 6/6 new contracts, physics unit 8/8, constraints 8/8, orientation 5/5, inertia 7/7, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_oriented_collision_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-oriented-collision-v1",
+      "timestamp": 1795710000.42831,
+      "timestamp_str": "2026-11-26 19:20:00",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
