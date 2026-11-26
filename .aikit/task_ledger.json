@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795679598.00331,
+    "completed_head": "08c53f677c7d240ebfddad2e0a51d1b26029607a",
+    "completed_tree": "4d6b1d41b00d8f8b5de45d748daedc859b626ab0",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795686671.39631,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-gpu-opacity-v1",
     "updated_at": 1795679471.39631,
     "workspaces": [
@@ -17,38 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "[milestone 2/4] Material opacity contract shipped: 7/7 new tests and full default suite pass; 10/10 project gates pass; legacy opaque JSON and digest pins unchanged; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "README.md",
-        "src/analysis.rs",
-        "src/content.rs",
-        "src/geometry.rs",
-        "src/gltf.rs",
-        "src/material_graph.rs",
-        "src/material_library.rs",
-        "src/scene.rs",
-        "tests/material_opacity_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-materials-v1",
-      "timestamp": 1795585257.668373,
-      "timestamp_str": "2026-11-25 08:40:57",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[3/4] Adding failing-first transparent pixel contracts before changing the software rasterizer and Engine scene traversal",
@@ -479,6 +450,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-gpu-opacity-v1' completed successfully.",
+      "head": "08c53f677c7d240ebfddad2e0a51d1b26029607a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-gpu-opacity-v1",
+      "timestamp": 1795679598.00331,
+      "timestamp_str": "2026-11-26 10:53:18"
     }
   ],
   "version": 1
