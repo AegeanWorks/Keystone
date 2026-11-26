@@ -78,8 +78,10 @@ renderer statistics.
 - `physics_world`, `asset_server` — deterministic rigid-body integration and
   handle-based asset loading resolved at frame boundaries. `physics_world`
   resolves sphere/sphere, sphere/AABB and AABB/AABB contacts (shallowest-axis
-  normal) with a sequential-impulse solver; its broadphase indexes positions
-  once per step rather than searching them inside the pair loop.
+  normal) with a sequential-impulse solver, Coulomb friction and deterministic
+  revolute joints. Joints align body anchors and constrain relative angular
+  velocity to the hinge axis; the solver uses isotropic inertia and does not yet
+  integrate body orientation. Its broadphase indexes positions once per step.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven

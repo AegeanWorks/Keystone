@@ -28,6 +28,10 @@ All notable changes to Keystone. The released version is declared in
   Content retains its original opaque batch and adds a separate transparent
   material/texture-alpha batch; both paths sort transparent nodes far-to-near
   and disable transparent depth writes.
+- Added deterministic Coulomb contact friction and revolute-joint constraints
+  with anchor alignment, relative angular-axis limits and joint reporting.
+  Existing bodies remain frictionless by default; orientation integration and
+  full inertia tensors remain future work.
 
 ## 0.46.0
 

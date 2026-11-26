@@ -45,6 +45,7 @@ pub struct PhysicsBody {
     pub collider: Collider,
     pub mass: f64,
     pub restitution: f64,
+    pub friction: f64,
 }
 
 impl PhysicsBody {
@@ -55,10 +56,58 @@ impl PhysicsBody {
         if !restitution.is_finite() || !(0.0..=1.0).contains(&restitution) {
             return Err(crate::error::KeystoneError::invalid("restitution must be in [0, 1]"));
         }
-        Ok(Self { collider, mass, restitution })
+        Ok(Self { collider, mass, restitution, friction: 0.0 })
+    }
+
+    pub fn with_friction(mut self, friction: f64) -> crate::error::Result<Self> {
+        if !friction.is_finite() || !(0.0..=1.0).contains(&friction) {
+            return Err(crate::error::KeystoneError::invalid("friction must be in [0, 1]"));
+        }
+        self.friction = friction;
+        Ok(self)
     }
 
     fn inverse_mass(&self) -> f64 { if self.mass == 0.0 { 0.0 } else { 1.0 / self.mass } }
+
+    fn inverse_inertia(&self) -> f64 {
+        if self.mass == 0.0 { return 0.0; }
+        let inertia = match self.collider {
+            Collider::Sphere { radius } => 0.4 * self.mass * radius * radius,
+            Collider::Box { half } => self.mass * (half.x * half.x + half.y * half.y + half.z * half.z) / 3.0,
+        };
+        if inertia > 0.0 { 1.0 / inertia } else { 0.0 }
+    }
+}
+
+/// Angular velocity used by joint constraints. Orientation integration remains
+/// outside this point-mass solver, but hinge-axis angular impulses are modeled.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AngularVelocity(pub Vec3);
+
+/// A deterministic revolute joint between two body anchors.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RevoluteJoint {
+    pub other: Entity,
+    pub anchor_a: Vec3,
+    pub anchor_b: Vec3,
+    pub axis: Vec3,
+}
+
+impl RevoluteJoint {
+    pub fn new(
+        other: Entity,
+        anchor_a: Vec3,
+        anchor_b: Vec3,
+        axis: Vec3,
+    ) -> crate::error::Result<Self> {
+        anchor_a.require_finite("revolute anchor_a")?;
+        anchor_b.require_finite("revolute anchor_b")?;
+        axis.require_finite("revolute axis")?;
+        if axis.length_squared() < 1e-12 {
+            return Err(crate::error::KeystoneError::invalid("revolute axis must be non-zero"));
+        }
+        Ok(Self { other, anchor_a, anchor_b, axis: axis.normalized() })
+    }
 }
 
 /// Global gravity resource (default: Earth-like downward).
@@ -75,11 +124,12 @@ pub struct PhysicsReport {
     pub steps: u64,
     pub contacts: u64,
     pub resolved: u64,
+    pub joints: u64,
 }
 
 impl PhysicsReport {
     pub fn to_json(&self) -> Value {
-        json!({"steps": self.steps, "contacts": self.contacts, "resolved": self.resolved})
+        json!({"steps": self.steps, "contacts": self.contacts, "resolved": self.resolved, "joints": self.joints})
     }
 }
 
@@ -167,6 +217,71 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<(Vec3, f64)> {
     }
 }
 
+fn add_velocity(world: &mut World, entity: Entity, delta: Vec3) {
+    if let Some(velocity) = world.get_mut::<Velocity>(entity) {
+        velocity.0 = velocity.0 + delta;
+    } else if delta.length_squared() > 0.0 {
+        world.insert(entity, Velocity(delta));
+    }
+}
+
+fn add_angular_velocity(world: &mut World, entity: Entity, delta: Vec3) {
+    if let Some(angular) = world.get_mut::<AngularVelocity>(entity) {
+        angular.0 = angular.0 + delta;
+    } else if delta.length_squared() > 0.0 {
+        world.insert(entity, AngularVelocity(delta));
+    }
+}
+
+fn solve_revolute_joints(world: &mut World, report: &mut PhysicsReport) {
+    let joints: Vec<(Entity, RevoluteJoint)> = world.query::<RevoluteJoint>()
+        .into_iter().map(|(entity, joint)| (entity, *joint)).collect();
+    for (a, joint) in joints {
+        let b = joint.other;
+        let (body_a, body_b) = match (world.get::<PhysicsBody>(a), world.get::<PhysicsBody>(b)) {
+            (Some(a), Some(b)) => (*a, *b),
+            _ => continue,
+        };
+        let inv_a = body_a.inverse_mass();
+        let inv_b = body_b.inverse_mass();
+        let inv_sum = inv_a + inv_b;
+        if inv_sum == 0.0 { continue; }
+        let (Some(position_a), Some(position_b)) =
+            (world.get::<Position>(a).copied(), world.get::<Position>(b).copied()) else { continue; };
+        let anchor_a = position_a.0 + joint.anchor_a;
+        let anchor_b = position_b.0 + joint.anchor_b;
+        let error = anchor_b - anchor_a;
+        let correction = error * (0.8 / inv_sum);
+        if let Some(position) = world.get_mut::<Position>(a) { position.0 = position.0 + correction * inv_a; }
+        if let Some(position) = world.get_mut::<Position>(b) { position.0 = position.0 - correction * inv_b; }
+
+        let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
+        let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
+        let velocity_a = world.get::<Velocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
+        let velocity_b = world.get::<Velocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
+        let anchor_velocity_a = velocity_a + angular_a.cross(joint.anchor_a);
+        let anchor_velocity_b = velocity_b + angular_b.cross(joint.anchor_b);
+        let impulse = (anchor_velocity_b - anchor_velocity_a) * (-1.0 / inv_sum);
+        add_velocity(world, a, impulse * (-inv_a));
+        add_velocity(world, b, impulse * inv_b);
+        add_angular_velocity(world, a, joint.anchor_a.cross(impulse * (-inv_a)) * body_a.inverse_inertia());
+        add_angular_velocity(world, b, joint.anchor_b.cross(impulse * inv_b) * body_b.inverse_inertia());
+
+        // A revolute joint permits relative spin only around its hinge axis.
+        let angular_a = world.get::<AngularVelocity>(a).map(|value| value.0).unwrap_or(Vec3::ZERO);
+        let angular_b = world.get::<AngularVelocity>(b).map(|value| value.0).unwrap_or(Vec3::ZERO);
+        let relative = angular_b - angular_a;
+        let perpendicular = relative - joint.axis * relative.dot(joint.axis);
+        let inv_inertia_sum = body_a.inverse_inertia() + body_b.inverse_inertia();
+        if inv_inertia_sum > 0.0 && perpendicular.length_squared() > 1e-18 {
+            let angular_impulse = perpendicular * (-1.0 / inv_inertia_sum);
+            add_angular_velocity(world, a, angular_impulse * (-body_a.inverse_inertia()));
+            add_angular_velocity(world, b, angular_impulse * body_b.inverse_inertia());
+        }
+        report.joints += 1;
+    }
+}
+
 /// ECS system integrating rigid bodies and resolving contacts.
 pub struct PhysicsSystem;
 
@@ -214,16 +329,32 @@ impl System for PhysicsSystem {
             if let Some(p) = world.get_mut::<Position>(b) { p.0 = p.0 + correction * inv_b; }
 
             // Sequential impulse along the contact normal.
-            let va = world.get::<Velocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
-            let vb = world.get::<Velocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
+            let mut va = world.get::<Velocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
+            let mut vb = world.get::<Velocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
             let closing = (vb - va).dot(normal);
             if closing >= 0.0 { continue; }
             let impulse = -(1.0 + body_a.restitution.min(body_b.restitution)) * closing / inv_sum;
             let delta_v = normal * impulse;
-            if let Some(v) = world.get_mut::<Velocity>(a) { v.0 = v.0 - delta_v * inv_a; }
-            if let Some(v) = world.get_mut::<Velocity>(b) { v.0 = v.0 + delta_v * inv_b; }
+            va = va - delta_v * inv_a;
+            vb = vb + delta_v * inv_b;
+
+            // Coulomb friction opposes tangential slip and is capped by the
+            // normal impulse. The geometric mean combines authored coefficients.
+            let relative = vb - va;
+            let tangent = relative - normal * relative.dot(normal);
+            let tangent_speed = tangent.length();
+            let friction = (body_a.friction * body_b.friction).sqrt();
+            if tangent_speed > 1e-12 && friction > 0.0 {
+                let magnitude = (tangent_speed / inv_sum).min(friction * impulse);
+                let friction_impulse = tangent * (-magnitude / tangent_speed);
+                va = va - friction_impulse * inv_a;
+                vb = vb + friction_impulse * inv_b;
+            }
+            if let Some(v) = world.get_mut::<Velocity>(a) { v.0 = va; }
+            if let Some(v) = world.get_mut::<Velocity>(b) { v.0 = vb; }
             report.resolved += 1;
         }
+        solve_revolute_joints(world, &mut report);
         world.insert_resource(report);
     }
 }
