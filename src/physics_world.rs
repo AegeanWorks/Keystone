@@ -8,6 +8,7 @@
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
 use crate::math3d::{Quat, Vec3};
 use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Collision shape attached to a body.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -276,6 +277,45 @@ impl PhysicsReport {
         json!({"steps": self.steps, "contacts": self.contacts, "resolved": self.resolved, "joints": self.joints})
     }
 }
+
+/// Bounded persistent normal impulses keyed by sorted contact pairs.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct ContactCache {
+    impulses: BTreeMap<(Entity, Entity), f64>,
+}
+
+impl ContactCache {
+    pub fn len(&self) -> usize {
+        self.impulses.len()
+    }
+
+    pub fn impulse(&self, a: Entity, b: Entity) -> f64 {
+        self.impulses.get(&contact_pair(a, b)).copied().unwrap_or(0.0)
+    }
+
+    fn impulse_pair(&self, pair: (Entity, Entity)) -> f64 {
+        self.impulses.get(&pair).copied().unwrap_or(0.0)
+    }
+
+    fn insert_pair(&mut self, pair: (Entity, Entity), impulse: f64) {
+        if !self.impulses.contains_key(&pair) && self.impulses.len() >= MAX_CONTACT_CACHE {
+            if let Some(oldest) = self.impulses.keys().next().copied() {
+                self.impulses.remove(&oldest);
+            }
+        }
+        self.impulses.insert(pair, impulse);
+    }
+
+    fn retain_pairs(&mut self, active: &BTreeSet<(Entity, Entity)>) {
+        self.impulses.retain(|pair, _| active.contains(pair));
+    }
+}
+
+fn contact_pair(a: Entity, b: Entity) -> (Entity, Entity) {
+    if a <= b { (a, b) } else { (b, a) }
+}
+
+const MAX_CONTACT_CACHE: usize = 64;
 
 /// Broadphase pair: two entities whose bounding spheres overlap.
 fn overlapping_pairs(world: &World) -> Vec<(Entity, Entity)> {
@@ -764,6 +804,8 @@ impl System for PhysicsSystem {
         let mut report = world.resource::<PhysicsReport>().copied().unwrap_or_default();
         report.steps += 1;
         report.contacts += pairs.len() as u64;
+        let mut contact_cache = world.resource::<ContactCache>().cloned().unwrap_or_default();
+        let mut active_pairs = BTreeSet::new();
         for (a, b) in pairs {
             let Some(result) = contact(world, a, b) else { continue; };
             let Contact { normal, penetration, point } = result;
@@ -781,6 +823,9 @@ impl System for PhysicsSystem {
                 (world.get::<Position>(a).copied(), world.get::<Position>(b).copied()) else { continue; };
             let lever_a = point - position_a.0;
             let lever_b = point - position_b.0;
+            let pair_key = contact_pair(a, b);
+            active_pairs.insert(pair_key);
+            let cached_impulse = contact_cache.impulse_pair(pair_key).max(0.0);
 
             // Positional correction prevents sinking.
             let correction = normal * (penetration / inv_sum * 0.8);
@@ -793,10 +838,22 @@ impl System for PhysicsSystem {
             let mut vb = world.get::<Velocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
             let angular_a = world.get::<AngularVelocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
             let angular_b = world.get::<AngularVelocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
-            let contact_velocity_a = va + angular_a.cross(lever_a);
-            let contact_velocity_b = vb + angular_b.cross(lever_b);
+            let warm_vector = normal * cached_impulse;
+            va = va - warm_vector * inv_a;
+            vb = vb + warm_vector * inv_b;
+            let (Ok(mut delta_angular_a), Ok(mut delta_angular_b)) = (
+                body_a.apply_inverse_inertia(
+                    orientation_a,
+                    lever_a.cross(warm_vector * -inv_a),
+                ),
+                body_b.apply_inverse_inertia(
+                    orientation_b,
+                    lever_b.cross(warm_vector * inv_b),
+                ),
+            ) else { continue; };
+            let contact_velocity_a = va + (angular_a + delta_angular_a).cross(lever_a);
+            let contact_velocity_b = vb + (angular_b + delta_angular_b).cross(lever_b);
             let closing = (contact_velocity_b - contact_velocity_a).dot(normal);
-            if closing >= 0.0 { continue; }
             let angular_lever_a = lever_a.cross(normal);
             let angular_lever_b = lever_b.cross(normal);
             let (Ok(response_a), Ok(response_b)) = (
@@ -807,11 +864,15 @@ impl System for PhysicsSystem {
                 + angular_lever_a.dot(response_a)
                 + angular_lever_b.dot(response_b);
             if !effective_mass.is_finite() || effective_mass <= 0.0 { continue; }
-            let impulse = -(1.0 + body_a.restitution.min(body_b.restitution)) * closing / effective_mass;
+            let correction_lambda = -(1.0 + body_a.restitution.min(body_b.restitution))
+                * closing / effective_mass;
+            let accumulated = (cached_impulse + correction_lambda).max(0.0);
+            let impulse = accumulated - cached_impulse;
+            contact_cache.insert_pair(pair_key, accumulated);
             let impulse_vector = normal * impulse;
             va = va - impulse_vector * inv_a;
             vb = vb + impulse_vector * inv_b;
-            let (Ok(mut delta_angular_a), Ok(mut delta_angular_b)) = (
+            let (Ok(normal_delta_a), Ok(normal_delta_b)) = (
                 body_a.apply_inverse_inertia(
                     orientation_a,
                     lever_a.cross(impulse_vector * -inv_a),
@@ -821,6 +882,8 @@ impl System for PhysicsSystem {
                     lever_b.cross(impulse_vector * inv_b),
                 ),
             ) else { continue; };
+            delta_angular_a = delta_angular_a + normal_delta_a;
+            delta_angular_b = delta_angular_b + normal_delta_b;
 
             // Coulomb friction opposes tangential slip and is capped by the
             // normal impulse. The geometric mean combines authored coefficients.
@@ -829,7 +892,7 @@ impl System for PhysicsSystem {
             let tangent_speed = tangent.length();
             let friction = (body_a.friction * body_b.friction).sqrt();
             if tangent_speed > 1e-12 && friction > 0.0 {
-                let magnitude = (tangent_speed / inv_sum).min(friction * impulse);
+                let magnitude = (tangent_speed / inv_sum).min(friction * accumulated);
                 let friction_impulse = tangent * (-magnitude / tangent_speed);
                 va = va - friction_impulse * inv_a;
                 vb = vb + friction_impulse * inv_b;
@@ -857,7 +920,7 @@ impl System for PhysicsSystem {
                         + lever_b_tangent.dot(response_b);
                     if effective.is_finite() && effective > 0.0 {
                         let magnitude = (-tangential_speed / effective)
-                            .clamp(-angular_friction * impulse, angular_friction * impulse);
+                            .clamp(-angular_friction * accumulated, angular_friction * accumulated);
                         let friction_vector = direction * magnitude;
                         va = va - friction_vector * inv_a;
                         vb = vb + friction_vector * inv_b;
@@ -883,6 +946,8 @@ impl System for PhysicsSystem {
             add_angular_velocity(world, b, delta_angular_b);
             report.resolved += 1;
         }
+        contact_cache.retain_pairs(&active_pairs);
+        world.insert_resource(contact_cache);
         solve_revolute_joints(world, &mut report, dt);
         world.insert_resource(report);
     }

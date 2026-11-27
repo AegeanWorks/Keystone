@@ -81,6 +81,8 @@ All notable changes to Keystone. The released version is declared in
 - Added opt-in angular contact friction. Bodies can damp contact-point tangential
   slip using world inverse inertia; default linear friction and static bodies
   remain unchanged.
+- Added a bounded persistent contact cache. Sorted entity pairs accumulate normal
+  impulses, warm-start subsequent steps, and expire when pairs separate.
 
 ## 0.46.0
 

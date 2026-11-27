@@ -2637,3 +2637,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Normal contact impulses already used rotational effective mass, but tangential friction only changed linear velocity, so surface contact could not spin bodies.
 - **Decision**: Add PhysicsBody::with_angular_friction with a default coefficient of zero. During contact resolution, optionally damp contact-point tangential velocity with an impulse whose effective mass includes both linear inverse mass and world inverse inertia at each lever arm, clamped by the angular coefficient times the normal impulse. Static bodies contribute zero inverse inertia and receive no spin. Existing linear Coulomb friction remains unchanged.
 - **Consequences**: Five integration contracts cover coefficient validation, spin generation, contact-slip reduction, static-body invariance, energy non-injection and deterministic replay. Existing friction, angular contact and joint suites remain green. The solver still uses one contact point per pair and friction is not a persistent warm-started manifold.
+
+### ADR-336: Warm-start contacts with a bounded persistent cache
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Contact impulses were recomputed from scratch every tick, so resting contacts converged slowly and sank more between steps.
+- **Decision**: Add ContactCache, a bounded deterministic resource keyed by sorted entity pairs. Each active contact applies its cached accumulated normal impulse before solving, clamps the new accumulated impulse non-negative, stores the result, and prunes pairs that separate. Friction caps use the accumulated normal impulse. The solver still creates one contact point per pair and keeps stable entity-ordered iteration.
+- **Consequences**: Five integration contracts cover sorted accumulation, warm-start convergence, separation expiry, operation without a preinserted cache and deterministic replay. Existing friction, angular contact, oriented collision, inertia and joint suites remain green. Clipped multi-point manifolds and accumulated friction remain future work.
