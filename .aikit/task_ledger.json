@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795801756.80326,
-    "completed_head": "3d5c4b319af770464bf210ef971a464fb07dbbf8",
-    "completed_tree": "090abb44f19a2b318a75eb480a6e17a99ff7cdf0",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795808838.88744,
+    "lease_until": 1795810045.05044,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-snapshot-delta-v1",
-    "updated_at": 1795801638.88744,
+    "status": "in_progress",
+    "task_id": "keystone-replication-compression-v1",
+    "updated_at": 1795802845.05044,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first Resume/Resumed packet and deterministic session lifecycle contracts; [2/3] Implement bounded tick-expiring SessionRegistry and packet integration; [3/3] Update docs and verify default/full-feature/release gates plus loopback reconnection",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A bounded deterministic session registry can issue reconnect tokens, resume from acknowledged ticks, extend leases by heartbeat and expire stale sessions without wall-clock state",
-        "mitigation": "Bump protocol version, checksum new frames, validate capacity/TTL/token/tick ordering, use deterministic splitmix tokens, test expiry/heartbeat/ahead rejection and real loopback Resume/Resumed exchange",
-        "risks": "contract: protocol version and new packet variants; dependency: std only; concurrency: single-threaded BTree registries; state: bounded in-memory sessions",
-        "why": "Clients cannot reconnect after transport loss without risking duplicate identities or desynchronized lockstep frontiers"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "40b9dc3d2be0fe7e642711cfd67bf68e254dcbf4751a2c19eff9d602aecfaf38",
-      "status": "in_progress",
-      "task_id": "keystone-net-reconnect-v1",
-      "timestamp": 1795790746.90506,
-      "timestamp_str": "2026-11-27 17:45:46",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first reconnect packet and session lifecycle contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-net-reconnect-v1",
-      "timestamp": 1795790755.88862,
-      "timestamp_str": "2026-11-27 17:45:55",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic reconnect sessions, protocol-v2 Resume/Resumed frames, tick leases and acknowledged-tick resume with full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "5c4f5fe1f8fb10fc92e064a7b35104e8e327edcb1e662031a04d6280db1541b2",
-      "status": "in_progress",
-      "task_id": "keystone-net-reconnect-v1",
-      "timestamp": 1795791585.05854,
-      "timestamp_str": "2026-11-27 17:59:45",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Reconnect contracts 8/8 including loopback UDP, existing netcode 6/6, replication 12/12, prediction 5/5, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/session.rs",
-        "tests/netcode_reconnect_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-net-reconnect-v1",
-      "timestamp": 1795791594.10751,
-      "timestamp_str": "2026-11-27 17:59:54",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Reconnect sessions delivered: 8/8 new contracts, netcode 6/6, replication 12/12, prediction 5/5, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/session.rs",
-        "tests/netcode_reconnect_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-net-reconnect-v1",
-      "timestamp": 1795791682.64445,
-      "timestamp_str": "2026-11-27 18:01:22",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-net-reconnect-v1' completed successfully.",
-      "head": "d87189db96040ac0d1065f6e9ccb9a79b36d05b2",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-net-reconnect-v1",
-      "timestamp": 1795791771.63636,
-      "timestamp_str": "2026-11-27 18:02:51"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 4e23110; reconnect tickets identify acknowledged and server ticks but replication cannot rebuild the missing snapshot range or report client-side gaps",
@@ -461,6 +322,140 @@
       "task_id": "keystone-snapshot-delta-v1",
       "timestamp": 1795801756.80326,
       "timestamp_str": "2026-11-27 20:49:16"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded Keystone after protocol-v3 delta codec push; ReplicationServer still emits full snapshots because compression is not integrated into per-client delivery",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802159.35842,
+      "timestamp_str": "2026-11-27 20:55:59",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first per-client server compression, late-registration baseline and resync reset contracts; [2/2] Integrate optional SnapshotCompressor into ReplicationServer delivery and verify all gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Opt-in per-client compression emits sparse SnapshotDelta packets while retained history, acknowledgement, retransmission and reconnect resync remain exact",
+        "mitigation": "Keep default full delivery unchanged, initialize late-client baselines from initial snapshots, isolate compressor state per client, send full resync packets to reestablish bases and prove packet types/reconstruction with failing-first tests",
+        "risks": "contract: ReplicationServer gains opt-in compression and packet outputs may change; dependency: existing delta module; concurrency: per-client ordered compressors; state: bounded baseline snapshot per client",
+        "why": "The delta codec exists but authoritative ReplicationServer still sends full snapshots, so production traffic receives no bandwidth benefit"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "1ab81273d239717ffbbc2e41f4f7ec9e2e4db776f01ddfb1212dc194bb4875d6",
+      "status": "in_progress",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802171.51483,
+      "timestamp_str": "2026-11-27 20:56:11",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first authoritative per-client compression contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802181.04972,
+      "timestamp_str": "2026-11-27 20:56:21",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver opt-in independent per-client ReplicationServer compression with late-join and resync baseline handling",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "a32edb6a2302ff09f551618a3d657929cee699aacf753ca692af96dcad973949",
+      "status": "in_progress",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802731.32121,
+      "timestamp_str": "2026-11-27 21:05:31",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Replication compression contracts 5/5, delta 9/9, replication 12/12, resync 5/5, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/replication.rs",
+        "tests/netcode_replication_compression_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802739.44594,
+      "timestamp_str": "2026-11-27 21:05:39",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Per-client replication compression delivered: 5/5 new contracts, delta 9/9, replication 12/12, resync 5/5, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/replication.rs",
+        "tests/netcode_replication_compression_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802845.05044,
+      "timestamp_str": "2026-11-27 21:07:25",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
