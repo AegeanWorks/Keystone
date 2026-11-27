@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795791771.63636,
-    "completed_head": "d87189db96040ac0d1065f6e9ccb9a79b36d05b2",
-    "completed_tree": "30f9f1345572dc2018b21d846f833dfbecbd6ef6",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795798882.64445,
+    "lease_until": 1795804518.83967,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-net-reconnect-v1",
-    "updated_at": 1795791682.64445,
+    "status": "in_progress",
+    "task_id": "keystone-reconnect-resync-v1",
+    "updated_at": 1795797318.83967,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first spring target/damping/torque-cap and break-threshold contracts; [2/3] Implement optional validated spring and break torque configuration with axial impulses and deterministic joint removal; [3/3] Update docs and verify default/full-feature/release gates plus joint dogfooding",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Springs provide deterministic angle/damping return with bounded torque, and breakable joints detach when per-step constraint torque exceeds a configured threshold",
-        "mitigation": "Validate finite non-negative coefficients, wrap signed angle error, clamp spring torque, compare impulse magnitude divided by fixed dt to break torque before applying it, remove only the joint component and prove behavior with failing-first tests",
-        "risks": "contract: RevoluteJoint gains optional spring/break fields; dependency: none; concurrency: stable joint iteration and ECS removal retained; state: no persistence schema change",
-        "why": "Authored mechanisms need passive angular return and destructive failure, but revolute joints currently only provide motors and hard limits"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "97c3e609b46cac9eee23ee74fd05b60ed797dd2f98d294573c8625bb89a35eee",
-      "status": "in_progress",
-      "task_id": "keystone-joint-springs-v1",
-      "timestamp": 1795721154.71266,
-      "timestamp_str": "2026-11-26 22:25:54",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first revolute spring and break-threshold contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-joint-springs-v1",
-      "timestamp": 1795721168.25689,
-      "timestamp_str": "2026-11-26 22:26:08",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver damped revolute springs and breakable joints with validated torque bounds, pre-impulse threshold removal and full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "78a73698f24c004232634cb31858f938518f9bacb4bf527b59193d2f3894391e",
-      "status": "in_progress",
-      "task_id": "keystone-joint-springs-v1",
-      "timestamp": 1795721986.84824,
-      "timestamp_str": "2026-11-26 22:39:46",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Joint spring contracts 8/8, existing drives 8/8, constraints 8/8, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_joint_spring_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-joint-springs-v1",
-      "timestamp": 1795722019.29007,
-      "timestamp_str": "2026-11-26 22:40:19",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Revolute springs and break thresholds delivered: 8/8 new contracts, drives 8/8, constraints 8/8, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_joint_spring_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-joint-springs-v1",
-      "timestamp": 1795722175.50226,
-      "timestamp_str": "2026-11-26 22:42:55",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-joint-springs-v1' completed successfully.",
-      "head": "05859bad16fd0299335f3af353a3c93fce11aabe",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-joint-springs-v1",
-      "timestamp": 1795723578.24153,
-      "timestamp_str": "2026-11-26 23:06:18"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at d9a0da8; prediction reconciles authoritative corrections instantly, causing visible snapping despite deterministic simulation",
@@ -457,6 +320,140 @@
       "task_id": "keystone-net-reconnect-v1",
       "timestamp": 1795791771.63636,
       "timestamp_str": "2026-11-27 18:02:51"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 4e23110; reconnect tickets identify acknowledged and server ticks but replication cannot rebuild the missing snapshot range or report client-side gaps",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795796774.41655,
+      "timestamp_str": "2026-11-27 19:26:14",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first ordered server resync, retained-gap rejection, client gap detection and reconnect-ticket integration contracts; [2/2] Implement bounded transactional resync APIs and verify all gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Servers can rebuild a bounded inclusive snapshot range with delivery tracking, while clients detect missing ticks before accepting resumed state",
+        "mitigation": "Validate client identity and range capacity, build packets before mutating delivery state, reject missing retained ticks transactionally, detect client gaps and test end-to-end ticket-to-snapshot continuity",
+        "risks": "contract: new replication resync APIs; dependency: none; concurrency: single-threaded ordered maps; state: resync packets join existing bounded unacked delivery sets",
+        "why": "A reconnecting client knows its acknowledged tick and the server tick but cannot reconstruct missing authoritative snapshots or verify continuity before resuming simulation"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "0ad75683f831f827c9ea23e324c6809d6198aa315ff8f0538985e7a1a7deb56b",
+      "status": "in_progress",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795796784.85464,
+      "timestamp_str": "2026-11-27 19:26:24",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first reconnect snapshot resynchronization contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795796792.84331,
+      "timestamp_str": "2026-11-27 19:26:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver transactional reconnect snapshot range rebuild and client continuity checks with full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "c6fcf198fdf2603cbba9c8feb11376471c6138f9651611452a3c5719f7694993",
+      "status": "in_progress",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795797224.806,
+      "timestamp_str": "2026-11-27 19:33:44",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Resync contracts 5/5, replication 12/12, reconnect 8/8, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/replication.rs",
+        "tests/netcode_resync_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795797232.73135,
+      "timestamp_str": "2026-11-27 19:33:52",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Reconnect resync delivered: 5/5 new contracts, replication 12/12, reconnect 8/8, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/replication.rs",
+        "tests/netcode_resync_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795797318.83967,
+      "timestamp_str": "2026-11-27 19:35:18",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
