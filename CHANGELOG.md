@@ -75,6 +75,9 @@ All notable changes to Keystone. The released version is declared in
 - Integrated opt-in per-client compression into ReplicationServer. Late joiners
   establish independent baselines, reconnect resync sends full packets to reset
   them, and default delivery/retransmission remains unchanged.
+- Added optional HMAC-SHA256 packet authentication with key IDs, monotonic
+  sequences, bounded replay protection and an authenticated nonblocking UDP
+  transport. Existing checksummed unauthenticated packets remain unchanged.
 
 ## 0.46.0
 

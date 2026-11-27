@@ -7,6 +7,7 @@
 //! adds authoritative snapshots, interpolation and reliable delivery tracking;
 //! [`prediction`] adds client-side prediction and authoritative replay.
 
+pub mod auth;
 pub mod delta;
 pub mod prediction;
 pub mod replication;
@@ -279,17 +280,26 @@ impl UdpTransport {
 
     pub fn local_addr(&self) -> Result<SocketAddr> { Ok(self.socket.local_addr()?) }
 
-    pub fn send_to(&self, address: SocketAddr, packet: &Packet) -> Result<usize> {
-        Ok(self.socket.send_to(&packet.encode()?, address)?)
+    pub fn send_bytes(&self, address: SocketAddr, bytes: &[u8]) -> Result<usize> {
+        Ok(self.socket.send_to(bytes, address)?)
     }
 
-    pub fn recv_from(&self) -> Result<Option<(SocketAddr, Packet)>> {
+    pub fn recv_bytes(&self) -> Result<Option<(SocketAddr, Vec<u8>)>> {
         let mut buffer = [0u8; MAX_PACKET_BYTES];
         match self.socket.recv_from(&mut buffer) {
-            Ok((count, address)) => Ok(Some((address, Packet::decode(&buffer[..count])?))),
+            Ok((count, address)) => Ok(Some((address, buffer[..count].to_vec()))),
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => Ok(None),
             Err(error) => Err(error.into()),
         }
+    }
+
+    pub fn send_to(&self, address: SocketAddr, packet: &Packet) -> Result<usize> {
+        self.send_bytes(address, &packet.encode()?)
+    }
+
+    pub fn recv_from(&self) -> Result<Option<(SocketAddr, Packet)>> {
+        let Some((address, bytes)) = self.recv_bytes()? else { return Ok(None); };
+        Ok(Some((address, Packet::decode(&bytes)?)))
     }
 }
 

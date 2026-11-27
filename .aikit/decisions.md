@@ -2623,3 +2623,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Protocol-v3 delta encoding existed, but ReplicationServer still created one full packet for every client, so authoritative traffic did not benefit from sparse snapshots.
 - **Decision**: Add opt-in ReplicationServer::with_compression. Each ClientDelivery owns an independent SnapshotCompressor. Initial and late-join packets establish that client's baseline; subsequent publish calls emit SnapshotDelta only when smaller. Reconnect resync deliberately sends full packets and rebuilds the compressor baseline through the resent range. Default full delivery and full retransmission remain unchanged.
 - **Consequences**: Five integration contracts cover unchanged default delivery, sparse server output, late-registration baselines, full resync reset and compressor isolation across client removal/rejoin. Existing delta, replication and resync suites remain green. Retained history and acknowledgements continue to store exact full snapshots.
+
+### ADR-334: Authenticate network packets with HMAC-SHA256
+- **Date**: 2026-11-27
+- **Status**: Accepted
+- **Context**: CRC-protected packets detect corruption but do not prove sender identity and can be replayed by an on-path or hostile client.
+- **Decision**: Add an optional std-only HMAC-SHA256 wrapper around framed packets. Sealed frames carry a key id, monotonic sequence, inner packet and 32-byte tag authenticating the complete signed header and inner packet. Receivers verify key id, frame bounds, constant-time tag equality and a bounded 64-sequence replay window before decoding the original packet. Add authenticated raw UDP send/receive methods and a wrapper transport without changing unauthenticated protocol frames.
+- **Consequences**: Six integration contracts pin the standard HMAC vector, sealed round trips, tampered/wrong-key/unknown-key rejection, replay and stale-sequence rejection, bounded replay state and loopback authenticated UDP. Existing netcode suites remain green. Key distribution and authenticated matchmaking remain future work.

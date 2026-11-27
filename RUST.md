@@ -100,6 +100,7 @@ in-tree.
 | `netcode::prediction` | new engine architecture | Fixed-step client prediction, authoritative replay, redundant resend and correction smoothing |
 | `netcode::session` | new engine architecture | Deterministic reconnect tokens, tick leases, heartbeat and acknowledged-tick resume |
 | `netcode::delta` | new engine architecture | Sparse exact-f64 snapshot deltas, full fallback, strict reconstruction and per-client server compression |
+| `netcode::auth` | new engine architecture | HMAC-SHA256 packet authentication, bounded replay protection and authenticated UDP |
 | `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
 | `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
 | `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |
