@@ -9,13 +9,14 @@
 
 pub mod prediction;
 pub mod replication;
+pub mod session;
 
 use crate::error::{KeystoneError, Result};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::net::{SocketAddr, UdpSocket};
 
-pub const PROTOCOL_VERSION: u16 = 1;
+pub const PROTOCOL_VERSION: u16 = 2;
 pub const MAX_PAYLOAD_BYTES: usize = 1024;
 pub const MAX_PACKET_BYTES: usize = 1200;
 pub const MAX_CLIENTS: usize = 64;
@@ -30,6 +31,8 @@ const TYPE_SNAPSHOT: u8 = 4;
 const TYPE_ACK: u8 = 5;
 const TYPE_PING: u8 = 6;
 const TYPE_PONG: u8 = 7;
+const TYPE_RESUME: u8 = 8;
+const TYPE_RESUMED: u8 = 9;
 
 /// One versioned game-network datagram.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,6 +44,8 @@ pub enum Packet {
     Ack { client_id: u64, tick: u32, sequence: u32 },
     Ping { nonce: u64 },
     Pong { nonce: u64 },
+    Resume { token: u64, last_tick: u32 },
+    Resumed { client_id: u64, seed: u64, start_tick: u32, server_tick: u32 },
 }
 
 impl Packet {
@@ -89,6 +94,20 @@ impl Packet {
                     body
                 },
             ),
+            Self::Resume { token, last_tick } => (TYPE_RESUME, {
+                let mut body = Vec::with_capacity(12);
+                body.extend_from_slice(&token.to_le_bytes());
+                body.extend_from_slice(&last_tick.to_le_bytes());
+                body
+            }),
+            Self::Resumed { client_id, seed, start_tick, server_tick } => (TYPE_RESUMED, {
+                let mut body = Vec::with_capacity(24);
+                body.extend_from_slice(&client_id.to_le_bytes());
+                body.extend_from_slice(&seed.to_le_bytes());
+                body.extend_from_slice(&start_tick.to_le_bytes());
+                body.extend_from_slice(&server_tick.to_le_bytes());
+                body
+            }),
         };
         if HEADER_BYTES + body.len() > MAX_PACKET_BYTES {
             return Err(KeystoneError::invalid("network packet exceeds the datagram limit"));
@@ -162,6 +181,16 @@ impl Packet {
             },
             TYPE_PING => Self::Ping { nonce: reader.u64()? },
             TYPE_PONG => Self::Pong { nonce: reader.u64()? },
+            TYPE_RESUME => Self::Resume {
+                token: reader.u64()?,
+                last_tick: reader.u32()?,
+            },
+            TYPE_RESUMED => Self::Resumed {
+                client_id: reader.u64()?,
+                seed: reader.u64()?,
+                start_tick: reader.u32()?,
+                server_tick: reader.u32()?,
+            },
             other => return Err(KeystoneError::invalid(format!("unknown network packet type {other}"))),
         };
         if !reader.is_empty() {

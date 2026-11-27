@@ -98,6 +98,7 @@ in-tree.
 | `netcode` | new engine architecture | Checksummed binary packets, nonblocking UDP and deterministic lockstep scheduling |
 | `netcode::replication` | new engine architecture | Bounded numeric snapshots, initial sync, interpolation, acknowledgements and retransmission |
 | `netcode::prediction` | new engine architecture | Fixed-step client prediction, authoritative replay, redundant resend and correction smoothing |
+| `netcode::session` | new engine architecture | Deterministic reconnect tokens, tick leases, heartbeat and acknowledged-tick resume |
 | `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
 | `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
 | `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |

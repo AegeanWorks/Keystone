@@ -2595,3 +2595,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Prediction reconciled authoritative snapshots instantly, causing visible state snapping even though the simulation timeline was deterministic.
 - **Decision**: Add optional PredictionClient smoothing. On reconciliation, store the render-only difference between the previous predicted state and the replayed state; render_state applies that correction to the new predicted values, and decay_correction multiplies it by an explicit [0, 1] factor. Default zero smoothing preserves instant snap and never changes confirmed state, predicted simulation or input history.
 - **Consequences**: Five integration contracts cover factor validation, unchanged default behavior, visible correction decay, zero smoothing and deterministic replay across clients. Existing prediction contracts remain green. Smoothing is render-only and has no wall-clock component.
+
+### ADR-330: Add deterministic reconnect sessions
+- **Date**: 2026-11-27
+- **Status**: Accepted
+- **Context**: Netcode could welcome new clients and assemble lockstep ticks but had no way to preserve identity, reject ahead-of-server resumes or expire abandoned sessions after transport loss.
+- **Decision**: Bump the binary protocol to version 2 and add checksummed Resume/Resumed packet variants. Add a bounded SessionRegistry with deterministic splitmix reconnect tokens, simulation-tick leases, heartbeat extension, monotonic server tick tracking and acknowledged-tick resume. Unknown or expired tokens return no session, client-ahead ticks fail, and registry/token maps stay capped. Tokens are stable identifiers rather than cryptographic authentication.
+- **Consequences**: Eight integration contracts cover packet round trips, deterministic identity, acknowledged-tick resume, unknown/expired/ahead rejection, heartbeat extension, capacity/configuration bounds, token determinism and real loopback Resume/Resumed exchange. Existing netcode, replication and prediction contracts remain green. Authenticated matchmaking and snapshot-based resynchronization remain future work.

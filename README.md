@@ -78,8 +78,10 @@ renderer statistics.
   acknowledgements and explicit oldest-first retransmission.
   `netcode::prediction` adds game-supplied fixed-step client prediction, Input
   packet generation, bounded authoritative replay, redundant pending-input resend
-  and optional deterministic render-only correction smoothing. Entity-level
-  delta compression and reconnection remain future work.
+  and optional deterministic render-only correction smoothing.
+  `netcode::session` adds deterministic reconnect tokens, tick-based leases,
+  heartbeat extension and acknowledged-tick resume packets. Entity-level delta
+  compression and authenticated matchmaking remain future work.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
   entities/components with sparse-set storage and change detection, ordered
   systems with deferred commands, plugins, a fixed-step application loop,

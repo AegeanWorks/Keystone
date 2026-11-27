@@ -63,6 +63,9 @@ All notable changes to Keystone. The released version is declared in
   redundant resend. Invalid transitions and replay failures are transactional.
 - Added optional render-only prediction correction smoothing with deterministic
   exponential decay. Simulation, confirmation and input history stay unchanged.
+- Added protocol-v2 reconnect sessions: deterministic tokens, bounded tick-based
+  leases, heartbeat extension, acknowledged-tick Resume/Resumed packets and
+  loopback reconnection tests. Tokens are identifiers, not authentication.
 
 ## 0.46.0
 
