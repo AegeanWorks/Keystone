@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795802939.66816,
+    "completed_head": "aa88a8e89c904d0a2b2d45900f626f03bbaf8de4",
+    "completed_tree": "f074e078fea6b266ba5381c77765bf72a3929c9b",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795810045.05044,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-replication-compression-v1",
     "updated_at": 1795802845.05044,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 4e23110; reconnect tickets identify acknowledged and server ticks but replication cannot rebuild the missing snapshot range or report client-side gaps",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795796774.41655,
-      "timestamp_str": "2026-11-27 19:26:14",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first ordered server resync, retained-gap rejection, client gap detection and reconnect-ticket integration contracts; [2/2] Implement bounded transactional resync APIs and verify all gates",
@@ -456,6 +442,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-replication-compression-v1' completed successfully.",
+      "head": "aa88a8e89c904d0a2b2d45900f626f03bbaf8de4",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-replication-compression-v1",
+      "timestamp": 1795802939.66816,
+      "timestamp_str": "2026-11-27 21:08:59"
     }
   ],
   "version": 1
