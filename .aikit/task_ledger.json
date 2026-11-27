@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795797427.73147,
+    "completed_head": "e2b6755fe03d8a8ca5349b15fa0f3f2973fe8f7a",
+    "completed_tree": "c23de81a2fccde6b250b14b22e8f3cd5b9851f19",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795804518.83967,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-reconnect-resync-v1",
     "updated_at": 1795797318.83967,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at d9a0da8; prediction reconciles authoritative corrections instantly, causing visible snapping despite deterministic simulation",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-prediction-smoothing-v1",
-      "timestamp": 1795723962.88398,
-      "timestamp_str": "2026-11-26 23:12:42",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first correction smoothing, decay and default-snap contracts; [2/2] Implement optional deterministic render-only correction blending and verify all gates",
@@ -454,6 +440,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-reconnect-resync-v1' completed successfully.",
+      "head": "e2b6755fe03d8a8ca5349b15fa0f3f2973fe8f7a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-reconnect-resync-v1",
+      "timestamp": 1795797427.73147,
+      "timestamp_str": "2026-11-27 19:37:07"
     }
   ],
   "version": 1
