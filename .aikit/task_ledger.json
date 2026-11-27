@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795816646.21073,
+    "completed_head": "08844631b0ebf8664c202d1dbbefa55729790a32",
+    "completed_tree": "346e13df5619340f520668bcf64155ec092f3380",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795823737.54618,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-angular-friction-v1",
     "updated_at": 1795816537.54618,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-snapshot-delta-v1' completed successfully.",
-      "head": "3d5c4b319af770464bf210ef971a464fb07dbbf8",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-snapshot-delta-v1",
-      "timestamp": 1795801756.80326,
-      "timestamp_str": "2026-11-27 20:49:16"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded Keystone after protocol-v3 delta codec push; ReplicationServer still emits full snapshots because compression is not integrated into per-client delivery",
@@ -444,6 +430,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-angular-friction-v1' completed successfully.",
+      "head": "08844631b0ebf8664c202d1dbbefa55729790a32",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-angular-friction-v1",
+      "timestamp": 1795816646.21073,
+      "timestamp_str": "2026-11-28 00:57:26"
     }
   ],
   "version": 1
