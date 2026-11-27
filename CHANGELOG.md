@@ -78,6 +78,9 @@ All notable changes to Keystone. The released version is declared in
 - Added optional HMAC-SHA256 packet authentication with key IDs, monotonic
   sequences, bounded replay protection and an authenticated nonblocking UDP
   transport. Existing checksummed unauthenticated packets remain unchanged.
+- Added opt-in angular contact friction. Bodies can damp contact-point tangential
+  slip using world inverse inertia; default linear friction and static bodies
+  remain unchanged.
 
 ## 0.46.0
 

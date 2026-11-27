@@ -47,6 +47,7 @@ pub struct PhysicsBody {
     pub mass: f64,
     pub restitution: f64,
     pub friction: f64,
+    pub angular_friction: f64,
 }
 
 impl PhysicsBody {
@@ -57,7 +58,7 @@ impl PhysicsBody {
         if !restitution.is_finite() || !(0.0..=1.0).contains(&restitution) {
             return Err(crate::error::KeystoneError::invalid("restitution must be in [0, 1]"));
         }
-        let body = Self { collider, mass, restitution, friction: 0.0 };
+        let body = Self { collider, mass, restitution, friction: 0.0, angular_friction: 0.0 };
         body.local_inertia()?;
         Ok(body)
     }
@@ -67,6 +68,14 @@ impl PhysicsBody {
             return Err(crate::error::KeystoneError::invalid("friction must be in [0, 1]"));
         }
         self.friction = friction;
+        Ok(self)
+    }
+
+    pub fn with_angular_friction(mut self, friction: f64) -> crate::error::Result<Self> {
+        if !friction.is_finite() || !(0.0..=1.0).contains(&friction) {
+            return Err(crate::error::KeystoneError::invalid("angular friction must be in [0, 1]"));
+        }
+        self.angular_friction = friction;
         Ok(self)
     }
 
@@ -802,7 +811,7 @@ impl System for PhysicsSystem {
             let impulse_vector = normal * impulse;
             va = va - impulse_vector * inv_a;
             vb = vb + impulse_vector * inv_b;
-            let (Ok(delta_angular_a), Ok(delta_angular_b)) = (
+            let (Ok(mut delta_angular_a), Ok(mut delta_angular_b)) = (
                 body_a.apply_inverse_inertia(
                     orientation_a,
                     lever_a.cross(impulse_vector * -inv_a),
@@ -824,6 +833,49 @@ impl System for PhysicsSystem {
                 let friction_impulse = tangent * (-magnitude / tangent_speed);
                 va = va - friction_impulse * inv_a;
                 vb = vb + friction_impulse * inv_b;
+            }
+
+            // Optional angular friction damps contact-point tangential velocity
+            // using the same world inverse inertia tensors.
+            let angular_friction = (body_a.angular_friction * body_b.angular_friction).sqrt();
+            if angular_friction > 0.0 {
+                let contact_a = va + (angular_a + delta_angular_a).cross(lever_a);
+                let contact_b = vb + (angular_b + delta_angular_b).cross(lever_b);
+                let relative_contact = contact_b - contact_a;
+                let tangential = relative_contact - normal * relative_contact.dot(normal);
+                let tangential_speed = tangential.length();
+                if tangential_speed > 1e-12 {
+                    let direction = tangential * (1.0 / tangential_speed);
+                    let lever_a_tangent = lever_a.cross(direction);
+                    let lever_b_tangent = lever_b.cross(direction);
+                    let (Ok(response_a), Ok(response_b)) = (
+                        body_a.apply_inverse_inertia(orientation_a, lever_a_tangent),
+                        body_b.apply_inverse_inertia(orientation_b, lever_b_tangent),
+                    ) else { continue; };
+                    let effective = inv_sum
+                        + lever_a_tangent.dot(response_a)
+                        + lever_b_tangent.dot(response_b);
+                    if effective.is_finite() && effective > 0.0 {
+                        let magnitude = (-tangential_speed / effective)
+                            .clamp(-angular_friction * impulse, angular_friction * impulse);
+                        let friction_vector = direction * magnitude;
+                        va = va - friction_vector * inv_a;
+                        vb = vb + friction_vector * inv_b;
+                        if let (Ok(delta_a), Ok(delta_b)) = (
+                            body_a.apply_inverse_inertia(
+                                orientation_a,
+                                lever_a.cross(friction_vector * -inv_a),
+                            ),
+                            body_b.apply_inverse_inertia(
+                                orientation_b,
+                                lever_b.cross(friction_vector * inv_b),
+                            ),
+                        ) {
+                            delta_angular_a = delta_angular_a + delta_a;
+                            delta_angular_b = delta_angular_b + delta_b;
+                        }
+                    }
+                }
             }
             if let Some(v) = world.get_mut::<Velocity>(a) { v.0 = va; }
             if let Some(v) = world.get_mut::<Velocity>(b) { v.0 = vb; }

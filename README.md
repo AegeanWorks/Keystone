@@ -103,9 +103,10 @@ renderer statistics.
   orientation; joint anchors and hinge axes rotate with their bodies.
   Sphere and solid-box local inertia tensors rotate into world space for angular
   impulses, and hinge constraints solve their perpendicular effective-mass
-  matrix. Normal contact impulses use deterministic contact points, rotational
-  effective mass and world-space torque; Coulomb friction remains linear and the
-  solver uses one contact per pair rather than a multi-manifold cache. Its
+  matrix. Normal contact impulses use deterministic contact points and rotational
+  effective mass. Coulomb friction remains linear by default; bodies can opt into
+  angular contact friction that damps tangential slip with world inverse inertia.
+  The solver uses one contact per pair rather than a multi-manifold cache. Its
   broadphase indexes positions once per step.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and

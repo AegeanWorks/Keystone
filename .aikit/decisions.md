@@ -2630,3 +2630,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: CRC-protected packets detect corruption but do not prove sender identity and can be replayed by an on-path or hostile client.
 - **Decision**: Add an optional std-only HMAC-SHA256 wrapper around framed packets. Sealed frames carry a key id, monotonic sequence, inner packet and 32-byte tag authenticating the complete signed header and inner packet. Receivers verify key id, frame bounds, constant-time tag equality and a bounded 64-sequence replay window before decoding the original packet. Add authenticated raw UDP send/receive methods and a wrapper transport without changing unauthenticated protocol frames.
 - **Consequences**: Six integration contracts pin the standard HMAC vector, sealed round trips, tampered/wrong-key/unknown-key rejection, replay and stale-sequence rejection, bounded replay state and loopback authenticated UDP. Existing netcode suites remain green. Key distribution and authenticated matchmaking remain future work.
+
+### ADR-335: Add opt-in angular contact friction
+- **Date**: 2026-11-27
+- **Status**: Accepted
+- **Context**: Normal contact impulses already used rotational effective mass, but tangential friction only changed linear velocity, so surface contact could not spin bodies.
+- **Decision**: Add PhysicsBody::with_angular_friction with a default coefficient of zero. During contact resolution, optionally damp contact-point tangential velocity with an impulse whose effective mass includes both linear inverse mass and world inverse inertia at each lever arm, clamped by the angular coefficient times the normal impulse. Static bodies contribute zero inverse inertia and receive no spin. Existing linear Coulomb friction remains unchanged.
+- **Consequences**: Five integration contracts cover coefficient validation, spin generation, contact-slip reduction, static-body invariance, energy non-injection and deterministic replay. Existing friction, angular contact and joint suites remain green. The solver still uses one contact point per pair and friction is not a persistent warm-started manifold.
