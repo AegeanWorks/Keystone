@@ -72,6 +72,9 @@ All notable changes to Keystone. The released version is declared in
 - Added protocol-v3 sparse snapshot deltas with exact f64 values, sorted unique
   indices, full-state fallback when compression is not smaller, strict malformed
   input rejection and loopback client reconstruction.
+- Integrated opt-in per-client compression into ReplicationServer. Late joiners
+  establish independent baselines, reconnect resync sends full packets to reset
+  them, and default delivery/retransmission remains unchanged.
 
 ## 0.46.0
 

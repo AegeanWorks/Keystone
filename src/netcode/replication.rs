@@ -5,7 +5,7 @@
 //! out of order and interpolate adjacent retained samples without wall-clock
 //! state. Delivery tracking is independent per client and expires with history.
 
-use super::delta::SnapshotDelta;
+use super::delta::{SnapshotCompressor, SnapshotDelta};
 use super::{Packet, MAX_CLIENTS, MAX_PAYLOAD_BYTES};
 use crate::error::{KeystoneError, Result};
 use std::collections::{BTreeMap, BTreeSet};
@@ -186,6 +186,7 @@ struct ClientDelivery {
     unacked: BTreeSet<u32>,
     acked: BTreeSet<u32>,
     acked_through: Option<u32>,
+    compressor: Option<SnapshotCompressor>,
 }
 
 impl ClientDelivery {
@@ -226,6 +227,7 @@ pub struct ReplicationServer {
     history: SnapshotHistory,
     clients: BTreeMap<u64, ClientDelivery>,
     last_tick: Option<u32>,
+    compression: bool,
 }
 
 impl ReplicationServer {
@@ -234,7 +236,14 @@ impl ReplicationServer {
             history: SnapshotHistory::new(capacity)?,
             clients: BTreeMap::new(),
             last_tick: None,
+            compression: false,
         })
+    }
+
+    /// Enable opt-in per-client sparse snapshot compression.
+    pub fn with_compression(mut self) -> Self {
+        self.compression = true;
+        self
     }
 
     /// Register a client and return the latest snapshot for initial sync, if any.
@@ -247,12 +256,17 @@ impl ReplicationServer {
         }
         let mut delivery = ClientDelivery {
             acked_through: self.last_tick.and_then(|tick| tick.checked_sub(1)),
+            compressor: self.compression.then(SnapshotCompressor::new),
             ..ClientDelivery::default()
         };
         let initial = if let Some(tick) = self.last_tick {
             let snapshot = self.history.get(tick)
                 .ok_or_else(|| KeystoneError::state("latest replication snapshot is missing"))?;
-            let packet = snapshot.clone().into_packet()?;
+            let packet = if let Some(compressor) = &mut delivery.compressor {
+                compressor.compress(snapshot.clone())?
+            } else {
+                snapshot.clone().into_packet()?
+            };
             delivery.unacked.insert(tick);
             Some(packet)
         } else {
@@ -277,17 +291,22 @@ impl ReplicationServer {
             _ => {}
         }
         let tick = snapshot.tick;
-        let packet = snapshot.clone().into_packet()?;
-        self.history.insert(snapshot)?;
+        let full_packet = snapshot.clone().into_packet()?;
+        self.history.insert(snapshot.clone())?;
         self.last_tick = Some(tick);
         let oldest = self.history.snapshots.keys().next().copied();
         let mut deliveries = Vec::with_capacity(self.clients.len());
         for (client_id, delivery) in &mut self.clients {
+            let packet = if let Some(compressor) = &mut delivery.compressor {
+                compressor.compress(snapshot.clone())?
+            } else {
+                full_packet.clone()
+            };
             delivery.unacked.insert(tick);
             if let Some(oldest) = oldest {
                 delivery.expire_before(oldest);
             }
-            deliveries.push((*client_id, packet.clone()));
+            deliveries.push((*client_id, packet));
         }
         Ok(deliveries)
     }
@@ -319,6 +338,15 @@ impl ReplicationServer {
             .ok_or_else(|| KeystoneError::state("snapshot resync client disappeared"))?;
         for (tick, _) in &packets {
             delivery.unacked.insert(*tick);
+        }
+        if delivery.compressor.is_some() {
+            let mut compressor = SnapshotCompressor::new();
+            for (tick, _) in &packets {
+                let snapshot = self.history.get(*tick)
+                    .ok_or_else(|| KeystoneError::state("snapshot resync baseline is missing"))?;
+                compressor.compress(snapshot.clone())?;
+            }
+            delivery.compressor = Some(compressor);
         }
         Ok(packets.into_iter().map(|(_, packet)| packet).collect())
     }
