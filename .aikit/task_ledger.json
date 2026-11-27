@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795807386.69081,
+    "completed_head": "c9a770572da1a10fc9942e0cba5edc315becb4c4",
+    "completed_tree": "21a0cc5a4799129925f165c56b116c63c6fb3d8c",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795814470.92672,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-packet-auth-v1",
     "updated_at": 1795807270.92672,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 2cde2e0; replication sends every numeric snapshot value in full, so sparse world changes unnecessarily consume packet payload and bandwidth",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-snapshot-delta-v1",
-      "timestamp": 1795800680.65339,
-      "timestamp_str": "2026-11-27 20:31:20",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/3] Add failing-first sparse/full fallback, strict delta decode, client reconstruction and malformed-input contracts; [2/3] Implement additive SnapshotDelta packet and deterministic compressor; [3/3] Update docs and verify default/full-feature/release gates plus loopback delta exchange",
@@ -458,6 +444,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-packet-auth-v1' completed successfully.",
+      "head": "c9a770572da1a10fc9942e0cba5edc315becb4c4",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795807386.69081,
+      "timestamp_str": "2026-11-27 22:23:06"
     }
   ],
   "version": 1
