@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795802939.66816,
-    "completed_head": "aa88a8e89c904d0a2b2d45900f626f03bbaf8de4",
-    "completed_tree": "f074e078fea6b266ba5381c77765bf72a3929c9b",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795810045.05044,
+    "lease_until": 1795814470.92672,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-replication-compression-v1",
-    "updated_at": 1795802845.05044,
+    "status": "in_progress",
+    "task_id": "keystone-packet-auth-v1",
+    "updated_at": 1795807270.92672,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first ordered server resync, retained-gap rejection, client gap detection and reconnect-ticket integration contracts; [2/2] Implement bounded transactional resync APIs and verify all gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Servers can rebuild a bounded inclusive snapshot range with delivery tracking, while clients detect missing ticks before accepting resumed state",
-        "mitigation": "Validate client identity and range capacity, build packets before mutating delivery state, reject missing retained ticks transactionally, detect client gaps and test end-to-end ticket-to-snapshot continuity",
-        "risks": "contract: new replication resync APIs; dependency: none; concurrency: single-threaded ordered maps; state: resync packets join existing bounded unacked delivery sets",
-        "why": "A reconnecting client knows its acknowledged tick and the server tick but cannot reconstruct missing authoritative snapshots or verify continuity before resuming simulation"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "0ad75683f831f827c9ea23e324c6809d6198aa315ff8f0538985e7a1a7deb56b",
-      "status": "in_progress",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795796784.85464,
-      "timestamp_str": "2026-11-27 19:26:24",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first reconnect snapshot resynchronization contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795796792.84331,
-      "timestamp_str": "2026-11-27 19:26:32",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver transactional reconnect snapshot range rebuild and client continuity checks with full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "c6fcf198fdf2603cbba9c8feb11376471c6138f9651611452a3c5719f7694993",
-      "status": "in_progress",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795797224.806,
-      "timestamp_str": "2026-11-27 19:33:44",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Resync contracts 5/5, replication 12/12, reconnect 8/8, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode/replication.rs",
-        "tests/netcode_resync_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795797232.73135,
-      "timestamp_str": "2026-11-27 19:33:52",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Reconnect resync delivered: 5/5 new contracts, replication 12/12, reconnect 8/8, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode/replication.rs",
-        "tests/netcode_resync_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795797318.83967,
-      "timestamp_str": "2026-11-27 19:35:18",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-reconnect-resync-v1' completed successfully.",
-      "head": "e2b6755fe03d8a8ca5349b15fa0f3f2973fe8f7a",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-reconnect-resync-v1",
-      "timestamp": 1795797427.73147,
-      "timestamp_str": "2026-11-27 19:37:07"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 2cde2e0; replication sends every numeric snapshot value in full, so sparse world changes unnecessarily consume packet payload and bandwidth",
@@ -459,6 +322,142 @@
       "task_id": "keystone-replication-compression-v1",
       "timestamp": 1795802939.66816,
       "timestamp_str": "2026-11-27 21:08:59"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone after per-client compression; netcode packets have CRC integrity but no sender authentication or replay protection",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795806644.71278,
+      "timestamp_str": "2026-11-27 22:10:44",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/3] Add failing-first HMAC vector, sealed roundtrip, tamper/wrong-key/replay/window and authenticated UDP contracts; [2/3] Implement std-only HMAC-SHA256, bounded replay window and authenticated transport; [3/3] Update docs and verify default/full-feature/release gates plus loopback exchange",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A deterministic keyed packet wrapper authenticates framed packets, bounds replay state and works over the existing nonblocking UDP transport",
+        "mitigation": "Use a canonical HMAC-SHA256 implementation pinned to a known vector, authenticate key id/sequence/inner packet, cap frame size and replay window, reject tampering/wrong keys/replays and test loopback delivery",
+        "risks": "contract: new auth API and raw transport methods; dependency: std only; concurrency: single-threaded replay state; state: bounded seen-sequence set",
+        "why": "Checksums detect corruption but do not prove sender identity or stop replayed datagrams, which is required for authoritative multiplayer"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "0ee927920b6ea9a7539b667f817975b3b49f7904ff1545e105793596772757d6",
+      "status": "in_progress",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795806655.97109,
+      "timestamp_str": "2026-11-27 22:10:55",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first authenticated packet contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795806665.30686,
+      "timestamp_str": "2026-11-27 22:11:05",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver HMAC-SHA256 packet authentication, bounded replay protection and authenticated UDP transport with full verification",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "10a5e651f95f099397ba4208f0d188f0a7b9a55206775683959782de41eb7897",
+      "status": "in_progress",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795807147.32335,
+      "timestamp_str": "2026-11-27 22:19:07",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Packet auth contracts 6/6, existing netcode suites, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode.rs",
+        "src/netcode/auth.rs",
+        "tests/netcode_packet_auth_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795807159.65762,
+      "timestamp_str": "2026-11-27 22:19:19",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Packet authentication delivered: 6/6 new contracts, existing netcode suites, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode.rs",
+        "src/netcode/auth.rs",
+        "tests/netcode_packet_auth_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-packet-auth-v1",
+      "timestamp": 1795807270.92672,
+      "timestamp_str": "2026-11-27 22:21:10",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
