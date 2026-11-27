@@ -66,6 +66,9 @@ All notable changes to Keystone. The released version is declared in
 - Added protocol-v2 reconnect sessions: deterministic tokens, bounded tick-based
   leases, heartbeat extension, acknowledged-tick Resume/Resumed packets and
   loopback reconnection tests. Tokens are identifiers, not authentication.
+- Added transactional reconnect snapshot resync: servers rebuild bounded
+  inclusive retained ranges and track delivery, while clients detect missing
+  ticks before accepting resumed state.
 
 ## 0.46.0
 

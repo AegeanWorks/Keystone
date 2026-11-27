@@ -158,6 +158,18 @@ impl SnapshotClient {
     pub fn get(&self, tick: u32) -> Option<&Snapshot> {
         self.history.get(tick)
     }
+
+    /// Return missing ticks in an inclusive range within the retained horizon.
+    pub fn missing_ticks(&self, start: u32, end: u32) -> Result<Vec<u32>> {
+        if start > end {
+            return Ok(Vec::new());
+        }
+        let span = end as u64 - start as u64 + 1;
+        if span > self.history.capacity as u64 {
+            return Err(KeystoneError::invalid("snapshot gap check exceeds the retained history"));
+        }
+        Ok((start..=end).filter(|tick| self.history.get(*tick).is_none()).collect())
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -269,6 +281,37 @@ impl ReplicationServer {
             deliveries.push((*client_id, packet.clone()));
         }
         Ok(deliveries)
+    }
+
+    /// Rebuild an inclusive retained snapshot range for a reconnecting client.
+    pub fn resync_snapshots(
+        &mut self,
+        client_id: u64,
+        from_tick: u32,
+        to_tick: u32,
+    ) -> Result<Vec<Packet>> {
+        if !self.clients.contains_key(&client_id) {
+            return Err(KeystoneError::invalid("snapshot resync requested an unknown client"));
+        }
+        if from_tick > to_tick {
+            return Ok(Vec::new());
+        }
+        let span = to_tick as u64 - from_tick as u64 + 1;
+        if span > self.history.capacity as u64 {
+            return Err(KeystoneError::invalid("snapshot resync exceeds the retained history"));
+        }
+        let mut packets = Vec::with_capacity(span as usize);
+        for tick in from_tick..=to_tick {
+            let snapshot = self.history.get(tick)
+                .ok_or_else(|| KeystoneError::invalid("snapshot resync range contains a missing tick"))?;
+            packets.push((tick, snapshot.clone().into_packet()?));
+        }
+        let delivery = self.clients.get_mut(&client_id)
+            .ok_or_else(|| KeystoneError::state("snapshot resync client disappeared"))?;
+        for (tick, _) in &packets {
+            delivery.unacked.insert(*tick);
+        }
+        Ok(packets.into_iter().map(|(_, packet)| packet).collect())
     }
 
     pub fn acknowledge(&mut self, client_id: u64, tick: u32) -> Result<bool> {

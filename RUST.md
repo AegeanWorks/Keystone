@@ -96,7 +96,7 @@ in-tree.
 | `audio` | `keystone/audio.py` | PCM clips, synthesis, bus mixer and audio reports |
 | `web` | `keystone/web/*` | JSON API routes and minimal HTTP server |
 | `netcode` | new engine architecture | Checksummed binary packets, nonblocking UDP and deterministic lockstep scheduling |
-| `netcode::replication` | new engine architecture | Bounded numeric snapshots, initial sync, interpolation, acknowledgements and retransmission |
+| `netcode::replication` | new engine architecture | Bounded numeric snapshots, initial sync, interpolation, acknowledgements, retransmission and reconnect resync |
 | `netcode::prediction` | new engine architecture | Fixed-step client prediction, authoritative replay, redundant resend and correction smoothing |
 | `netcode::session` | new engine architecture | Deterministic reconnect tokens, tick leases, heartbeat and acknowledged-tick resume |
 | `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
