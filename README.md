@@ -82,8 +82,9 @@ renderer statistics.
   `netcode::session` adds deterministic reconnect tokens, tick-based leases,
   heartbeat extension and acknowledged-tick resume packets. Replication can
   rebuild the missing retained snapshot range transactionally, and clients can
-  detect continuity gaps before resuming. Entity-level delta compression and
-  authenticated matchmaking remain future work.
+  detect continuity gaps before resuming. `netcode::delta` adds protocol-v3
+  sparse exact-f64 snapshot deltas with full-state fallback and strict client
+  reconstruction. Authenticated matchmaking remains future work.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
   entities/components with sparse-set storage and change detection, ordered
   systems with deferred commands, plugins, a fixed-step application loop,

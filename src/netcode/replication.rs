@@ -5,6 +5,7 @@
 //! out of order and interpolate adjacent retained samples without wall-clock
 //! state. Delivery tracking is independent per client and expires with history.
 
+use super::delta::SnapshotDelta;
 use super::{Packet, MAX_CLIENTS, MAX_PAYLOAD_BYTES};
 use crate::error::{KeystoneError, Result};
 use std::collections::{BTreeMap, BTreeSet};
@@ -145,10 +146,18 @@ impl SnapshotClient {
     }
 
     pub fn receive(&mut self, packet: &Packet) -> Result<bool> {
-        let Packet::Snapshot { tick, payload } = packet else {
-            return Err(KeystoneError::invalid("snapshot client received a non-snapshot packet"));
-        };
-        self.history.insert(Snapshot::decode(*tick, payload)?)
+        match packet {
+            Packet::Snapshot { tick, payload } => {
+                self.history.insert(Snapshot::decode(*tick, payload)?)
+            }
+            Packet::SnapshotDelta { tick, payload } => {
+                let delta = SnapshotDelta::decode(payload)?;
+                let base = self.history.get(delta.base_tick)
+                    .ok_or_else(|| KeystoneError::invalid("snapshot delta base is not retained"))?;
+                self.history.insert(delta.apply(base, *tick)?)
+            }
+            _ => Err(KeystoneError::invalid("snapshot client received a non-snapshot packet")),
+        }
     }
 
     pub fn interpolate(&self, tick: u32, alpha: f64) -> Result<Option<Snapshot>> {

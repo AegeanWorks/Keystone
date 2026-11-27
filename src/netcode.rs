@@ -7,6 +7,7 @@
 //! adds authoritative snapshots, interpolation and reliable delivery tracking;
 //! [`prediction`] adds client-side prediction and authoritative replay.
 
+pub mod delta;
 pub mod prediction;
 pub mod replication;
 pub mod session;
@@ -16,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::net::{SocketAddr, UdpSocket};
 
-pub const PROTOCOL_VERSION: u16 = 2;
+pub const PROTOCOL_VERSION: u16 = 3;
 pub const MAX_PAYLOAD_BYTES: usize = 1024;
 pub const MAX_PACKET_BYTES: usize = 1200;
 pub const MAX_CLIENTS: usize = 64;
@@ -33,6 +34,7 @@ const TYPE_PING: u8 = 6;
 const TYPE_PONG: u8 = 7;
 const TYPE_RESUME: u8 = 8;
 const TYPE_RESUMED: u8 = 9;
+const TYPE_SNAPSHOT_DELTA: u8 = 10;
 
 /// One versioned game-network datagram.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,6 +43,7 @@ pub enum Packet {
     Welcome { client_id: u64, seed: u64, start_tick: u32 },
     Input { client_id: u64, tick: u32, sequence: u32, payload: Vec<u8> },
     Snapshot { tick: u32, payload: Vec<u8> },
+    SnapshotDelta { tick: u32, payload: Vec<u8> },
     Ack { client_id: u64, tick: u32, sequence: u32 },
     Ping { nonce: u64 },
     Pong { nonce: u64 },
@@ -73,6 +76,13 @@ impl Packet {
                 body
             }),
             Self::Snapshot { tick, payload } => (TYPE_SNAPSHOT, {
+                validate_payload(payload)?;
+                let mut body = Vec::with_capacity(4 + payload.len());
+                body.extend_from_slice(&tick.to_le_bytes());
+                body.extend_from_slice(payload);
+                body
+            }),
+            Self::SnapshotDelta { tick, payload } => (TYPE_SNAPSHOT_DELTA, {
                 validate_payload(payload)?;
                 let mut body = Vec::with_capacity(4 + payload.len());
                 body.extend_from_slice(&tick.to_le_bytes());
@@ -173,6 +183,12 @@ impl Packet {
                 let payload = reader.rest().to_vec();
                 validate_payload(&payload)?;
                 Self::Snapshot { tick, payload }
+            }
+            TYPE_SNAPSHOT_DELTA => {
+                let tick = reader.u32()?;
+                let payload = reader.rest().to_vec();
+                validate_payload(&payload)?;
+                Self::SnapshotDelta { tick, payload }
             }
             TYPE_ACK => Self::Ack {
                 client_id: reader.u64()?,

@@ -69,6 +69,9 @@ All notable changes to Keystone. The released version is declared in
 - Added transactional reconnect snapshot resync: servers rebuild bounded
   inclusive retained ranges and track delivery, while clients detect missing
   ticks before accepting resumed state.
+- Added protocol-v3 sparse snapshot deltas with exact f64 values, sorted unique
+  indices, full-state fallback when compression is not smaller, strict malformed
+  input rejection and loopback client reconstruction.
 
 ## 0.46.0
 
