@@ -79,7 +79,7 @@ fn editor_routes_and_graph_sync() {
     }))).unwrap();
     assert_eq!(state.graph.nodes.len(), 1);
     assert_eq!(state.report()["graph"]["nodes"], 1);
-    assert_eq!(k::web_routes::ROUTES.len(), 34);
+    assert_eq!(k::web_routes::ROUTES.len(), 35);
 }
 
 #[cfg(feature = "gpu")]

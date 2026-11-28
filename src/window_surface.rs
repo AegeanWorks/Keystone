@@ -5,6 +5,7 @@
 //! via winit; the editor state is independent of the event loop.
 
 use crate::error::{KeystoneError, Result};
+pub use crate::editor_interaction::PointerButton;
 use serde_json::{json, Value};
 
 /// Window geometry and title.
@@ -66,6 +67,7 @@ pub struct EditorSurface {
     pub widgets: crate::editor_widgets::WidgetFrame,
     pub graph: crate::node_graph_editor::NodeGraph,
     pub property_rows: Vec<crate::node_graph_editor::PropertyRow>,
+    pub interaction: crate::editor_interaction::EditorInteraction,
 }
 
 impl Default for EditorSurface {
@@ -82,6 +84,8 @@ impl Default for EditorSurface {
             widgets: crate::editor_widgets::WidgetFrame::empty(),
             graph: crate::node_graph_editor::NodeGraph::new(),
             property_rows: Vec::new(),
+            interaction: crate::editor_interaction::EditorInteraction::new(
+                crate::node_graph_editor::NodeGraph::new()),
         }
     }
 }
@@ -166,6 +170,26 @@ impl EditorSurface {
     /// Mirror the authoritative graph state into the windowed surface.
     pub fn sync_graph_from_editor(&mut self, state: &crate::editor_state::EditorState) {
         self.graph = state.graph.clone();
+        self.interaction = state.interaction.clone();
+    }
+
+    /// Replace the interactive graph from a fresh node-graph state.
+    pub fn set_interaction_graph(&mut self, graph: crate::node_graph_editor::NodeGraph) {
+        self.graph = graph.clone();
+        self.interaction = crate::editor_interaction::EditorInteraction::new(graph);
+    }
+
+    pub fn interaction(&self) -> &crate::editor_interaction::EditorInteraction { &self.interaction }
+
+    /// Feed a synthetic pointer event through the live surface.
+    pub fn pointer_event(
+        &mut self, phase: crate::editor_interaction::PointerPhase,
+        button: PointerButton, x: f64, y: f64,
+    ) -> Result<Value> {
+        let report = self.interaction.pointer(
+            &crate::editor_interaction::PointerEvent::new(phase, button, x, y)?)?;
+        self.graph = self.interaction.graph().clone();
+        Ok(report)
     }
 
     pub fn set_property_rows(&mut self, rows: Vec<crate::node_graph_editor::PropertyRow>) {
@@ -215,6 +239,7 @@ impl EditorSurface {
             },
             "widgets": self.widgets.report(),
             "graph": self.graph.report(),
+            "interaction": self.interaction.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),
@@ -258,6 +283,19 @@ impl NativeWindow {
     pub fn pick(&self, surface: &mut EditorSurface, x: f64, y: f64) -> Option<usize> {
         let size = self.window.inner_size();
         surface.pick(x, y, size.width as usize, size.height as usize)
+    }
+
+    /// Translate a host pointer event into a graph interaction on the surface.
+    pub fn dispatch_pointer(
+        &self, surface: &mut EditorSurface, button: PointerButton,
+        x: f64, y: f64, pressed: bool,
+    ) {
+        let phase = if pressed {
+            crate::editor_interaction::PointerPhase::Down
+        } else {
+            crate::editor_interaction::PointerPhase::Up
+        };
+        let _ = surface.pointer_event(phase, button, x, y);
     }
 }
 

@@ -96,7 +96,7 @@ fn editor_state_and_web_routes_expose_widget_routes() {
         assert!(k::web_routes::ROUTES.iter().any(|r| r.0 == route));
         assert!(k::web_routes::dispatch(route, "GET", None).is_ok());
     }
-    assert_eq!(k::web_routes::ROUTES.len(), 34);
+    assert_eq!(k::web_routes::ROUTES.len(), 35);
 }
 
 #[cfg(feature = "gpu")]

@@ -43,6 +43,7 @@ pub struct GraphNode {
     pub kind: NodeKind,
     pub position: [f64; 2],
     pub label: String,
+    pub properties: BTreeMap<String, String>,
 }
 
 impl GraphNode {
@@ -50,12 +51,16 @@ impl GraphNode {
         if id.trim().is_empty() || position.iter().any(|value| !value.is_finite()) {
             return Err(KeystoneError::invalid("graph node needs an id and finite position"));
         }
-        Ok(Self { id: id.to_string(), kind, position, label: id.to_string() })
+        Ok(Self {
+            id: id.to_string(), kind, position, label: id.to_string(),
+            properties: BTreeMap::new(),
+        })
     }
 
     pub fn report(&self) -> Value {
         json!({"id": self.id, "kind": self.kind.as_str(),
-            "position": self.position, "label": self.label})
+            "position": self.position, "label": self.label,
+            "properties": self.properties})
     }
 }
 
@@ -128,10 +133,12 @@ pub enum GraphEdit {
     AddNode(GraphNode),
     RemoveNode(String),
     Connect { from: String, to: String, slot: String },
+    MoveNode { id: String, position: [f64; 2] },
+    SetProperty { id: String, key: String, value: String },
 }
 
 /// Snapshot-based undo/redo for graph edits.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct GraphHistory {
     current: NodeGraph,
     undo: Vec<NodeGraph>,
@@ -151,6 +158,20 @@ impl GraphHistory {
             GraphEdit::AddNode(node) => next.add_node(node)?,
             GraphEdit::RemoveNode(id) => next.remove_node(&id)?,
             GraphEdit::Connect { from, to, slot } => next.connect(&from, &to, &slot)?,
+            GraphEdit::MoveNode { id, position } => {
+                let node = next.nodes.get_mut(&id)
+                    .ok_or_else(|| KeystoneError::invalid("graph node does not exist"))?;
+                if position.iter().any(|value| !value.is_finite()) {
+                    return Err(KeystoneError::invalid("node position must be finite"));
+                }
+                node.position = position;
+            }
+            GraphEdit::SetProperty { id, key, value } => {
+                if key.trim().is_empty() { return Err(KeystoneError::invalid("property key must be non-blank")); }
+                let node = next.nodes.get_mut(&id)
+                    .ok_or_else(|| KeystoneError::invalid("graph node does not exist"))?;
+                node.properties.insert(key, value);
+            }
         }
         self.undo.push(self.current.clone());
         self.redo.clear();

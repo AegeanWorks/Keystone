@@ -63,6 +63,7 @@ pub mod editor_authoring;
 pub mod editor_gizmo_render;
 pub mod editor_widgets;
 pub mod editor_core;
+pub mod editor_interaction;
 pub mod editor_document_routes;
 pub mod editor_state;
 pub mod editor_snapping;

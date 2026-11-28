@@ -137,6 +137,7 @@ pub struct EditorState {
     pub gizmo_mode: crate::editor_authoring::GizmoMode,
     pub graph: crate::node_graph_editor::NodeGraph,
     pub graph_history: crate::node_graph_editor::GraphHistory,
+    pub interaction: crate::editor_interaction::EditorInteraction,
 }
 
 impl EditorState {
@@ -147,6 +148,8 @@ impl EditorState {
             gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
             graph: crate::node_graph_editor::NodeGraph::new(),
             graph_history: crate::node_graph_editor::GraphHistory::new(
+                crate::node_graph_editor::NodeGraph::new()),
+            interaction: crate::editor_interaction::EditorInteraction::new(
                 crate::node_graph_editor::NodeGraph::new()),
         }
     }
@@ -325,6 +328,46 @@ impl EditorState {
                 "handles": handles.iter().map(|handle| handle.report()).collect::<Vec<_>>(),
             }));
         }
+        if family == "editor-interaction" {
+            if method.eq_ignore_ascii_case("POST") {
+                let action = payload.get("action").and_then(Value::as_str)
+                    .ok_or_else(|| KeystoneError::invalid("interaction POST needs an action"))?;
+                let number = |key: &str| payload.get(key).and_then(Value::as_f64)
+                    .ok_or_else(|| KeystoneError::invalid(format!("interaction needs {key}")));
+                match action {
+                    "pointer" => {
+                        let phase = payload.get("phase").and_then(Value::as_str)
+                            .ok_or_else(|| KeystoneError::invalid("pointer needs a phase"))?;
+                        let phase = match phase {
+                            "down" => crate::editor_interaction::PointerPhase::Down,
+                            "move" => crate::editor_interaction::PointerPhase::Move,
+                            "up" => crate::editor_interaction::PointerPhase::Up,
+                            other => return Err(KeystoneError::invalid(format!("unknown phase: {other}"))),
+                        };
+                        let button = if payload.get("button").and_then(Value::as_str) == Some("right") {
+                            crate::editor_interaction::PointerButton::Right
+                        } else { crate::editor_interaction::PointerButton::Left };
+                        let event = crate::editor_interaction::PointerEvent::new(
+                            phase, button, number("x")?, number("y")?)?;
+                        self.interaction.pointer(&event)?;
+                    }
+                    "property" => {
+                        let id = payload.get("id").and_then(Value::as_str)
+                            .ok_or_else(|| KeystoneError::invalid("property needs an id"))?;
+                        let key = payload.get("key").and_then(Value::as_str)
+                            .ok_or_else(|| KeystoneError::invalid("property needs a key"))?;
+                        let value = payload.get("value").and_then(Value::as_str).unwrap_or("");
+                        self.interaction.set_property(id, key, value)?;
+                    }
+                    "undo" => self.interaction.undo()?,
+                    "redo" => self.interaction.redo()?,
+                    other => return Err(KeystoneError::invalid(format!("unknown interaction action: {other}"))),
+                }
+                self.graph = self.interaction.graph().clone();
+                self.graph_history = self.interaction.history().clone();
+            }
+            return Ok(self.interaction.report());
+        }
         if family == "node-graph" {
             if method.eq_ignore_ascii_case("POST") {
                 let action = payload.get("action").and_then(Value::as_str)
@@ -417,6 +460,7 @@ impl EditorState {
             "viewport": self.viewport.report(),
             "graph": self.graph.report(),
             "graph_history": self.graph_history.report(),
+            "interaction": self.interaction.report(),
             "status": crate::editor_authoring::EditorStatusSnapshot::new(
                 self.revision(), self.core.undo_depth(), self.core.redo_depth(),
                 self.selection().len(),

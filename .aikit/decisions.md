@@ -2945,3 +2945,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Editor state had panels, gizmos and widgets but no node graph, graph undo/redo, property widgets for core resources or deferred viewport preview wiring.
 - **Decision**: Add a `node_graph_editor` module with validated nodes/edges, snapshot undo/redo, property rows for transforms, materials and lights, and nearest-node drag-drop resolution. Mirror the graph into `EditorState` and `EditorSurface`, expose `/api/node-graph` routes, and add `WgpuDevice::render_node_graph_preview` over the existing wgpu G-buffer/deferred path.
 - **Consequences**: Five failing-first contracts plus two module tests pin graph operations, history, property rows, drag-drop and routes; a hardware test verifies deterministic viewport screenshot bytes. Graph edits are snapshots and never mutate the scene directly.
+
+### ADR-380: Add interactive pointer editing in the live window
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The node graph was editable only through JSON routes; the winit surface could render and hit-test gizmos but could not select, drag, connect or edit graph nodes.
+- **Decision**: Add an `editor_interaction` module with pointer phases/buttons, nearest-node hit testing, output-port detection, drag offsets, edge creation on release and undoable property edits. Extend graph nodes with property maps and MoveNode/SetProperty edits; mirror interaction state into `EditorState` and `EditorSurface`, add `/api/editor-interaction` routes and `NativeWindow::dispatch_pointer` for host events.
+- **Consequences**: Five failing-first contracts plus two module tests pin gestures, undo, property edits and reports; a winit hardware test dispatches a real window pointer event into the surface. Each completed gesture is one undoable graph edit.
