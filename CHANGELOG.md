@@ -119,6 +119,8 @@ All notable changes to Keystone. The released version is declared in
 - Added deterministic rigid-body raycasts: sphere and oriented-box hits with
   surface point and world normal, nearest-hit and distance-sorted all-hit queries
   with an entity ignore set.
+- Added deterministic point and sphere overlap queries over oriented rigid-body
+  colliders, returning entity ids in stable order for trigger-style checks.
 
 ## 0.46.0
 

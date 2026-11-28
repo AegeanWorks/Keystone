@@ -2763,3 +2763,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Scene picking used AABBs only, so queries did not respect the oriented colliders the physics solver uses.
 - **Decision**: Add PhysicsRay and PhysicsRayHit to physics_world with ray/sphere and slab-based ray/oriented-box intersection in body-local space. Queries are read-only over the ECS world, return surface point and world normal, support an entity ignore set, and sort all hits by distance then entity id.
 - **Consequences**: Five integration contracts cover nearest sphere hits, rotated box extents, ignore sets, sorted all-hits and invalid-ray rejection. Existing physics suites remain green.
+
+### ADR-354: Add deterministic rigid-body overlap queries
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Trigger-style checks had only AABB scene overlap; rigid-body colliders supported raycasts but not point or sphere containment tests.
+- **Decision**: Add overlap_point and overlap_sphere to physics_world. Queries are read-only over the ECS world, transform into box-local space through the conjugate orientation for oriented boxes, honour an entity ignore set and return entity ids sorted by id.
+- **Consequences**: Four integration contracts cover point containment, touching sphere boundaries, rotated boxes and ignore sets plus input validation. Existing raycast and physics suites remain green.

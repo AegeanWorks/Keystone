@@ -1358,3 +1358,73 @@ fn box_hit(ray: PhysicsRay, center: Vec3, half: Vec3, orientation: Quat) -> Resu
     }
     Ok(Some((distance, orientation.rotate(local_normal)?)))
 }
+
+/// Entities whose collider contains a point, sorted by entity id.
+pub fn overlap_point(
+    world: &World,
+    point: Vec3,
+    ignore: Option<&BTreeSet<Entity>>,
+) -> Result<Vec<Entity>> {
+    point.require_finite("overlap point")?;
+    collect_overlaps(world, ignore, |body, center, orientation| {
+        match body.collider {
+            Collider::Sphere { radius } => Ok((point - center).length_squared() <= radius * radius),
+            Collider::Box { half } => {
+                let local = orientation.conjugate().rotate(point - center)?;
+                Ok(local.x.abs() <= half.x && local.y.abs() <= half.y && local.z.abs() <= half.z)
+            }
+        }
+    })
+}
+
+/// Entities whose collider touches a sphere, sorted by entity id.
+pub fn overlap_sphere(
+    world: &World,
+    center: Vec3,
+    radius: f64,
+    ignore: Option<&BTreeSet<Entity>>,
+) -> Result<Vec<Entity>> {
+    center.require_finite("overlap sphere center")?;
+    if !radius.is_finite() || radius <= 0.0 {
+        return Err(KeystoneError::invalid("overlap sphere radius must be finite and positive"));
+    }
+    collect_overlaps(world, ignore, |body, body_center, orientation| {
+        match body.collider {
+            Collider::Sphere { radius: body_radius } => {
+                let reach = radius + body_radius;
+                Ok((center - body_center).length_squared() <= reach * reach)
+            }
+            Collider::Box { half } => {
+                let local = orientation.conjugate().rotate(center - body_center)?;
+                let closest = Vec3::new(
+                    local.x.clamp(-half.x, half.x),
+                    local.y.clamp(-half.y, half.y),
+                    local.z.clamp(-half.z, half.z),
+                );
+                Ok((local - closest).length_squared() <= radius * radius)
+            }
+        }
+    })
+}
+
+fn collect_overlaps<F>(
+    world: &World,
+    ignore: Option<&BTreeSet<Entity>>,
+    mut test: F,
+) -> Result<Vec<Entity>>
+where
+    F: FnMut(&PhysicsBody, Vec3, Quat) -> Result<bool>,
+{
+    let mut found = Vec::new();
+    for (entity, position, body) in world.query2::<Position, PhysicsBody>() {
+        if ignore.is_some_and(|ids| ids.contains(&entity)) {
+            continue;
+        }
+        let orientation = body_orientation(world, entity).unwrap_or(Quat::IDENTITY);
+        if test(body, position.0, orientation)? {
+            found.push(entity);
+        }
+    }
+    found.sort_unstable();
+    Ok(found)
+}

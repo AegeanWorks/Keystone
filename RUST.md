@@ -127,7 +127,7 @@ in-tree.
 | `gl_backend` | `keystone/gpu/context.py` parity | Version gate and window-state snapshots |
 | `ecs` | new engine architecture | Entities, typed component storage, queries, commands, systems, hierarchy, render queue |
 | `runtime` | new engine architecture | `Application`, plugins, fixed-step loop, time scale |
-| `physics_world` | new engine architecture | Deterministic rigid bodies, quaternion orientation, shape-derived world inertia tensors, oriented-box SAT narrowphase, four-point Jacobi face manifolds, angular contact impulses, opt-in angular friction, persistent warm-started contact cache, broadphase, sequential impulses, Coulomb friction, revolute motors/limits/springs/break thresholds and deterministic sphere/oriented-box raycasts |
+| `physics_world` | new engine architecture | Deterministic rigid bodies, quaternion orientation, shape-derived world inertia tensors, oriented-box SAT narrowphase, four-point Jacobi face manifolds, angular contact impulses, opt-in angular friction, persistent warm-started contact cache, broadphase, sequential impulses, Coulomb friction, revolute motors/limits/springs/break thresholds, deterministic sphere/oriented-box raycasts and point/sphere overlap queries |
 | `asset_server` | new engine architecture | Typed asset handles, queued loads resolved at frame boundaries |
 | `frame_graph` | new engine architecture | Ordered CPU render passes with bright-pass bloom and shadow stages |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |

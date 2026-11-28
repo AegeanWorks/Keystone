@@ -123,7 +123,9 @@ renderer statistics.
   contacts keep the single-point solver. Its broadphase indexes positions once
   per step. Deterministic ray queries hit sphere and oriented-box colliders,
   returning nearest or distance-sorted all-hits with surface point and world
-  normal; an ignore set filters entities without mutating the world.
+  normal; an ignore set filters entities without mutating the world. Point and
+  sphere overlap queries use the same oriented colliders and return sorted
+  entity ids for trigger-style checks.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
