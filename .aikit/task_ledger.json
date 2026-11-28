@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795864980.23678,
+    "completed_head": "3934e9ab156518d2c1f71a27ad6f1ecba54fa7f3",
+    "completed_tree": "7ae138c1850a985e3927c1d3ff63931d5447955c",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795872142.56605,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-content-archive-compression-v1",
     "updated_at": 1795864942.56605,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean 8c30a8c; raycasts exist but rigid bodies have no deterministic point/sphere overlap queries",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-physics-overlap-v1",
-      "timestamp": 1795862736.32181,
-      "timestamp_str": "2026-11-28 13:45:36",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first point/sphere overlap, ignore-set and rotation contracts; [2/2] implement deterministic overlap queries over rigid-body colliders in physics_world",
@@ -422,6 +408,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-content-archive-compression-v1' completed successfully.",
+      "head": "3934e9ab156518d2c1f71a27ad6f1ecba54fa7f3",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864980.23678,
+      "timestamp_str": "2026-11-28 14:23:00"
     }
   ],
   "version": 1
