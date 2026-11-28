@@ -145,6 +145,11 @@ fn checked_relative(path: &str) -> Result<PathBuf> {
     Ok(candidate.to_path_buf())
 }
 
+/// Deterministic FNV-1a digest used by bundle manifests and archives.
+pub fn content_digest(bytes: &[u8]) -> u64 {
+    fnv1a64(bytes)
+}
+
 fn fnv1a64(bytes: &[u8]) -> u64 {
     let mut hash = 0xcbf2_9ce4_8422_2325u64;
     for byte in bytes {

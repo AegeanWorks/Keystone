@@ -105,6 +105,8 @@ All notable changes to Keystone. The released version is declared in
   undo step.
 - Added KSAR1 content archive export: deterministic bytes, atomic file writes,
   manifest-aware extraction and path traversal rejection.
+- Added pre-extraction archive digest verification; tampered payloads are
+  rejected before any files are written.
 
 ## 0.46.0
 

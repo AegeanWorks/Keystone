@@ -2721,3 +2721,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Export pipelines need a single portable artifact combining the bundle manifest and asset bytes without host-specific metadata.
 - **Decision**: Add KSAR1, a length-prefixed binary archive whose entry order follows the sorted ContentBundle manifest. Export produces deterministic bytes and atomic file writes; extraction recreates files under the destination after rejecting absolute or non-normal paths and validating manifest consistency.
 - **Consequences**: Four integration contracts cover byte stability, manifest-aware restore, atomic writes and traversal rejection. Existing bundle tests remain green. Compression and signing remain future work.
+
+### ADR-348: Verify archive payload digests before extraction
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: KSAR1 extraction verified structure and paths but could write corrupted payload bytes whose manifest digests no longer matched.
+- **Decision**: Add ContentArchive::verify and require every extracted payload to match its manifest length and deterministic FNV-1a digest before any destination file is written. Extraction reuses the same validation path.
+- **Consequences**: Four integration contracts cover fresh archive acceptance, tampered payload rejection, no partial writes on tamper and truncation detection. Existing archive tests remain green. Compression and signature authentication remain future work.

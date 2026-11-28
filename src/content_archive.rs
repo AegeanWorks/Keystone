@@ -4,7 +4,7 @@
 //! bytes. Order follows the sorted manifest, so identical inputs produce
 //! identical archives without timestamps or host-specific metadata.
 
-use crate::content_bundle::ContentBundle;
+use crate::content_bundle::{content_digest, ContentBundle};
 use crate::error::{KeystoneError, Result};
 use serde_json::to_vec;
 use std::fs::{self, File};
@@ -66,49 +66,74 @@ impl ContentArchive {
         Ok(())
     }
 
-    pub fn extract(bytes: &[u8], destination: &Path) -> Result<ContentBundle> {
-        if bytes.len() < HEADER_BYTES || bytes.len() > MAX_ARCHIVE_BYTES {
-            return Err(KeystoneError::invalid("content archive length is invalid"));
-        }
-        if &bytes[..MAGIC.len()] != MAGIC {
-            return Err(KeystoneError::invalid("content archive magic is invalid"));
-        }
-        let mut cursor = MAGIC.len();
-        let version = read_u32(bytes, &mut cursor)?;
-        if version != VERSION {
-            return Err(KeystoneError::invalid("unsupported content archive version"));
-        }
-        let count = read_u32(bytes, &mut cursor)? as usize;
-        let manifest_len = read_u32(bytes, &mut cursor)? as usize;
-        let manifest_bytes = take(bytes, &mut cursor, manifest_len)?;
-        let manifest_value = serde_json::from_slice(manifest_bytes)
-            .map_err(|error| KeystoneError::invalid(format!("archive manifest is invalid JSON: {error}")))?;
-        let manifest = ContentBundle::from_json(&manifest_value)?;
-        if manifest.entries.len() != count {
-            return Err(KeystoneError::invalid("archive entry count does not match the manifest"));
-        }
-        for entry in &manifest.entries {
-            let path_len = read_u16(bytes, &mut cursor)? as usize;
-            let path_bytes = take(bytes, &mut cursor, path_len)?;
-            let path = std::str::from_utf8(path_bytes)
-                .map_err(|_| KeystoneError::invalid("archive path is not UTF-8"))?;
-            if path != entry.path {
-                return Err(KeystoneError::invalid("archive path does not match the manifest"));
+    pub fn verify(bytes: &[u8]) -> Result<ContentBundle> {
+        let (manifest, entries) = decode(bytes)?;
+        for (entry, asset) in manifest.entries.iter().zip(entries) {
+            let expected = content_digest(&asset);
+            if expected != entry.digest || asset.len() as u64 != entry.len {
+                return Err(KeystoneError::invalid(format!("archive digest mismatch for {}", entry.path)));
             }
-            let asset_len = read_u64(bytes, &mut cursor)? as usize;
-            let asset = take(bytes, &mut cursor, asset_len)?;
-            let relative = checked_relative(path)?;
+        }
+        Ok(manifest)
+    }
+
+    pub fn extract(bytes: &[u8], destination: &Path) -> Result<ContentBundle> {
+        let (manifest, entries) = decode(bytes)?;
+        for (entry, asset) in manifest.entries.iter().zip(entries) {
+            let expected = content_digest(&asset);
+            if expected != entry.digest || asset.len() as u64 != entry.len {
+                return Err(KeystoneError::invalid(format!("archive digest mismatch for {}", entry.path)));
+            }
+        }
+        for (entry, asset) in manifest.entries.iter().zip(decode(bytes)?.1) {
+            let relative = checked_relative(&entry.path)?;
             let target = destination.join(relative);
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent)?;
             }
             fs::write(target, asset)?;
         }
-        if cursor != bytes.len() {
-            return Err(KeystoneError::invalid("content archive has trailing bytes"));
-        }
         Ok(manifest)
     }
+}
+
+fn decode(bytes: &[u8]) -> Result<(ContentBundle, Vec<Vec<u8>>)> {
+    if bytes.len() < HEADER_BYTES || bytes.len() > MAX_ARCHIVE_BYTES {
+        return Err(KeystoneError::invalid("content archive length is invalid"));
+    }
+    if &bytes[..MAGIC.len()] != MAGIC {
+        return Err(KeystoneError::invalid("content archive magic is invalid"));
+    }
+    let mut cursor = MAGIC.len();
+    let version = read_u32(bytes, &mut cursor)?;
+    if version != VERSION {
+        return Err(KeystoneError::invalid("unsupported content archive version"));
+    }
+    let count = read_u32(bytes, &mut cursor)? as usize;
+    let manifest_len = read_u32(bytes, &mut cursor)? as usize;
+    let manifest_bytes = take(bytes, &mut cursor, manifest_len)?;
+    let manifest_value = serde_json::from_slice(manifest_bytes)
+        .map_err(|error| KeystoneError::invalid(format!("archive manifest is invalid JSON: {error}")))?;
+    let manifest = ContentBundle::from_json(&manifest_value)?;
+    if manifest.entries.len() != count {
+        return Err(KeystoneError::invalid("archive entry count does not match the manifest"));
+    }
+    let mut entries = Vec::with_capacity(count);
+    for entry in &manifest.entries {
+        let path_len = read_u16(bytes, &mut cursor)? as usize;
+        let path_bytes = take(bytes, &mut cursor, path_len)?;
+        let path = std::str::from_utf8(path_bytes)
+            .map_err(|_| KeystoneError::invalid("archive path is not UTF-8"))?;
+        if path != entry.path {
+            return Err(KeystoneError::invalid("archive path does not match the manifest"));
+        }
+        let asset_len = read_u64(bytes, &mut cursor)? as usize;
+        entries.push(take(bytes, &mut cursor, asset_len)?.to_vec());
+    }
+    if cursor != bytes.len() {
+        return Err(KeystoneError::invalid("content archive has trailing bytes"));
+    }
+    Ok((manifest, entries))
 }
 
 fn read_u16(bytes: &[u8], cursor: &mut usize) -> Result<u16> {

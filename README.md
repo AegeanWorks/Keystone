@@ -127,8 +127,8 @@ renderer statistics.
 - `content_bundle` builds reproducible project asset manifests with sorted
   paths, bounded reads and FNV-1a content digests for export verification, with
   atomic deterministic manifest persistence. `content_archive` exports those
-  bundles as byte-stable KSAR1 archives with atomic writes and path-safe
-  extraction.
+  bundles as byte-stable KSAR1 archives with atomic writes, pre-extraction
+  digest verification and path-safe extraction.
 - `project_lifecycle` is the pure load/export state machine: typed states and
   events with a total transition function; `export_project_traced` is the
   I/O-at-edge shell that performs each filesystem step only when asked.
