@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795819375.84563,
-    "completed_head": "8528bd12c8c2e9c6de0ea8ad5a7badabf840f012",
-    "completed_tree": "896d4cccae941aa79c9671ce6ff0dea9f6cedabd",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795826460.62536,
+    "lease_until": 1795834948.26905,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-contact-cache-v1",
-    "updated_at": 1795819260.62536,
+    "status": "in_progress",
+    "task_id": "keystone-editor-snapping-v1",
+    "updated_at": 1795827748.26905,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,113 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone after per-client compression; netcode packets have CRC integrity but no sender authentication or replay protection",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-packet-auth-v1",
-      "timestamp": 1795806644.71278,
-      "timestamp_str": "2026-11-27 22:10:44",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/3] Add failing-first HMAC vector, sealed roundtrip, tamper/wrong-key/replay/window and authenticated UDP contracts; [2/3] Implement std-only HMAC-SHA256, bounded replay window and authenticated transport; [3/3] Update docs and verify default/full-feature/release gates plus loopback exchange",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A deterministic keyed packet wrapper authenticates framed packets, bounds replay state and works over the existing nonblocking UDP transport",
-        "mitigation": "Use a canonical HMAC-SHA256 implementation pinned to a known vector, authenticate key id/sequence/inner packet, cap frame size and replay window, reject tampering/wrong keys/replays and test loopback delivery",
-        "risks": "contract: new auth API and raw transport methods; dependency: std only; concurrency: single-threaded replay state; state: bounded seen-sequence set",
-        "why": "Checksums detect corruption but do not prove sender identity or stop replayed datagrams, which is required for authoritative multiplayer"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "0ee927920b6ea9a7539b667f817975b3b49f7904ff1545e105793596772757d6",
-      "status": "in_progress",
-      "task_id": "keystone-packet-auth-v1",
-      "timestamp": 1795806655.97109,
-      "timestamp_str": "2026-11-27 22:10:55",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first authenticated packet contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-packet-auth-v1",
-      "timestamp": 1795806665.30686,
-      "timestamp_str": "2026-11-27 22:11:05",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver HMAC-SHA256 packet authentication, bounded replay protection and authenticated UDP transport with full verification",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "10a5e651f95f099397ba4208f0d188f0a7b9a55206775683959782de41eb7897",
-      "status": "in_progress",
-      "task_id": "keystone-packet-auth-v1",
-      "timestamp": 1795807147.32335,
-      "timestamp_str": "2026-11-27 22:19:07",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Packet auth contracts 6/6, existing netcode suites, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/auth.rs",
-        "tests/netcode_packet_auth_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-packet-auth-v1",
-      "timestamp": 1795807159.65762,
-      "timestamp_str": "2026-11-27 22:19:19",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "checklists": "passed",
@@ -447,6 +337,113 @@
       "task_id": "keystone-contact-cache-v1",
       "timestamp": 1795819375.84563,
       "timestamp_str": "2026-11-28 01:42:55"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean Keystone at 31e4cc4; editor transforms have no reusable deterministic snapping policy for translation, rotation and scale authoring",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-editor-snapping-v1",
+      "timestamp": 1795825046.47334,
+      "timestamp_str": "2026-11-28 03:17:26",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first snap validation, rounding, rotation wrap and JSON round-trip contracts; [2/2] Implement deterministic SnapSettings and snapped transform helpers with documentation and all gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A small pure snapping policy gives deterministic editor transforms and JSON-configurable authored defaults without touching rendering or simulation",
+        "mitigation": "Validate finite positive steps, round deterministically, wrap rotations into [0, 360), normalize negative zero, reject malformed JSON, and test only pure behavior",
+        "risks": "contract: new public editor_snapping module; dependency: serde_json already declared; concurrency: pure functions; state: no scene schema change",
+        "why": "Visual authoring needs repeatable grid/angle/scale alignment across tools, replay and tests"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "45783f334f23ab8920e4f3d14c56442d457575ac36a263572e97941f07f45ae7",
+      "status": "in_progress",
+      "task_id": "keystone-editor-snapping-v1",
+      "timestamp": 1795825058.6401,
+      "timestamp_str": "2026-11-28 03:17:38",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first editor transform snapping contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-editor-snapping-v1",
+      "timestamp": 1795825070.14626,
+      "timestamp_str": "2026-11-28 03:17:50",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver deterministic JSON-configurable editor transform snapping with pure helpers",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "da4bc9454081cb21a03a29f5fbeb71cde9373114197d2dd2469935bb28936519",
+      "status": "in_progress",
+      "task_id": "keystone-editor-snapping-v1",
+      "timestamp": 1795827734.95777,
+      "timestamp_str": "2026-11-28 04:02:14",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Snapping contracts 6/6, default gates 11/11, full-feature release build passed; full-feature timing suite deferred while other builds saturate the CPU; checklists: passed for completed checks",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/lib.rs",
+        "src/editor_snapping.rs",
+        "tests/editor_snapping_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-snapping-v1",
+      "timestamp": 1795827748.26905,
+      "timestamp_str": "2026-11-28 04:02:28",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
