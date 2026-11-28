@@ -103,6 +103,8 @@ All notable changes to Keystone. The released version is declared in
 - Added batched selection deletion with root protection and one undo step.
 - Added deterministic node reparenting with descendant-cycle protection and one
   undo step.
+- Added KSAR1 content archive export: deterministic bytes, atomic file writes,
+  manifest-aware extraction and path traversal rejection.
 
 ## 0.46.0
 

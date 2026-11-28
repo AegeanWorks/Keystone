@@ -2714,3 +2714,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Scene authoring lacked hierarchy edits; rebuilding entire scenes to move nodes would break persistent-delta efficiency and undo granularity.
 - **Decision**: Add a Reparent core event that removes a node from its current parent and inserts it under the requested parent, rejecting root children, missing nodes and descendant cycles. Record inverse parent id for one-step undo.
 - **Consequences**: Four integration contracts cover hierarchy movement, undo/redo, root/cycle/missing-id rejection and returning nodes to root. Existing editor suites remain green.
+
+### ADR-347: Add deterministic content archive export
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Export pipelines need a single portable artifact combining the bundle manifest and asset bytes without host-specific metadata.
+- **Decision**: Add KSAR1, a length-prefixed binary archive whose entry order follows the sorted ContentBundle manifest. Export produces deterministic bytes and atomic file writes; extraction recreates files under the destination after rejecting absolute or non-normal paths and validating manifest consistency.
+- **Consequences**: Four integration contracts cover byte stability, manifest-aware restore, atomic writes and traversal rejection. Existing bundle tests remain green. Compression and signing remain future work.
