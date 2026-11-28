@@ -38,3 +38,17 @@ full = ["gpu", "audio", "shader", "window"]
 [profile.release]
 strip = true
 lto = "thin"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+debug = 0
+opt-level = 2
+
+[profile.test]
+debug = 0
+
+[profile.test.package."*"]
+debug = 0
+opt-level = 2

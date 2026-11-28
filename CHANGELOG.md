@@ -5,6 +5,8 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Consolidated 71 integration-test binaries into one `tests/all.rs` harness
+  and unified dev/test build profiles; all 682 tests still pass.
 - Added `ease-in`, `ease-out` and `ease-in-out` animation keyframe modes
   with exact endpoints and deterministic Vec3/Quat sampling.
 - Restored the AIKit project gate to the Rust-only engine: Cargo tests, CLI

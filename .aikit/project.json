@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "keystone",
   "test_command": "cargo test --quiet",
-  "dogfood": "cargo test --quiet --test dogfood",
+  "dogfood": "cargo test --quiet --test all dogfood",
   "topics": [
     "aikit",
     "aikit-integrated",

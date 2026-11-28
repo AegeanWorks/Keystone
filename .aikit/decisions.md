@@ -2805,3 +2805,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Animation tracks accepted only linear and step interpolation, so authored motion could not express the eased cubic curves expected of a general-purpose engine.
 - **Decision**: Add `ease-in`, `ease-out` and `ease-in-out` interpolation modes to `Track::new`, remapping the linear key factor with `t^2`, `t(2-t)` and smoothstep `t^2(3-2t)` before lerping or slerping. Linear and step behavior is unchanged and unknown modes remain rejected.
 - **Consequences**: Five failing-first contracts pin exact factor curves, clamped endpoints, monotonic sampling, quaternion slerp easing, rejection of unknown modes and JSON round trips. Existing animation suites remain green.
+
+### ADR-360: Consolidate integration tests and unify build profiles
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Keystone had 71 top-level `tests/*.rs` binaries and no `[profile.test]` tuning, which broke AIKit's resource-discipline gate and inflated O(N) link time.
+- **Decision**: Move every test into `tests/suite/` behind a single `tests/all.rs` harness, add unified `[profile.dev]`/`[profile.test]` with `debug = 0` and `opt-level = 2` for dependencies, and point the `dogfood` gate at `cargo test --test all dogfood`.
+- **Consequences**: All 682 tests still pass in one binary; hygiene, guidelines, secrets, test, mechanics, describe, determinism, golden_hash, headless, release and dogfood gates all pass.
