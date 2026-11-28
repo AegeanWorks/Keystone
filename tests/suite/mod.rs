@@ -84,3 +84,4 @@ mod production_assets_parity;
 mod priority_stream_parity;
 mod fbx_binary_parity;
 mod fbx_mesh_parity;
+mod platform_cook_parity;

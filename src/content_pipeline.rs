@@ -317,6 +317,17 @@ pub fn cook_project_content(
     Ok(report)
 }
 
+/// Package cooked sources for one platform and write the result to disk.
+pub fn cook_platform_bundle(
+    target: &crate::content_build::PlatformTarget,
+    sources: &std::collections::BTreeMap<String, Vec<u8>>,
+    label: &str, out_dir: impl AsRef<Path>,
+) -> Result<crate::content_build::PlatformPackage> {
+    let package = crate::content_build::package_for_platform(target, sources, label)?;
+    crate::content_build::write_package(&package, out_dir)?;
+    Ok(package)
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

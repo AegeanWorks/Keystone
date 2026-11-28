@@ -207,6 +207,147 @@ impl CookedAsset {
     }
 }
 
+/// Supported deterministic cook targets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Platform {
+    Windows,
+    Linux,
+    Web,
+}
+
+impl Platform {
+    pub fn as_str(&self) -> &'static str {
+        match self { Self::Windows => "windows", Self::Linux => "linux", Self::Web => "web" }
+    }
+
+    pub fn from_str(value: &str) -> Result<Self> {
+        match value {
+            "windows" => Ok(Self::Windows), "linux" => Ok(Self::Linux), "web" => Ok(Self::Web),
+            other => Err(KeystoneError::invalid(format!("unknown platform: {other}"))),
+        }
+    }
+
+    fn launcher(&self) -> &'static str {
+        match self { Self::Windows => "run.exe", Self::Linux => "./run", Self::Web => "index.html" }
+    }
+}
+
+/// Named platform target and the logical files it packages.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlatformTarget {
+    pub name: String,
+    pub platform: Platform,
+    pub files: Vec<String>,
+}
+
+impl PlatformTarget {
+    pub fn new(name: &str, platform: Platform, files: Vec<String>) -> Result<Self> {
+        if name.trim().is_empty() || files.is_empty() {
+            return Err(KeystoneError::invalid("platform target needs a name and files"));
+        }
+        if files.iter().any(|file| file.trim().is_empty()) {
+            return Err(KeystoneError::invalid("platform target file names must be non-blank"));
+        }
+        Ok(Self { name: name.to_string(), platform, files })
+    }
+}
+
+/// One packaged file with its platform path and digest.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PackagedFile {
+    pub path: String,
+    pub bytes: Vec<u8>,
+    pub digest: String,
+}
+
+/// A deterministic platform package with manifest and binary payload.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlatformPackage {
+    pub label: String,
+    pub platform: Platform,
+    pub files: Vec<PackagedFile>,
+    pub manifest: Value,
+    pub bytes: Vec<u8>,
+}
+
+impl PlatformPackage {
+    pub fn report(&self) -> Value {
+        json!({
+            "label": self.label, "platform": self.platform.as_str(),
+            "launcher": self.platform.launcher(),
+            "files": self.files.len(), "bytes": self.bytes.len(),
+        })
+    }
+}
+
+fn web_index(label: &str) -> Vec<u8> {
+    format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>{label}</title></head><body><script src=\"manifest.json\"></script></body></html>\n").into_bytes()
+}
+
+/// Package cooked sources for one platform into deterministic bytes.
+pub fn package_for_platform(
+    target: &PlatformTarget, sources: &BTreeMap<String, Vec<u8>>, label: &str,
+) -> Result<PlatformPackage> {
+    if label.trim().is_empty() { return Err(KeystoneError::invalid("package label must be non-blank")); }
+    let mut names = target.files.clone();
+    names.sort();
+    names.dedup();
+    let mut files = Vec::with_capacity(names.len() + 1);
+    for name in &names {
+        let bytes = sources.get(name)
+            .ok_or_else(|| KeystoneError::invalid(format!("platform target file is missing: {name}")))?;
+        let path = if target.platform == Platform::Windows {
+            name.replace('/', "\\")
+        } else { name.clone() };
+        files.push(PackagedFile { path, bytes: bytes.clone(), digest: digest_hex(bytes) });
+    }
+    if target.platform == Platform::Web {
+        let index = web_index(label);
+        files.push(PackagedFile { path: "index.html".to_string(), digest: digest_hex(&index), bytes: index });
+    }
+    let manifest = json!({
+        "schema": 1, "label": label, "target": target.name,
+        "platform": target.platform.as_str(), "launcher": target.platform.launcher(),
+        "files": files.iter().map(|file| json!({
+            "path": file.path, "digest": file.digest, "bytes": file.bytes.len(),
+        })).collect::<Vec<_>>(),
+    });
+    let manifest_bytes = manifest.to_string().into_bytes();
+    let mut out = b"KSPKG1\n".to_vec();
+    out.extend_from_slice(target.platform.as_str().as_bytes());
+    out.push(b'\n');
+    out.extend_from_slice(label.as_bytes());
+    out.push(b'\n');
+    out.extend_from_slice(&(files.len() as u32).to_be_bytes());
+    for file in &files {
+        out.extend_from_slice(&(file.path.len() as u32).to_be_bytes());
+        out.extend_from_slice(file.path.as_bytes());
+        out.extend_from_slice(&(file.digest.len() as u32).to_be_bytes());
+        out.extend_from_slice(file.digest.as_bytes());
+        out.extend_from_slice(&(file.bytes.len() as u64).to_be_bytes());
+        out.extend_from_slice(&file.bytes);
+    }
+    out.extend_from_slice(&(manifest_bytes.len() as u64).to_be_bytes());
+    out.extend_from_slice(&manifest_bytes);
+    Ok(PlatformPackage { label: label.to_string(), platform: target.platform, files, manifest, bytes: out })
+}
+
+/// Write a package's files, manifest and binary payload into an output directory.
+pub fn write_package(
+    package: &PlatformPackage, out_dir: impl AsRef<Path>,
+) -> Result<Value> {
+    let root = out_dir.as_ref();
+    std::fs::create_dir_all(root)?;
+    for file in &package.files {
+        let destination = root.join(&file.path);
+        if let Some(parent) = destination.parent() { std::fs::create_dir_all(parent)?; }
+        std::fs::write(&destination, &file.bytes)?;
+    }
+    crate::persistence::write_json_atomic(&root.join("manifest.json"), &package.manifest, false)?;
+    std::fs::write(root.join("package.bin"), &package.bytes)?;
+    Ok(package.report())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

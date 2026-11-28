@@ -93,7 +93,9 @@ renderer statistics.
   hardware parity benchmarks. `fbx_binary` reads and writes a deterministic
   binary FBX subset with glTF/ASCII parity, including mesh geometry,
   material slots and blend shapes. `priority_stream` admits assets
-  by priority within resident/byte budgets and returns eviction feedback. See `GPU_PARITY.md` for the mapping from
+  by priority within resident/byte budgets and returns eviction feedback.
+  `content_build` also packages cooked assets for Windows, Linux and Web with
+  deterministic manifests and launchers. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

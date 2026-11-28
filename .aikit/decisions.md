@@ -2917,3 +2917,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The binary FBX subset carried materials, skins and animations but no mesh geometry, so DCC meshes still required OBJ/glTF conversion.
 - **Decision**: Add `ImportedMesh` with validated positions, normals, UVs, indices, material slots and blend-shape channels, plus `MeshData` conversion. Extend `ImportedScene` with meshes, parse ASCII FBX mesh sections, and serialize/parse a Meshes node in the binary FBX subset.
 - **Consequences**: Five failing-first contracts plus existing module tests pin byte-stable geometry round trips, OBJ and glTF mesh parity, ASCII mesh sections and validation. Existing scenes keep empty mesh lists; importers remain read-only.
+
+### ADR-376: Add deterministic platform cook targets
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Content builds produced one generic bundle with no target metadata, launcher or per-platform path convention for Windows, Linux or Web delivery.
+- **Decision**: Add `Platform`, `PlatformTarget`, `PackagedFile` and `PlatformPackage` to `content_build`, producing byte-stable `KSPKG1` packages with per-platform paths, launchers, digests and an embedded manifest. Web targets generate a deterministic `index.html`. Add `content_pipeline::cook_platform_bundle` to write files, manifest and binary package into an output directory.
+- **Consequences**: Five failing-first contracts pin target validation, byte determinism, cross-platform differences, launcher metadata and pipeline writes. Package writes are explicit and never modify cooked sources.

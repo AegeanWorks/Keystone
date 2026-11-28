@@ -141,7 +141,7 @@ in-tree.
 | `editor_authoring` | new engine architecture | Orbit viewport camera, projected gizmo handles and inspector status routes |
 | `editor_gizmo_render` | new engine architecture | Coloured gizmo quad meshes, nearest-axis pointer picking and winit/wgpu rendering |
 | `editor_widgets` | new engine architecture | Inspector rows, timeline scrub, asset cards and editor widget overlay mesh |
-| `content_build` | new engine architecture | Dependency graph, source digests, incremental cook reports and deterministic bundles |
+| `content_build` | new engine architecture | Dependency graph, incremental cooks, deterministic bundles and Windows/Linux/Web packages |
 | `production_assets` | new engine architecture | glTF/FBX material, skin and animation import with dependency streaming and benchmarks |
 | `priority_stream` | new engine architecture | Priority admission, byte/resident budgets, eviction feedback and asset-server pump |
 | `fbx_binary` | new engine architecture | Binary FBX 7.x node subset writer/parser with mesh geometry and glTF/ASCII parity |
