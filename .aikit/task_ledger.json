@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795860334.29527,
-    "completed_head": "e368221bde73c4f2ef544cfb095cc6ff260ff82f",
-    "completed_tree": "bf46ea82d9f28c4cd705326519585115e4b00ee9",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795867495.48691,
+    "lease_until": 1795868099.77461,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-netcode-interest-v1",
-    "updated_at": 1795860295.48691,
+    "status": "in_progress",
+    "task_id": "keystone-netcode-interest-events-v1",
+    "updated_at": 1795860899.77461,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,131 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first stereo pan, ADSR envelope, stereo mix and JSON contracts; [2/2] implement audio_voice module with validated equal-power pan and discrete envelope ramps",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Mono clips can be panned equal-power into deterministic stereo and shaped by reusable ADSR envelopes",
-        "mitigation": "Validate all parameters before allocation, use fixed integer sample ramps for envelopes, clamp mixed output, and test hard-pan, center, ramp endpoints, invalid input and JSON round-trip",
-        "risks": "contract: new audio_voice module; dependency: existing AudioClip and std only; concurrency: pure sample arrays; state: no schema change to existing clips",
-        "why": "Runtime audio cannot place sounds in a stereo field or shape their amplitude over time, a baseline Unity/Unreal capability"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "54c3b0e5acbec94319baebfa554b3aaf2c099306355cfbaa07f784ccaae8b3cc",
-      "status": "in_progress",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858035.98147,
-      "timestamp_str": "2026-11-28 12:27:15",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first stereo audio contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858040.76904,
-      "timestamp_str": "2026-11-28 12:27:20",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver equal-power stereo panning, ADSR envelopes and deterministic stereo mixdown",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "ff45f02ea7a862ab1d36f304e318137f8e7e66d861233e7ddfd709d9ed9f0e3b",
-      "status": "in_progress",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858422.78142,
-      "timestamp_str": "2026-11-28 12:33:42",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Stereo audio 4/4, full-feature suite including render budget and full release build pass; running default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/lib.rs",
-        "src/audio_voice.rs",
-        "tests/audio_stereo_envelope_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858428.048,
-      "timestamp_str": "2026-11-28 12:33:48",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Stereo audio delivered: 4/4 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858521.94556,
-      "timestamp_str": "2026-11-28 12:35:21",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-audio-stereo-envelope-v1' completed successfully.",
-      "head": "ec4846ff5764c31f2e530ad8c4f6f71f85468caf",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858557.69676,
-      "timestamp_str": "2026-11-28 12:35:57"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean 6bf684e; spatial audio attenuates by distance but still renders mono, ignoring source direction",
@@ -429,6 +301,130 @@
       "task_id": "keystone-netcode-interest-v1",
       "timestamp": 1795860334.29527,
       "timestamp_str": "2026-11-28 13:05:34"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean bd78f05; interest filtering selects entities but exposes no deterministic enter/leave events for spawn/despawn",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-events-v1",
+      "timestamp": 1795860386.1106,
+      "timestamp_str": "2026-11-28 13:06:26",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first enter/leave event contracts with hysteresis and drain semantics; [2/2] extend InterestManager with deterministic reported-set diffing",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Enter/leave events are sorted, deterministic, hysteresis-aware and drained once per client",
+        "mitigation": "Diff against a reported baseline stored per client, update it only on filter, keep ascending order, and test initial enter, leave, re-enter, hysteresis suppression and drain clearing",
+        "risks": "contract: new InterestChange type and drain API; dependency: existing InterestManager state only; concurrency: pure set diffs; state: no wire-format change",
+        "why": "Clients need to know when an entity becomes or stops being relevant to spawn and despawn its local proxy"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "b6076b0beb926ff0f18d10a8c6465cdeed4de645ba57e539397a235c9ccba31b",
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-events-v1",
+      "timestamp": 1795860391.88097,
+      "timestamp_str": "2026-11-28 13:06:31",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first interest event contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-events-v1",
+      "timestamp": 1795860396.9804,
+      "timestamp_str": "2026-11-28 13:06:36",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver drainable deterministic interest enter/leave events",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "fe1c2d90194725e0111fe261f76ae0bde554377cfe8a1f6bc82d65c542b0341c",
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-events-v1",
+      "timestamp": 1795860810.9128,
+      "timestamp_str": "2026-11-28 13:13:30",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Interest events 4/4, full-feature suite including render budget and full release build pass; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/netcode/interest.rs",
+        "tests/netcode_interest_events_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-events-v1",
+      "timestamp": 1795860816.14595,
+      "timestamp_str": "2026-11-28 13:13:36",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Interest events delivered: 4/4 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-events-v1",
+      "timestamp": 1795860899.77461,
+      "timestamp_str": "2026-11-28 13:14:59",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
