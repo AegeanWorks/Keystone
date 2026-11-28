@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795905684.42825,
+    "completed_head": "4d43a22d7be1f6487f673683b9c4e537cb3208e6",
+    "completed_tree": "30a4484023b3528c8c27682b5e47a8b7d1588c1c",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795912881.14454,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-production-assets-v1",
     "updated_at": 1795905681.14454
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-transparent-oit-v1' completed successfully.",
-      "head": "cb6853f00d360c615924544699ab141b6140381b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-transparent-oit-v1",
-      "timestamp": 1795903292.20967,
-      "timestamp_str": "2026-11-29 01:01:32"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Grounded clean 2a520e4; editor_state has selection/history dispatch but no viewport camera, gizmo projection or status report, and web_routes has no viewport/gizmo endpoints",
@@ -300,6 +286,23 @@
       "task_id": "keystone-production-assets-v1",
       "timestamp": 1795905681.14454,
       "timestamp_str": "2026-11-29 01:41:21"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-production-assets-v1' completed successfully.",
+      "head": "4d43a22d7be1f6487f673683b9c4e537cb3208e6",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-production-assets-v1",
+      "timestamp": 1795905684.42825,
+      "timestamp_str": "2026-11-29 01:41:24"
     }
   ],
   "version": 1
