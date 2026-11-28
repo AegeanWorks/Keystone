@@ -68,7 +68,9 @@ renderer statistics.
   interpolation; `ik` solves two-bone limbs from a target with a pole vector,
   reach clamping and joint limits. `navmesh` routes convex polygons with
   line-of-sight smoothing, and `perception` turns sight cones and hearing into
-  named facts for behavior-tree selectors.
+  named facts for behavior-tree selectors. `texture_authoring` builds
+  deterministic mip chains, sorted atlases, validated material slots and RGBA
+  PNGs through the typed asset server.
 - `persistence`, `project`, `assets`, `asset_io`, `content`, `gltf*`, `export`,
   and the `*_library` modules — projects and file-backed content.
 - `gpu`, `gpu_passes`, `render`, `png`, `ui*`, `audio*`, `web*` — rendering,

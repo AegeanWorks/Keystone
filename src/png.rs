@@ -97,6 +97,40 @@ pub fn save_rgb8(path: impl AsRef<Path>, width: u32, height: u32, pixels: &[u8])
     crate::persistence::write_bytes_atomic(path, &bytes)
 }
 
+/// Encode an RGBA8 image (`width * height * 4` bytes) as a PNG in memory.
+pub fn encode_rgba8(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<u8>> {
+    let expected = (width as usize).checked_mul(height as usize)
+        .and_then(|count| count.checked_mul(4))
+        .ok_or_else(|| KeystoneError::invalid("image dimensions overflow"))?;
+    if pixels.len() != expected {
+        return Err(KeystoneError::invalid(format!(
+            "pixel buffer has {} bytes, expected {expected}", pixels.len()
+        )));
+    }
+    let mut raw = Vec::with_capacity(height as usize * (1 + width as usize * 4));
+    for row in 0..height as usize {
+        raw.push(0);
+        let start = row * width as usize * 4;
+        raw.extend_from_slice(&pixels[start..start + width as usize * 4]);
+    }
+    let mut ihdr = Vec::with_capacity(13);
+    ihdr.extend_from_slice(&width.to_be_bytes());
+    ihdr.extend_from_slice(&height.to_be_bytes());
+    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]); // 8-bit RGBA, no interlace
+    let mut png = Vec::with_capacity(1024 + raw.len());
+    png.extend_from_slice(&SIGNATURE);
+    png.extend_from_slice(&chunk(b"IHDR", &ihdr));
+    png.extend_from_slice(&chunk(b"IDAT", &zlib_stored(&raw)));
+    png.extend_from_slice(&chunk(b"IEND", &[]));
+    Ok(png)
+}
+
+/// Write an RGBA8 image to a PNG file atomically.
+pub fn save_rgba8(path: impl AsRef<Path>, width: u32, height: u32, pixels: &[u8]) -> Result<()> {
+    let bytes = encode_rgba8(width, height, pixels)?;
+    crate::persistence::write_bytes_atomic(path, &bytes)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

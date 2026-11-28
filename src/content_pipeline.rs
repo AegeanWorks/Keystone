@@ -203,6 +203,52 @@ pub fn load_content_assets(scene: &SampleScene) -> Result<LoadedContent> {
 }
 
 /// The canonical sample-scene asset shipped with the engine.
+/// Authored atlas, mip chain and PNG bytes produced through `TextureServer`.
+#[derive(Debug, Clone)]
+pub struct AuthoredTextures {
+    pub atlas: crate::texture_authoring::TextureAtlas,
+    pub mips: crate::texture_authoring::MipChain,
+    pub png: Vec<u8>,
+    pub report: Value,
+}
+
+/// Load named PNG textures through the asset server, then author an atlas,
+/// mip chain and deterministic PNG export with validated material slots.
+pub fn load_texture_content(
+    entries: &[(String, String)],
+    slots: &crate::texture_authoring::MaterialSlots,
+    levels: usize,
+    padding: usize,
+) -> Result<AuthoredTextures> {
+    use crate::asset_server::TextureServer;
+    let mut server = TextureServer::new();
+    let handles: Vec<_> = entries.iter()
+        .map(|(_, path)| server.load(resolve_asset(path))).collect();
+    server.update_png();
+    let mut textures = Vec::new();
+    for ((name, _), handle) in entries.iter().zip(handles) {
+        let reason = server.error(handle.clone()).map(str::to_string)
+            .unwrap_or_else(|| "unknown load failure".to_string());
+        let texture = server.get(handle).ok_or_else(|| {
+            KeystoneError::invalid(format!("could not load texture {name:?}: {reason}"))
+        })?;
+        let mut texture = texture.clone();
+        texture.name = name.clone();
+        textures.push(texture);
+    }
+    let authored = crate::texture_authoring::author(&textures, slots, levels, padding)?;
+    let report = json!({
+        "schema": 1,
+        "textures": textures.len(),
+        "atlas": authored.atlas.report(),
+        "mips": authored.mips.report(),
+        "slots": slots.report(),
+        "png_bytes": authored.png.len(),
+        "asset_server": server.report(),
+    });
+    Ok(AuthoredTextures { atlas: authored.atlas, mips: authored.mips, png: authored.png, report })
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

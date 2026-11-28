@@ -146,6 +146,19 @@ impl MeshServer {
     }
 }
 
+/// Convenience server for authored RGBA textures loaded from PNG files.
+pub type TextureServer = AssetServer<crate::texture::TextureData>;
+
+impl TextureServer {
+    pub fn load_png_server() -> Self {
+        Self::new()
+    }
+
+    pub fn update_png(&mut self) -> usize {
+        self.update(|path| crate::texture::TextureData::from_png(path))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

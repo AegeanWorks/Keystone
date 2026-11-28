@@ -2826,3 +2826,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Navigation only supported grid A* and behavior trees read a bare boolean map, so agents had no polygon routing, line of sight, sight cones or hearing.
 - **Decision**: Add a `navmesh` module (convex polygon validation, shared-edge adjacency, deterministic A* with total-float ordering and string-pulled LOS smoothing) and a `perception` module (sight cone, hearing radius, optional navmesh occlusion, named blackboard facts). Route navmesh paths into the existing `PathFollower` via `navigation::navmesh_route`/`navmesh_path_follower`, and feed perception into selectors via `BehaviorTree::tick_blackboard`/`tick_perception`.
 - **Consequences**: Seven failing-first integration contracts plus two module tests pin geometry validation, LOS across internal edges, route visibility, cone/range/hearing, occlusion, selector decisions and follower wiring; grid A*, the original tick API and all existing JSON documents remain unchanged.
+
+### ADR-363: Add deterministic texture and material authoring
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The engine could decode RGBA PNGs but had no mipmap generation, atlas packing, validated material slots or RGBA export, blocking repeatable production content builds.
+- **Decision**: Add a `texture_authoring` module with premultiplied-alpha box-filtered mip chains, name-sorted shelf atlas packing with UV rectangles, a fixed vocabulary of validated material slots and stored-deflate RGBA PNG export. Extend `png` with `encode_rgba8`/`save_rgba8`, add `TextureServer` to the asset server, and expose `content_pipeline::load_texture_content` that loads PNGs through handles before authoring.
+- **Consequences**: Six failing-first integration contracts plus two module tests pin mip dimensions and hashes, alpha halos, atlas determinism, PNG round trips, slot validation, handle states and pipeline failure reporting; existing RGB8 export and mesh loading are unchanged.

@@ -61,6 +61,7 @@ in-tree.
 | `navigation` | `keystone/navigation.py` | Waypoint follower, grid cell conversion and navmesh route followers |
 | `navmesh` | new engine architecture | Convex polygon validation, shared-edge adjacency, LOS and string-pulled A* routes |
 | `perception` | new engine architecture | Sight cones, hearing radii, navmesh occlusion and named blackboard facts |
+| `texture_authoring` | new engine architecture | Premultiplied mip chains, sorted atlases, validated material slots and RGBA PNG export |
 | `nav_agent` | `keystone/nav_agent.py` | Route planning, smoothing and steering integration |
 | `content` | `keystone/content.py` | Python-identical SHA-256 mesh/material digests |
 | `culling` | `keystone/culling.py` | Frustum plane extraction, AABB and scene culling |
