@@ -21,6 +21,56 @@ fn vector(value: &Value, key: &str) -> Result<Vec3> {
     Ok(Vec3::new(numbers[0], numbers[1], numbers[2]))
 }
 
+fn remap_tree(node: &crate::scene::Node, root_id: &str) -> crate::scene::Node {
+    let mut copy = node.clone();
+    copy.id = root_id.to_string();
+    copy.name = format!("{} copy", node.name);
+    for (index, child) in node.children.iter().enumerate() {
+        copy.children[index] = remap_tree(child, &format!("{root_id}-{index}"));
+    }
+    copy
+}
+
+fn collect_ids(node: &crate::scene::Node, ids: &mut Vec<String>) {
+    ids.push(node.id.clone());
+    for child in &node.children {
+        collect_ids(child, ids);
+    }
+}
+
+fn duplicate_nodes(scene: &Scene, ids: &[String]) -> Result<Vec<crate::scene::Node>> {
+    let mut copies = Vec::with_capacity(ids.len());
+    for id in ids {
+        let source = scene.find(id)
+            .ok_or_else(|| KeystoneError::invalid(format!("unknown duplicate id: {id}")))?;
+        let mut attempt = 1u64;
+        loop {
+            let root = if attempt == 1 {
+                format!("{id}-copy")
+            } else {
+                format!("{id}-copy-{attempt}")
+            };
+            let copy = remap_tree(source, &root);
+            let mut generated = Vec::new();
+            collect_ids(&copy, &mut generated);
+            let collision = generated.iter().any(|candidate| {
+                scene.find(candidate).is_some()
+                    || copies.iter().any(|existing| {
+                        let mut existing_ids = Vec::new();
+                        collect_ids(existing, &mut existing_ids);
+                        existing_ids.contains(candidate)
+                    })
+            });
+            if !collision {
+                copies.push(copy);
+                break;
+            }
+            attempt += 1;
+        }
+    }
+    Ok(copies)
+}
+
 fn transform_event(scene: &Scene, selection: &[String], payload: &Value) -> Result<EditorEvent> {
     let ids = match payload.get("ids") {
         Some(value) => value.as_array()
@@ -166,6 +216,26 @@ impl EditorState {
         if family == "transform" && method.eq_ignore_ascii_case("POST") {
             let event = transform_event(self.core.scene(), self.selection(), &payload)?;
             self.commit(event)?;
+            return Ok(json!({
+                "schema": 1,
+                "revision": self.revision(),
+                "nodes": self.scene().nodes().len(),
+            }));
+        }
+        if family == "node" && method.eq_ignore_ascii_case("POST")
+            && payload.get("action").and_then(Value::as_str) == Some("duplicate")
+        {
+            let ids = match payload.get("ids") {
+                Some(value) => value.as_array()
+                    .ok_or_else(|| KeystoneError::invalid("duplicate ids must be an array"))?
+                    .iter().map(|entry| entry.as_str()
+                        .map(str::to_string)
+                        .ok_or_else(|| KeystoneError::invalid("duplicate ids must be strings")))
+                    .collect::<Result<Vec<_>>>()?,
+                None => self.selection().to_vec(),
+            };
+            let copies = duplicate_nodes(self.core.scene(), &ids)?;
+            self.commit(EditorEvent::AddNodes(copies))?;
             return Ok(json!({
                 "schema": 1,
                 "revision": self.revision(),

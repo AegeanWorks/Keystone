@@ -98,6 +98,8 @@ All notable changes to Keystone. The released version is declared in
   requests, including quaternion angle snapping and undo compatibility.
 - Added `/api/transform` selection-wide translate, rotate and scale operations
   with optional snapping and one undo step per batch.
+- Added deterministic node duplication with collision-free subtree ID remapping
+  and one undo step per duplicated batch.
 
 ## 0.46.0
 

@@ -6,6 +6,7 @@
 //! does not clone the whole scene for every immutable transition.
 
 use crate::scene::{Node, Scene};
+use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
 
 const MAX_SCENE_DELTA: usize = 1024;
@@ -96,7 +97,9 @@ impl EditorCoreState {
         while let Some(delta) = cursor {
             match &delta.event {
                 EditorEvent::AddNode(node) if node.find_by_id(id).is_some() => return true,
-                EditorEvent::RemoveNode(_) | EditorEvent::UpdateNode(_, _) | EditorEvent::UpdateNodes(_) => {
+                EditorEvent::AddNodes(nodes) if nodes.iter().any(|node| node.find_by_id(id).is_some()) => return true,
+                EditorEvent::RemoveNode(_) | EditorEvent::RemoveNodes(_)
+                | EditorEvent::UpdateNode(_, _) | EditorEvent::UpdateNodes(_) => {
                     return self.scene().find(id).is_some();
                 }
                 _ => {}
@@ -120,7 +123,9 @@ pub enum EditorEvent {
     Select(Vec<String>),
     SetScene(Scene),
     AddNode(Node),
+    AddNodes(Vec<Node>),
     RemoveNode(String),
+    RemoveNodes(Vec<String>),
     UpdateNode(String, Node),
     UpdateNodes(Vec<(String, Node)>),
     Undo,
@@ -160,8 +165,12 @@ fn replay_scene_event(scene: &mut Scene, event: EditorEvent) {
     match event {
         EditorEvent::SetScene(next) => *scene = next,
         EditorEvent::AddNode(node) => scene.root.children.push(node),
+        EditorEvent::AddNodes(nodes) => scene.root.children.extend(nodes),
         EditorEvent::RemoveNode(id) => {
             scene.root.children.retain(|child| child.id != id);
+        }
+        EditorEvent::RemoveNodes(ids) => {
+            scene.root.children.retain(|child| !ids.contains(&child.id));
         }
         EditorEvent::UpdateNode(id, node) => {
             if let Some(target) = scene.root.find_by_id_mut(&id) {
@@ -249,6 +258,35 @@ fn apply_inner(
                     forward: EditorEvent::UpdateNodes(forward),
                 });
             }
+        }
+        EditorEvent::AddNodes(nodes) => {
+            let mut ids = Vec::with_capacity(nodes.len());
+            for node in &nodes {
+                if node.id.is_empty() || next.contains_id(&node.id) {
+                    return Err(EditorRejection::RootRemoval);
+                }
+                ids.push(node.id.clone());
+            }
+            if ids.iter().collect::<BTreeSet<_>>().len() != ids.len() {
+                return Err(EditorRejection::RootRemoval);
+            }
+            let inverse = EditorEvent::RemoveNodes(ids);
+            let forward = EditorEvent::AddNodes(nodes.clone());
+            next.push_scene_event(EditorEvent::AddNodes(nodes));
+            if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
+        }
+        EditorEvent::RemoveNodes(ids) => {
+            let mut removed = Vec::with_capacity(ids.len());
+            for id in &ids {
+                if id == "root" { return Err(EditorRejection::RootRemoval); }
+                removed.push(next.scene().find(id).cloned()
+                    .ok_or_else(|| EditorRejection::UnknownId(id.clone()))?);
+            }
+            let inverse = EditorEvent::AddNodes(removed);
+            let forward = EditorEvent::RemoveNodes(ids.clone());
+            next.selection.retain(|selected| !ids.contains(selected));
+            next.push_scene_event(EditorEvent::RemoveNodes(ids));
+            if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
         }
         EditorEvent::Undo => {
             let entry = next.undo.pop().ok_or(EditorRejection::EmptyUndo)?;

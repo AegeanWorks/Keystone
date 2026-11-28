@@ -2693,3 +2693,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The editor could update one node at a time but lacked selection-wide translate, rotate and scale with a single undo step.
 - **Decision**: Add EditorEvent::UpdateNodes and a /api/transform POST route that validates all target ids before mutation, applies translate/rotate/scale to their transforms, optionally snaps results, and records one inverse/forward history entry for the whole batch.
 - **Consequences**: Four integration contracts cover selection translation with snapping, scale/rotation, undo/redo continuity and invalid-operation rejection. Existing editor and snapping suites remain green.
+
+### ADR-344: Add collision-free editor duplication
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: The editor could transform selections but had no deterministic way to duplicate authored subtrees without ID collisions.
+- **Decision**: Add batched AddNodes/RemoveNodes events and a node duplicate action that clones selected subtrees, remaps every descendant ID deterministically, retries root suffixes on collision, and records one history entry for the batch.
+- **Consequences**: Four integration contracts cover subtree remapping, atomic undo/redo, repeated collision avoidance and invalid-id rejection. Existing editor suites remain green.
