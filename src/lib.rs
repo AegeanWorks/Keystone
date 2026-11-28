@@ -149,6 +149,7 @@ pub mod preview_routes;
 pub mod project_lifecycle;
 pub mod primitives;
 pub mod production_assets;
+pub mod priority_stream;
 pub mod project;
 pub mod project_routes;
 pub mod py_random;

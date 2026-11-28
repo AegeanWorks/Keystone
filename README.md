@@ -90,7 +90,8 @@ renderer statistics.
   meshes, textures, animation and scenes with dependency tracking and
   incremental rebuild reports. `production_assets` imports glTF/FBX materials,
   skins and animations into one deterministic scene with streaming plans and
-  hardware parity benchmarks. See `GPU_PARITY.md` for the mapping from
+  hardware parity benchmarks. `priority_stream` admits assets by priority
+  within resident/byte budgets and returns eviction feedback to the server. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added real-time priority asset streaming with resident/byte budgets, eviction feedback and an asset-server pump that unloads evicted handles.
 - Added a normalised production asset importer for glTF/FBX materials, skins and animations with dependency streaming and hardware parity benchmarks.
 - Added a deterministic content cook pipeline: dependency graph, source digests, incremental rebuild reports, cooked output files and bundled export.
 - Added deterministic inspector, timeline and asset-browser widgets with editor routes, surface state and wgpu overlay rendering.

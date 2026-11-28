@@ -2896,3 +2896,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: glTF import, LOD streaming and skinning existed as separate pieces with no unified material/skin/animation normalisation or production benchmark.
 - **Decision**: Add a `production_assets` module importing glTF-like JSON and a deterministic ASCII FBX subset into one scene with validated materials, skins, animation tracks and sorted dependency ids. Provide dependency-aware streaming plans, a repeatable import benchmark with measured median duration, `content_pipeline::import_production_asset` and an `ImportedServer` typed asset server.
 - **Consequences**: Five failing-first contracts plus two module tests pin material/skin/animation fields, format parity, stream budgets, benchmark shape and server wiring; a GPU-feature hardware benchmark reports the measured median. Importers only read sources.
+
+### ADR-373: Add real-time priority streaming with eviction feedback
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: LOD streaming resolved by distance alone and the asset server had no admission budget or eviction feedback for real-time frame decisions.
+- **Decision**: Add a `priority_stream` module with validated requests, resident/byte policies, stable priority admission, lowest-priority eviction and explicit eviction reasons. Feed LOD groups into it with distance-derived priority, drive per-asset lifecycle states through the existing StreamState core, and add a `StreamingServer` shell that loads admitted handles and unloads evicted ones.
+- **Consequences**: Five failing-first contracts plus two module tests pin admission order, priority protection, byte budgets, LOD wiring, feedback stability and server pump behaviour. A lower-priority request can never evict a higher-priority resident; eviction only releases handles, never source files.

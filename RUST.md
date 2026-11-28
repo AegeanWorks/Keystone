@@ -143,6 +143,7 @@ in-tree.
 | `editor_widgets` | new engine architecture | Inspector rows, timeline scrub, asset cards and editor widget overlay mesh |
 | `content_build` | new engine architecture | Dependency graph, source digests, incremental cook reports and deterministic bundles |
 | `production_assets` | new engine architecture | glTF/FBX material, skin and animation import with dependency streaming and benchmarks |
+| `priority_stream` | new engine architecture | Priority admission, byte/resident budgets, eviction feedback and asset-server pump |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
