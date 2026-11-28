@@ -55,6 +55,7 @@ pub mod content_pipeline;
 pub mod context;
 pub mod culling;
 pub mod debug_draw;
+pub mod deferred_render;
 pub mod editor;
 pub mod editor_core;
 pub mod editor_document_routes;

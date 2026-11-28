@@ -955,6 +955,52 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Render the scene on the GPU, then apply deterministic cascade-aware
+    /// depth and SSAO post-processing to the readback frame. The cascade light
+    /// matrices come from the same core used by the headless frame graph.
+    #[cfg(feature = "gpu")]
+    pub fn render_scene_deferred(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        light: crate::scene::DirectionalLight,
+        ambient: crate::math3d::Vec3,
+        settings: &crate::deferred_render::DeferredSettings,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use crate::math3d::Mat4;
+        let base = self.render_scene_shadowed(
+            nodes, camera, light, ambient, true, false, width, height)?;
+        let (w, h) = (width as usize, height as usize);
+        let mut frame = crate::render::Framebuffer::new(w, h);
+        for y in 0..h {
+            for x in 0..w {
+                let source = (y * w + x) * 3;
+                frame.set_pixel(x, y, [base[source], base[source + 1], base[source + 2]]);
+            }
+        }
+        let cascade_matrices = settings.cascades.light_matrices(
+            crate::math3d::Vec3::ZERO, light.direction)?;
+        for node in nodes {
+            let position = node.world_matrix(Mat4::identity())?.transform_point(node.transform.position)?;
+            let distance = (position - camera.position).length();
+            let cascade = settings.cascades.cascade_for(distance);
+            let clip = cascade_matrices[cascade].transform_point(position)?;
+            let px = ((clip.x + 1.0) * 0.5 * w as f64).round().clamp(0.0, w as f64 - 1.0) as usize;
+            let py = ((clip.y + 1.0) * 0.5 * h as f64).round().clamp(0.0, h as f64 - 1.0) as usize;
+            frame.set_depth(px, py, distance);
+        }
+        crate::deferred_render::apply_ssao(&mut frame, &settings.ssao)?;
+        let mut out = vec![0u8; w * h * 3];
+        for y in 0..h {
+            for x in 0..w {
+                let pixel = frame.pixel(x, y);
+                let destination = (y * w + x) * 3;
+                out[destination..destination + 3].copy_from_slice(&pixel);
+            }
+        }
+        Ok(out)
+    }
+
     /// Interleave mesh positions and normals for GPU vertex buffers.
     fn interleaved_vertices(mesh: &crate::geometry::MeshData) -> Vec<f32> {
         let mut vertices = Vec::with_capacity(mesh.positions.len() * 6);

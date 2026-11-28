@@ -2833,3 +2833,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The engine could decode RGBA PNGs but had no mipmap generation, atlas packing, validated material slots or RGBA export, blocking repeatable production content builds.
 - **Decision**: Add a `texture_authoring` module with premultiplied-alpha box-filtered mip chains, name-sorted shelf atlas packing with UV rectangles, a fixed vocabulary of validated material slots and stored-deflate RGBA PNG export. Extend `png` with `encode_rgba8`/`save_rgba8`, add `TextureServer` to the asset server, and expose `content_pipeline::load_texture_content` that loads PNGs through handles before authoring.
 - **Consequences**: Six failing-first integration contracts plus two module tests pin mip dimensions and hashes, alpha halos, atlas determinism, PNG round trips, slot validation, handle states and pipeline failure reporting; existing RGB8 export and mesh loading are unchanged.
+
+### ADR-364: Add deterministic cascade shadows and SSAO post-processing
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Renderer depth was the largest remaining gap: the frame graph had no ambient occlusion or cascade shadow stage, and the GPU path had no deferred post-processing entry point.
+- **Decision**: Add a `deferred_render` core with practical cascade splits, per-cascade light-space projections and a seeded hemisphere SSAO kernel that darkens pixels from a depth buffer. Extend `Framebuffer` with read/write depth, add default-disabled `cascade` and `ssao` frame-graph stages behind `execute_with_deferred`, and add a feature-gated `WgpuDevice::render_scene_deferred` that applies the same cascade-aware depth and SSAO core to GPU readback frames.
+- **Consequences**: Five failing-first default contracts plus two module tests pin split continuity, kernel determinism, pixel effects and graph wiring; a hardware test pins GPU determinism. New passes are opt-in, so all existing captures, golden hashes and replay traces stay unchanged.

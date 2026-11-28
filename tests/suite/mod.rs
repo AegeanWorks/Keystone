@@ -72,3 +72,4 @@ mod transparent_rendering_parity;
 mod ik_parity;
 mod navmesh_perception_parity;
 mod texture_authoring_parity;
+mod deferred_render_parity;

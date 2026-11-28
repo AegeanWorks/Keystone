@@ -40,6 +40,19 @@ impl Framebuffer {
         [self.color[index], self.color[index + 1], self.color[index + 2]]
     }
 
+    /// Read the depth sample at a pixel, or `None` when out of bounds.
+    pub fn depth_at(&self, x: usize, y: usize) -> Option<f64> {
+        if x >= self.width || y >= self.height { return None; }
+        Some(self.depth[y * self.width + x])
+    }
+
+    /// Write a depth sample directly for deferred post-processing.
+    pub fn set_depth(&mut self, x: usize, y: usize, z: f64) -> bool {
+        if x >= self.width || y >= self.height || !z.is_finite() { return false; }
+        self.depth[y * self.width + x] = z;
+        true
+    }
+
     fn put(&mut self, x: usize, y: usize, z: f64, color: [u8; 3]) {
         let index = y * self.width + x;
         if z < self.depth[index] {

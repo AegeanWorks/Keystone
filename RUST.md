@@ -133,7 +133,8 @@ in-tree.
 | `runtime` | new engine architecture | `Application`, plugins, fixed-step loop, time scale |
 | `physics_world` | new engine architecture | Deterministic rigid bodies, quaternion orientation, shape-derived world inertia tensors, oriented-box SAT narrowphase, four-point Jacobi face manifolds, angular contact impulses, opt-in angular friction, persistent warm-started contact cache, broadphase, sequential impulses, Coulomb friction, revolute motors/limits/springs/break thresholds, deterministic sphere/oriented-box raycasts and point/sphere overlap queries |
 | `asset_server` | new engine architecture | Typed asset handles, queued loads resolved at frame boundaries |
-| `frame_graph` | new engine architecture | Ordered CPU render passes with bright-pass bloom and shadow stages |
+| `frame_graph` | new engine architecture | Ordered CPU render passes with bloom, shadow, opt-in cascade and SSAO stages |
+| `deferred_render` | new engine architecture | Practical cascade splits, light-space matrices and seeded SSAO post-processing |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

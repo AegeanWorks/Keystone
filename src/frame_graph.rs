@@ -13,6 +13,8 @@ use serde_json::{json, Value};
 pub enum PassKind {
     Scene,
     Shadow,
+    Cascade,
+    Ssao,
     Bloom,
     Post,
     Overlay,
@@ -21,8 +23,9 @@ pub enum PassKind {
 impl PassKind {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Scene => "scene", Self::Shadow => "shadow", Self::Bloom => "bloom",
-            Self::Post => "post", Self::Overlay => "overlay",
+            Self::Scene => "scene", Self::Shadow => "shadow",
+            Self::Cascade => "cascade", Self::Ssao => "ssao",
+            Self::Bloom => "bloom", Self::Post => "post", Self::Overlay => "overlay",
         }
     }
 }
@@ -47,6 +50,8 @@ impl Default for FrameGraph {
             passes: vec![
                 FramePass { name: "scene", kind: PassKind::Scene, enabled: true },
                 FramePass { name: "shadow", kind: PassKind::Shadow, enabled: true },
+                FramePass { name: "cascade", kind: PassKind::Cascade, enabled: false },
+                FramePass { name: "ssao", kind: PassKind::Ssao, enabled: false },
                 FramePass { name: "bloom", kind: PassKind::Bloom, enabled: true },
                 FramePass { name: "post", kind: PassKind::Post, enabled: true },
                 FramePass { name: "overlay", kind: PassKind::Overlay, enabled: true },
@@ -83,15 +88,23 @@ impl FrameGraph {
         Ok(())
     }
 
-    /// Run enabled passes over the framebuffer in declaration order.
+    /// Run enabled passes with the default deferred settings.
     pub fn execute(&self, frame: &mut Framebuffer, post: &PostSettings) {
+        self.execute_with_deferred(frame, post, &crate::deferred_render::DeferredSettings::default());
+    }
+
+    /// Run enabled passes with explicit cascade/SSAO settings. Cascade maps
+    /// are computed by the renderer before the graph runs, like the shadow map.
+    pub fn execute_with_deferred(
+        &self, frame: &mut Framebuffer, post: &PostSettings,
+        deferred: &crate::deferred_render::DeferredSettings,
+    ) {
         if self.validate().is_err() { return; }
         for pass in &self.passes {
             if !pass.enabled { continue; }
             match pass.kind {
-                // The shadow map needs scene nodes and a camera, so it is
-                // applied by the engine before the graph runs.
-                PassKind::Scene | PassKind::Shadow | PassKind::Overlay => {}
+                PassKind::Scene | PassKind::Shadow | PassKind::Cascade | PassKind::Overlay => {}
+                PassKind::Ssao => { let _ = crate::deferred_render::apply_ssao(frame, &deferred.ssao); }
                 PassKind::Bloom => apply_bloom(frame, 0.3, 0.35),
                 PassKind::Post => apply_post(frame, post),
             }
@@ -118,8 +131,10 @@ mod tests {
     fn graph_reports_default_order_and_validation() {
         let graph = FrameGraph::new();
         assert!(graph.validate().is_ok());
-        assert_eq!(graph.passes().len(), 5);
+        assert_eq!(graph.passes().len(), 7);
         assert_eq!(graph.report()["passes"][0]["kind"], "scene");
+        assert_eq!(graph.report()["passes"][2]["name"], "cascade");
+        assert_eq!(graph.report()["passes"][3]["name"], "ssao");
         let mut broken = graph.clone();
         broken.passes[0].name = "post";
         assert!(broken.validate().is_err());
