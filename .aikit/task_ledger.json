@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795909075.33068,
+    "completed_head": "64420e39b78043cd02ba98d5ab6b871f95259522",
+    "completed_tree": "d1db158838ddc2d5776838193d8bdba086585154",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795916273.5519,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-graph-interaction-v1",
     "updated_at": 1795909073.5519
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-fbx-mesh-v1' completed successfully.",
-      "head": "6e14bf048c193b88a9fa7d0cc15de259be2a946c",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-fbx-mesh-v1",
-      "timestamp": 1795906969.2465,
-      "timestamp_str": "2026-11-29 02:02:49"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Grounded clean a87cfa2; deterministic bundles exist but there are no Windows/Linux/Web cook targets or platform-specific packaged output",
@@ -300,6 +286,23 @@
       "task_id": "keystone-graph-interaction-v1",
       "timestamp": 1795909073.5519,
       "timestamp_str": "2026-11-29 02:37:53"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-graph-interaction-v1' completed successfully.",
+      "head": "64420e39b78043cd02ba98d5ab6b871f95259522",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-graph-interaction-v1",
+      "timestamp": 1795909075.33068,
+      "timestamp_str": "2026-11-29 02:37:55"
     }
   ],
   "version": 1
