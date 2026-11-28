@@ -105,7 +105,7 @@ in-tree.
 | `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
 | `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
 | `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |
-| `audio_spatial` | `keystone/audio_spatial.py` | Positional sources with distance attenuation |
+| `audio_spatial` | `keystone/audio_spatial.py` | Positional sources with distance attenuation and optional directional cones |
 | `audio_voice` | new engine architecture | Equal-power stereo panning, ADSR envelopes, deterministic resampling and cross-rate mixdown |
 | `audio_spatial_stereo` | new engine architecture | Listener-relative stereo placement for positional sources |
 | `playtest` | `keystone/playtest.py` | Bot transcripts, canonical hashes, report diffs |

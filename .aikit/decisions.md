@@ -2791,3 +2791,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Archive digests detect corruption but an attacker can rewrite both payload and manifest; ADR-356 left signing as future work.
 - **Decision**: Add export_signed producing KSAR3: a KSAR2 archive with its magic changed and a trailing HMAC-SHA256 tag over all preceding bytes using the existing deterministic netcode auth primitive. verify_with_key and extract_with_key authenticate the tag before decoding or writing files; key-less APIs reject KSAR3.
 - **Consequences**: Four integration contracts cover byte stability, correct-key verification and extraction, wrong-key and tamper rejection before writes, and truncation handling. KSAR1/KSAR2 behavior is unchanged.
+
+### ADR-358: Add directional spatial-audio cones
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Positional sources attenuated only by distance, so emitters were audible equally in every direction.
+- **Decision**: Add an opt-in cone builder to SoundSource with a normalized forward vector, inner/outer half-angles and outer gain. Cone gain uses cosine thresholds with linear interpolation between the inner and outer boundaries and feeds both spatial_mix and spatial_stereo_mix plus their JSON reports.
+- **Consequences**: Four integration contracts cover inside/outside/interpolated gains, parameter validation, mono and stereo attenuation and report fields. Existing spatial audio suites remain green.

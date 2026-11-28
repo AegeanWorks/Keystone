@@ -4,7 +4,7 @@
 //! distance and clamped to `[-1, 1]`, then fed through the equal-power pan law.
 //! Distance attenuation and bus routing remain identical to `audio_spatial`.
 
-use crate::audio_spatial::{distance_gain, SoundSource};
+use crate::audio_spatial::{cone_gain, distance_gain, SoundSource};
 use crate::audio_voice::{mix_stereo, pan_mono, StereoClip};
 use crate::error::{KeystoneError, Result};
 use crate::math3d::Vec3;
@@ -58,7 +58,7 @@ pub fn spatial_stereo_mix(
             gains.get(&source.bus).copied().unwrap_or(0.0) * master
         };
         let panned = pan_mono(&source.clip, listener_pan(listener, source)?)?;
-        voices.push((panned, source.gain * attenuation * bus_gain));
+        voices.push((panned, source.gain * attenuation * cone_gain(listener, source)? * bus_gain));
     }
     let mut mixed = mix_stereo(&voices)?;
     mixed.name = "spatial-stereo-mix".to_string();
@@ -75,13 +75,16 @@ pub fn spatial_stereo_report(listener: Vec3, sources: &[SoundSource]) -> Result<
     let mut entries = Vec::with_capacity(sources.len());
     for (index, source) in sources.iter().enumerate() {
         let attenuation = distance_gain(listener, source)?;
+        let cone = cone_gain(listener, source)?;
         let pan = listener_pan(listener, source)?;
-        let audible = attenuation > 0.0 && source.gain > 0.0;
+        let audible = attenuation > 0.0 && cone > 0.0 && source.gain > 0.0;
         entries.push(json!({
             "index": index,
             "pan": rounded(pan),
             "attenuation": attenuation,
+            "cone_gain": rounded(cone),
             "gain": source.gain,
+            "effective_gain": rounded(source.gain * attenuation * cone),
             "bus": source.bus,
             "audible": audible,
         }));

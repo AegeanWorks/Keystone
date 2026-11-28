@@ -74,7 +74,9 @@ renderer statistics.
   amplitude envelopes and endpoint-preserving linear resampling for
   deterministic, sample-exact mixdowns across clip sample rates.
   `audio_spatial_stereo` places positional sources by listener-relative pan
-  while preserving distance attenuation and bus routing.
+  while preserving distance attenuation and bus routing. Positional sources can
+  opt into directional inner/outer cones with an outer gain, applied in both
+  spatial mixers and reported in their JSON summaries.
 - `netcode` — versioned/checksummed binary game packets, nonblocking UDP
   transport and bounded deterministic lockstep input assembly. It rejects
   duplicate conflicts, late/future ticks and unregistered clients.

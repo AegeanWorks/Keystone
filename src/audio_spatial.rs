@@ -7,6 +7,15 @@ use crate::math3d::Vec3;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+/// Optional directional emitter cone measured from the source's forward axis.
+#[derive(Debug, Clone, Copy)]
+struct Cone {
+    forward: Vec3,
+    inner_cos: f64,
+    outer_cos: f64,
+    outer_gain: f64,
+}
+
 /// One positional mono source with a linear distance range.
 #[derive(Debug, Clone)]
 pub struct SoundSource {
@@ -17,6 +26,7 @@ pub struct SoundSource {
     pub min_distance: f64,
     pub max_distance: f64,
     pub bus: String,
+    cone: Option<Cone>,
 }
 
 impl SoundSource {
@@ -30,7 +40,35 @@ impl SoundSource {
         if !min_distance.is_finite() || min_distance < 0.0 { return Err(KeystoneError::invalid("sound near distance must be non-negative")); }
         if !max_distance.is_finite() || max_distance <= min_distance { return Err(KeystoneError::invalid("sound far distance must exceed near distance")); }
         if bus.trim().is_empty() { return Err(KeystoneError::invalid("sound bus must be non-blank")); }
-        Ok(Self { position, clip, gain, pitch, min_distance, max_distance, bus: bus.to_string() })
+        Ok(Self { position, clip, gain, pitch, min_distance, max_distance, bus: bus.to_string(), cone: None })
+    }
+
+    /// Make the source directional with inner/outer half-angles in radians.
+    pub fn with_cone(
+        mut self,
+        forward: Vec3,
+        inner: f64,
+        outer: f64,
+        outer_gain: f64,
+    ) -> Result<Self> {
+        forward.require_finite("sound cone forward")?;
+        if forward.length_squared() < 1e-12 {
+            return Err(KeystoneError::invalid("sound cone forward must be non-zero"));
+        }
+        let valid_angle = |angle: f64| angle.is_finite() && (0.0..=std::f64::consts::PI).contains(&angle);
+        if !valid_angle(inner) || !valid_angle(outer) || inner > outer {
+            return Err(KeystoneError::invalid("sound cone angles must be ordered and within [0, PI]"));
+        }
+        if !outer_gain.is_finite() || !(0.0..=1.0).contains(&outer_gain) {
+            return Err(KeystoneError::invalid("sound cone outer gain must be within [0, 1]"));
+        }
+        self.cone = Some(Cone {
+            forward: forward.normalized(),
+            inner_cos: inner.cos(),
+            outer_cos: outer.cos(),
+            outer_gain,
+        });
+        Ok(self)
     }
 }
 
@@ -41,6 +79,28 @@ pub fn distance_gain(listener: Vec3, source: &SoundSource) -> Result<f64> {
     if distance <= source.min_distance { return Ok(1.0); }
     if distance >= source.max_distance { return Ok(0.0); }
     Ok(1.0 - (distance - source.min_distance) / (source.max_distance - source.min_distance))
+}
+
+/// Directional cone gain for a listener; sources without a cone return 1.0.
+pub fn cone_gain(listener: Vec3, source: &SoundSource) -> Result<f64> {
+    listener.require_finite("listener position")?;
+    let Some(cone) = &source.cone else { return Ok(1.0); };
+    let offset = source.position - listener;
+    let toward_source = if offset.length_squared() < 1e-18 {
+        return Ok(1.0);
+    } else {
+        offset.normalized()
+    };
+    let alignment = (-cone.forward.dot(toward_source)).clamp(-1.0, 1.0);
+    if alignment >= cone.inner_cos {
+        return Ok(1.0);
+    }
+    if alignment <= cone.outer_cos {
+        return Ok(cone.outer_gain);
+    }
+    let span = cone.inner_cos - cone.outer_cos;
+    let factor = if span <= 0.0 { 0.0 } else { (alignment - cone.outer_cos) / span };
+    Ok(cone.outer_gain + (1.0 - cone.outer_gain) * factor)
 }
 
 fn bus_gains(overrides: Option<&BTreeMap<String, f64>>) -> Result<BTreeMap<String, f64>> {
@@ -71,7 +131,8 @@ pub fn spatial_mix(
     for source in sources {
         mixer.play(
             source.clip.clone(), &source.bus,
-            source.gain * distance_gain(listener, source)?, source.pitch,
+            source.gain * distance_gain(listener, source)? * cone_gain(listener, source)?,
+            source.pitch,
         )?;
     }
     let mut mixed = mixer.render()?;
@@ -86,14 +147,17 @@ pub fn spatial_report(listener: Vec3, sources: &[SoundSource]) -> Result<Value> 
     let mut entries = Vec::new();
     for (index, source) in sources.iter().enumerate() {
         let attenuation = distance_gain(listener, source)?;
+        let cone = cone_gain(listener, source)?;
         let gain = source.gain;
         entries.push(json!({
             "index": index,
             "distance": r((source.position - listener).length()),
             "attenuation": r(attenuation),
+            "cone_gain": r(cone),
             "gain": gain,
+            "effective_gain": r(gain * attenuation * cone),
             "bus": source.bus,
-            "audible": attenuation > 0.0 && gain > 0.0,
+            "audible": attenuation > 0.0 && cone > 0.0 && gain > 0.0,
         }));
     }
     let audible = entries.iter().filter(|entry| entry["audible"] == true).count();

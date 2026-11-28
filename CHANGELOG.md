@@ -127,6 +127,8 @@ All notable changes to Keystone. The released version is declared in
   raw fallback and automatic KSAR1/KSAR2 verification and extraction.
 - Added opt-in KSAR3 signed archives with a trailing HMAC-SHA256 tag verified
   before manifest decode or file extraction.
+- Added optional directional spatial-audio cones with inner/outer angles, outer
+  gain and deterministic mixing/reporting in both spatial mixers.
 
 ## 0.46.0
 
