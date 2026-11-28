@@ -1276,6 +1276,320 @@ impl WgpuDevice {
         self.read_texture_rgba(&final_colour, width, height)
     }
 
+
+    /// Opaque base plus weighted-blended OIT for transparent meshes: two MRT
+    /// targets accumulate colour and revealage, then a fullscreen pass resolves
+    /// them over the opaque frame. Deterministic for identical inputs.
+    #[cfg(feature = "gpu")]
+    pub fn render_scene_oit(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        lights: &[crate::scene::DirectionalLight],
+        ambient: crate::math3d::Vec3,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use crate::math3d::Mat4;
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("render dimensions must be positive"));
+        }
+        let light = lights.first().copied().unwrap_or_default();
+        let base = self.render_scene_shadowed(
+            nodes, camera, light, ambient, true, false, width, height)?;
+        let (w, h) = (width as usize, height as usize);
+        let size = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
+        let device = &self.device;
+
+        let row_bytes = ((width * 4 + 255) / 256) * 256;
+        let mut padded = vec![0u8; (row_bytes * height) as usize];
+        for y in 0..h {
+            for x in 0..w {
+                let source = (y * w + x) * 3;
+                let destination = y * row_bytes as usize + x * 4;
+                padded[destination..destination + 4]
+                    .copy_from_slice(&[base[source], base[source + 1], base[source + 2], 255]);
+            }
+        }
+        let base_texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_oit_base"), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &base_texture, mip_level: 0, origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            &padded,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0, bytes_per_row: Some(row_bytes), rows_per_image: Some(height),
+            },
+            size,
+        );
+        let base_view = base_texture.create_view(&wgpu::TextureViewDescriptor::default());
+
+        let float_texture = |label: &'static str| device.create_texture(&wgpu::TextureDescriptor {
+            label: Some(label), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba16Float,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        let accum = float_texture("keystone_oit_accum");
+        let reveal = float_texture("keystone_oit_reveal");
+        let final_colour = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_oit_final"), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let accum_view = accum.create_view(&wgpu::TextureViewDescriptor::default());
+        let reveal_view = reveal.create_view(&wgpu::TextureViewDescriptor::default());
+        let final_view = final_colour.create_view(&wgpu::TextureViewDescriptor::default());
+
+        let accumulate_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_oit_accumulate"),
+            source: wgpu::ShaderSource::Wgsl(OIT_ACCUMULATE_SHADER.into()),
+        });
+        let accumulate_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_oit_accumulate_layout"),
+            entries: &[wgpu::BindGroupLayoutEntry {
+                binding: 0, visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: true,
+                    min_binding_size: std::num::NonZeroU64::new(256),
+                }, count: None,
+            }],
+        });
+        let accumulate_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_oit_accumulate_pipeline_layout"),
+            bind_group_layouts: &[Some(&accumulate_layout)], immediate_size: 0,
+        });
+        let accumulate_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_oit_accumulate_pipeline"),
+            layout: Some(&accumulate_pipeline_layout),
+            vertex: wgpu::VertexState {
+                module: &accumulate_shader, entry_point: Some("vs_main"),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 24, step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &[wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32x3, offset: 0, shader_location: 0,
+                    }],
+                })], compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &accumulate_shader, entry_point: Some("fs_main"),
+                targets: &[
+                    Some(wgpu::ColorTargetState {
+                        format: wgpu::TextureFormat::Rgba16Float,
+                        blend: Some(wgpu::BlendState {
+                            color: wgpu::BlendComponent {
+                                src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One,
+                                operation: wgpu::BlendOperation::Add,
+                            },
+                            alpha: wgpu::BlendComponent {
+                                src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One,
+                                operation: wgpu::BlendOperation::Add,
+                            },
+                        }),
+                        write_mask: wgpu::ColorWrites::ALL,
+                    }),
+                    Some(wgpu::ColorTargetState {
+                        format: wgpu::TextureFormat::Rgba16Float,
+                        blend: Some(wgpu::BlendState {
+                            color: wgpu::BlendComponent {
+                                src_factor: wgpu::BlendFactor::Zero,
+                                dst_factor: wgpu::BlendFactor::Src,
+                                operation: wgpu::BlendOperation::Add,
+                            },
+                            alpha: wgpu::BlendComponent {
+                                src_factor: wgpu::BlendFactor::Zero,
+                                dst_factor: wgpu::BlendFactor::Src,
+                                operation: wgpu::BlendOperation::Add,
+                            },
+                        }),
+                        write_mask: wgpu::ColorWrites::ALL,
+                    }),
+                ], compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
+                ..Default::default()
+            },
+            depth_stencil: None, multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None, cache: None,
+        });
+        let (_, transparent) = Self::partition_scene_nodes(nodes, camera.position)?;
+        let view_projection = camera.view_projection(width as f64 / height as f64)?;
+        let capacity = transparent.len().max(1);
+        let uniform = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_oit_uniform"), size: (256 * capacity) as u64,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_oit_bind"), layout: &accumulate_layout,
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                    buffer: &uniform, offset: 0, size: std::num::NonZeroU64::new(256),
+                }),
+            }],
+        });
+        let tuning = crate::transparent_oit::OitConfig::default();
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_oit_accumulate_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_oit_accumulate_pass"),
+                color_attachments: &[
+                    Some(wgpu::RenderPassColorAttachment {
+                        view: &accum_view, depth_slice: None, resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    }),
+                    Some(wgpu::RenderPassColorAttachment {
+                        view: &reveal_view, depth_slice: None, resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::WHITE),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    }),
+                ],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&accumulate_pipeline);
+            for (slot, node) in transparent.iter().copied().enumerate() {
+                if !node.visible { continue; }
+                let Some(mesh) = &node.mesh else { continue; };
+                let world = node.world_matrix(Mat4::identity())?;
+                let mvp = view_projection * world;
+                let mut data = [0f32; 64];
+                for (index, value) in mvp.m.iter().enumerate() { data[index] = *value as f32; }
+                let colour = node.material.map(|m| m.color).unwrap_or(crate::math3d::Vec3::ONE);
+                let opacity = node.material.map(|m| m.opacity).unwrap_or(1.0);
+                data[16..20].copy_from_slice(&[
+                    colour.x as f32, colour.y as f32, colour.z as f32, opacity as f32,
+                ]);
+                data[20] = tuning.weight_scale as f32;
+                data[21] = tuning.min_weight as f32;
+                let offset = (slot * 256) as u64;
+                self.queue.write_buffer(&uniform, offset, bytemuck_cast(&data));
+                pass.set_bind_group(0, &bind, &[(offset as u32)]);
+                let vertices = Self::interleaved_vertices(mesh);
+                let indices: Vec<u32> = mesh.indices.iter().map(|index| *index as u32).collect();
+                let key = stable_hash(&vertices) ^ stable_hash(&indices);
+                let geometry = self.cached_geometry(key, bytemuck_cast(&vertices), &indices);
+                pass.set_vertex_buffer(0, geometry.vertex.slice(..));
+                pass.set_index_buffer(geometry.index.slice(..), wgpu::IndexFormat::Uint32);
+                pass.draw_indexed(0..geometry.index_count, 0, 0..1);
+            }
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+
+        let resolve_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_oit_resolve"),
+            source: wgpu::ShaderSource::Wgsl(OIT_RESOLVE_SHADER.into()),
+        });
+        let resolve_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_oit_resolve_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false,
+                    }, count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false,
+                    }, count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false,
+                    }, count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 3, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false,
+                        min_binding_size: std::num::NonZeroU64::new(256),
+                    }, count: None,
+                },
+            ],
+        });
+        let resolve_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_oit_resolve_pipeline_layout"),
+            bind_group_layouts: &[Some(&resolve_layout)], immediate_size: 0,
+        });
+        let resolve_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_oit_resolve_pipeline"), layout: Some(&resolve_pipeline_layout),
+            vertex: wgpu::VertexState {
+                module: &resolve_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &resolve_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL,
+                })], compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None, multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None, cache: None,
+        });
+        let mut viewport = [0f32; 64];
+        viewport[0..4].copy_from_slice(&[width as f32, height as f32, 0.0, 0.0]);
+        let resolve_uniform = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_oit_resolve_uniform"), size: 256,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        self.queue.write_buffer(&resolve_uniform, 0, bytemuck_cast(&viewport));
+        let resolve_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_oit_resolve_bind"), layout: &resolve_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&base_view) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&accum_view) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&reveal_view) },
+                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                    buffer: &resolve_uniform, offset: 0, size: std::num::NonZeroU64::new(256),
+                }) },
+            ],
+        });
+        let mut resolve_encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_oit_resolve_encoder"),
+        });
+        {
+            let mut pass = resolve_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_oit_resolve_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &final_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&resolve_pipeline);
+            pass.set_bind_group(0, &resolve_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(resolve_encoder.finish()));
+        self.read_texture_rgba(&final_colour, width, height)
+    }
+
     /// Interleave mesh positions and normals for GPU vertex buffers.
     fn interleaved_vertices(mesh: &crate::geometry::MeshData) -> Vec<f32> {
         let mut vertices = Vec::with_capacity(mesh.positions.len() * 6);
@@ -2542,6 +2856,10 @@ const PBR_SHADER: &str = include_str!("../assets/shaders/pbr.wgsl");
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_LIGHTING_SHADER: &str = include_str!("../assets/shaders/gbuffer_lighting.wgsl");
+#[cfg(feature = "gpu")]
+const OIT_ACCUMULATE_SHADER: &str = include_str!("../assets/shaders/oit_accumulate.wgsl");
+#[cfg(feature = "gpu")]
+const OIT_RESOLVE_SHADER: &str = include_str!("../assets/shaders/oit_resolve.wgsl");
 
 #[cfg(feature = "gpu")]
 const SKINNED_SHADER: &str = include_str!("../assets/shaders/skinned.wgsl");

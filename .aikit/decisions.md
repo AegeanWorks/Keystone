@@ -2854,3 +2854,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Deferred shading had only direct light; a Unreal/Unity-style static GI bake with probe irradiance and occlusion was missing.
 - **Decision**: Add a `lightmapping` module with a validated probe grid, deterministic Fibonacci-sphere sampling, ray-box occlusion, baked irradiance probes and a trilinearly sampled RGBA lightmap atlas exported as PNG. Extend `gbuffer::deferred_lighting_gi` with a per-pixel indirect term and add `content_pipeline::bake_scene_lightmap` that bakes, exports and reports in one call.
 - **Consequences**: Six failing-first contracts plus two module tests pin grid validation, ray occlusion, bake reproducibility, atlas PNG round trips, trilinear sampling, GI brightening and pipeline export; direct-only shading is unchanged because its GI closure returns zero.
+
+### ADR-367: Add weighted-blended order-independent transparency
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The G-buffer path could only shade opaque geometry; transparent meshes were sorted per mesh and excluded from deferred lighting.
+- **Decision**: Add a `transparent_oit` module accumulating weighted colour plus revealage with stable (row, column, depth) ordering, expose `gbuffer::composite_transparent_oit`, add an opt-in frame-graph `oit` stage, and add two naga-validated WGSL shaders with `WgpuDevice::render_scene_oit` MRT accumulation and fullscreen resolve over the opaque frame.
+- **Consequences**: Five failing-first default contracts plus two module tests pin validation, order independence, blend math and graph gating; naga validation and a hardware determinism test cover the WGSL path. The stage is default-disabled, so existing captures and golden hashes stay unchanged.

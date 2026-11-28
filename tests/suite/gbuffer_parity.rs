@@ -77,7 +77,7 @@ fn deferred_lighting_responds_to_lights_and_is_reproducible() {
 #[test]
 fn frame_graph_gbuffer_stages_are_opt_in() {
     let mut graph = FrameGraph::new();
-    assert_eq!(graph.report()["passes"].as_array().unwrap().len(), 9);
+    assert_eq!(graph.report()["passes"].as_array().unwrap().len(), 10);
     assert!(graph.passes().iter().any(|p| p.kind == PassKind::GBuffer));
     assert!(graph.passes().iter().any(|p| p.kind == PassKind::DeferredLighting));
     assert!(!graph.is_enabled("gbuffer"));

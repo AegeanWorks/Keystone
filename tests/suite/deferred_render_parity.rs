@@ -91,7 +91,7 @@ fn frame_graph_ssao_pass_changes_pixels_only_when_enabled() {
     assert!(graph.passes().iter().any(|p| p.kind == PassKind::Ssao));
     assert!(graph.passes().iter().any(|p| p.kind == PassKind::Cascade));
     assert!(!graph.is_enabled("ssao"));
-    assert_eq!(graph.report()["passes"].as_array().unwrap().len(), 9);
+    assert_eq!(graph.report()["passes"].as_array().unwrap().len(), 10);
     let settings = DeferredSettings::default();
     let post = PostSettings { enabled: false, ..PostSettings::default() };
     for name in ["bloom", "post", "overlay"] { assert!(graph.set_enabled(name, false)); }

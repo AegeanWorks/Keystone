@@ -79,7 +79,8 @@ renderer statistics.
   optional wgpu path. `gbuffer` packs albedo/normal/depth targets and shades
   them in a separate deferred lighting pass on both paths. `lightmapping`
   bakes probe-grid irradiance with occlusion into an exported lightmap atlas
-  that feeds indirect lighting. See `GPU_PARITY.md` for the mapping from
+  that feeds indirect lighting. `transparent_oit` composites transparent
+  geometry with weighted-blended, order-independent accumulation. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

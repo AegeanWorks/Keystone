@@ -340,7 +340,7 @@ mod tests {
             base.join("b.png"), base.join("b.json"), 64, 64).unwrap();
         assert_ne!(with_bloom["image"]["png_sha256"], without_bloom["image"]["png_sha256"],
                    "disabling the bloom pass must change the captured frame");
-        assert_eq!(engine.frame_graph.report()["passes"].as_array().unwrap().len(), 9);
+        assert_eq!(engine.frame_graph.report()["passes"].as_array().unwrap().len(), 10);
         fs::remove_dir_all(&base).unwrap();
     }
 

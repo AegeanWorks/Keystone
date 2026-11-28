@@ -137,6 +137,7 @@ in-tree.
 | `deferred_render` | new engine architecture | Practical cascade splits, light-space matrices and seeded SSAO post-processing |
 | `gbuffer` | new engine architecture | Albedo/normal/depth targets, mesh rasterization and deferred lighting with wgpu MRT |
 | `lightmapping` | new engine architecture | Probe-grid irradiance bake with ray occlusion and trilinear lightmap atlas sampling |
+| `transparent_oit` | new engine architecture | Weighted-blended OIT accumulation, revealage resolve and wgpu MRT transparency |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

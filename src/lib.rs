@@ -195,6 +195,7 @@ pub mod texture_buffer;
 pub mod textures;
 pub mod tilemap;
 pub mod transform_math_routes;
+pub mod transparent_oit;
 pub mod triggers;
 pub mod ui;
 pub mod ui_renderer;

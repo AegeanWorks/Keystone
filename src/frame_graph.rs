@@ -17,6 +17,7 @@ pub enum PassKind {
     Ssao,
     GBuffer,
     DeferredLighting,
+    Oit,
     Bloom,
     Post,
     Overlay,
@@ -28,6 +29,7 @@ impl PassKind {
             Self::Scene => "scene", Self::Shadow => "shadow",
             Self::Cascade => "cascade", Self::Ssao => "ssao",
             Self::GBuffer => "gbuffer", Self::DeferredLighting => "deferred",
+            Self::Oit => "oit",
             Self::Bloom => "bloom", Self::Post => "post", Self::Overlay => "overlay",
         }
     }
@@ -57,6 +59,7 @@ impl Default for FrameGraph {
                 FramePass { name: "ssao", kind: PassKind::Ssao, enabled: false },
                 FramePass { name: "gbuffer", kind: PassKind::GBuffer, enabled: false },
                 FramePass { name: "deferred", kind: PassKind::DeferredLighting, enabled: false },
+                FramePass { name: "oit", kind: PassKind::Oit, enabled: false },
                 FramePass { name: "bloom", kind: PassKind::Bloom, enabled: true },
                 FramePass { name: "post", kind: PassKind::Post, enabled: true },
                 FramePass { name: "overlay", kind: PassKind::Overlay, enabled: true },
@@ -109,7 +112,8 @@ impl FrameGraph {
             if !pass.enabled { continue; }
             match pass.kind {
                 PassKind::Scene | PassKind::Shadow | PassKind::Cascade
-                | PassKind::GBuffer | PassKind::DeferredLighting | PassKind::Overlay => {}
+                | PassKind::GBuffer | PassKind::DeferredLighting | PassKind::Oit
+                | PassKind::Overlay => {}
                 PassKind::Ssao => { let _ = crate::deferred_render::apply_ssao(frame, &deferred.ssao); }
                 PassKind::Bloom => apply_bloom(frame, 0.3, 0.35),
                 PassKind::Post => apply_post(frame, post),
@@ -143,7 +147,32 @@ impl FrameGraph {
                     }
                 }
                 PassKind::Scene | PassKind::Shadow | PassKind::Cascade
-                | PassKind::GBuffer | PassKind::Overlay => {}
+                | PassKind::GBuffer | PassKind::Oit | PassKind::Overlay => {}
+                PassKind::Ssao => {
+                    let settings = crate::deferred_render::DeferredSettings::default();
+                    let _ = crate::deferred_render::apply_ssao(frame, &settings.ssao);
+                }
+                PassKind::Bloom => apply_bloom(frame, 0.3, 0.35),
+                PassKind::Post => apply_post(frame, post),
+            }
+        }
+    }
+
+    /// Run the graph with transparent fragments for the OIT stage.
+    pub fn execute_with_oit(
+        &self, frame: &mut Framebuffer,
+        fragments: &[crate::transparent_oit::OitFragment],
+        config: &crate::transparent_oit::OitConfig, post: &PostSettings,
+    ) {
+        if self.validate().is_err() { return; }
+        for pass in &self.passes {
+            if !pass.enabled { continue; }
+            match pass.kind {
+                PassKind::Oit => {
+                    let _ = crate::gbuffer::composite_transparent_oit(frame, fragments, config);
+                }
+                PassKind::Scene | PassKind::Shadow | PassKind::Cascade
+                | PassKind::GBuffer | PassKind::DeferredLighting | PassKind::Overlay => {}
                 PassKind::Ssao => {
                     let settings = crate::deferred_render::DeferredSettings::default();
                     let _ = crate::deferred_render::apply_ssao(frame, &settings.ssao);
@@ -174,7 +203,7 @@ mod tests {
     fn graph_reports_default_order_and_validation() {
         let graph = FrameGraph::new();
         assert!(graph.validate().is_ok());
-        assert_eq!(graph.passes().len(), 9);
+        assert_eq!(graph.passes().len(), 10);
         assert_eq!(graph.report()["passes"][0]["kind"], "scene");
         assert_eq!(graph.report()["passes"][2]["name"], "cascade");
         assert_eq!(graph.report()["passes"][3]["name"], "ssao");

@@ -172,6 +172,14 @@ pub fn deferred_lighting_gi(
     Ok(frame)
 }
 
+/// Composite weighted-blended transparent fragments over a shaded frame.
+pub fn composite_transparent_oit(
+    frame: &mut Framebuffer, fragments: &[crate::transparent_oit::OitFragment],
+    config: &crate::transparent_oit::OitConfig,
+) -> Result<usize> {
+    crate::transparent_oit::composite_transparent(frame, fragments, config)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
