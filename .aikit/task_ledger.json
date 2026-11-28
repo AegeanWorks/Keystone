@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795858557.69676,
-    "completed_head": "ec4846ff5764c31f2e530ad8c4f6f71f85468caf",
-    "completed_tree": "c16d43ec00e58d4b5cd055519dcb0fdca39c8b96",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795865721.94556,
+    "lease_until": 1795866346.63624,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-audio-stereo-envelope-v1",
-    "updated_at": 1795858521.94556,
+    "status": "in_progress",
+    "task_id": "keystone-audio-spatial-stereo-v1",
+    "updated_at": 1795859146.63624,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,131 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first deterministic archive, atomic write and path-safe extraction contracts; [2/2] implement KSAR1 export/import over bundle manifests",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "KSAR1 archives are byte-stable, atomic to write, verifiable on extraction and reject traversal paths",
-        "mitigation": "Sort entries via the manifest, cap sizes, use length-prefixed binary fields, atomic temp+rename writes and validate extracted paths under destination",
-        "risks": "contract: new content_archive module; dependency: serde_json and std only; concurrency: pure bytes plus atomic file IO; state: no schema change",
-        "why": "Production packaging needs a single portable artifact containing manifest and asset bytes with deterministic layout"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "921354123e7280c78d81ab21c2fef78039b54bc912e6630e54022cc2a5cf7488",
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795854352.43,
-      "timestamp_str": "2026-11-28 11:25:52",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first content archive contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795854700.57913,
-      "timestamp_str": "2026-11-28 11:31:40",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver byte-stable KSAR1 content archive export with atomic writes and path-safe extraction",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e413ec060e637b43f524aa69815f79f90173dc5a6d1e4641b8e596d1758d4188",
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795856553.63526,
-      "timestamp_str": "2026-11-28 12:02:33",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Archive contracts 4/4, functional full-feature suites and full release build pass; render budget deferred under llama load; running default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/lib.rs",
-        "src/content_archive.rs",
-        "tests/content_archive_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795856565.12978,
-      "timestamp_str": "2026-11-28 12:02:45",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Content archive delivered: 4/4 contracts, functional full-feature suites, full release build and 11/11 default gates pass; render budget deferred under llama load; checklists: passed for completed checks",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795856676.08367,
-      "timestamp_str": "2026-11-28 12:04:36",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-content-archive-v1' completed successfully.",
-      "head": "5465e7444132595f555cdcb080caab6e67f7fd51",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795856802.95741,
-      "timestamp_str": "2026-11-28 12:06:42"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean c536a6e; KSAR1 extraction validates structure but not whether asset payloads still match manifest digests",
@@ -428,6 +300,131 @@
       "task_id": "keystone-audio-stereo-envelope-v1",
       "timestamp": 1795858557.69676,
       "timestamp_str": "2026-11-28 12:35:57"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 6bf684e; spatial audio attenuates by distance but still renders mono, ignoring source direction",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795858597.0426,
+      "timestamp_str": "2026-11-28 12:36:37",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first listener-relative pan, stereo spatial mix and report contracts; [2/2] implement audio_spatial_stereo over existing SoundSource and audio_voice primitives",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Sources pan deterministically by listener-relative X offset with existing distance attenuation and bus routing",
+        "mitigation": "Clamp pan to [-1, 1], validate listener and source inputs before mixing, reuse existing gain validation and test hard-pan, center, silence and determinism",
+        "risks": "contract: new audio_spatial_stereo module; dependency: audio, audio_spatial, audio_voice, math3d; concurrency: pure sample arrays; state: no schema change",
+        "why": "Positional audio cannot place a source left or right of the listener, so spatial scenes collapse to mono"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "4c138e911dacd82a60dfb44092de083d2d241b01cac9eb4c3eed0e6e0c63ed5e",
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795858602.85713,
+      "timestamp_str": "2026-11-28 12:36:42",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first spatial stereo contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795858607.21813,
+      "timestamp_str": "2026-11-28 12:36:47",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver listener-relative stereo placement for positional sources",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "ab266dd2be5b52628757e56d82bf68c74148914c97bcfda5db3130611924a037",
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795859019.8015,
+      "timestamp_str": "2026-11-28 12:43:39",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Spatial stereo 4/4, full-feature suite including render budget and full release build pass; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/lib.rs",
+        "src/audio_spatial_stereo.rs",
+        "tests/audio_spatial_stereo_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795859025.15237,
+      "timestamp_str": "2026-11-28 12:43:45",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Spatial stereo delivered: 4/4 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795859146.63624,
+      "timestamp_str": "2026-11-28 12:45:46",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
