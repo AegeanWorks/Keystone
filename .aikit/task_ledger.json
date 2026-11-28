@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795909075.33068,
-    "completed_head": "64420e39b78043cd02ba98d5ab6b871f95259522",
-    "completed_tree": "d1db158838ddc2d5776838193d8bdba086585154",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795916273.5519,
+    "lease_until": 1795916637.38229,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-graph-interaction-v1",
-    "updated_at": 1795909073.5519
+    "status": "in_progress",
+    "task_id": "keystone-native-binary-v1",
+    "updated_at": 1795909437.38229
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean a87cfa2; deterministic bundles exist but there are no Windows/Linux/Web cook targets or platform-specific packaged output",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-platform-cook-v1",
-      "timestamp": 1795907038.20097,
-      "timestamp_str": "2026-11-29 02:03:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for platform parsing, package bytes, per-platform transforms and pipeline writes; [2/3] implement platform packaging in content_build and wire content_pipeline; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic platform targets give reproducible Windows/Linux/Web packages with manifest digests, launcher metadata and bundled export",
-        "mitigation": "Write failing-first contracts for target validation, cross-platform byte differences, manifest content, pipeline writes and determinism; verify full suite and strict gates",
-        "risks": "contract: content_build platform types and content_pipeline entry point; dependency: existing digest/bundle helpers only; concurrency: BTree ordered package entries; state: package writes are explicit and never modify cooked sources",
-        "why": "Unity/Unreal produce platform-specific cooked builds; Keystone has one generic bundle with no target metadata, launcher or per-platform paths"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "f47c869770a2f14e50776b2ba8fb3eb2fa48cb0987565954bbd4657557237a20",
-      "status": "in_progress",
-      "task_id": "keystone-platform-cook-v1",
-      "timestamp": 1795907046.64099,
-      "timestamp_str": "2026-11-29 02:04:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Platform cook targets landed in db08cd1: Windows/Linux/Web targets with byte-stable KSPKG1 packages, per-platform path and launcher metadata, digests, generated Web index.html and content_pipeline::cook_platform_bundle; 5 failing-first contracts; full suite 796 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-platform-cook-v1",
-      "timestamp": 1795907293.28256,
-      "timestamp_str": "2026-11-29 02:08:13"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-graph-interaction-v1",
       "timestamp": 1795909075.33068,
       "timestamp_str": "2026-11-29 02:37:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Platform launchers are scripts and HTML rather than native compiled executables",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-native-binary-v1",
+      "timestamp": 1795909157.73365,
+      "timestamp_str": "2026-11-29 02:39:17"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first PE ELF structure verification and execution contracts; [2/3] implement native_binary and wire content_build platform packages; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic PE and ELF launcher binaries give platform packages real executables with digests and host launch verification",
+        "mitigation": "Write failing-first structural and execution contracts and verify all gates",
+        "risks": "contract: new native_binary module and package integration; dependency: std only no external linker; concurrency: pure byte emission; state: binaries written only to explicit directories",
+        "why": "A shipped engine needs a real native executable launcher with verifiable bytes and an actual launch proof"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "034c3cd13c1a22ff203f44e77bc2377a9650f3c0e146e67f2d6c5ebd0bdec02b",
+      "status": "in_progress",
+      "task_id": "keystone-native-binary-v1",
+      "timestamp": 1795909157.97854,
+      "timestamp_str": "2026-11-29 02:39:17"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Native binaries landed in 25670be: deterministic x86-64 PE32+ and ELF64 launcher emission with fixed headers and exit-0 stubs, digest/header verification, native payloads embedded in Windows and Linux packages with manifest digests, and write_and_probe host execution; 6 failing-first contracts including real Windows PE launch with exit code 0; full suite 831 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-native-binary-v1",
+      "timestamp": 1795909437.38229,
+      "timestamp_str": "2026-11-29 02:43:57"
     }
   ],
   "version": 1
