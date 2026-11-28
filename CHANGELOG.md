@@ -111,6 +111,9 @@ All notable changes to Keystone. The released version is declared in
   sample-exact stereo mixdowns.
 - Added listener-relative stereo placement for positional sources, retaining
   distance attenuation and named-bus routing.
+- Added opt-in replication area-of-interest: deterministic per-client entity
+  filtering by viewer distance, hysteresis and always-relevant ids, applied to
+  initial sync, publish, resync and retransmission. Default delivery is unchanged.
 
 ## 0.46.0
 

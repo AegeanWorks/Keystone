@@ -9,6 +9,7 @@
 
 pub mod auth;
 pub mod delta;
+pub mod interest;
 pub mod prediction;
 pub mod replication;
 pub mod session;

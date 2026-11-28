@@ -2742,3 +2742,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Spatial audio applied distance attenuation and bus gains but still produced a mono mix, so source direction was inaudible.
 - **Decision**: Add audio_spatial_stereo, which normalizes a source's listener-relative X offset by its far distance, clamps it to [-1, 1], pans the clip with the equal-power law and mixes all sources into a deterministic stereo clip. Distance attenuation and bus gains are reused unchanged.
 - **Consequences**: Four integration contracts cover pan direction, deterministic stereo placement, silence beyond the far radius and report/bus validation. Existing spatial audio and audio voice suites remain green.
+
+### ADR-351: Add deterministic replication interest filtering
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Replication delivered every authored entity to every client; large worlds need server-side relevancy without changing delivery guarantees.
+- **Decision**: Add netcode::interest with a validated entity-major InterestPolicy and a per-client InterestManager that selects entities by viewer distance, hysteresis and always-relevant ids, then projects whole entity blocks in stable ascending order. ReplicationServer enables it opt-in and applies the same filtered view to initial sync, publish, resync and retransmission.
+- **Consequences**: Five integration contracts cover policy validation, stable per-client views, hysteresis retention, distinct server deliveries and unchanged default replication. Existing netcode suites remain green.

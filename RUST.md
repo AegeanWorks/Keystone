@@ -101,6 +101,7 @@ in-tree.
 | `netcode::session` | new engine architecture | Deterministic reconnect tokens, tick leases, heartbeat, acknowledged-tick resume and per-session HMAC keys |
 | `netcode::delta` | new engine architecture | Sparse exact-f64 snapshot deltas, full fallback, strict reconstruction and per-client server compression |
 | `netcode::auth` | new engine architecture | HMAC-SHA256 packet authentication, bounded replay protection and authenticated UDP |
+| `netcode::interest` | new engine architecture | Deterministic per-client area-of-interest filtering with hysteresis, stable entity order and replication wiring |
 | `material_graph` | `keystone/material_graph.py` | Serializable node graphs evaluating to materials |
 | `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
 | `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |

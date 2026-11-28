@@ -6,6 +6,7 @@
 //! state. Delivery tracking is independent per client and expires with history.
 
 use super::delta::{SnapshotCompressor, SnapshotDelta};
+use super::interest::{InterestManager, InterestPolicy};
 use super::{Packet, MAX_CLIENTS, MAX_PAYLOAD_BYTES};
 use crate::error::{KeystoneError, Result};
 use std::collections::{BTreeMap, BTreeSet};
@@ -228,6 +229,7 @@ pub struct ReplicationServer {
     clients: BTreeMap<u64, ClientDelivery>,
     last_tick: Option<u32>,
     compression: bool,
+    interest: Option<InterestManager>,
 }
 
 impl ReplicationServer {
@@ -237,6 +239,7 @@ impl ReplicationServer {
             clients: BTreeMap::new(),
             last_tick: None,
             compression: false,
+            interest: None,
         })
     }
 
@@ -244,6 +247,19 @@ impl ReplicationServer {
     pub fn with_compression(mut self) -> Self {
         self.compression = true;
         self
+    }
+
+    /// Enable opt-in per-client area-of-interest filtering.
+    pub fn with_interest(mut self, policy: InterestPolicy) -> Self {
+        self.interest = Some(InterestManager::new(policy));
+        self
+    }
+
+    /// Move a client's interest viewer; future snapshots use the new position.
+    pub fn set_interest_viewer(&mut self, client_id: u64, viewer: [f64; 3]) -> Result<()> {
+        let interest = self.interest.as_mut()
+            .ok_or_else(|| KeystoneError::invalid("replication interest is not enabled"))?;
+        interest.set_viewer(client_id, viewer)
     }
 
     /// Register a client and return the latest snapshot for initial sync, if any.
@@ -261,15 +277,31 @@ impl ReplicationServer {
         };
         let initial = if let Some(tick) = self.last_tick {
             let snapshot = self.history.get(tick)
-                .ok_or_else(|| KeystoneError::state("latest replication snapshot is missing"))?;
-            let packet = if let Some(compressor) = &mut delivery.compressor {
-                compressor.compress(snapshot.clone())?
+                .ok_or_else(|| KeystoneError::state("latest replication snapshot is missing"))?
+                .clone();
+            let view = if let Some(interest) = &mut self.interest {
+                interest.register(client_id, [0.0; 3])?;
+                match interest.filter(client_id, &snapshot) {
+                    Ok(view) => view,
+                    Err(error) => {
+                        interest.remove(client_id);
+                        return Err(error);
+                    }
+                }
             } else {
-                snapshot.clone().into_packet()?
+                snapshot.clone()
+            };
+            let packet = if let Some(compressor) = &mut delivery.compressor {
+                compressor.compress(view)?
+            } else {
+                view.into_packet()?
             };
             delivery.unacked.insert(tick);
             Some(packet)
         } else {
+            if let Some(interest) = &mut self.interest {
+                interest.register(client_id, [0.0; 3])?;
+            }
             None
         };
         self.clients.insert(client_id, delivery);
@@ -277,7 +309,11 @@ impl ReplicationServer {
     }
 
     pub fn remove_client(&mut self, client_id: u64) -> bool {
-        self.clients.remove(&client_id).is_some()
+        let removed = self.clients.remove(&client_id).is_some();
+        if let Some(interest) = &mut self.interest {
+            interest.remove(client_id);
+        }
+        removed
     }
 
     pub fn publish(&mut self, snapshot: Snapshot) -> Result<Vec<(u64, Packet)>> {
@@ -291,16 +327,19 @@ impl ReplicationServer {
             _ => {}
         }
         let tick = snapshot.tick;
-        let full_packet = snapshot.clone().into_packet()?;
         self.history.insert(snapshot.clone())?;
         self.last_tick = Some(tick);
         let oldest = self.history.snapshots.keys().next().copied();
         let mut deliveries = Vec::with_capacity(self.clients.len());
         for (client_id, delivery) in &mut self.clients {
+            let view = match &mut self.interest {
+                Some(interest) => interest.filter(*client_id, &snapshot)?,
+                None => snapshot.clone(),
+            };
             let packet = if let Some(compressor) = &mut delivery.compressor {
-                compressor.compress(snapshot.clone())?
+                compressor.compress(view)?
             } else {
-                full_packet.clone()
+                view.into_packet()?
             };
             delivery.unacked.insert(tick);
             if let Some(oldest) = oldest {
@@ -332,7 +371,11 @@ impl ReplicationServer {
         for tick in from_tick..=to_tick {
             let snapshot = self.history.get(tick)
                 .ok_or_else(|| KeystoneError::invalid("snapshot resync range contains a missing tick"))?;
-            packets.push((tick, snapshot.clone().into_packet()?));
+            let view = match &mut self.interest {
+                Some(interest) => interest.filter(client_id, snapshot)?,
+                None => snapshot.clone(),
+            };
+            packets.push((tick, view.into_packet()?));
         }
         let delivery = self.clients.get_mut(&client_id)
             .ok_or_else(|| KeystoneError::state("snapshot resync client disappeared"))?;
@@ -344,7 +387,11 @@ impl ReplicationServer {
             for (tick, _) in &packets {
                 let snapshot = self.history.get(*tick)
                     .ok_or_else(|| KeystoneError::state("snapshot resync baseline is missing"))?;
-                compressor.compress(snapshot.clone())?;
+                let view = match &mut self.interest {
+                    Some(interest) => interest.filter(client_id, snapshot)?,
+                    None => snapshot.clone(),
+                };
+                compressor.compress(view)?;
             }
             delivery.compressor = Some(compressor);
         }
@@ -363,7 +410,11 @@ impl ReplicationServer {
         let Some(tick) = delivery.unacked.first().copied() else { return Ok(None); };
         let snapshot = self.history.get(tick)
             .ok_or_else(|| KeystoneError::state("replication delivery references an evicted snapshot"))?;
-        Ok(Some((tick, snapshot.clone().into_packet()?)))
+        let view = match &self.interest {
+            Some(interest) => interest.preview(client_id, snapshot)?,
+            None => snapshot.clone(),
+        };
+        Ok(Some((tick, view.into_packet()?)))
     }
 
     pub fn acknowledged_through(&self, client_id: u64) -> Result<Option<u32>> {
