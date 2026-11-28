@@ -87,7 +87,9 @@ renderer statistics.
   reconstruction; `ReplicationServer` enables independent per-client compressors
   while retaining full retransmission and resync. `netcode::auth` adds optional
   HMAC-SHA256 packet authentication, bounded replay protection and an
-  authenticated UDP transport. Authenticated matchmaking remains future work.
+  authenticated UDP transport. `netcode::session` derives deterministic
+  per-session HMAC keys from handshake tickets and Welcome/Resumed packets.
+  Authenticated matchmaking remains future work.
 - `ecs`, `runtime`, `plugin`, `engine`, `headless` — engine architecture:
   entities/components with sparse-set storage and change detection, ordered
   systems with deferred commands, plugins, a fixed-step application loop,

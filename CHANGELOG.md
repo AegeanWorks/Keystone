@@ -87,6 +87,8 @@ All notable changes to Keystone. The released version is declared in
   rotation and scale steps plus wrapped Euler output.
 - Added reproducible content bundle manifests with sorted paths, project-root
   validation, bounded reads and per-file content digests for export checks.
+- Added deterministic per-session HMAC key derivation bound to identity, seed,
+  token and ticks, derivable from Welcome/Resumed packets and usable by PacketAuth.
 
 ## 0.46.0
 

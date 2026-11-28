@@ -3,6 +3,7 @@
 //! Tokens are stable identifiers, not cryptographic authentication. Expiry and
 //! heartbeat use simulation ticks only, keeping reconnection replayable.
 
+use super::auth::hmac_sha256;
 use super::{Packet, MAX_CLIENTS};
 use crate::error::{KeystoneError, Result};
 use std::collections::BTreeMap;
@@ -17,6 +18,51 @@ fn splitmix64(mut value: u64) -> u64 {
 /// Stable reconnect token derived from a client identity and session seed.
 pub fn session_token(client_id: u64, seed: u64) -> u64 {
     splitmix64(client_id ^ seed)
+}
+
+/// Derives per-session packet-authentication keys from a master secret.
+#[derive(Debug, Clone, Copy)]
+pub struct SessionKeyAuthority {
+    master: [u8; 32],
+}
+
+impl SessionKeyAuthority {
+    pub fn new(master: [u8; 32]) -> Self {
+        Self { master }
+    }
+
+    pub fn derive(&self, ticket: &SessionTicket) -> [u8; 32] {
+        let mut material = Vec::with_capacity(45);
+        material.extend_from_slice(b"keystone-session-key-v1");
+        material.extend_from_slice(&ticket.client_id.to_le_bytes());
+        material.extend_from_slice(&ticket.seed.to_le_bytes());
+        material.extend_from_slice(&ticket.start_tick.to_le_bytes());
+        material.extend_from_slice(&ticket.server_tick.to_le_bytes());
+        material.extend_from_slice(&ticket.token.to_le_bytes());
+        hmac_sha256(&self.master, &material)
+    }
+
+    pub fn derive_from_packet(&self, packet: &Packet) -> Result<[u8; 32]> {
+        let (client_id, seed, start_tick, server_tick) = match packet {
+            Packet::Welcome { client_id, seed, start_tick } => {
+                (*client_id, *seed, *start_tick, start_tick.saturating_sub(1))
+            }
+            Packet::Resumed { client_id, seed, start_tick, server_tick } => {
+                (*client_id, *seed, *start_tick, *server_tick)
+            }
+            _ => {
+                return Err(KeystoneError::invalid("session key requires a Welcome or Resumed packet"));
+            }
+        };
+        let ticket = SessionTicket {
+            client_id,
+            seed,
+            start_tick,
+            server_tick,
+            token: session_token(client_id, seed),
+        };
+        Ok(self.derive(&ticket))
+    }
 }
 
 /// Resolved connection or reconnection parameters.

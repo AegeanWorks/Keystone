@@ -2658,3 +2658,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Production packaging lacked a reproducible, path-safe manifest capable of detecting changed assets before export.
 - **Decision**: Add a content_bundle module that canonicalizes relative paths under the project root, rejects traversal and absolute paths, caps file size, sorts entries by path and records per-file FNV-1a digests. JSON manifests round-trip with strict version validation and verify compares the manifest against current files.
 - **Consequences**: Five integration contracts cover deterministic ordering, tamper detection, path safety, size bounds and JSON validation. Existing content and engine suites remain unchanged. Archive creation and compression are future work.
+
+### ADR-339: Derive session-specific authentication keys
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Packets are authenticated with a shared key, but reconnect sessions need a deterministic per-session key derivable by server and client without transmitting the master secret.
+- **Decision**: Add SessionKeyAuthority, which uses HMAC-SHA256 with a domain-separated canonical encoding of client id, seed, start tick, server tick and session token. Clients derive the same key from Welcome or Resumed packets; non-handshake packets are rejected.
+- **Consequences**: Four integration contracts cover determinism, session specificity, packet-derived equality and PacketAuth interoperability. Existing reconnect and authentication suites remain green. Master-secret rotation and authenticated matchmaking remain future work.
