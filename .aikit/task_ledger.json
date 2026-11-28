@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795908531.0676,
+    "completed_head": "4618fe802850f8ed5012c265a9a9b615b08948a9",
+    "completed_tree": "fe48619d02a0fda4a87e8746794d01b021f4d3c3",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795915730.31964,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-node-graph-v1",
     "updated_at": 1795908530.31964
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-fbx-binary-v1' completed successfully.",
-      "head": "f542c9ec18cdffdce9dd28b34ead543b81f343ca",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-fbx-binary-v1",
-      "timestamp": 1795906551.12187,
-      "timestamp_str": "2026-11-29 01:55:51"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Grounded clean 6f3bd7a; binary FBX importer covers materials/skins/animations but no mesh geometry, so OBJ/glTF meshes cannot round-trip through the production path",
@@ -300,6 +286,23 @@
       "task_id": "keystone-node-graph-v1",
       "timestamp": 1795908530.31964,
       "timestamp_str": "2026-11-29 02:28:50"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-node-graph-v1' completed successfully.",
+      "head": "4618fe802850f8ed5012c265a9a9b615b08948a9",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-node-graph-v1",
+      "timestamp": 1795908531.0676,
+      "timestamp_str": "2026-11-29 02:28:51"
     }
   ],
   "version": 1
