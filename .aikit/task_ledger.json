@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795906551.12187,
-    "completed_head": "f542c9ec18cdffdce9dd28b34ead543b81f343ca",
-    "completed_tree": "31ac7128c8b7482e51c12fc5fffd619e6713a769",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795913750.11694,
+    "lease_until": 1795914168.58719,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-fbx-binary-v1",
-    "updated_at": 1795906550.11694
+    "status": "in_progress",
+    "task_id": "keystone-fbx-mesh-v1",
+    "updated_at": 1795906968.58719
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 74bc4b9; EditorSurface has panels, viewport and gizmos but no inspector rows, timeline scrub or asset browser widgets",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-editor-widgets-v1",
-      "timestamp": 1795904600.52803,
-      "timestamp_str": "2026-11-29 01:23:20"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for inspector rows, timeline, asset cards, surface/state routes and wgpu rendering; [2/3] implement editor_widgets and wire all surfaces; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic widget layouts give the windowed editor reusable inspector/timeline/browser geometry with picking and GPU rendering",
-        "mitigation": "Write failing-first contracts for layout, scrub, picking, state routes and GPU output; validate WGSL reuse and hardware determinism; run full suite and strict gates",
-        "risks": "contract: new editor_widgets module, EditorSurface state/methods, three editor routes and a wgpu widget entry point; dependency: math3d/scene/gizmo mesh only; concurrency: pure layout computation; state: route-count parity pins historical plus new routes explicitly",
-        "why": "A production editor needs inspector fields, animation timeline and asset browser; Keystone exposes these only as raw JSON routes with no deterministic widget layout"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "4220231afb896ef93047e348d9055794b47dbfc3e98fbf35eb90843f366b5aa3",
-      "status": "in_progress",
-      "task_id": "keystone-editor-widgets-v1",
-      "timestamp": 1795904600.72291,
-      "timestamp_str": "2026-11-29 01:23:20"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Editor widgets landed in 77eec25: deterministic inspector rows, timeline scrub/playhead and sorted asset cards with picking, EditorSurface widget state and pointer hit tests, three editor/web routes and WgpuDevice::render_editor_widgets; 5 failing-first contracts + 2 module tests + hardware check; full suite 758 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-widgets-v1",
-      "timestamp": 1795904961.54455,
-      "timestamp_str": "2026-11-29 01:29:21"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-fbx-binary-v1",
       "timestamp": 1795906551.12187,
       "timestamp_str": "2026-11-29 01:55:51"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 6f3bd7a; binary FBX importer covers materials/skins/animations but no mesh geometry, so OBJ/glTF meshes cannot round-trip through the production path",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-fbx-mesh-v1",
+      "timestamp": 1795906658.86072,
+      "timestamp_str": "2026-11-29 01:57:38"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for binary mesh round trip, OBJ/glTF parity, ASCII mesh parse and validation; [2/3] extend production_assets and fbx_binary with mesh geometry; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A normalized mesh type with mesh-data conversion gives binary FBX full geometry parity with OBJ and glTF imports plus blend-shape channels",
+        "mitigation": "Write failing-first parity contracts against OBJ and glTF fixtures, validate index/array lengths, verify full suite and strict gates",
+        "risks": "contract: ImportedScene gains a meshes field and fbx_binary gains mesh nodes; dependency: MeshData/Vec3 only; concurrency: BTree ordered output; state: importers are read-only and existing scenes have empty mesh lists",
+        "why": "Mesh geometry is the core of production assets; without positions/normals/UVs/indices, material slots and blend shapes, the FBX importer cannot replace DCC mesh ingest"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "38130167d5789ded258447805b64230c0a292b28cbcda14f10e3778a948b7b6d",
+      "status": "in_progress",
+      "task_id": "keystone-fbx-mesh-v1",
+      "timestamp": 1795906659.09368,
+      "timestamp_str": "2026-11-29 01:57:39"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] FBX mesh geometry landed in c6e570a: ImportedMesh with validated positions/normals/UVs/indices/material slots/blend shapes, MeshData conversion, ASCII mesh sections and binary FBX Meshes nodes; 5 failing-first parity contracts against OBJ and glTF; full suite 791 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-fbx-mesh-v1",
+      "timestamp": 1795906968.58719,
+      "timestamp_str": "2026-11-29 02:02:48"
     }
   ],
   "version": 1
