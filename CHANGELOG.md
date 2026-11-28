@@ -107,6 +107,8 @@ All notable changes to Keystone. The released version is declared in
   manifest-aware extraction and path traversal rejection.
 - Added pre-extraction archive digest verification; tampered payloads are
   rejected before any files are written.
+- Added deterministic equal-power stereo panning, ADSR amplitude envelopes and
+  sample-exact stereo mixdowns.
 
 ## 0.46.0
 

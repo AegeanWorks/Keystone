@@ -2728,3 +2728,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: KSAR1 extraction verified structure and paths but could write corrupted payload bytes whose manifest digests no longer matched.
 - **Decision**: Add ContentArchive::verify and require every extracted payload to match its manifest length and deterministic FNV-1a digest before any destination file is written. Extraction reuses the same validation path.
 - **Consequences**: Four integration contracts cover fresh archive acceptance, tampered payload rejection, no partial writes on tamper and truncation detection. Existing archive tests remain green. Compression and signature authentication remain future work.
+
+### ADR-349: Add deterministic stereo audio voices
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: The audio layer could synthesize and mix mono clips with bus and distance gains but could not place sounds in a stereo field or shape amplitude over time.
+- **Decision**: Add audio_voice with an equal-power cosine/sine pan law, integer-sample ADSR ramps, validated stereo clip JSON and a bounded deterministic stereo mixdown. All parameters are validated before allocation and mixed output is clamped.
+- **Consequences**: Four integration contracts cover hard/center panning, envelope ramp endpoints and rejection of overlong stages, deterministic stereo mixing and JSON round-trip. Existing audio and parity suites remain green.

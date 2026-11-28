@@ -105,6 +105,7 @@ in-tree.
 | `tilemap` | `keystone/tilemap.py` | Grid maps, exact AABB colliders, merged level mesh |
 | `nav_authoring` | `keystone/nav_authoring.py` | Rasterize boxes/scene meshes into nav grids |
 | `audio_spatial` | `keystone/audio_spatial.py` | Positional sources with distance attenuation |
+| `audio_voice` | new engine architecture | Equal-power stereo panning, ADSR envelopes and deterministic stereo mixdown |
 | `playtest` | `keystone/playtest.py` | Bot transcripts, canonical hashes, report diffs |
 | `gpu_passes` | `keystone/gpu/{post,bloom,shadow,sprites,instancing}.py` | Post/bloom/shadow/sprite/instanced passes |
 | `errors` | `keystone/errors.py` | Actionable why/fix errors; `from_data_load` names the offending file |

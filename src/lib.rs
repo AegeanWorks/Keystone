@@ -26,6 +26,7 @@ pub mod asset_server;
 pub mod assets;
 pub mod audio;
 pub mod audio_spatial;
+pub mod audio_voice;
 pub mod batch;
 pub mod benchmark;
 pub mod behavior_tree;

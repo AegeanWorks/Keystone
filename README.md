@@ -70,6 +70,8 @@ renderer statistics.
 - `gpu`, `gpu_passes`, `render`, `png`, `ui*`, `audio*`, `web*` — rendering,
   interface, audio and console layers. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
+- `audio_voice` adds equal-power mono-to-stereo panning and discrete ADSR
+  amplitude envelopes for deterministic, sample-exact mixdowns.
 - `netcode` — versioned/checksummed binary game packets, nonblocking UDP
   transport and bounded deterministic lockstep input assembly. It rejects
   duplicate conflicts, late/future ticks and unregistered clients.
