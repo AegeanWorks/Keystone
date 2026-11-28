@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795864220.75711,
-    "completed_head": "39714a947a57ba1497816b3f169fa68f674ea928",
-    "completed_tree": "469ec3ee3770abe76e87346262200e7bad34785e",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795871388.46363,
+    "lease_until": 1795872142.56605,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-audio-resample-v1",
-    "updated_at": 1795864188.46363,
+    "status": "in_progress",
+    "task_id": "keystone-content-archive-compression-v1",
+    "updated_at": 1795864942.56605,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,130 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first nearest/all hit, oriented box and validation contracts; [2/2] implement PhysicsRay queries with sphere and oriented-box intersection in stable entity order",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Nearest-hit and all-hit queries return entity, distance, surface point and world normal with stable ordering",
-        "mitigation": "Validate ray inputs before iterating, transform rays into box-local space via conjugate rotation, sort all hits by distance then entity, and test nearest, ignore-set, rotation and invalid input",
-        "risks": "contract: new PhysicsRay/PhysicsRayHit API in physics_world; dependency: ecs and math3d only; concurrency: pure read-only world query; state: no simulation change",
-        "why": "Gameplay needs deterministic ray queries against the same colliders the solver uses, not only scene AABBs"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e7377f5e5524bf87142846c12d3f31fcac06e2849b7742fc35d12aac963475df",
-      "status": "in_progress",
-      "task_id": "keystone-physics-raycast-v1",
-      "timestamp": 1795861054.76696,
-      "timestamp_str": "2026-11-28 13:17:34",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first physics raycast contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-physics-raycast-v1",
-      "timestamp": 1795861061.40582,
-      "timestamp_str": "2026-11-28 13:17:41",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic sphere and oriented-box rigid-body raycasts",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "c0ad08fbf50ad8e2442fe1588274b565c61b7e42e6185922db40ce46781c4797",
-      "status": "in_progress",
-      "task_id": "keystone-physics-raycast-v1",
-      "timestamp": 1795862189.13425,
-      "timestamp_str": "2026-11-28 13:36:29",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Raycast contracts 5/5, functional full-feature suite and full release build pass; 320x240 timing filtered under rustc load and left unchanged; running default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_raycast_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-raycast-v1",
-      "timestamp": 1795862196.91721,
-      "timestamp_str": "2026-11-28 13:36:36",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Raycast delivered: 5/5 contracts, functional full-feature suite, full release build and 11/11 default gates pass; 320x240 timing deferred under rustc load; checklists: passed for completed checks",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-raycast-v1",
-      "timestamp": 1795862310.16214,
-      "timestamp_str": "2026-11-28 13:38:30",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-physics-raycast-v1' completed successfully.",
-      "head": "fa9e43f847d8f2603f458b0b60be46840de39777",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-physics-raycast-v1",
-      "timestamp": 1795862378.11497,
-      "timestamp_str": "2026-11-28 13:39:38"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean 8c30a8c; raycasts exist but rigid bodies have no deterministic point/sphere overlap queries",
@@ -425,6 +298,130 @@
       "task_id": "keystone-audio-resample-v1",
       "timestamp": 1795864220.75711,
       "timestamp_str": "2026-11-28 14:10:20"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 813c4c8; KSAR1 stores every asset raw, and ADR-347 explicitly left compression as future work",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864306.09045,
+      "timestamp_str": "2026-11-28 14:11:46",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first compressed archive, decode compatibility and tamper contracts; [2/2] implement opt-in KSAR2 with deterministic RLE and per-entry raw fallback",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "KSAR2 archives are byte-stable, smaller for compressible assets and auto-detected by verify/extract while KSAR1 stays valid",
+        "mitigation": "Keep KSAR1 encoding untouched, store a per-entry raw/RLE flag, fall back to raw when RLE is not smaller, validate decompressed length against the manifest, and test determinism, compatibility, tamper and malformed input",
+        "risks": "contract: new export_compressed API and KSAR2 entry layout; dependency: existing manifest and digest code; concurrency: pure bytes plus existing atomic IO; state: no schema change",
+        "why": "Asset exports need a portable compressed form without changing the existing KSAR1 byte format or verification guarantees"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "711752b55a563c5c0a424a0cd7a9926e815f9655f1f4c6768f4a83fec5475ff2",
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864313.47588,
+      "timestamp_str": "2026-11-28 14:11:53",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first archive compression contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864320.36027,
+      "timestamp_str": "2026-11-28 14:12:00",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver opt-in KSAR2 deterministic archive compression",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "ff447053f50e6c5f641299c009fda47957b24e9058262bfab2d491506a2f68af",
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864831.64449,
+      "timestamp_str": "2026-11-28 14:20:31",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Compression contracts 4/4, full-feature suite including render budget and full release build pass; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/content_archive.rs",
+        "tests/content_archive_compression_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864839.344,
+      "timestamp_str": "2026-11-28 14:20:39",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Compression delivered: 4/4 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-compression-v1",
+      "timestamp": 1795864942.56605,
+      "timestamp_str": "2026-11-28 14:22:22",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
