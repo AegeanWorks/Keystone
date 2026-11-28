@@ -4,7 +4,7 @@
 //! perceived loudness. Envelopes use integer sample counts instead of wall
 //! clock time, so rendered audio is identical on every machine.
 
-use crate::audio::AudioClip;
+use crate::audio::{mix_clips, AudioClip};
 use crate::error::{KeystoneError, Result};
 use serde_json::{json, Value};
 use std::f64::consts::FRAC_PI_4;
@@ -194,4 +194,61 @@ pub fn stereo_report(clip: &StereoClip) -> Value {
         "left": channel(&clip.left),
         "right": channel(&clip.right),
     })
+}
+
+/// Resample a clip with deterministic linear interpolation.
+///
+/// Source positions are scaled so the first and last output frames match the
+/// first and last input frames, preserving the clip duration at the new rate.
+pub fn resample(clip: &AudioClip, sample_rate: usize) -> Result<AudioClip> {
+    if sample_rate == 0 {
+        return Err(KeystoneError::invalid("resample rate must be positive"));
+    }
+    if clip.sample_rate == sample_rate {
+        return Ok(clip.clone());
+    }
+    let frames = if clip.samples.is_empty() {
+        0
+    } else {
+        ((clip.samples.len() as f64 * sample_rate as f64 / clip.sample_rate as f64).round() as usize).max(1)
+    };
+    let span = clip.samples.len().saturating_sub(1);
+    let output_span = frames.saturating_sub(1);
+    let samples = (0..frames)
+        .map(|index| {
+            let position = if output_span == 0 {
+                0.0
+            } else {
+                index as f64 * span as f64 / output_span as f64
+            };
+            let lower = position.floor() as usize;
+            let upper = (lower + 1).min(span);
+            let fraction = position - lower as f64;
+            clip.samples[lower] * (1.0 - fraction) + clip.samples[upper] * fraction
+        })
+        .collect();
+    AudioClip::new(samples, sample_rate, &format!("{}-resampled", clip.name))
+}
+
+/// Align voices to the first clip's rate before deterministic mixing.
+pub fn resample_mix(voices: &[(AudioClip, f64)]) -> Result<AudioClip> {
+    if voices.is_empty() {
+        return Ok(AudioClip::silence());
+    }
+    let sample_rate = voices[0].0.sample_rate;
+    let mut aligned = Vec::with_capacity(voices.len());
+    for (clip, gain) in voices {
+        if !gain.is_finite() || *gain < 0.0 {
+            return Err(KeystoneError::invalid("resample mix gains must be finite and non-negative"));
+        }
+        let fitted = if clip.sample_rate == sample_rate {
+            clip.clone()
+        } else {
+            resample(clip, sample_rate)?
+        };
+        aligned.push((fitted, *gain, 1.0));
+    }
+    let mut mixed = mix_clips(&aligned)?;
+    mixed.name = "resampled-mix".to_string();
+    Ok(mixed)
 }

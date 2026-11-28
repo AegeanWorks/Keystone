@@ -121,6 +121,8 @@ All notable changes to Keystone. The released version is declared in
   with an entity ignore set.
 - Added deterministic point and sphere overlap queries over oriented rigid-body
   colliders, returning entity ids in stable order for trigger-style checks.
+- Added deterministic linear audio resampling and cross-rate mixdown; resampled
+  clips keep their first and last samples at the new rate.
 
 ## 0.46.0
 

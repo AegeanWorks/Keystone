@@ -2770,3 +2770,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Trigger-style checks had only AABB scene overlap; rigid-body colliders supported raycasts but not point or sphere containment tests.
 - **Decision**: Add overlap_point and overlap_sphere to physics_world. Queries are read-only over the ECS world, transform into box-local space through the conjugate orientation for oriented boxes, honour an entity ignore set and return entity ids sorted by id.
 - **Consequences**: Four integration contracts cover point containment, touching sphere boundaries, rotated boxes and ignore sets plus input validation. Existing raycast and physics suites remain green.
+
+### ADR-355: Add deterministic audio resampling
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: The mixer rejected clips with different sample rates and the audio layer had no resampling primitive.
+- **Decision**: Add resample and resample_mix to audio_voice. Resampling uses integer-scaled source positions with linear interpolation chosen so the first and last frames map exactly to the source endpoints; cross-rate mixing aligns every voice to the first clip's rate before the existing deterministic mix.
+- **Consequences**: Four integration contracts cover up/down sampling, endpoint preservation, deterministic cross-rate mixes and invalid rates. Existing stereo and spatial audio suites remain green.
