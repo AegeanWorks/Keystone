@@ -1710,6 +1710,14 @@ impl WgpuDevice {
         self.read_texture_rgba(&target, width, height)
     }
 
+    /// Render editor widget quads through the same deterministic overlay path.
+    #[cfg(feature = "gpu")]
+    pub fn render_editor_widgets(
+        &self, mesh: &crate::editor_gizmo_render::GizmoMesh, width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        self.render_editor_gizmos(mesh, width, height)
+    }
+
     /// Interleave mesh positions and normals for GPU vertex buffers.
     fn interleaved_vertices(mesh: &crate::geometry::MeshData) -> Vec<f32> {
         let mut vertices = Vec::with_capacity(mesh.positions.len() * 6);

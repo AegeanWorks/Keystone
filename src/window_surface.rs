@@ -63,6 +63,7 @@ pub struct EditorSurface {
     gizmo_mode: crate::editor_authoring::GizmoMode,
     hovered_gizmo: Option<usize>,
     selected_transform: crate::scene::Transform,
+    pub widgets: crate::editor_widgets::WidgetFrame,
 }
 
 impl Default for EditorSurface {
@@ -76,6 +77,7 @@ impl Default for EditorSurface {
             gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
             hovered_gizmo: None,
             selected_transform: crate::scene::Transform::default(),
+            widgets: crate::editor_widgets::WidgetFrame::empty(),
         }
     }
 }
@@ -133,6 +135,46 @@ impl EditorSurface {
         crate::editor_gizmo_render::build_gizmo_mesh(&self.gizmo_handles(width, height)?, width, height)
     }
 
+    /// Set the inspector fields from a transform and material.
+    pub fn set_inspector(
+        &mut self, transform: &crate::scene::Transform, material: Option<crate::geometry::Material>,
+    ) -> Result<()> {
+        self.widgets.rows = crate::editor_widgets::inspector_rows(transform, material)?;
+        Ok(())
+    }
+
+    /// Set timeline time, duration and event labels.
+    pub fn set_timeline(
+        &mut self, time: f64, duration: f64, events: &[(f64, String)],
+    ) -> Result<()> {
+        self.widgets.timeline = crate::editor_widgets::timeline_layout(
+            time, duration, events, self.config.width as usize, self.config.height as usize)?;
+        Ok(())
+    }
+
+    /// Set the sorted asset-browser entries.
+    pub fn set_assets(&mut self, entries: &[(String, String)]) -> Result<()> {
+        self.widgets.cards = crate::editor_widgets::asset_cards(
+            entries, self.config.width as usize, self.config.height as usize)?;
+        Ok(())
+    }
+
+    pub fn widgets_report(&self) -> Value { self.widgets.report() }
+    pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
+
+    /// Hit-test asset cards, then inspector rows.
+    pub fn pick_widget(
+        &mut self, x: f64, y: f64, width: usize, height: usize,
+    ) -> Option<String> {
+        if let Some(index) = crate::editor_widgets::pick_card(&self.widgets.cards, x, y) {
+            return Some(self.widgets.cards[index].name.clone());
+        }
+        if width == 0 || height == 0 { return None; }
+        self.widgets.rows.iter().find(|row| {
+            x >= row.rect[0] && x <= row.rect[2] && y >= row.rect[1] && y <= row.rect[3]
+        }).map(|row| row.label.clone())
+    }
+
     /// Hit-test a pointer position against the projected gizmo axes.
     pub fn pick(&mut self, x: f64, y: f64, width: usize, height: usize) -> Option<usize> {
         let handles = self.gizmo_handles(width, height).ok()?;
@@ -151,6 +193,7 @@ impl EditorSurface {
             "gizmo": {
                 "mode": self.gizmo_mode.as_str(), "hovered": self.hovered_gizmo,
             },
+            "widgets": self.widgets.report(),
         })
     }
 }

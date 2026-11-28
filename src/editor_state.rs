@@ -320,6 +320,17 @@ impl EditorState {
                 "handles": handles.iter().map(|handle| handle.report()).collect::<Vec<_>>(),
             }));
         }
+        if matches!(family, "inspector" | "timeline" | "asset-browser") {
+            let transform = self.selection().first()
+                .and_then(|id| self.scene().root.find_by_name(id))
+                .map(|node| node.transform.clone())
+                .unwrap_or_default();
+            let mut frame = crate::editor_widgets::WidgetFrame::empty();
+            frame.rows = crate::editor_widgets::inspector_rows(&transform, None)?;
+            return Ok(json!({
+                "schema": 1, "route": family, "widgets": frame.report(),
+            }));
+        }
         if let Some(event) = Self::event_for(path, method, &payload)? {
             self.commit(event)?;
         }

@@ -2875,3 +2875,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: EditorSurface tracked panels and selection while NativeWindow and WgpuDevice could not draw or hit-test transform handles.
 - **Decision**: Add an `editor_gizmo_render` core that expands projected axis segments into coloured quads and picks the nearest axis with stable ties. Extend `EditorSurface` with viewport/gizmo mirror state, mesh projection, pointer picking and status in its report; let `NativeWindow::pick` translate window pointer coordinates; add a naga-validated WGSL gizmo shader and `WgpuDevice::render_editor_gizmos` with a cleared-frame path for empty meshes.
 - **Consequences**: Three failing-first default contracts plus two module tests pin mesh geometry and picking; native-window, naga and hardware tests cover the feature-gated path. The surface mirror never mutates the authoritative scene.
+
+### ADR-370: Add inspector, timeline and asset-browser widgets
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The windowed surface had viewport and gizmos but no inspector fields, animation timeline or asset browser, so editing still required raw JSON routes.
+- **Decision**: Add an `editor_widgets` core producing deterministic inspector rows, timeline playhead/ticks/tracks and sorted asset cards with pointer picking, plus quad geometry for the overlay pass. Extend `EditorSurface` with widget state/methods/report, add `/api/inspector`, `/api/timeline` and `/api/asset-browser` routes in editor state and web routes, and render the widget mesh through `WgpuDevice::render_editor_widgets`.
+- **Consequences**: Five failing-first contracts plus two module tests pin layout, scrub, sorting, picking, routes and state reports; a hardware test covers deterministic GPU output. The historical route-count parity assertion is updated explicitly from 30 to 33 for the three new routes.
