@@ -270,11 +270,12 @@ pub struct PhysicsReport {
     pub contacts: u64,
     pub resolved: u64,
     pub joints: u64,
+    pub manifold_points: u64,
 }
 
 impl PhysicsReport {
     pub fn to_json(&self) -> Value {
-        json!({"steps": self.steps, "contacts": self.contacts, "resolved": self.resolved, "joints": self.joints})
+        json!({"steps": self.steps, "contacts": self.contacts, "resolved": self.resolved, "joints": self.joints, "manifold_points": self.manifold_points})
     }
 }
 
@@ -481,6 +482,126 @@ fn contact(world: &World, a: Entity, b: Entity) -> Option<Contact> {
             Some(Contact { normal, penetration, point: (support_a + support_b) * 0.5 })
         }
     }
+}
+
+fn contact_points(world: &World, a: Entity, b: Entity) -> Vec<Contact> {
+    let Some(primary) = contact(world, a, b) else { return Vec::new(); };
+    let (Some(body_a), Some(body_b)) = (world.get::<PhysicsBody>(a), world.get::<PhysicsBody>(b)) else {
+        return vec![primary];
+    };
+    let (Collider::Box { half: half_a }, Collider::Box { half: half_b }) =
+        (body_a.collider, body_b.collider) else { return vec![primary]; };
+    let (Some(orientation_a), Some(orientation_b)) =
+        (body_orientation(world, a), body_orientation(world, b)) else { return vec![primary]; };
+    let (Some(axes_a), Some(axes_b)) = (box_axes(orientation_a), box_axes(orientation_b)) else {
+        return vec![primary];
+    };
+    if !axes_a.iter().chain(axes_b.iter())
+        .any(|axis| axis.dot(primary.normal).abs() > 0.99)
+    {
+        return vec![primary];
+    }
+    let mut tangents = axes_a.iter().chain(axes_b.iter())
+        .filter(|axis| axis.dot(primary.normal).abs() < 0.99)
+        .copied()
+        .collect::<Vec<_>>();
+    tangents.dedup_by(|left, right| left.dot(*right).abs() > 0.99);
+    if tangents.len() < 2 {
+        return vec![primary];
+    }
+    let (u, v) = (tangents[0], tangents[1]);
+    let (Some(pos_a), Some(pos_b)) =
+        (world.get::<Position>(a), world.get::<Position>(b)) else { return vec![primary]; };
+    let delta = pos_b.0 - pos_a.0;
+    if tangents.iter().any(|axis| delta.dot(*axis).abs() > 1e-6) {
+        return vec![primary];
+    }
+    let interval = |axis: Vec3| {
+        let center_a = pos_a.0.dot(axis);
+        let center_b = pos_b.0.dot(axis);
+        let radius_a = projected_box_radius(half_a, &axes_a, axis);
+        let radius_b = projected_box_radius(half_b, &axes_b, axis);
+        let low = (center_a - radius_a).max(center_b - radius_b);
+        let high = (center_a + radius_a).min(center_b + radius_b);
+        (high > low).then_some((low, high))
+    };
+    let (Some((u_low, u_high)), Some((v_low, v_high))) = (interval(u), interval(v)) else {
+        return vec![primary];
+    };
+    let base = primary.normal * primary.point.dot(primary.normal);
+    [(u_low, v_low), (u_high, v_low), (u_low, v_high), (u_high, v_high)]
+        .iter()
+        .map(|(cu, cv)| Contact {
+            normal: primary.normal,
+            penetration: primary.penetration,
+            point: base + u * *cu + v * *cv,
+        })
+        .collect()
+}
+
+fn solve_jacobi_manifold(
+    world: &mut World,
+    a: Entity,
+    b: Entity,
+    points: &[Contact],
+    cache: &mut ContactCache,
+    report: &mut PhysicsReport,
+) {
+    let (Some(body_a), Some(body_b)) = (world.get::<PhysicsBody>(a).copied(), world.get::<PhysicsBody>(b).copied()) else {
+        return;
+    };
+    let inv_a = body_a.inverse_mass();
+    let inv_b = body_b.inverse_mass();
+    if inv_a + inv_b == 0.0 { return; }
+    let (Some(orientation_a), Some(orientation_b)) =
+        (body_orientation(world, a), body_orientation(world, b)) else { return; };
+    let (Some(pos_a), Some(pos_b)) =
+        (world.get::<Position>(a).copied(), world.get::<Position>(b).copied()) else { return; };
+    let va = world.get::<Velocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
+    let vb = world.get::<Velocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
+    let angular_a = world.get::<AngularVelocity>(a).map(|v| v.0).unwrap_or(Vec3::ZERO);
+    let angular_b = world.get::<AngularVelocity>(b).map(|v| v.0).unwrap_or(Vec3::ZERO);
+    let pair = contact_pair(a, b);
+    let per_point = cache.impulse_pair(pair).max(0.0) / points.len() as f64;
+    let mut linear_a = Vec3::ZERO;
+    let mut linear_b = Vec3::ZERO;
+    let mut spin_a = Vec3::ZERO;
+    let mut spin_b = Vec3::ZERO;
+    let mut accumulated = 0.0;
+    for point in points {
+        let lever_a = point.point - pos_a.0;
+        let lever_b = point.point - pos_b.0;
+        let closing = ((vb + angular_b.cross(lever_b)) - (va + angular_a.cross(lever_a)))
+            .dot(point.normal);
+        let arm_a = lever_a.cross(point.normal);
+        let arm_b = lever_b.cross(point.normal);
+        let (Ok(response_a), Ok(response_b)) = (
+            body_a.apply_inverse_inertia(orientation_a, arm_a),
+            body_b.apply_inverse_inertia(orientation_b, arm_b),
+        ) else { return; };
+        let effective = inv_a + inv_b + arm_a.dot(response_a) + arm_b.dot(response_b);
+        if !effective.is_finite() || effective <= 0.0 { return; }
+        let lambda = (per_point - (1.0 + body_a.restitution.min(body_b.restitution)) * closing / effective).max(0.0);
+        let applied = lambda - per_point;
+        let impulse = point.normal * applied;
+        accumulated += lambda;
+        linear_a = linear_a - impulse * inv_a;
+        linear_b = linear_b + impulse * inv_b;
+        if let (Ok(delta_a), Ok(delta_b)) = (
+            body_a.apply_inverse_inertia(orientation_a, lever_a.cross(impulse * -inv_a)),
+            body_b.apply_inverse_inertia(orientation_b, lever_b.cross(impulse * inv_b)),
+        ) {
+            spin_a = spin_a + delta_a;
+            spin_b = spin_b + delta_b;
+        }
+    }
+    cache.insert_pair(pair, accumulated);
+    add_velocity(world, a, linear_a);
+    add_velocity(world, b, linear_b);
+    add_angular_velocity(world, a, spin_a);
+    add_angular_velocity(world, b, spin_b);
+    report.resolved += 1;
+    report.manifold_points += points.len() as u64;
 }
 
 fn integrate_orientations(world: &mut World, dt: f64) {
@@ -807,8 +928,15 @@ impl System for PhysicsSystem {
         let mut contact_cache = world.resource::<ContactCache>().cloned().unwrap_or_default();
         let mut active_pairs = BTreeSet::new();
         for (a, b) in pairs {
-            let Some(result) = contact(world, a, b) else { continue; };
-            let Contact { normal, penetration, point } = result;
+            let points = contact_points(world, a, b);
+            if points.is_empty() { continue; }
+            let pair_key = contact_pair(a, b);
+            active_pairs.insert(pair_key);
+            if points.len() > 1 {
+                solve_jacobi_manifold(world, a, b, &points, &mut contact_cache, &mut report);
+                continue;
+            }
+            let Contact { normal, penetration, point } = points[0];
             let (body_a, body_b) = match (world.get::<PhysicsBody>(a), world.get::<PhysicsBody>(b)) {
                 (Some(x), Some(y)) => (*x, *y),
                 _ => continue,
@@ -823,8 +951,6 @@ impl System for PhysicsSystem {
                 (world.get::<Position>(a).copied(), world.get::<Position>(b).copied()) else { continue; };
             let lever_a = point - position_a.0;
             let lever_b = point - position_b.0;
-            let pair_key = contact_pair(a, b);
-            active_pairs.insert(pair_key);
             let cached_impulse = contact_cache.impulse_pair(pair_key).max(0.0);
 
             // Positional correction prevents sinking.

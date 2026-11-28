@@ -109,9 +109,10 @@ renderer statistics.
   effective mass. Coulomb friction remains linear by default; bodies can opt into
   angular contact friction that damps tangential slip with world inverse inertia.
   A bounded deterministic contact cache warm-starts accumulated normal impulses
-  and expires pairs that separate. The solver still generates one contact point
-  per pair rather than a clipped multi-point manifold. Its broadphase indexes
-  positions once per step.
+  and expires pairs that separate. Tangentially aligned box face contacts use a
+  deterministic four-point manifold solved with Jacobi impulses; off-center
+  contacts keep the single-point solver. Its broadphase indexes positions once
+  per step.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven

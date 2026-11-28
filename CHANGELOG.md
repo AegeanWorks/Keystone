@@ -89,6 +89,9 @@ All notable changes to Keystone. The released version is declared in
   validation, bounded reads and per-file content digests for export checks.
 - Added deterministic per-session HMAC key derivation bound to identity, seed,
   token and ticks, derivable from Welcome/Resumed packets and usable by PacketAuth.
+- Added four-point clipped manifolds for tangentially aligned box face contacts
+  with symmetric Jacobi impulses and aggregate warm-start state. Off-center
+  contacts retain the original single-point solver.
 
 ## 0.46.0
 

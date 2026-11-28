@@ -2665,3 +2665,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Packets are authenticated with a shared key, but reconnect sessions need a deterministic per-session key derivable by server and client without transmitting the master secret.
 - **Decision**: Add SessionKeyAuthority, which uses HMAC-SHA256 with a domain-separated canonical encoding of client id, seed, start tick, server tick and session token. Clients derive the same key from Welcome or Resumed packets; non-handshake packets are rejected.
 - **Consequences**: Four integration contracts cover determinism, session specificity, packet-derived equality and PacketAuth interoperability. Existing reconnect and authentication suites remain green. Master-secret rotation and authenticated matchmaking remain future work.
+
+### ADR-340: Use symmetric Jacobi box face manifolds
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: A Gauss-Seidel multi-point manifold changed angular response for existing off-center contacts, so face patches need a solver that preserves symmetry.
+- **Decision**: Generate four deterministic clipped points only for tangentially aligned box face contacts. Compute all normal impulses from the frozen pre-solve state with a Jacobi effective mass, aggregate their impulses into the existing pair cache, and apply summed linear and angular impulses once. Off-center and edge contacts remain single-point.
+- **Consequences**: Four integration contracts cover point count, zero induced spin, aggregated warm start and deterministic replay. Existing angular-contact, cache, constraint and oriented-collision suites remain green. Persistent per-point manifolds and friction warm starting remain future work.
