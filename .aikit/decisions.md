@@ -2798,3 +2798,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Positional sources attenuated only by distance, so emitters were audible equally in every direction.
 - **Decision**: Add an opt-in cone builder to SoundSource with a normalized forward vector, inner/outer half-angles and outer gain. Cone gain uses cosine thresholds with linear interpolation between the inner and outer boundaries and feeds both spatial_mix and spatial_stereo_mix plus their JSON reports.
 - **Consequences**: Four integration contracts cover inside/outside/interpolated gains, parameter validation, mono and stereo attenuation and report fields. Existing spatial audio suites remain green.
+
+### ADR-359: Add eased keyframe interpolation
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Animation tracks accepted only linear and step interpolation, so authored motion could not express the eased cubic curves expected of a general-purpose engine.
+- **Decision**: Add `ease-in`, `ease-out` and `ease-in-out` interpolation modes to `Track::new`, remapping the linear key factor with `t^2`, `t(2-t)` and smoothstep `t^2(3-2t)` before lerping or slerping. Linear and step behavior is unchanged and unknown modes remain rejected.
+- **Consequences**: Five failing-first contracts pin exact factor curves, clamped endpoints, monotonic sampling, quaternion slerp easing, rejection of unknown modes and JSON round trips. Existing animation suites remain green.

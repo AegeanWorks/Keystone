@@ -5,6 +5,8 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added `ease-in`, `ease-out` and `ease-in-out` animation keyframe modes
+  with exact endpoints and deterministic Vec3/Quat sampling.
 - Restored the AIKit project gate to the Rust-only engine: Cargo tests, CLI
   mechanics, deterministic trace pin, headless frame, release build, hygiene,
   secrets and documentation freshness.

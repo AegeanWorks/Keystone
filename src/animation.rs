@@ -41,8 +41,9 @@ pub struct Track {
 
 impl Track {
     pub fn new(times: Vec<f64>, values: Vec<TrackValue>, interpolation: &str) -> Result<Self> {
-        if !matches!(interpolation, "linear" | "step") {
-            return Err(KeystoneError::invalid("interpolation must be 'linear' or 'step'"));
+        if !matches!(interpolation, "linear" | "step" | "ease-in" | "ease-out" | "ease-in-out") {
+            return Err(KeystoneError::invalid(
+                "interpolation must be 'linear', 'step', 'ease-in', 'ease-out' or 'ease-in-out'"));
         }
         if times.is_empty() {
             return Err(KeystoneError::invalid("a track needs at least one keyframe"));
@@ -79,6 +80,17 @@ impl Track {
 
     pub fn duration(&self) -> f64 { *self.times.last().unwrap_or(&0.0) }
 
+    /// Remap a linear keyframe factor onto an eased curve, clamped to `[0, 1]`.
+    fn eased_factor(&self, linear: f64) -> f64 {
+        let factor = linear.clamp(0.0, 1.0);
+        match self.interpolation.as_str() {
+            "ease-in" => factor * factor,
+            "ease-out" => factor * (2.0 - factor),
+            "ease-in-out" => factor * factor * (3.0 - 2.0 * factor),
+            _ => factor,
+        }
+    }
+
     pub fn sample(&self, time: f64) -> Result<TrackValue> {
         if !time.is_finite() { return Err(KeystoneError::invalid("sample time must be finite")); }
         let time = time.max(0.0);
@@ -95,6 +107,7 @@ impl Track {
             if first <= time && time <= second {
                 let span = second - first;
                 let factor = if span <= 0.0 { 0.0 } else { (time - first) / span };
+                let factor = self.eased_factor(factor);
                 return self.values[index].lerp(self.values[index + 1], factor);
             }
         }
