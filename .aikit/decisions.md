@@ -2889,3 +2889,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Content sources were loaded ad hoc; there was no dependency graph, source digest tracking, incremental rebuild report or bundled cooked export for production-scale assets.
 - **Decision**: Add a `content_build` module with an ordered dependency graph (cycle detection), SHA-256 source digests, a cook pass that rebuilds changed sources and their dependents, and a length-prefixed deterministic bundle. Extend `content_pipeline::cook_project_content` to write cooked bytes plus a JSON manifest, and add `CookedServer` to the typed asset server.
 - **Consequences**: Six failing-first contracts plus two module tests pin graph ordering, cycles, incremental rebuilds, manifest and bundle determinism, output files and cooked handle resolution. Sources are only read, never mutated.
+
+### ADR-372: Add a normalised production asset importer
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: glTF import, LOD streaming and skinning existed as separate pieces with no unified material/skin/animation normalisation or production benchmark.
+- **Decision**: Add a `production_assets` module importing glTF-like JSON and a deterministic ASCII FBX subset into one scene with validated materials, skins, animation tracks and sorted dependency ids. Provide dependency-aware streaming plans, a repeatable import benchmark with measured median duration, `content_pipeline::import_production_asset` and an `ImportedServer` typed asset server.
+- **Consequences**: Five failing-first contracts plus two module tests pin material/skin/animation fields, format parity, stream budgets, benchmark shape and server wiring; a GPU-feature hardware benchmark reports the measured median. Importers only read sources.

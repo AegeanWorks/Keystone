@@ -88,7 +88,9 @@ renderer statistics.
   `editor_widgets` adds inspector rows, timeline scrub and sorted asset
   browser cards to the editor surface and JSON routes. `content_build` cooks
   meshes, textures, animation and scenes with dependency tracking and
-  incremental rebuild reports. See `GPU_PARITY.md` for the mapping from
+  incremental rebuild reports. `production_assets` imports glTF/FBX materials,
+  skins and animations into one deterministic scene with streaming plans and
+  hardware parity benchmarks. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

@@ -281,7 +281,19 @@ pub fn bake_scene_lightmap(
     Ok(BakedLightmap { bake, atlas, png, report })
 }
 
-/// Cook all jobs into `out_dir`, writing cooked bytes and a JSON manifest.
+/// Import a glTF JSON document or ASCII FBX subset into a normalised scene.
+pub fn import_production_asset(path: impl AsRef<Path>) -> Result<crate::production_assets::ImportedScene> {
+    let text = std::fs::read_to_string(path.as_ref())?;
+    let document: Option<serde_json::Value> = serde_json::from_str(&text).ok();
+    if crate::gltf_import::is_gltf_asset(path.as_ref()) || document.is_some() {
+        let value = document.ok_or_else(|| KeystoneError::invalid("glTF asset is not valid JSON"))?;
+        crate::production_assets::import_gltf_document(&value)
+    } else {
+        crate::production_assets::import_fbx_ascii(&text)
+    }
+}
+
+/// Cook all jobs into an output directory, writing cooked bytes and a JSON manifest.
 pub fn cook_project_content(
     jobs: &[crate::content_build::CookJob],
     graph: &crate::content_build::DependencyGraph,

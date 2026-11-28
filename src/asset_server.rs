@@ -146,6 +146,17 @@ impl MeshServer {
     }
 }
 
+/// Convenience server for normalised imported scenes.
+pub type ImportedServer = AssetServer<crate::production_assets::ImportedScene>;
+
+impl ImportedServer {
+    pub fn load_imported_server() -> Self { Self::new() }
+
+    pub fn update_imported(&mut self, scene: crate::production_assets::ImportedScene) -> usize {
+        self.update(|_path| Ok(scene.clone()))
+    }
+}
+
 /// Convenience server for cooked assets loaded as raw bytes with digests.
 pub type CookedServer = AssetServer<crate::content_build::CookedAsset>;
 
