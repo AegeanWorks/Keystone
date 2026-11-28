@@ -5,6 +5,7 @@
 //! DCC scene graph.
 
 use crate::error::{KeystoneError, Result};
+use crate::embedded_textures::{EmbeddedImage, TextureSlot};
 use crate::production_assets::{
     BlendShape, ImportedMaterial, ImportedMesh, ImportedScene, ImportedSkin, ImportedTrack,
 };
@@ -18,6 +19,7 @@ enum Property {
     Integer(i32),
     Real(f64),
     Reals(Vec<f64>),
+    Blob(Vec<u8>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -50,6 +52,18 @@ impl Node {
     fn reals(mut self, values: Vec<f64>) -> Self {
         self.properties.push(Property::Reals(values));
         self
+    }
+
+    fn blob(mut self, bytes: Vec<u8>) -> Self {
+        self.properties.push(Property::Blob(bytes));
+        self
+    }
+
+    fn blob_at(&self, index: usize) -> Result<&[u8]> {
+        match self.properties.get(index) {
+            Some(Property::Blob(bytes)) => Ok(bytes),
+            _ => Err(KeystoneError::invalid("binary FBX node is missing a blob property")),
+        }
     }
 
     fn children(mut self, children: Vec<Node>) -> Self {
@@ -103,6 +117,11 @@ fn write_property(property: &Property, out: &mut Vec<u8>) {
             put_u32(out, (values.len() * 8) as u32);
             for value in values { out.extend_from_slice(&value.to_le_bytes()); }
         }
+        Property::Blob(bytes) => {
+            out.push(b'R');
+            put_u32(out, bytes.len() as u32);
+            out.extend_from_slice(bytes);
+        }
     }
 }
 
@@ -112,6 +131,7 @@ fn property_size(property: &Property) -> usize {
         Property::Integer(_) => 1 + 4,
         Property::Real(_) => 1 + 8,
         Property::Reals(values) => 1 + 4 + 4 + 4 + values.len() * 8,
+        Property::Blob(bytes) => 1 + 4 + bytes.len(),
     }
 }
 
@@ -188,6 +208,13 @@ fn take_property(bytes: &[u8], position: &mut usize) -> Result<Property> {
                 values.push(f64::from_le_bytes(slice.try_into().unwrap()));
             }
             Ok(Property::Reals(values))
+        }
+        b'R' => {
+            let length = take_u32(bytes, position)? as usize;
+            let slice = bytes.get(*position..*position + length)
+                .ok_or_else(|| KeystoneError::invalid("truncated binary FBX blob"))?;
+            *position += length;
+            Ok(Property::Blob(slice.to_vec()))
         }
         _ => Err(KeystoneError::invalid("unsupported binary FBX property type")),
     }
@@ -286,6 +313,24 @@ pub fn write_binary_fbx(scene: &ImportedScene) -> Result<Vec<u8>> {
         meshes_node.children.push(node);
     }
     write_node(&meshes_node, &mut out);
+
+    let mut textures_node = Node::new("Textures");
+    for image in &scene.textures {
+        textures_node.children.push(
+            Node::new("Texture").text(&image.name).text(&image.mime)
+                .blob(image.bytes.clone()),
+        );
+    }
+    write_node(&textures_node, &mut out);
+
+    let mut slots_node = Node::new("TextureSlots");
+    for slot in &scene.texture_slots {
+        slots_node.children.push(
+            Node::new("Slot").text(&slot.name).text(&slot.image)
+                .integer(slot.uv_set as i32).text(&slot.wrap),
+        );
+    }
+    write_node(&slots_node, &mut out);
     Ok(out)
 }
 
@@ -300,6 +345,8 @@ pub fn parse_binary_fbx(bytes: &[u8]) -> Result<ImportedScene> {
     let mut skins = Vec::new();
     let mut animations = Vec::new();
     let mut meshes = Vec::new();
+    let mut textures = Vec::new();
+    let mut texture_slots = Vec::new();
     while position < bytes.len() {
         let node = take_node(bytes, &mut position)?;
         match node.name.as_str() {
@@ -382,10 +429,29 @@ pub fn parse_binary_fbx(bytes: &[u8]) -> Result<ImportedScene> {
                     )?);
                 }
             }
+            "Textures" => {
+                for child in &node.children {
+                    textures.push(EmbeddedImage::new(
+                        child.text_at(0)?, child.text_at(1)?, child.blob_at(2)?.to_vec(),
+                    )?);
+                }
+            }
+            "TextureSlots" => {
+                for child in &node.children {
+                    let uv_set = match child.properties.get(2) {
+                        Some(Property::Integer(value)) => (*value).max(0) as usize,
+                        _ => 0,
+                    };
+                    texture_slots.push(TextureSlot::new(
+                        child.text_at(0)?, child.text_at(1)?, uv_set, child.text_at(3)?,
+                    )?);
+                }
+            }
             _ => {}
         }
     }
-    ImportedScene::finish_with_meshes(name, materials, skins, animations, meshes)
+    ImportedScene::finish_with_textures(
+        name, materials, skins, animations, meshes, textures, texture_slots)
 }
 
 #[cfg(test)]

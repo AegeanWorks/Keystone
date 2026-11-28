@@ -2924,3 +2924,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Content builds produced one generic bundle with no target metadata, launcher or per-platform path convention for Windows, Linux or Web delivery.
 - **Decision**: Add `Platform`, `PlatformTarget`, `PackagedFile` and `PlatformPackage` to `content_build`, producing byte-stable `KSPKG1` packages with per-platform paths, launchers, digests and an embedded manifest. Web targets generate a deterministic `index.html`. Add `content_pipeline::cook_platform_bundle` to write files, manifest and binary package into an output directory.
 - **Consequences**: Five failing-first contracts pin target validation, byte determinism, cross-platform differences, launcher metadata and pipeline writes. Package writes are explicit and never modify cooked sources.
+
+### ADR-377: Import embedded FBX textures and material slots
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Binary FBX import carried materials but no image payloads, so DCC textures still needed external files and could not reach the material graph.
+- **Decision**: Add an `embedded_textures` module with validated PNG images, data-URI encode/decode, RGBA8 decoding and material texture slots. Extend the binary FBX subset with blob properties, Textures and TextureSlots nodes, add both lists to `ImportedScene`, and add `content_pipeline::decode_embedded_textures`.
+- **Consequences**: Five failing-first contracts pin image/slot validation, data-URI round trips, byte-stable FBX embedding, glTF embedded-texture parity and pipeline decoding. Importers remain read-only and only PNG images are accepted.

@@ -58,6 +58,7 @@ pub mod culling;
 pub mod debug_draw;
 pub mod deferred_render;
 pub mod editor;
+pub mod embedded_textures;
 pub mod editor_authoring;
 pub mod editor_gizmo_render;
 pub mod editor_widgets;

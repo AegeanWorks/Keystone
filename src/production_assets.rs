@@ -195,6 +195,8 @@ pub struct ImportedScene {
     pub skins: Vec<ImportedSkin>,
     pub animations: Vec<ImportedTrack>,
     pub meshes: Vec<ImportedMesh>,
+    pub textures: Vec<crate::embedded_textures::EmbeddedImage>,
+    pub texture_slots: Vec<crate::embedded_textures::TextureSlot>,
     pub dependencies: Vec<String>,
 }
 
@@ -212,6 +214,7 @@ impl ImportedScene {
         for track in &animations { dependencies.insert(track.name.clone()); }
         Self {
             name, materials, skins, animations, meshes: Vec::new(),
+            textures: Vec::new(), texture_slots: Vec::new(),
             dependencies: dependencies.into_iter().collect(),
         }
     }
@@ -235,11 +238,35 @@ impl ImportedScene {
         Ok(scene)
     }
 
+    pub fn finish_with_textures(
+        name: String, materials: Vec<ImportedMaterial>, skins: Vec<ImportedSkin>,
+        animations: Vec<ImportedTrack>, meshes: Vec<ImportedMesh>,
+        textures: Vec<crate::embedded_textures::EmbeddedImage>,
+        texture_slots: Vec<crate::embedded_textures::TextureSlot>,
+    ) -> Result<Self> {
+        let mut scene = Self::finish_with_meshes(name, materials, skins, animations, meshes)?;
+        let names: std::collections::BTreeSet<String> =
+            textures.iter().map(|image| image.name.clone()).collect();
+        for slot in &texture_slots {
+            if !names.contains(&slot.image) {
+                return Err(KeystoneError::invalid("texture slot references a missing embedded image"));
+            }
+            scene.dependencies.push(slot.image.clone());
+        }
+        for image in &textures { scene.dependencies.push(image.name.clone()); }
+        scene.dependencies.sort();
+        scene.dependencies.dedup();
+        scene.textures = textures;
+        scene.texture_slots = texture_slots;
+        Ok(scene)
+    }
+
     pub fn report(&self) -> Value {
         json!({
             "name": self.name, "materials": self.materials.len(),
             "skins": self.skins.len(), "animations": self.animations.len(),
-            "meshes": self.meshes.len(), "dependencies": self.dependencies,
+            "meshes": self.meshes.len(), "textures": self.textures.len(),
+            "texture_slots": self.texture_slots.len(), "dependencies": self.dependencies,
         })
     }
 }

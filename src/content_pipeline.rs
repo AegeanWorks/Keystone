@@ -328,6 +328,15 @@ pub fn cook_platform_bundle(
     Ok(package)
 }
 
+/// Decode every embedded PNG in an imported scene into RGBA8 textures.
+pub fn decode_embedded_textures(
+    scene: &crate::production_assets::ImportedScene,
+) -> Result<Vec<crate::texture::TextureData>> {
+    scene.textures.iter()
+        .map(crate::embedded_textures::decode_embedded)
+        .collect()
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

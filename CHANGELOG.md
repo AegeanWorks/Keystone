@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added embedded FBX PNG textures with validated material slots, RGBA decoding and glTF parity.
 - Added deterministic Windows/Linux/Web cook targets with byte-stable bundled packages, launchers and digests.
 - Extended binary FBX import to mesh geometry with positions, normals, UVs, indices, material slots and blend shapes, verified against OBJ and glTF.
 - Added a deterministic binary FBX 7.x subset importer/writer with glTF and ASCII parity, detected by header magic in the production asset pipeline.

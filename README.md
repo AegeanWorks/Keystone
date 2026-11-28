@@ -95,7 +95,8 @@ renderer statistics.
   material slots and blend shapes. `priority_stream` admits assets
   by priority within resident/byte budgets and returns eviction feedback.
   `content_build` also packages cooked assets for Windows, Linux and Web with
-  deterministic manifests and launchers. See `GPU_PARITY.md` for the mapping from
+  deterministic manifests and launchers. `embedded_textures` decodes PNG
+  payloads and material texture slots embedded in binary FBX with glTF parity. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

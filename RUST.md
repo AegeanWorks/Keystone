@@ -144,7 +144,8 @@ in-tree.
 | `content_build` | new engine architecture | Dependency graph, incremental cooks, deterministic bundles and Windows/Linux/Web packages |
 | `production_assets` | new engine architecture | glTF/FBX material, skin and animation import with dependency streaming and benchmarks |
 | `priority_stream` | new engine architecture | Priority admission, byte/resident budgets, eviction feedback and asset-server pump |
-| `fbx_binary` | new engine architecture | Binary FBX 7.x node subset writer/parser with mesh geometry and glTF/ASCII parity |
+| `fbx_binary` | new engine architecture | Binary FBX 7.x node subset writer/parser with mesh geometry, embedded textures and glTF/ASCII parity |
+| `embedded_textures` | new engine architecture | Embedded PNG validation, data URIs, RGBA decoding and material texture slots |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
