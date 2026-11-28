@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795857910.14751,
+    "completed_head": "d7a186d108dae733502ec1366cbcceb6fa6a7183",
+    "completed_tree": "9e7ab1ad3078eaf30abdfc35f1f686999fb02718",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795865070.42902,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-archive-verify-v1",
     "updated_at": 1795857870.42902,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean b930977; editor can create, delete and transform nodes but cannot reparent authored subtrees",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795851706.28288,
-      "timestamp_str": "2026-11-28 10:41:46",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first reparent, cycle, root and undo contracts; [2/2] implement Reparent core event and node reparent action",
@@ -424,6 +410,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-archive-verify-v1' completed successfully.",
+      "head": "d7a186d108dae733502ec1366cbcceb6fa6a7183",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857910.14751,
+      "timestamp_str": "2026-11-28 12:25:10"
     }
   ],
   "version": 1
