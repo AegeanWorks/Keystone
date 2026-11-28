@@ -2840,3 +2840,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Renderer depth was the largest remaining gap: the frame graph had no ambient occlusion or cascade shadow stage, and the GPU path had no deferred post-processing entry point.
 - **Decision**: Add a `deferred_render` core with practical cascade splits, per-cascade light-space projections and a seeded hemisphere SSAO kernel that darkens pixels from a depth buffer. Extend `Framebuffer` with read/write depth, add default-disabled `cascade` and `ssao` frame-graph stages behind `execute_with_deferred`, and add a feature-gated `WgpuDevice::render_scene_deferred` that applies the same cascade-aware depth and SSAO core to GPU readback frames.
 - **Consequences**: Five failing-first default contracts plus two module tests pin split continuity, kernel determinism, pixel effects and graph wiring; a hardware test pins GPU determinism. New passes are opt-in, so all existing captures, golden hashes and replay traces stay unchanged.
+
+### ADR-365: Add a deterministic G-buffer deferred renderer
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Shading still happened during rasterization, so light count and post-processing were limited; the renderer lacked the packed albedo/normal/depth targets used by deferred engines.
+- **Decision**: Add a `gbuffer` module with depth-tested albedo/normal/depth buffers, mesh rasterization and an ambient-plus-directional deferred lighting pass. Add opt-in `gbuffer` and `deferred` frame-graph stages, two WGSL shaders (MRT geometry + fullscreen lighting) validated by naga, and `WgpuDevice::render_scene_gbuffer` which renders into two colour targets plus depth and resolves them in a separate lighting pass.
+- **Consequences**: Four failing-first default contracts plus two module tests pin depth testing, rasterized attributes, lighting response and graph gating; naga validation and a hardware determinism test cover the WGSL path. Opaque geometry is in scope; transparent meshes stay on the forward path and the new passes remain opt-in.

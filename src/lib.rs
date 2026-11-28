@@ -82,6 +82,7 @@ pub mod audio_device;
 pub mod gltf;
 pub mod gltf_import;
 pub mod gpu;
+pub mod gbuffer;
 pub mod gpu_passes;
 pub mod hash;
 pub mod headless;

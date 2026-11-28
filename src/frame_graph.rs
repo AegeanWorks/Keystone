@@ -15,6 +15,8 @@ pub enum PassKind {
     Shadow,
     Cascade,
     Ssao,
+    GBuffer,
+    DeferredLighting,
     Bloom,
     Post,
     Overlay,
@@ -25,6 +27,7 @@ impl PassKind {
         match self {
             Self::Scene => "scene", Self::Shadow => "shadow",
             Self::Cascade => "cascade", Self::Ssao => "ssao",
+            Self::GBuffer => "gbuffer", Self::DeferredLighting => "deferred",
             Self::Bloom => "bloom", Self::Post => "post", Self::Overlay => "overlay",
         }
     }
@@ -52,6 +55,8 @@ impl Default for FrameGraph {
                 FramePass { name: "shadow", kind: PassKind::Shadow, enabled: true },
                 FramePass { name: "cascade", kind: PassKind::Cascade, enabled: false },
                 FramePass { name: "ssao", kind: PassKind::Ssao, enabled: false },
+                FramePass { name: "gbuffer", kind: PassKind::GBuffer, enabled: false },
+                FramePass { name: "deferred", kind: PassKind::DeferredLighting, enabled: false },
                 FramePass { name: "bloom", kind: PassKind::Bloom, enabled: true },
                 FramePass { name: "post", kind: PassKind::Post, enabled: true },
                 FramePass { name: "overlay", kind: PassKind::Overlay, enabled: true },
@@ -103,8 +108,46 @@ impl FrameGraph {
         for pass in &self.passes {
             if !pass.enabled { continue; }
             match pass.kind {
-                PassKind::Scene | PassKind::Shadow | PassKind::Cascade | PassKind::Overlay => {}
+                PassKind::Scene | PassKind::Shadow | PassKind::Cascade
+                | PassKind::GBuffer | PassKind::DeferredLighting | PassKind::Overlay => {}
                 PassKind::Ssao => { let _ = crate::deferred_render::apply_ssao(frame, &deferred.ssao); }
+                PassKind::Bloom => apply_bloom(frame, 0.3, 0.35),
+                PassKind::Post => apply_post(frame, post),
+            }
+        }
+    }
+
+    /// Run the graph with a prepared G-buffer. The `gbuffer` stage is a
+    /// descriptor: the renderer fills it before this call; `deferred` shades
+    /// it into the framebuffer when enabled.
+    pub fn execute_gbuffer(
+        &self, frame: &mut Framebuffer,
+        gbuffer: Option<&crate::gbuffer::GBuffer>,
+        lights: &[crate::scene::DirectionalLight], ambient: crate::math3d::Vec3,
+        post: &PostSettings,
+    ) {
+        if self.validate().is_err() { return; }
+        for pass in &self.passes {
+            if !pass.enabled { continue; }
+            match pass.kind {
+                PassKind::DeferredLighting => {
+                    if let Some(buffer) = gbuffer {
+                        if let Ok(lit) = crate::gbuffer::deferred_lighting(buffer, lights, ambient) {
+                            frame.color_mut().copy_from_slice(lit.as_rgb());
+                            for y in 0..frame.height {
+                                for x in 0..frame.width {
+                                    if let Some(depth) = lit.depth_at(x, y) { frame.set_depth(x, y, depth); }
+                                }
+                            }
+                        }
+                    }
+                }
+                PassKind::Scene | PassKind::Shadow | PassKind::Cascade
+                | PassKind::GBuffer | PassKind::Overlay => {}
+                PassKind::Ssao => {
+                    let settings = crate::deferred_render::DeferredSettings::default();
+                    let _ = crate::deferred_render::apply_ssao(frame, &settings.ssao);
+                }
                 PassKind::Bloom => apply_bloom(frame, 0.3, 0.35),
                 PassKind::Post => apply_post(frame, post),
             }
@@ -131,7 +174,7 @@ mod tests {
     fn graph_reports_default_order_and_validation() {
         let graph = FrameGraph::new();
         assert!(graph.validate().is_ok());
-        assert_eq!(graph.passes().len(), 7);
+        assert_eq!(graph.passes().len(), 9);
         assert_eq!(graph.report()["passes"][0]["kind"], "scene");
         assert_eq!(graph.report()["passes"][2]["name"], "cascade");
         assert_eq!(graph.report()["passes"][3]["name"], "ssao");

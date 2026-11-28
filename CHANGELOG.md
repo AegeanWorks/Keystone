@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added a deterministic G-buffer: albedo/normal/depth targets, deferred lighting, opt-in frame-graph stages and a wgpu MRT render path.
 - Added deterministic deferred rendering: practical cascade shadow splits, seeded SSAO post-processing, opt-in frame-graph stages and a wgpu deferred entry point.
 - Added deterministic texture authoring: premultiplied mip chains, name-sorted atlas packing with UVs, validated material slots and RGBA PNG export, loaded through the asset server.
 - Added deterministic polygon navmesh routing with LOS smoothing and sight/hearing perception that feeds named behavior-tree facts.
