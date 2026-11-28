@@ -83,6 +83,8 @@ All notable changes to Keystone. The released version is declared in
   remain unchanged.
 - Added a bounded persistent contact cache. Sorted entity pairs accumulate normal
   impulses, warm-start subsequent steps, and expire when pairs separate.
+- Added deterministic editor transform snapping with JSON-configurable grid,
+  rotation and scale steps plus wrapped Euler output.
 
 ## 0.46.0
 

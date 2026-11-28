@@ -114,6 +114,8 @@ renderer statistics.
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
+- `editor_snapping` provides deterministic, JSON-configurable translation,
+  rotation and scale snapping for visual authoring tools.
 - `project_lifecycle` is the pure load/export state machine: typed states and
   events with a total transition function; `export_project_traced` is the
   I/O-at-edge shell that performs each filesystem step only when asked.

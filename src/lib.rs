@@ -55,6 +55,7 @@ pub mod editor;
 pub mod editor_core;
 pub mod editor_document_routes;
 pub mod editor_state;
+pub mod editor_snapping;
 pub mod ecs;
 pub mod edge_state_cores;
 pub mod engine;

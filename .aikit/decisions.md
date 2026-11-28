@@ -2644,3 +2644,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Contact impulses were recomputed from scratch every tick, so resting contacts converged slowly and sank more between steps.
 - **Decision**: Add ContactCache, a bounded deterministic resource keyed by sorted entity pairs. Each active contact applies its cached accumulated normal impulse before solving, clamps the new accumulated impulse non-negative, stores the result, and prunes pairs that separate. Friction caps use the accumulated normal impulse. The solver still creates one contact point per pair and keeps stable entity-ordered iteration.
 - **Consequences**: Five integration contracts cover sorted accumulation, warm-start convergence, separation expiry, operation without a preinserted cache and deterministic replay. Existing friction, angular contact, oriented collision, inertia and joint suites remain green. Clipped multi-point manifolds and accumulated friction remain future work.
+
+### ADR-337: Add deterministic editor transform snapping
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Visual authoring tools had no shared, repeatable policy for alignment to translation grids, angle steps and scale increments.
+- **Decision**: Add a pure editor_snapping module with validated SnapSettings and snapped transform helpers. Steps are finite positive JSON-configurable values; translation and scale round to the nearest step, Euler degrees snap then wrap into [0, 360), and negative zero is normalized. The module does not mutate scenes, rendering state or replay.
+- **Consequences**: Six integration contracts cover step validation, deterministic rounding, rotation wrapping, non-finite rejection, complete snapped transforms and JSON round trips. Existing engine suites remain unchanged. Runtime editor route integration is future work.
