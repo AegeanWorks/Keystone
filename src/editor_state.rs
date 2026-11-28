@@ -2,6 +2,7 @@
 //! this module only parses JSON (I/O edge), applies events and renders results.
 
 use crate::editor_core::{apply, EditorCoreState, EditorEvent, EditorRejection};
+use crate::editor_snapping::SnapSettings;
 use crate::error::{KeystoneError, Result};
 use crate::scene::Scene;
 use serde_json::{json, Value};
@@ -50,7 +51,13 @@ impl EditorState {
                     "add" | "update" => {
                         let node_value = payload.get("node")
                             .ok_or_else(|| KeystoneError::invalid("node POST needs a node document"))?;
-                        let node = crate::scene::Node::from_json(node_value)?;
+                        let mut node = crate::scene::Node::from_json(node_value)?;
+                        if let Some(snap_value) = payload.get("snap") {
+                            let settings = SnapSettings::from_json(snap_value)?;
+                            node.transform.position = settings.snap_position(node.transform.position)?;
+                            node.transform.rotation = settings.snap_quaternion(node.transform.rotation)?;
+                            node.transform.scale = settings.snap_scale(node.transform.scale)?;
+                        }
                         if action == "add" {
                             Ok(Some(EditorEvent::AddNode(node)))
                         } else {

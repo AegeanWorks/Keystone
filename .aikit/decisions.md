@@ -2679,3 +2679,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Bundle manifests could be produced in memory but export pipelines needed crash-safe, byte-stable files.
 - **Decision**: Add ContentBundle::write and read. Writes serialize pretty JSON deterministically to a unique temporary file, flush and fsync it, rename atomically, and best-effort fsync the parent directory. Reads parse strictly and reject malformed or unsupported manifests.
 - **Consequences**: Three integration contracts cover byte-stable round trips, absence of temporary files and malformed input rejection. Existing content bundle tests remain green. Archive payload generation remains future work.
+
+### ADR-342: Integrate snapping into editor node events
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Pure snapping helpers were not reachable from the live editor API, so authored node transforms could not be aligned deterministically through /api/node.
+- **Decision**: Accept an optional snap object on editor node add/update payloads. Parse it strictly with SnapSettings, snap position, quaternion angle and scale before creating the EditorEvent, and leave payloads without snap unchanged. Invalid snap settings reject the request before committing.
+- **Consequences**: Four integration contracts cover snapped node add/update, default compatibility, invalid-setting rejection and undo of snapped changes. Existing editor and snapping suites remain green.

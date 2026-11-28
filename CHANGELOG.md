@@ -94,6 +94,8 @@ All notable changes to Keystone. The released version is declared in
   contacts retain the original single-point solver.
 - Added atomic deterministic manifest write/read for content bundles using temp
   files, fsync and final rename.
+- Integrated optional transform snapping into `editor_state` node add/update
+  requests, including quaternion angle snapping and undo compatibility.
 
 ## 0.46.0
 

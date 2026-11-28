@@ -131,7 +131,7 @@ in-tree.
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
 | `editor_state` | new engine architecture | Stateful scene/selection/node/history API handlers with undo/redo |
-| `editor_snapping` | new engine architecture | Deterministic JSON-configurable transform snapping for visual authoring |
+| `editor_snapping` | new engine architecture | Deterministic JSON-configurable transform snapping integrated into editor_state node events |
 | `math3d::Mat3` | new engine architecture | Inverse-transpose normal matrices for non-uniform scale |
 | `debug_draw` | new engine architecture | Wireframe line/AABB overlay projected after post-processing |
 | `gpu_device` (feature `gpu`) | opt-in device tier | `GpuDevice` trait, software device, real wgpu offscreen renderer with readback |

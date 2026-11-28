@@ -4,7 +4,7 @@
 //! not mutate scenes or rendering state and add no wall-clock behavior.
 
 use crate::error::{KeystoneError, Result};
-use crate::math3d::Vec3;
+use crate::math3d::{Quat, Vec3};
 use serde_json::{json, Value};
 
 const MAX_STEP: f64 = 1_000_000.0;
@@ -86,6 +86,23 @@ impl SnapSettings {
             snap_component(scale.y, self.scale_step),
             snap_component(scale.z, self.scale_step),
         ))
+    }
+
+    pub fn snap_quaternion(&self, rotation: Quat) -> Result<Quat> {
+        rotation.require_finite("snap rotation")?;
+        let w = rotation.w.clamp(-1.0, 1.0);
+        let sine = (1.0 - w * w).max(0.0).sqrt();
+        let angle_degrees = 2.0 * w.acos().to_degrees();
+        let snapped = wrap_degrees(snap_component(angle_degrees, self.rotation_step_degrees));
+        if snapped == 0.0 {
+            return Ok(Quat::IDENTITY);
+        }
+        let axis = if sine < 1e-9 {
+            Vec3::UP
+        } else {
+            Vec3::new(rotation.x / sine, rotation.y / sine, rotation.z / sine).normalized()
+        };
+        Ok(Quat::from_axis_angle(axis, snapped.to_radians())?)
     }
 
     pub fn snap_transform(

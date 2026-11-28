@@ -118,7 +118,8 @@ renderer statistics.
   opt-in per-system frame timings. The ECS supports change-detection-driven
   hierarchy updates and deterministic concurrent system execution.
 - `editor_snapping` provides deterministic, JSON-configurable translation,
-  rotation and scale snapping for visual authoring tools.
+  rotation and scale snapping for visual authoring tools; `editor_state` accepts
+  an optional `snap` payload on node add/update requests.
 - `content_bundle` builds reproducible project asset manifests with sorted
   paths, bounded reads and FNV-1a content digests for export verification, with
   atomic deterministic manifest persistence.
