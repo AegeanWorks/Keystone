@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795862378.11497,
-    "completed_head": "fa9e43f847d8f2603f458b0b60be46840de39777",
-    "completed_tree": "16ef8f082809b9840c24061d4e5c80afba9c7455",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795869510.16214,
+    "lease_until": 1795870666.86498,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-physics-raycast-v1",
-    "updated_at": 1795862310.16214,
+    "status": "in_progress",
+    "task_id": "keystone-physics-overlap-v1",
+    "updated_at": 1795863466.86498,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,132 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first relevancy, hysteresis and per-client replication contracts; [2/2] implement InterestPolicy/InterestManager and opt-in ReplicationServer interest wiring",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Clients receive deterministic, sorted subsets of entity blocks based on viewer position, with hysteresis to prevent boundary flapping",
-        "mitigation": "Validate policy and snapshot shapes before filtering, keep entity order ascending, reuse the existing per-client delivery and compressor paths, and test default parity, distinct views, hysteresis and retransmission",
-        "risks": "contract: new netcode::interest module plus ReplicationServer integration; dependency: Snapshot and Packet only; concurrency: pure numeric filtering; state: opt-in, default delivery unchanged",
-        "why": "Authoritative replication currently sends every entity to every client, wasting bandwidth and exposing state outside a client's area of interest"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "28b4f8d1634fd691fa88f90eb680803c6a935b6e032c12c2dd92a317d075e56a",
-      "status": "in_progress",
-      "task_id": "keystone-netcode-interest-v1",
-      "timestamp": 1795859476.37734,
-      "timestamp_str": "2026-11-28 12:51:16",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first netcode interest contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-interest-v1",
-      "timestamp": 1795859483.95351,
-      "timestamp_str": "2026-11-28 12:51:23",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver opt-in deterministic per-client replication interest filtering",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "3579224525cec096ab2417daa4b9973e281564c7d2227686e6ff4e3b363855bc",
-      "status": "in_progress",
-      "task_id": "keystone-netcode-interest-v1",
-      "timestamp": 1795860195.46781,
-      "timestamp_str": "2026-11-28 13:03:15",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Interest contracts 5/5, full-feature suite including render budget and full release build pass; running default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/replication.rs",
-        "src/netcode/interest.rs",
-        "tests/netcode_interest_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-interest-v1",
-      "timestamp": 1795860201.4092,
-      "timestamp_str": "2026-11-28 13:03:21",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Interest delivered: 5/5 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-netcode-interest-v1",
-      "timestamp": 1795860295.48691,
-      "timestamp_str": "2026-11-28 13:04:55",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-netcode-interest-v1' completed successfully.",
-      "head": "e368221bde73c4f2ef544cfb095cc6ff260ff82f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-netcode-interest-v1",
-      "timestamp": 1795860334.29527,
-      "timestamp_str": "2026-11-28 13:05:34"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean bd78f05; interest filtering selects entities but exposes no deterministic enter/leave events for spawn/despawn",
@@ -427,6 +298,130 @@
       "task_id": "keystone-physics-raycast-v1",
       "timestamp": 1795862378.11497,
       "timestamp_str": "2026-11-28 13:39:38"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 8c30a8c; raycasts exist but rigid bodies have no deterministic point/sphere overlap queries",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-physics-overlap-v1",
+      "timestamp": 1795862736.32181,
+      "timestamp_str": "2026-11-28 13:45:36",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first point/sphere overlap, ignore-set and rotation contracts; [2/2] implement deterministic overlap queries over rigid-body colliders in physics_world",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Point and sphere queries return sorted entity ids with stable tie-breaking and do not mutate the world",
+        "mitigation": "Validate inputs before iteration, transform queries into box-local space via conjugate rotation, sort results by entity id, and test point, sphere, tangent, rotated box and ignore-set cases",
+        "risks": "contract: new overlap API in physics_world; dependency: existing ecs and math3d; concurrency: pure read-only queries; state: no simulation change",
+        "why": "Triggers and area checks need read-only overlap tests against the same oriented colliders the solver uses"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "fbb70bf1dbaf27b589c62e158aa27dc3832f418f5b283375cc102de250728b71",
+      "status": "in_progress",
+      "task_id": "keystone-physics-overlap-v1",
+      "timestamp": 1795862743.65901,
+      "timestamp_str": "2026-11-28 13:45:43",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first physics overlap contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-physics-overlap-v1",
+      "timestamp": 1795862749.60837,
+      "timestamp_str": "2026-11-28 13:45:49",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver deterministic point and sphere overlap queries over oriented colliders",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "8ec71773d498259c5fe43a1ec72896b45a726e58f58acd760a51569e505d9b4a",
+      "status": "in_progress",
+      "task_id": "keystone-physics-overlap-v1",
+      "timestamp": 1795863320.50767,
+      "timestamp_str": "2026-11-28 13:55:20",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Overlap contracts 4/4, functional full-feature suite and full release build pass; 320x240 timing deferred under llama load; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/physics_world.rs",
+        "tests/physics_overlap_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-physics-overlap-v1",
+      "timestamp": 1795863328.5408,
+      "timestamp_str": "2026-11-28 13:55:28",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Overlap delivered: 4/4 contracts, functional full-feature suite, full release build and 11/11 default gates pass; 320x240 timing deferred under llama load; checklists: passed for completed checks",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-physics-overlap-v1",
+      "timestamp": 1795863466.86498,
+      "timestamp_str": "2026-11-28 13:57:46",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
