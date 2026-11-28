@@ -2868,3 +2868,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The editor API had selection and undo/redo but no viewport camera, transform-gizmo projection or inspector status, so authoring was purely document-based.
 - **Decision**: Add an `editor_authoring` core with a validated orbit `ViewportCamera` (world-to-screen projection and view rays), three gizmo modes with projected axis handles, and an `EditorStatusSnapshot`. Extend `EditorState` with viewport/gizmo routes and status in its report, add `/api/viewport` and `/api/gizmo` web routes, and let `Engine` own an editor session with viewport, gizmo and status methods.
 - **Consequences**: Six failing-first contracts plus two module tests pin camera validation, projection determinism, gizmo axes, status, stateful routes, web route exposure and engine wiring; existing editor documents and scene schemas are unchanged.
+
+### ADR-369: Render and pick gizmos in the windowed editor surface
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: EditorSurface tracked panels and selection while NativeWindow and WgpuDevice could not draw or hit-test transform handles.
+- **Decision**: Add an `editor_gizmo_render` core that expands projected axis segments into coloured quads and picks the nearest axis with stable ties. Extend `EditorSurface` with viewport/gizmo mirror state, mesh projection, pointer picking and status in its report; let `NativeWindow::pick` translate window pointer coordinates; add a naga-validated WGSL gizmo shader and `WgpuDevice::render_editor_gizmos` with a cleared-frame path for empty meshes.
+- **Consequences**: Three failing-first default contracts plus two module tests pin mesh geometry and picking; native-window, naga and hardware tests cover the feature-gated path. The surface mirror never mutates the authoritative scene.

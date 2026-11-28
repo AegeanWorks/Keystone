@@ -1590,6 +1590,126 @@ impl WgpuDevice {
         self.read_texture_rgba(&final_colour, width, height)
     }
 
+
+    /// Render the projected gizmo quads into an offscreen RGBA target.
+    #[cfg(feature = "gpu")]
+    pub fn render_editor_gizmos(
+        &self, mesh: &crate::editor_gizmo_render::GizmoMesh,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("gizmo render dimensions must be positive"));
+        }
+        let device = &self.device;
+        let target = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_gizmo_target"),
+            size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let view = target.create_view(&wgpu::TextureViewDescriptor::default());
+        if mesh.vertices.is_empty() || mesh.indices.is_empty() {
+            let mut empty_encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("keystone_gizmo_empty_encoder"),
+            });
+            {
+                let _pass = empty_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("keystone_gizmo_empty_pass"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &view, depth_slice: None, resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    })],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+                });
+            }
+            self.queue.submit(std::iter::once(empty_encoder.finish()));
+            return self.read_texture_rgba(&target, width, height);
+        }
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_gizmo"), source: wgpu::ShaderSource::Wgsl(GIZMO_SHADER.into()),
+        });
+        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_gizmo_pipeline"), layout: None,
+            vertex: wgpu::VertexState {
+                module: &shader, entry_point: Some("vs_main"),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 20, step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &[
+                        wgpu::VertexAttribute {
+                            format: wgpu::VertexFormat::Float32x2, offset: 0, shader_location: 0,
+                        },
+                        wgpu::VertexAttribute {
+                            format: wgpu::VertexFormat::Float32x3, offset: 8, shader_location: 1,
+                        },
+                    ],
+                })], compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL,
+                })], compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList, cull_mode: None,
+                ..Default::default()
+            },
+            depth_stencil: None, multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None, cache: None,
+        });
+        let mut data = Vec::with_capacity(mesh.vertices.len() * 5);
+        for vertex in &mesh.vertices {
+            data.push((2.0 * vertex.x / width as f64 - 1.0) as f32);
+            data.push((1.0 - 2.0 * vertex.y / height as f64) as f32);
+            data.push(vertex.color[0] as f32 / 255.0);
+            data.push(vertex.color[1] as f32 / 255.0);
+            data.push(vertex.color[2] as f32 / 255.0);
+        }
+        let vertex_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_gizmo_vertices"), size: (data.len() * 4) as u64,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        self.queue.write_buffer(&vertex_buffer, 0, bytemuck_cast(&data));
+        let index_data: Vec<u32> = mesh.indices.clone();
+        let index_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_gizmo_indices"), size: (index_data.len() * 4).max(4) as u64,
+            usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        self.queue.write_buffer(&index_buffer, 0, bytemuck_cast(&index_data));
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_gizmo_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_gizmo_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&pipeline);
+            pass.set_vertex_buffer(0, vertex_buffer.slice(..));
+            pass.set_index_buffer(index_buffer.slice(..), wgpu::IndexFormat::Uint32);
+            if !index_data.is_empty() { pass.draw_indexed(0..index_data.len() as u32, 0, 0..1); }
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target, width, height)
+    }
+
     /// Interleave mesh positions and normals for GPU vertex buffers.
     fn interleaved_vertices(mesh: &crate::geometry::MeshData) -> Vec<f32> {
         let mut vertices = Vec::with_capacity(mesh.positions.len() * 6);
@@ -2860,6 +2980,8 @@ const GBUFFER_LIGHTING_SHADER: &str = include_str!("../assets/shaders/gbuffer_li
 const OIT_ACCUMULATE_SHADER: &str = include_str!("../assets/shaders/oit_accumulate.wgsl");
 #[cfg(feature = "gpu")]
 const OIT_RESOLVE_SHADER: &str = include_str!("../assets/shaders/oit_resolve.wgsl");
+#[cfg(feature = "gpu")]
+const GIZMO_SHADER: &str = include_str!("../assets/shaders/gizmo.wgsl");
 
 #[cfg(feature = "gpu")]
 const SKINNED_SHADER: &str = include_str!("../assets/shaders/skinned.wgsl");

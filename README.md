@@ -82,7 +82,9 @@ renderer statistics.
   that feeds indirect lighting. `transparent_oit` composites transparent
   geometry with weighted-blended, order-independent accumulation.
   `editor_authoring` adds a deterministic orbit viewport, projected transform
-  gizmos and undo/redo inspector status to the editor routes and engine. See `GPU_PARITY.md` for the mapping from
+  gizmos and undo/redo inspector status to the editor routes and engine.
+  `editor_gizmo_render` draws coloured gizmo quads in the winit surface and
+  wgpu viewport and hit-tests pointer positions against projected axes. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

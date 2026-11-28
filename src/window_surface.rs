@@ -59,6 +59,10 @@ pub struct EditorSurface {
     panels: Vec<EditorPanel>,
     selection: Vec<String>,
     frames: u64,
+    viewport: crate::editor_authoring::ViewportCamera,
+    gizmo_mode: crate::editor_authoring::GizmoMode,
+    hovered_gizmo: Option<usize>,
+    selected_transform: crate::scene::Transform,
 }
 
 impl Default for EditorSurface {
@@ -68,6 +72,10 @@ impl Default for EditorSurface {
             panels: vec![EditorPanel::Scene, EditorPanel::Viewport, EditorPanel::Inspector, EditorPanel::Console],
             selection: Vec::new(),
             frames: 0,
+            viewport: crate::editor_authoring::ViewportCamera::default(),
+            gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
+            hovered_gizmo: None,
+            selected_transform: crate::scene::Transform::default(),
         }
     }
 }
@@ -95,6 +103,43 @@ impl EditorSurface {
     /// Advance one editor frame (called by the window event loop).
     pub fn tick(&mut self) { self.frames += 1; }
 
+    pub fn viewport(&self) -> &crate::editor_authoring::ViewportCamera { &self.viewport }
+    pub fn gizmo_mode(&self) -> crate::editor_authoring::GizmoMode { self.gizmo_mode }
+    pub fn hovered_gizmo(&self) -> Option<usize> { self.hovered_gizmo }
+
+    /// Mirror the authoritative editor session's viewport, gizmo mode and selection.
+    pub fn sync_from_editor(&mut self, state: &crate::editor_state::EditorState) {
+        self.viewport = state.viewport;
+        self.gizmo_mode = state.gizmo_mode;
+        self.selection = state.selection().to_vec();
+        self.selected_transform = self.selection.first()
+            .and_then(|id| state.scene().root.find_by_name(id))
+            .map(|node| node.transform.clone())
+            .unwrap_or_default();
+    }
+
+    /// Projected gizmo handles for the current viewport and selection.
+    pub fn gizmo_handles(
+        &self, width: usize, height: usize,
+    ) -> Result<Vec<crate::editor_authoring::GizmoHandle>> {
+        crate::editor_authoring::gizmo_handles(
+            &self.viewport, self.gizmo_mode, &self.selected_transform, width, height)
+    }
+
+    /// Build the coloured gizmo overlay mesh.
+    pub fn gizmo_mesh(
+        &self, width: usize, height: usize,
+    ) -> Result<crate::editor_gizmo_render::GizmoMesh> {
+        crate::editor_gizmo_render::build_gizmo_mesh(&self.gizmo_handles(width, height)?, width, height)
+    }
+
+    /// Hit-test a pointer position against the projected gizmo axes.
+    pub fn pick(&mut self, x: f64, y: f64, width: usize, height: usize) -> Option<usize> {
+        let handles = self.gizmo_handles(width, height).ok()?;
+        self.hovered_gizmo = crate::editor_gizmo_render::pick_gizmo(&handles, x, y, 6.0);
+        self.hovered_gizmo
+    }
+
     pub fn report(&self) -> Value {
         json!({
             "schema": 1,
@@ -102,6 +147,10 @@ impl EditorSurface {
             "panels": self.panels.iter().map(|panel| panel.as_str()).collect::<Vec<_>>(),
             "selection": self.selection,
             "frames": self.frames,
+            "viewport": self.viewport.report(),
+            "gizmo": {
+                "mode": self.gizmo_mode.as_str(), "hovered": self.hovered_gizmo,
+            },
         })
     }
 }
@@ -137,6 +186,12 @@ impl NativeWindow {
     pub fn title(&self) -> String { self.window.title() }
     pub fn id(&self) -> String { format!("{:?}", self.window.id()) }
     pub fn request_redraw(&self) { self.window.request_redraw(); }
+
+    /// Translate a window pointer position into a gizmo axis hit test.
+    pub fn pick(&self, surface: &mut EditorSurface, x: f64, y: f64) -> Option<usize> {
+        let size = self.window.inner_size();
+        surface.pick(x, y, size.width as usize, size.height as usize)
+    }
 }
 
 #[cfg(test)]

@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Wired viewport/gizmo state into the winit editor surface and wgpu: projected coloured gizmo quads, mouse-axis picking and a naga-validated gizmo shader.
 - Added deterministic visual-editor authoring: orbit viewport camera, projected transform gizmos, inspector status and new viewport/gizmo routes on editor state and the engine.
 - Added weighted-blended order-independent transparency with a deferred compositor, opt-in frame-graph stage and wgpu MRT accumulation/resolve.
 - Added deterministic GI bake: probe-grid irradiance with ray occlusion, lightmap atlas PNG export and indirect lighting in deferred shading.
