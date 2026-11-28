@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795858557.69676,
+    "completed_head": "ec4846ff5764c31f2e530ad8c4f6f71f85468caf",
+    "completed_tree": "c16d43ec00e58d4b5cd055519dcb0fdca39c8b96",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795865721.94556,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-audio-stereo-envelope-v1",
     "updated_at": 1795858521.94556,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean d744981; content_bundle produces manifests but no portable archive payload for exported assets",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-v1",
-      "timestamp": 1795854093.89682,
-      "timestamp_str": "2026-11-28 11:21:33",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first deterministic archive, atomic write and path-safe extraction contracts; [2/2] implement KSAR1 export/import over bundle manifests",
@@ -425,6 +411,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-audio-stereo-envelope-v1' completed successfully.",
+      "head": "ec4846ff5764c31f2e530ad8c4f6f71f85468caf",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858557.69676,
+      "timestamp_str": "2026-11-28 12:35:57"
     }
   ],
   "version": 1
