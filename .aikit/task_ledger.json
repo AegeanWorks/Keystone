@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795902733.06395,
-    "completed_head": "b92fbdbdc58939b5f159f5f6b47b27105b445c41",
-    "completed_tree": "414fda7f3c0d8e5e3e303ed68076b5a12829639e",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795909932.0863,
+    "lease_until": 1795910491.31934,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-lightmapping-v1",
-    "updated_at": 1795902732.0863
+    "status": "in_progress",
+    "task_id": "keystone-transparent-oit-v1",
+    "updated_at": 1795903291.31934
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 0057c14; pathfinding is grid A* only, behavior trees read a raw bool map, and no navmesh or perception module exists",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-navmesh-perception-v1",
-      "timestamp": 1795899408.01741,
-      "timestamp_str": "2026-11-28 23:56:48"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for polygon validation, LOS, routed paths, perception cone/hearing, blackboard selector wiring and navigation follower; [2/3] implement navmesh + perception and wire into navigation and behavior_tree; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Polygon navmesh routing with LOS plus sight/hearing perception gives data-driven behavior trees spatial awareness and deterministic AI decisions",
-        "mitigation": "Write failing-first contracts before implementation, use total_cmp ordering for all float priorities, keep grid A* and BehaviorTree::tick untouched, verify every new path segment with LOS, then run full suite and all 11 strict gates",
-        "risks": "contract: new navmesh and perception modules plus navigation/behavior_tree entry points; dependency: math3d Vec3 and serde_json only; concurrency: pure functions with BTreeMap/BTreeSet ordering; state: no existing grid or behavior-tree behavior changes",
-        "why": "Unity/Unreal expose navmesh polygon queries and perception-driven AI; Keystone has only grid A* and bare boolean conditions, a named remaining parity gap"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "5f9f32ee95e9f66ec0ff3065a337b42440c3db9eb612c0a44f77c17aacb1316f",
-      "status": "in_progress",
-      "task_id": "keystone-navmesh-perception-v1",
-      "timestamp": 1795899408.17943,
-      "timestamp_str": "2026-11-28 23:56:48"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Navmesh + perception landed in 5b5062a: convex polygon mesh with shared-edge adjacency, deterministic A* and LOS smoothing; sight cone, hearing and occlusion feeding named blackboard facts; BehaviorTree::tick_perception and navigation::navmesh_path_follower wiring; 7 failing-first contracts plus 3 module tests; full suite 702 tests and 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-navmesh-perception-v1",
-      "timestamp": 1795899748.79019,
-      "timestamp_str": "2026-11-29 00:02:28"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-lightmapping-v1",
       "timestamp": 1795902733.06395,
       "timestamp_str": "2026-11-29 00:52:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 182fa3b; the G-buffer path handles opaque geometry only and transparent meshes stay on the forward path with per-mesh sorting",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-oit-v1",
+      "timestamp": 1795902801.21258,
+      "timestamp_str": "2026-11-29 00:53:21"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for OIT config, order-independent accumulation, revealage resolve, gbuffer compositing and graph gating; [2/3] implement transparent_oit and wire gbuffer/frame graph/wgpu MRT; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Weighted-blended OIT gives order-independent, deterministic transparent compositing in the deferred path and on the wgpu MRT pipeline",
+        "mitigation": "Write failing-first contracts for validation, order independence, blend correctness and graph gating; add naga-validated WGSL and a hardware determinism test; verify full suite plus strict gates",
+        "risks": "contract: new transparent_oit module, gbuffer compositor, frame-graph pass and feature-gated wgpu entry point; dependency: math3d/Framebuffer only in default build; concurrency: sorted accumulation is stable; state: pass default-disabled so captures and hashes stay identical",
+        "why": "Unreal/Unity render transparent geometry with order-independent blending; Keystone G-buffer shading skips transparent meshes entirely, a documented remaining gap"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "e515fa1d83a8219c0e96cce163de09d4a156cb83432967e5d846375e4b6e0f91",
+      "status": "in_progress",
+      "task_id": "keystone-transparent-oit-v1",
+      "timestamp": 1795902801.34475,
+      "timestamp_str": "2026-11-29 00:53:21"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Weighted-blended OIT landed in da5cf3d: stable accumulate/reveal buffers, gbuffer compositor, opt-in graph stage and two naga-validated WGSL shaders with WgpuDevice::render_scene_oit MRT path; 5 failing-first default contracts + 2 module tests + naga + hardware determinism; full suite 738 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-transparent-oit-v1",
+      "timestamp": 1795903291.31934,
+      "timestamp_str": "2026-11-29 01:01:31"
     }
   ],
   "version": 1
