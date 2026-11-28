@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795860334.29527,
+    "completed_head": "e368221bde73c4f2ef544cfb095cc6ff260ff82f",
+    "completed_tree": "bf46ea82d9f28c4cd705326519585115e4b00ee9",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795867495.48691,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-netcode-interest-v1",
     "updated_at": 1795860295.48691,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean bcf63a1; audio is mono with bus/distance gain only, lacking stereo panning and amplitude envelopes",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-audio-stereo-envelope-v1",
-      "timestamp": 1795858029.62125,
-      "timestamp_str": "2026-11-28 12:27:09",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first stereo pan, ADSR envelope, stereo mix and JSON contracts; [2/2] implement audio_voice module with validated equal-power pan and discrete envelope ramps",
@@ -426,6 +412,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-netcode-interest-v1' completed successfully.",
+      "head": "e368221bde73c4f2ef544cfb095cc6ff260ff82f",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-netcode-interest-v1",
+      "timestamp": 1795860334.29527,
+      "timestamp_str": "2026-11-28 13:05:34"
     }
   ],
   "version": 1
