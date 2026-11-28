@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795905286.80002,
-    "completed_head": "6c4a2ab790d90dcb1540955d94eed1ce1d6afc7b",
-    "completed_tree": "2663f26961e7b1b1ce49f296d087639808c41dae",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795912485.98746,
+    "lease_until": 1795912881.14454,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-content-build-v1",
-    "updated_at": 1795905285.98746
+    "status": "in_progress",
+    "task_id": "keystone-production-assets-v1",
+    "updated_at": 1795905681.14454
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 182fa3b; the G-buffer path handles opaque geometry only and transparent meshes stay on the forward path with per-mesh sorting",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-oit-v1",
-      "timestamp": 1795902801.21258,
-      "timestamp_str": "2026-11-29 00:53:21"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for OIT config, order-independent accumulation, revealage resolve, gbuffer compositing and graph gating; [2/3] implement transparent_oit and wire gbuffer/frame graph/wgpu MRT; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Weighted-blended OIT gives order-independent, deterministic transparent compositing in the deferred path and on the wgpu MRT pipeline",
-        "mitigation": "Write failing-first contracts for validation, order independence, blend correctness and graph gating; add naga-validated WGSL and a hardware determinism test; verify full suite plus strict gates",
-        "risks": "contract: new transparent_oit module, gbuffer compositor, frame-graph pass and feature-gated wgpu entry point; dependency: math3d/Framebuffer only in default build; concurrency: sorted accumulation is stable; state: pass default-disabled so captures and hashes stay identical",
-        "why": "Unreal/Unity render transparent geometry with order-independent blending; Keystone G-buffer shading skips transparent meshes entirely, a documented remaining gap"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "e515fa1d83a8219c0e96cce163de09d4a156cb83432967e5d846375e4b6e0f91",
-      "status": "in_progress",
-      "task_id": "keystone-transparent-oit-v1",
-      "timestamp": 1795902801.34475,
-      "timestamp_str": "2026-11-29 00:53:21"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Weighted-blended OIT landed in da5cf3d: stable accumulate/reveal buffers, gbuffer compositor, opt-in graph stage and two naga-validated WGSL shaders with WgpuDevice::render_scene_oit MRT path; 5 failing-first default contracts + 2 module tests + naga + hardware determinism; full suite 738 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-transparent-oit-v1",
-      "timestamp": 1795903291.31934,
-      "timestamp_str": "2026-11-29 01:01:31"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-content-build-v1",
       "timestamp": 1795905286.80002,
       "timestamp_str": "2026-11-29 01:34:46"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 1da3024; glTF and LOD streaming exist separately but there is no normalized FBX/glTF material-skin-animation importer or dependency-aware stream plan with benchmarks",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-production-assets-v1",
+      "timestamp": 1795905376.36366,
+      "timestamp_str": "2026-11-29 01:36:16"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for glTF/FBX import, dependency stream, benchmark, pipeline and server; [2/3] implement production_assets and wire content_pipeline + asset_server; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A normalized importer with dependency-aware streaming and hardware parity benchmarks gives production assets a deterministic, auditable ingest path",
+        "mitigation": "Write failing-first contracts for glTF and FBX import, stream planning, benchmark shape and server wiring; verify hardware benchmark, full suite and strict gates",
+        "risks": "contract: new production_assets module plus content_pipeline/asset_server entries; dependency: existing gltf/lod/stream_state only; concurrency: BTree ordered parse output; state: importer is read-only and never mutates sources",
+        "why": "Unreal/Unity import and stream production assets with materials, skins and animations; Keystone exposes separate glTF/LOD pieces without a unified importer or streaming plan"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "4d34d5db3d86d6d8054573d35d4469ca0aad8319a0a495c86f73f457c9747cf4",
+      "status": "in_progress",
+      "task_id": "keystone-production-assets-v1",
+      "timestamp": 1795905376.5472,
+      "timestamp_str": "2026-11-29 01:36:16"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Production importer landed in 0b3f573: normalised glTF JSON and ASCII FBX material/skin/animation scenes, sorted dependency ids, budgeted streaming plans, import benchmark with measured median, content_pipeline::import_production_asset and ImportedServer; 5 failing-first contracts + 2 module tests + hardware benchmark; full suite 773 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-production-assets-v1",
+      "timestamp": 1795905681.14454,
+      "timestamp_str": "2026-11-29 01:41:21"
     }
   ],
   "version": 1
