@@ -2735,3 +2735,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The audio layer could synthesize and mix mono clips with bus and distance gains but could not place sounds in a stereo field or shape amplitude over time.
 - **Decision**: Add audio_voice with an equal-power cosine/sine pan law, integer-sample ADSR ramps, validated stereo clip JSON and a bounded deterministic stereo mixdown. All parameters are validated before allocation and mixed output is clamped.
 - **Consequences**: Four integration contracts cover hard/center panning, envelope ramp endpoints and rejection of overlong stages, deterministic stereo mixing and JSON round-trip. Existing audio and parity suites remain green.
+
+### ADR-350: Place positional sources in stereo
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Spatial audio applied distance attenuation and bus gains but still produced a mono mix, so source direction was inaudible.
+- **Decision**: Add audio_spatial_stereo, which normalizes a source's listener-relative X offset by its far distance, clamps it to [-1, 1], pans the clip with the equal-power law and mixes all sources into a deterministic stereo clip. Distance attenuation and bus gains are reused unchanged.
+- **Consequences**: Four integration contracts cover pan direction, deterministic stereo placement, silence beyond the far radius and report/bus validation. Existing spatial audio and audio voice suites remain green.

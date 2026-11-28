@@ -109,6 +109,8 @@ All notable changes to Keystone. The released version is declared in
   rejected before any files are written.
 - Added deterministic equal-power stereo panning, ADSR amplitude envelopes and
   sample-exact stereo mixdowns.
+- Added listener-relative stereo placement for positional sources, retaining
+  distance attenuation and named-bus routing.
 
 ## 0.46.0
 

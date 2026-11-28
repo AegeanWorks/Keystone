@@ -72,6 +72,8 @@ renderer statistics.
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning and discrete ADSR
   amplitude envelopes for deterministic, sample-exact mixdowns.
+  `audio_spatial_stereo` places positional sources by listener-relative pan
+  while preserving distance attenuation and bus routing.
 - `netcode` — versioned/checksummed binary game packets, nonblocking UDP
   transport and bounded deterministic lockstep input assembly. It rejects
   duplicate conflicts, late/future ticks and unregistered clients.
