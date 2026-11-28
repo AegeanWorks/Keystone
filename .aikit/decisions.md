@@ -2952,3 +2952,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The node graph was editable only through JSON routes; the winit surface could render and hit-test gizmos but could not select, drag, connect or edit graph nodes.
 - **Decision**: Add an `editor_interaction` module with pointer phases/buttons, nearest-node hit testing, output-port detection, drag offsets, edge creation on release and undoable property edits. Extend graph nodes with property maps and MoveNode/SetProperty edits; mirror interaction state into `EditorState` and `EditorSurface`, add `/api/editor-interaction` routes and `NativeWindow::dispatch_pointer` for host events.
 - **Consequences**: Five failing-first contracts plus two module tests pin gestures, undo, property edits and reports; a winit hardware test dispatches a real window pointer event into the surface. Each completed gesture is one undoable graph edit.
+
+### ADR-381: Emit deterministic native launcher binaries
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Platform launchers were cmd/shell/HTML payloads, not native executables, so packaged builds lacked a real binary artifact.
+- **Decision**: Add a `native_binary` module that emits fixed x86-64 PE32+ and ELF64 launcher bytes with a tiny exit-0 stub, no linker and zero timestamps. Verify headers, entry point and digest in `verify_native`, embed the executable in Windows/Linux packages with manifest digests, verify it with `verify_package_native`, and add `write_and_probe` that writes and actually executes the binary.
+- **Consequences**: Six failing-first contracts pin header validity, byte stability, corruption rejection, package integration and a real Windows host execution with exit code 0. Web packages intentionally have no native executable.

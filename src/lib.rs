@@ -117,6 +117,7 @@ pub mod mesh_builder;
 pub mod meshes;
 pub mod nav_agent;
 pub mod nav_authoring;
+pub mod native_binary;
 pub mod navigation;
 pub mod node_graph_editor;
 pub mod navmesh;

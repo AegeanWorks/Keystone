@@ -89,3 +89,4 @@ mod embedded_textures_parity;
 mod platform_launch_parity;
 mod node_graph_editor_parity;
 mod graph_interaction_parity;
+mod native_binary_parity;

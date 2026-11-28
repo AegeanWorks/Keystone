@@ -301,10 +301,25 @@ pub fn package_for_platform(
     files.push(PackagedFile {
         path: launcher.path.clone(), bytes: launcher.bytes.clone(), digest: launcher.sha256.clone(),
     });
+    let native = match target.platform {
+        Platform::Windows => Some(crate::native_binary::build_native_launcher(
+            crate::native_binary::NativeFormat::Pe, label)?),
+        Platform::Linux => Some(crate::native_binary::build_native_launcher(
+            crate::native_binary::NativeFormat::Elf, label)?),
+        Platform::Web => None,
+    };
+    let native_sha256 = if let Some(binary) = &native {
+        files.push(PackagedFile {
+            path: binary.file_name.clone(), bytes: binary.bytes.clone(),
+            digest: binary.sha256.clone(),
+        });
+        Some(binary.sha256.clone())
+    } else { None };
     let manifest = json!({
         "schema": 1, "label": label, "target": target.name,
         "platform": target.platform.as_str(), "launcher": target.platform.launcher(),
         "launcher_payload": launcher.path, "launcher_sha256": launcher.sha256,
+        "native_sha256": native_sha256,
         "files": files.iter().map(|file| json!({
             "path": file.path, "digest": file.digest, "bytes": file.bytes.len(),
         })).collect::<Vec<_>>(),
@@ -336,6 +351,22 @@ pub fn verify_package_launch(package: &PlatformPackage) -> Result<Value> {
         .ok_or_else(|| KeystoneError::invalid("package lacks its launcher payload"))?;
     crate::platform_launch::verify_launcher(&crate::platform_launch::LaunchArtifact {
         platform: package.platform, path: payload.path.clone(),
+        bytes: payload.bytes.clone(), sha256: payload.digest.clone(),
+    })
+}
+
+/// Verify the native executable embedded in a platform package.
+pub fn verify_package_native(package: &PlatformPackage) -> Result<Value> {
+    let format = match package.platform {
+        Platform::Windows => crate::native_binary::NativeFormat::Pe,
+        Platform::Linux => crate::native_binary::NativeFormat::Elf,
+        Platform::Web => return Err(KeystoneError::invalid("web packages have no native executable")),
+    };
+    let expected = crate::native_binary::build_native_launcher(format, &package.label)?;
+    let payload = package.files.iter().find(|file| file.path == expected.file_name)
+        .ok_or_else(|| KeystoneError::invalid("package lacks its native executable"))?;
+    crate::native_binary::verify_native(&crate::native_binary::NativeLauncher {
+        label: package.label.clone(), format, file_name: payload.path.clone(),
         bytes: payload.bytes.clone(), sha256: payload.digest.clone(),
     })
 }

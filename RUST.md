@@ -149,6 +149,7 @@ in-tree.
 | `platform_launch` | new engine architecture | Deterministic cmd/shell/HTML launcher payloads with digest and on-disk launch verification |
 | `node_graph_editor` | new engine architecture | Node graph with undo/redo, property widgets, drag-drop and deferred viewport preview |
 | `editor_interaction` | new engine architecture | Pointer hit-testing, node dragging, edge creation and undoable property edits |
+| `native_binary` | new engine architecture | Deterministic PE32+/ELF64 launcher emission, digest verification and execution probes |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
