@@ -6,7 +6,7 @@
 
 use crate::error::{KeystoneError, Result};
 use crate::production_assets::{
-    ImportedMaterial, ImportedScene, ImportedSkin, ImportedTrack,
+    BlendShape, ImportedMaterial, ImportedMesh, ImportedScene, ImportedSkin, ImportedTrack,
 };
 
 const MAGIC: &[u8] = b"Kaydara FBX Binary  \x00\x1a\x00";
@@ -262,6 +262,30 @@ pub fn write_binary_fbx(scene: &ImportedScene) -> Result<Vec<u8>> {
         );
     }
     write_node(&animations, &mut out);
+
+    let mut meshes_node = Node::new("Meshes");
+    for mesh in &scene.meshes {
+        let flatten = |values: &[f64]| values.to_vec();
+        let positions: Vec<f64> = mesh.positions.iter()
+            .flat_map(|v| [v.x, v.y, v.z]).collect();
+        let normals: Vec<f64> = mesh.normals.iter()
+            .flat_map(|v| [v.x, v.y, v.z]).collect();
+        let uvs: Vec<f64> = flatten(&mesh.uvs.iter().flat_map(|uv| uv.iter().copied()).collect::<Vec<_>>());
+        let indices: Vec<f64> = mesh.indices.iter().map(|index| *index as f64).collect();
+        let mut node = Node::new("Mesh").text(&mesh.name).children(vec![
+            Node::new("Vertices").reals(positions),
+            Node::new("Normals").reals(normals),
+            Node::new("UVs").reals(uvs),
+            Node::new("Indices").reals(indices),
+        ]);
+        for slot in &mesh.material_slots { node.children.push(Node::new("MaterialSlot").text(slot)); }
+        for shape in &mesh.blend_shapes {
+            let deltas: Vec<f64> = shape.deltas.iter().flat_map(|d| d.iter().copied()).collect();
+            node.children.push(Node::new("BlendShape").text(&shape.name).reals(deltas));
+        }
+        meshes_node.children.push(node);
+    }
+    write_node(&meshes_node, &mut out);
     Ok(out)
 }
 
@@ -275,6 +299,7 @@ pub fn parse_binary_fbx(bytes: &[u8]) -> Result<ImportedScene> {
     let mut materials = Vec::new();
     let mut skins = Vec::new();
     let mut animations = Vec::new();
+    let mut meshes = Vec::new();
     while position < bytes.len() {
         let node = take_node(bytes, &mut position)?;
         match node.name.as_str() {
@@ -319,10 +344,48 @@ pub fn parse_binary_fbx(bytes: &[u8]) -> Result<ImportedScene> {
                     });
                 }
             }
+            "Meshes" => {
+                for child in &node.children {
+                    let attribute = |name: &str| -> Result<Vec<f64>> {
+                        child.children.iter().find(|node| node.name == name)
+                            .ok_or_else(|| KeystoneError::invalid("binary FBX mesh lacks an attribute"))?
+                            .integers_at(0)
+                    };
+                    let triples = |values: Vec<f64>| -> Result<Vec<crate::math3d::Vec3>> {
+                        if values.len() % 3 != 0 {
+                            return Err(KeystoneError::invalid("binary FBX mesh attribute is not triplets"));
+                        }
+                        Ok(values.chunks_exact(3).map(|chunk| crate::math3d::Vec3::new(
+                            chunk[0], chunk[1], chunk[2])).collect())
+                    };
+                    let raw_uvs = attribute("UVs")?;
+                    if raw_uvs.len() % 2 != 0 {
+                        return Err(KeystoneError::invalid("binary FBX mesh UVs are not pairs"));
+                    }
+                    let uvs = raw_uvs.chunks_exact(2).map(|pair| [pair[0], pair[1]]).collect();
+                    let indices = attribute("Indices")?.into_iter()
+                        .map(|value| value.round().max(0.0) as usize).collect();
+                    let slots = child.children.iter().filter(|node| node.name == "MaterialSlot")
+                        .map(|node| node.text_at(0).map(str::to_string)).collect::<Result<Vec<_>>>()?;
+                    let mut shapes = Vec::new();
+                    for shape in child.children.iter().filter(|node| node.name == "BlendShape") {
+                        let deltas = shape.integers_at(1)?;
+                        if deltas.len() % 3 != 0 {
+                            return Err(KeystoneError::invalid("binary FBX blend shape is not triplets"));
+                        }
+                        shapes.push(BlendShape::new(shape.text_at(0)?, deltas.chunks_exact(3)
+                            .map(|chunk| [chunk[0], chunk[1], chunk[2]]).collect())?);
+                    }
+                    meshes.push(ImportedMesh::new(
+                        child.text_at(0)?, triples(attribute("Vertices")?)?,
+                        triples(attribute("Normals")?)?, uvs, indices, slots, shapes,
+                    )?);
+                }
+            }
             _ => {}
         }
     }
-    Ok(ImportedScene::finish(name, materials, skins, animations))
+    ImportedScene::finish_with_meshes(name, materials, skins, animations, meshes)
 }
 
 #[cfg(test)]

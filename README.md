@@ -91,7 +91,8 @@ renderer statistics.
   incremental rebuild reports. `production_assets` imports glTF/FBX materials,
   skins and animations into one deterministic scene with streaming plans and
   hardware parity benchmarks. `fbx_binary` reads and writes a deterministic
-  binary FBX subset with glTF/ASCII parity. `priority_stream` admits assets
+  binary FBX subset with glTF/ASCII parity, including mesh geometry,
+  material slots and blend shapes. `priority_stream` admits assets
   by priority within resident/byte budgets and returns eviction feedback. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

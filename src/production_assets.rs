@@ -87,6 +87,106 @@ pub struct ImportedTrack {
     pub values: Vec<[f64; 3]>,
 }
 
+/// Limits applied to every imported mesh.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MeshValidation {
+    pub max_vertices: usize,
+    pub max_triangles: usize,
+}
+
+impl Default for MeshValidation {
+    fn default() -> Self { Self { max_vertices: 1_000_000, max_triangles: 2_000_000 } }
+}
+
+/// One blend-shape channel with per-vertex position deltas.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlendShape {
+    pub name: String,
+    pub deltas: Vec<[f64; 3]>,
+}
+
+impl BlendShape {
+    pub fn new(name: &str, deltas: Vec<[f64; 3]>) -> Result<Self> {
+        if name.trim().is_empty() { return Err(KeystoneError::invalid("blend shape name must be non-blank")); }
+        if deltas.iter().flatten().any(|value| !value.is_finite()) {
+            return Err(KeystoneError::invalid("blend shape deltas must be finite"));
+        }
+        Ok(Self { name: name.to_string(), deltas })
+    }
+}
+
+/// Normalised mesh geometry with material slots and blend shapes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ImportedMesh {
+    pub name: String,
+    pub positions: Vec<crate::math3d::Vec3>,
+    pub normals: Vec<crate::math3d::Vec3>,
+    pub uvs: Vec<[f64; 2]>,
+    pub indices: Vec<usize>,
+    pub material_slots: Vec<String>,
+    pub blend_shapes: Vec<BlendShape>,
+}
+
+impl ImportedMesh {
+    pub fn new(
+        name: &str, positions: Vec<crate::math3d::Vec3>, normals: Vec<crate::math3d::Vec3>, uvs: Vec<[f64; 2]>,
+        indices: Vec<usize>, material_slots: Vec<String>, blend_shapes: Vec<BlendShape>,
+    ) -> Result<Self> {
+        if name.trim().is_empty() { return Err(KeystoneError::invalid("mesh name must be non-blank")); }
+        let limits = MeshValidation::default();
+        if positions.is_empty() || positions.len() > limits.max_vertices {
+            return Err(KeystoneError::invalid("mesh vertex count out of range"));
+        }
+        if indices.len() > limits.max_triangles || indices.len() % 3 != 0 {
+            return Err(KeystoneError::invalid("mesh indices must be triangulated and bounded"));
+        }
+        if indices.iter().any(|index| *index >= positions.len()) {
+            return Err(KeystoneError::invalid("mesh index out of range"));
+        }
+        if !normals.is_empty() && normals.len() != positions.len()
+            || !uvs.is_empty() && uvs.len() != positions.len()
+        {
+            return Err(KeystoneError::invalid("mesh attribute lengths differ from positions"));
+        }
+        if blend_shapes.iter().any(|shape| shape.deltas.len() != positions.len()) {
+            return Err(KeystoneError::invalid("blend shape delta count differs from vertices"));
+        }
+        Ok(Self { name: name.to_string(), positions, normals, uvs, indices, material_slots, blend_shapes })
+    }
+
+    pub fn from_mesh_data(name: &str, mesh: &crate::geometry::MeshData) -> Self {
+        Self {
+            name: name.to_string(), positions: mesh.positions.clone(), normals: mesh.normals.clone(),
+            uvs: mesh.uvs.clone(), indices: mesh.indices.clone(),
+            material_slots: Vec::new(), blend_shapes: Vec::new(),
+        }
+    }
+
+    pub fn to_mesh_data(&self) -> crate::geometry::MeshData {
+        let mut mesh = crate::geometry::MeshData::default();
+        mesh.positions = self.positions.clone();
+        mesh.normals = if self.normals.is_empty() {
+            vec![crate::math3d::Vec3::UP; self.positions.len()]
+        } else { self.normals.clone() };
+        mesh.uvs = if self.uvs.is_empty() {
+            vec![[0.0, 0.0]; self.positions.len()]
+        } else { self.uvs.clone() };
+        mesh.indices = self.indices.clone();
+        mesh
+    }
+
+    pub fn report(&self) -> Value {
+        json!({
+            "name": self.name, "vertices": self.positions.len(),
+            "normals": self.normals.len(), "uvs": self.uvs.len(),
+            "indices": self.indices.len(), "material_slots": self.material_slots,
+            "blend_shapes": self.blend_shapes.iter().map(|shape| json!({
+                "name": shape.name, "deltas": shape.deltas.len(),
+            })).collect::<Vec<_>>(),
+        })
+    }
+}
+
 /// Normalised scene produced by either importer.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ImportedScene {
@@ -94,6 +194,7 @@ pub struct ImportedScene {
     pub materials: Vec<ImportedMaterial>,
     pub skins: Vec<ImportedSkin>,
     pub animations: Vec<ImportedTrack>,
+    pub meshes: Vec<ImportedMesh>,
     pub dependencies: Vec<String>,
 }
 
@@ -110,16 +211,35 @@ impl ImportedScene {
         }
         for track in &animations { dependencies.insert(track.name.clone()); }
         Self {
-            name, materials, skins, animations,
+            name, materials, skins, animations, meshes: Vec::new(),
             dependencies: dependencies.into_iter().collect(),
         }
+    }
+
+    pub fn finish_with_meshes(
+        name: String, materials: Vec<ImportedMaterial>, skins: Vec<ImportedSkin>,
+        animations: Vec<ImportedTrack>, meshes: Vec<ImportedMesh>,
+    ) -> Result<Self> {
+        let mut scene = Self::finish(name, materials, skins, animations);
+        let mut names = std::collections::BTreeSet::new();
+        for mesh in &meshes {
+            if !names.insert(mesh.name.clone()) {
+                return Err(KeystoneError::invalid("imported mesh names must be unique"));
+            }
+            for slot in &mesh.material_slots { scene.dependencies.push(slot.clone()); }
+            scene.dependencies.push(mesh.name.clone());
+        }
+        scene.dependencies.sort();
+        scene.dependencies.dedup();
+        scene.meshes = meshes;
+        Ok(scene)
     }
 
     pub fn report(&self) -> Value {
         json!({
             "name": self.name, "materials": self.materials.len(),
             "skins": self.skins.len(), "animations": self.animations.len(),
-            "dependencies": self.dependencies,
+            "meshes": self.meshes.len(), "dependencies": self.dependencies,
         })
     }
 }
@@ -179,9 +299,21 @@ pub fn import_fbx_ascii(text: &str) -> Result<ImportedScene> {
     let mut materials = Vec::new();
     let mut skins = Vec::new();
     let mut animations = Vec::new();
+    let mut meshes = Vec::new();
+    type PendingMesh = (
+        String, Vec<crate::math3d::Vec3>, Vec<crate::math3d::Vec3>, Vec<[f64; 2]>,
+        Vec<usize>, Vec<String>, Vec<BlendShape>,
+    );
+    let mut pending_mesh: Option<PendingMesh> = None;
     let mut pending_material: Option<ImportedMaterial> = None;
     let mut pending_skin: Option<ImportedSkin> = None;
     let mut pending_track: Option<ImportedTrack> = None;
+    let flush_mesh = |pending: &mut Option<PendingMesh>, out: &mut Vec<ImportedMesh>| -> Result<()> {
+        if let Some((name, positions, normals, uvs, indices, slots, shapes)) = pending.take() {
+            out.push(ImportedMesh::new(&name, positions, normals, uvs, indices, slots, shapes)?);
+        }
+        Ok(())
+    };
     let flush_material = |material: &mut Option<ImportedMaterial>, out: &mut Vec<ImportedMaterial>| {
         if let Some(value) = material.take() { out.push(value); }
     };
@@ -193,6 +325,64 @@ pub fn import_fbx_ascii(text: &str) -> Result<ImportedScene> {
     };
     for line in text.lines() {
         let trimmed = line.trim();
+        if let Some(name) = trimmed.strip_prefix("Mesh:") {
+            flush_mesh(&mut pending_mesh, &mut meshes)?;
+            pending_mesh = Some((name.trim().to_string(), Vec::new(), Vec::new(), Vec::new(),
+                Vec::new(), Vec::new(), Vec::new()));
+            continue;
+        }
+        if let Some(rest) = trimmed.strip_prefix("vertex:").or_else(|| trimmed.strip_prefix("normal:")) {
+            let numbers: Vec<f64> = rest.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+            if numbers.len() >= 3 {
+                let vector = crate::math3d::Vec3::new(numbers[0], numbers[1], numbers[2]);
+                if let Some((_, positions, normals, _, _, _, _)) = &mut pending_mesh {
+                    if trimmed.starts_with("vertex:") { positions.push(vector); }
+                    else { normals.push(vector); }
+                }
+            }
+            continue;
+        }
+        if let Some(rest) = trimmed.strip_prefix("uv:") {
+            let numbers: Vec<f64> = rest.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+            if numbers.len() >= 2 {
+                if let Some((_, _, _, uvs, _, _, _)) = &mut pending_mesh {
+                    uvs.push([numbers[0], numbers[1]]);
+                }
+            }
+            continue;
+        }
+        if let Some(rest) = trimmed.strip_prefix("face:") {
+            let face: Vec<usize> = rest.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+            if let Some((_, _, _, _, indices, _, _)) = &mut pending_mesh {
+                for index in 1..face.len().saturating_sub(1) {
+                    indices.push(face[0]); indices.push(face[index]); indices.push(face[index + 1]);
+                }
+            }
+            continue;
+        }
+        if let Some(name) = trimmed.strip_prefix("material:") {
+            if let Some((_, _, _, _, _, slots, _)) = &mut pending_mesh {
+                slots.push(name.trim().to_string());
+            }
+            continue;
+        }
+        if let Some(name) = trimmed.strip_prefix("blend_shape:") {
+            if let Some((_, _, _, _, _, _, shapes)) = &mut pending_mesh {
+                shapes.push(BlendShape::new(name.trim(), Vec::new())?);
+            }
+            continue;
+        }
+        if let Some(rest) = trimmed.strip_prefix("delta:") {
+            let numbers: Vec<f64> = rest.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+            if numbers.len() >= 3 {
+                if let Some((_, _, _, _, _, _, shapes)) = &mut pending_mesh {
+                    if let Some(shape) = shapes.last_mut() {
+                        shape.deltas.push([numbers[0], numbers[1], numbers[2]]);
+                    }
+                }
+            }
+            continue;
+        }
         if let Some(name) = trimmed.strip_prefix("Material:") {
             flush_material(&mut pending_material, &mut materials);
             pending_material = Some(ImportedMaterial {
@@ -246,7 +436,8 @@ pub fn import_fbx_ascii(text: &str) -> Result<ImportedScene> {
     flush_material(&mut pending_material, &mut materials);
     flush_skin(&mut pending_skin, &mut skins);
     flush_track(&mut pending_track, &mut animations);
-    Ok(ImportedScene::finish(String::new(), materials, skins, animations))
+    flush_mesh(&mut pending_mesh, &mut meshes)?;
+    ImportedScene::finish_with_meshes(String::new(), materials, skins, animations, meshes)
 }
 
 /// Dependency-aware resident plan built from sorted scene dependencies.

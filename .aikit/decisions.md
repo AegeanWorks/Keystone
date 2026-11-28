@@ -2910,3 +2910,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Production DCC tools export binary FBX, but Keystone only read glTF JSON and an ASCII FBX subset.
 - **Decision**: Add an `fbx_binary` module implementing a deterministic FBX 7.x node subset (string, integer, real and real-array properties) with a writer and parser for normalized materials, skins and animations. Detect binary FBX by header magic in `content_pipeline::import_production_asset` and keep ASCII/glTF paths unchanged.
 - **Consequences**: Four failing-first contracts plus two module tests pin byte-stable round trips, glTF and ASCII report parity, corrupt-file rejection and magic detection. Node offsets are computed as absolute file positions; the parser is read-only and the writer is explicit.
+
+### ADR-375: Import binary FBX mesh geometry
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The binary FBX subset carried materials, skins and animations but no mesh geometry, so DCC meshes still required OBJ/glTF conversion.
+- **Decision**: Add `ImportedMesh` with validated positions, normals, UVs, indices, material slots and blend-shape channels, plus `MeshData` conversion. Extend `ImportedScene` with meshes, parse ASCII FBX mesh sections, and serialize/parse a Meshes node in the binary FBX subset.
+- **Consequences**: Five failing-first contracts plus existing module tests pin byte-stable geometry round trips, OBJ and glTF mesh parity, ASCII mesh sections and validation. Existing scenes keep empty mesh lists; importers remain read-only.

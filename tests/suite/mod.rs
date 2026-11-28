@@ -83,3 +83,4 @@ mod content_build_parity;
 mod production_assets_parity;
 mod priority_stream_parity;
 mod fbx_binary_parity;
+mod fbx_mesh_parity;
