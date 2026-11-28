@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795907294.18862,
-    "completed_head": "a9c4d166fc29ecf3084f36e5ded6e560392e4611",
-    "completed_tree": "ca2d3e0041fd7e405e89e5d51039438e878763c8",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795914493.28256,
+    "lease_until": 1795914879.46838,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-platform-cook-v1",
-    "updated_at": 1795907293.28256
+    "status": "in_progress",
+    "task_id": "keystone-embedded-textures-v1",
+    "updated_at": 1795907679.46838
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 1da3024; glTF and LOD streaming exist separately but there is no normalized FBX/glTF material-skin-animation importer or dependency-aware stream plan with benchmarks",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-production-assets-v1",
-      "timestamp": 1795905376.36366,
-      "timestamp_str": "2026-11-29 01:36:16"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for glTF/FBX import, dependency stream, benchmark, pipeline and server; [2/3] implement production_assets and wire content_pipeline + asset_server; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A normalized importer with dependency-aware streaming and hardware parity benchmarks gives production assets a deterministic, auditable ingest path",
-        "mitigation": "Write failing-first contracts for glTF and FBX import, stream planning, benchmark shape and server wiring; verify hardware benchmark, full suite and strict gates",
-        "risks": "contract: new production_assets module plus content_pipeline/asset_server entries; dependency: existing gltf/lod/stream_state only; concurrency: BTree ordered parse output; state: importer is read-only and never mutates sources",
-        "why": "Unreal/Unity import and stream production assets with materials, skins and animations; Keystone exposes separate glTF/LOD pieces without a unified importer or streaming plan"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "4d34d5db3d86d6d8054573d35d4469ca0aad8319a0a495c86f73f457c9747cf4",
-      "status": "in_progress",
-      "task_id": "keystone-production-assets-v1",
-      "timestamp": 1795905376.5472,
-      "timestamp_str": "2026-11-29 01:36:16"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Production importer landed in 0b3f573: normalised glTF JSON and ASCII FBX material/skin/animation scenes, sorted dependency ids, budgeted streaming plans, import benchmark with measured median, content_pipeline::import_production_asset and ImportedServer; 5 failing-first contracts + 2 module tests + hardware benchmark; full suite 773 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-production-assets-v1",
-      "timestamp": 1795905681.14454,
-      "timestamp_str": "2026-11-29 01:41:21"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-platform-cook-v1",
       "timestamp": 1795907294.18862,
       "timestamp_str": "2026-11-29 02:08:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean fcffb6e; binary FBX carries materials but no embedded images or texture slots, so DCC texture data cannot be imported without external files",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-embedded-textures-v1",
+      "timestamp": 1795907426.99419,
+      "timestamp_str": "2026-11-29 02:10:26"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for image validation, decoding, FBX embedding, glTF parity and pipeline wiring; [2/3] implement embedded_textures and wire fbx_binary/production_assets/content_pipeline; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic embedded image decoding with validated texture slots gives DCC material import parity with glTF embedded PNG data URIs",
+        "mitigation": "Write failing-first contracts for validation, data URIs, FBX round trips, glTF parity and pipeline decode; verify full suite and strict gates",
+        "risks": "contract: new embedded_textures module plus FBX node property and ImportedScene fields; dependency: base64 and existing TextureData PNG decoder; concurrency: BTree ordered slots; state: importers are read-only",
+        "why": "Unity/Unreal embed textures in imported assets; Keystone FBX import has no image payload or material texture-slot mapping, forcing external files"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "d0fcb7c15646f20dbc23dae6555b09f40cb16b746ec48c591584d776e7225011",
+      "status": "in_progress",
+      "task_id": "keystone-embedded-textures-v1",
+      "timestamp": 1795907427.30684,
+      "timestamp_str": "2026-11-29 02:10:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Embedded textures landed in 8593360: validated PNG images and material slots, data URI encode/decode, binary FBX blob properties with Textures/TextureSlots nodes, ImportedScene texture fields and content_pipeline::decode_embedded_textures; 5 failing-first contracts including glTF parity; full suite 803 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-embedded-textures-v1",
+      "timestamp": 1795907679.46838,
+      "timestamp_str": "2026-11-29 02:14:39"
     }
   ],
   "version": 1
