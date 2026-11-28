@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795859186.58275,
-    "completed_head": "0fe7cf26f0c3e18aea342ec54ae3b84e7bc50cec",
-    "completed_tree": "f11905c2ebca48036d5dbf71be8bbfaeff20f97a",
+    "active_phase": 1,
     "continuations": [],
-    "last_phase": "phase 4",
-    "lease_until": 1795866346.63624,
+    "last_phase": "phase 1",
+    "lease_until": 1795866565.64025,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-audio-spatial-stereo-v1",
-    "updated_at": 1795859146.63624,
+    "status": "in_progress",
+    "task_id": "keystone-netcode-interest-v1",
+    "updated_at": 1795859365.64025,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,30 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first archive digest verification and tamper contracts; [2/2] expose deterministic content digest and verify all entries before extraction",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Pre-extraction verification rejects tampered archives deterministically before any files are written",
-        "mitigation": "Reuse the manifest digest function, compare every payload before extraction, and test valid, tampered and truncated archives",
-        "risks": "contract: new verification API and digest helper; dependency: existing FNV digest; concurrency: pure bytes; state: no files written on failure",
-        "why": "A structurally valid archive can still carry corrupted payload bytes that would be written to disk unnoticed"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "03b2fc4e5f17f16255e6bb41e30559cc91f5fdc5c8ed76af140fd08f1bd9f733",
-      "status": "in_progress",
-      "task_id": "keystone-archive-verify-v1",
-      "timestamp": 1795857077.71909,
-      "timestamp_str": "2026-11-28 12:11:17",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Adding failing-first archive integrity contracts",
@@ -428,6 +401,23 @@
       "task_id": "keystone-audio-spatial-stereo-v1",
       "timestamp": 1795859186.58275,
       "timestamp_str": "2026-11-28 12:46:26"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded d1a303a; replication sends every snapshot entity to every client without relevancy filtering",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-netcode-interest-v1",
+      "timestamp": 1795859365.64025,
+      "timestamp_str": "2026-11-28 12:49:25",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
