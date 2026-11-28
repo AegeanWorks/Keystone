@@ -119,7 +119,9 @@ renderer statistics.
   hierarchy updates and deterministic concurrent system execution.
 - `editor_snapping` provides deterministic, JSON-configurable translation,
   rotation and scale snapping for visual authoring tools; `editor_state` accepts
-  an optional `snap` payload on node add/update requests.
+  an optional `snap` payload on node add/update requests. `/api/transform`
+  applies batched translate, rotate and scale edits to selections with one undo
+  step and optional snapping.
 - `content_bundle` builds reproducible project asset manifests with sorted
   paths, bounded reads and FNV-1a content digests for export verification, with
   atomic deterministic manifest persistence.

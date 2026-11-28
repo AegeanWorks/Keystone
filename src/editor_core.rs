@@ -96,7 +96,7 @@ impl EditorCoreState {
         while let Some(delta) = cursor {
             match &delta.event {
                 EditorEvent::AddNode(node) if node.find_by_id(id).is_some() => return true,
-                EditorEvent::RemoveNode(_) | EditorEvent::UpdateNode(_, _) => {
+                EditorEvent::RemoveNode(_) | EditorEvent::UpdateNode(_, _) | EditorEvent::UpdateNodes(_) => {
                     return self.scene().find(id).is_some();
                 }
                 _ => {}
@@ -122,6 +122,7 @@ pub enum EditorEvent {
     AddNode(Node),
     RemoveNode(String),
     UpdateNode(String, Node),
+    UpdateNodes(Vec<(String, Node)>),
     Undo,
     Redo,
 }
@@ -165,6 +166,13 @@ fn replay_scene_event(scene: &mut Scene, event: EditorEvent) {
         EditorEvent::UpdateNode(id, node) => {
             if let Some(target) = scene.root.find_by_id_mut(&id) {
                 *target = node;
+            }
+        }
+        EditorEvent::UpdateNodes(nodes) => {
+            for (id, node) in nodes {
+                if let Some(target) = scene.root.find_by_id_mut(&id) {
+                    *target = node;
+                }
             }
         }
         EditorEvent::Select(_) | EditorEvent::Undo | EditorEvent::Redo => {}
@@ -224,6 +232,23 @@ fn apply_inner(
             let forward = EditorEvent::UpdateNode(id.clone(), node.clone());
             next.push_scene_event(EditorEvent::UpdateNode(id, node));
             if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
+        }
+        EditorEvent::UpdateNodes(nodes) => {
+            let mut inverse = Vec::with_capacity(nodes.len());
+            let mut forward = Vec::with_capacity(nodes.len());
+            for (id, node) in &nodes {
+                let old = next.scene().find(id).cloned()
+                    .ok_or_else(|| EditorRejection::UnknownId(id.clone()))?;
+                inverse.push((id.clone(), old));
+                forward.push((id.clone(), node.clone()));
+            }
+            next.push_scene_event(EditorEvent::UpdateNodes(nodes));
+            if record {
+                push_history(&mut next, HistoryEntry {
+                    inverse: EditorEvent::UpdateNodes(inverse),
+                    forward: EditorEvent::UpdateNodes(forward),
+                });
+            }
         }
         EditorEvent::Undo => {
             let entry = next.undo.pop().ok_or(EditorRejection::EmptyUndo)?;

@@ -2686,3 +2686,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Pure snapping helpers were not reachable from the live editor API, so authored node transforms could not be aligned deterministically through /api/node.
 - **Decision**: Accept an optional snap object on editor node add/update payloads. Parse it strictly with SnapSettings, snap position, quaternion angle and scale before creating the EditorEvent, and leave payloads without snap unchanged. Invalid snap settings reject the request before committing.
 - **Consequences**: Four integration contracts cover snapped node add/update, default compatibility, invalid-setting rejection and undo of snapped changes. Existing editor and snapping suites remain green.
+
+### ADR-343: Add batched editor transform operations
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: The editor could update one node at a time but lacked selection-wide translate, rotate and scale with a single undo step.
+- **Decision**: Add EditorEvent::UpdateNodes and a /api/transform POST route that validates all target ids before mutation, applies translate/rotate/scale to their transforms, optionally snaps results, and records one inverse/forward history entry for the whole batch.
+- **Consequences**: Four integration contracts cover selection translation with snapping, scale/rotation, undo/redo continuity and invalid-operation rejection. Existing editor and snapping suites remain green.

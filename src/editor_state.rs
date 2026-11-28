@@ -3,9 +3,81 @@
 
 use crate::editor_core::{apply, EditorCoreState, EditorEvent, EditorRejection};
 use crate::editor_snapping::SnapSettings;
+use crate::math3d::{Quat, Vec3};
 use crate::error::{KeystoneError, Result};
 use crate::scene::Scene;
 use serde_json::{json, Value};
+
+fn vector(value: &Value, key: &str) -> Result<Vec3> {
+    let array = value.get(key).and_then(Value::as_array)
+        .ok_or_else(|| KeystoneError::invalid(format!("transform {key} must be an array")))?;
+    if array.len() != 3 {
+        return Err(KeystoneError::invalid(format!("transform {key} must have three values")));
+    }
+    let numbers = array.iter().map(|entry| entry.as_f64()
+        .filter(|value| value.is_finite())
+        .ok_or_else(|| KeystoneError::invalid(format!("transform {key} must be finite")))
+    ).collect::<Result<Vec<_>>>()?;
+    Ok(Vec3::new(numbers[0], numbers[1], numbers[2]))
+}
+
+fn transform_event(scene: &Scene, selection: &[String], payload: &Value) -> Result<EditorEvent> {
+    let ids = match payload.get("ids") {
+        Some(value) => value.as_array()
+            .ok_or_else(|| KeystoneError::invalid("transform ids must be an array"))?
+            .iter().map(|entry| entry.as_str()
+                .map(str::to_string)
+                .ok_or_else(|| KeystoneError::invalid("transform ids must be strings")))
+            .collect::<Result<Vec<_>>>()?,
+        None => selection.to_vec(),
+    };
+    let operation = payload.get("operation").and_then(Value::as_str)
+        .ok_or_else(|| KeystoneError::invalid("transform needs an operation"))?;
+    let snap = payload.get("snap").map(SnapSettings::from_json).transpose()?;
+    let mut updates = Vec::with_capacity(ids.len());
+    for id in ids {
+        let mut node = scene.find(&id).cloned()
+            .ok_or_else(|| KeystoneError::invalid(format!("unknown transform id: {id}")))?;
+        let mut transform = node.transform;
+        match operation {
+            "translate" => {
+                let delta = vector(payload, "value")?;
+                transform.position = transform.position + delta;
+            }
+            "scale" => {
+                let factor = vector(payload, "value")?;
+                transform.scale = Vec3::new(
+                    transform.scale.x * factor.x,
+                    transform.scale.y * factor.y,
+                    transform.scale.z * factor.z,
+                );
+            }
+            "rotate" => {
+                let axis = vector(payload, "axis")?;
+                if axis.length_squared() < 1e-12 {
+                    return Err(KeystoneError::invalid("transform rotation axis must be non-zero"));
+                }
+                let degrees = payload.get("degrees").and_then(Value::as_f64)
+                    .filter(|value| value.is_finite())
+                    .ok_or_else(|| KeystoneError::invalid("transform degrees must be finite"))?;
+                let rotation = Quat::from_axis_angle(axis, degrees.to_radians())?;
+                transform.rotation = (rotation * transform.rotation).normalized()?;
+            }
+            other => return Err(KeystoneError::invalid(format!("unknown transform operation: {other}"))),
+        }
+        if let Some(settings) = &snap {
+            transform.position = settings.snap_position(transform.position)?;
+            transform.rotation = settings.snap_quaternion(transform.rotation)?;
+            transform.scale = settings.snap_scale(transform.scale)?;
+        }
+        transform.position.require_finite("transformed position")?;
+        transform.scale.require_finite("transformed scale")?;
+        transform.rotation.require_finite("transformed rotation")?;
+        node.transform = transform;
+        updates.push((id, node));
+    }
+    Ok(EditorEvent::UpdateNodes(updates))
+}
 
 /// Live editor session behind the `/api/*` surface.
 #[derive(Clone)]
@@ -90,10 +162,19 @@ impl EditorState {
     /// Dispatch one stateful editor request.
     pub fn dispatch(&mut self, path: &str, method: &str, payload: Option<&Value>) -> Result<Value> {
         let payload = payload.cloned().unwrap_or(Value::Null);
+        let family = path.trim_start_matches("/api/");
+        if family == "transform" && method.eq_ignore_ascii_case("POST") {
+            let event = transform_event(self.core.scene(), self.selection(), &payload)?;
+            self.commit(event)?;
+            return Ok(json!({
+                "schema": 1,
+                "revision": self.revision(),
+                "nodes": self.scene().nodes().len(),
+            }));
+        }
         if let Some(event) = Self::event_for(path, method, &payload)? {
             self.commit(event)?;
         }
-        let family = path.trim_start_matches("/api/");
         Ok(match family {
             "scene" => json!({
                 "schema": crate::schema::SCENE_SCHEMA_VERSION,

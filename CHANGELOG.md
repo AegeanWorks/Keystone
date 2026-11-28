@@ -96,6 +96,8 @@ All notable changes to Keystone. The released version is declared in
   files, fsync and final rename.
 - Integrated optional transform snapping into `editor_state` node add/update
   requests, including quaternion angle snapping and undo compatibility.
+- Added `/api/transform` selection-wide translate, rotate and scale operations
+  with optional snapping and one undo step per batch.
 
 ## 0.46.0
 
