@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795848468.18527,
+    "completed_head": "b23b45b0fb83134b0e182b34a33ea50b298f5366",
+    "completed_tree": "03ba5bbdc6a180b243fd4e0be642d4ad68564361",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795855526.30454,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-editor-snap-integration-v1",
     "updated_at": 1795848326.30454,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean cfc1ac8; previous Gauss-Seidel manifold attempt changed angular response, so use a symmetric Jacobi solve for clipped box face manifolds",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795845598.05858,
-      "timestamp_str": "2026-11-28 08:59:58",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first four-point face manifold and unchanged angular contracts; [2/2] implement deterministic overlap clipping and Jacobi impulse aggregation",
@@ -454,6 +440,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-editor-snap-integration-v1' completed successfully.",
+      "head": "b23b45b0fb83134b0e182b34a33ea50b298f5366",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-editor-snap-integration-v1",
+      "timestamp": 1795848468.18527,
+      "timestamp_str": "2026-11-28 09:47:48"
     }
   ],
   "version": 1
