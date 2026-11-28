@@ -2819,3 +2819,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Keystone could only sample authored keyframes; inverse kinematics, a standard Unity/Unreal rigging feature, was absent entirely.
 - **Decision**: Add an `ik` module with a law-of-cosines two-bone solver, pole-vector bend plane with a deterministic collinear fallback, reach and joint-limit clamping that preserves bone lengths, a `LimbIkConstraint` that rewrites animation poses with bone-space rotations, state-machine constraint application and an `Engine::solve_limb_ik` scene entry point.
 - **Consequences**: Eight failing-first integration contracts plus two module tests pin angles, segment lengths, pole determinism, clamps, validation, pose rewrites and both wiring paths; existing animation state machines and JSON stay unchanged because constraints default to empty.
+
+### ADR-362: Add polygon navmesh and perception-driven behavior
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Navigation only supported grid A* and behavior trees read a bare boolean map, so agents had no polygon routing, line of sight, sight cones or hearing.
+- **Decision**: Add a `navmesh` module (convex polygon validation, shared-edge adjacency, deterministic A* with total-float ordering and string-pulled LOS smoothing) and a `perception` module (sight cone, hearing radius, optional navmesh occlusion, named blackboard facts). Route navmesh paths into the existing `PathFollower` via `navigation::navmesh_route`/`navmesh_path_follower`, and feed perception into selectors via `BehaviorTree::tick_blackboard`/`tick_perception`.
+- **Consequences**: Seven failing-first integration contracts plus two module tests pin geometry validation, LOS across internal edges, route visibility, cone/range/hearing, occlusion, selector decisions and follower wiring; grid A*, the original tick API and all existing JSON documents remain unchanged.

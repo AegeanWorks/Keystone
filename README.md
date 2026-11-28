@@ -66,7 +66,9 @@ renderer statistics.
   `character`, `navigation`, `nav_agent`, `pathfinding`, `steering` — gameplay
   primitives. Tracks support linear, step and eased (in/out/in-out)
   interpolation; `ik` solves two-bone limbs from a target with a pole vector,
-  reach clamping and joint limits.
+  reach clamping and joint limits. `navmesh` routes convex polygons with
+  line-of-sight smoothing, and `perception` turns sight cones and hearing into
+  named facts for behavior-tree selectors.
 - `persistence`, `project`, `assets`, `asset_io`, `content`, `gltf*`, `export`,
   and the `*_library` modules — projects and file-backed content.
 - `gpu`, `gpu_passes`, `render`, `png`, `ui*`, `audio*`, `web*` — rendering,

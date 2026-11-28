@@ -108,6 +108,8 @@ pub mod meshes;
 pub mod nav_agent;
 pub mod nav_authoring;
 pub mod navigation;
+pub mod navmesh;
+pub mod perception;
 pub mod navigation_core;
 pub mod navigation_routes;
 pub mod netcode;

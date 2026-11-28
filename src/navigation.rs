@@ -62,6 +62,21 @@ impl PathFollower {
 
 fn index_out_of_range(length: usize, index: usize) -> bool { index > length }
 
+/// Route across a polygon navmesh and return world-space waypoints.
+pub fn navmesh_route(
+    mesh: &crate::navmesh::NavMesh, start: Vec3, goal: Vec3,
+) -> Result<Vec<Vec3>> {
+    Ok(mesh.find_path(start, goal)?.points)
+}
+
+/// Build an existing `PathFollower` directly from a navmesh route.
+pub fn navmesh_path_follower(
+    mesh: &crate::navmesh::NavMesh, start: Vec3, goal: Vec3,
+    speed: f64, arrive_radius: f64,
+) -> Result<PathFollower> {
+    PathFollower::new(navmesh_route(mesh, start, goal)?, speed, arrive_radius)
+}
+
 /// Convert grid cells to world-space cell centres on a horizontal plane.
 pub fn grid_path_points(
     cells: &[Cell], cell_size: f64, origin: Option<Vec3>, height: f64,

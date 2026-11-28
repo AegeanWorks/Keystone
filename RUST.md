@@ -58,7 +58,9 @@ in-tree.
 | `animation_state` | `keystone/animation_state.py` | Parameter-driven state machines and transitions |
 | `particles` | `keystone/particles.py` | Deterministic emitters, integration, AABB contact |
 | `character` | `keystone/character.py` | AABB character body, gravity, step-up, collisions |
-| `navigation` | `keystone/navigation.py` | Waypoint follower and grid cell conversion |
+| `navigation` | `keystone/navigation.py` | Waypoint follower, grid cell conversion and navmesh route followers |
+| `navmesh` | new engine architecture | Convex polygon validation, shared-edge adjacency, LOS and string-pulled A* routes |
+| `perception` | new engine architecture | Sight cones, hearing radii, navmesh occlusion and named blackboard facts |
 | `nav_agent` | `keystone/nav_agent.py` | Route planning, smoothing and steering integration |
 | `content` | `keystone/content.py` | Python-identical SHA-256 mesh/material digests |
 | `culling` | `keystone/culling.py` | Frustum plane extraction, AABB and scene culling |
@@ -132,7 +134,7 @@ in-tree.
 | `asset_server` | new engine architecture | Typed asset handles, queued loads resolved at frame boundaries |
 | `frame_graph` | new engine architecture | Ordered CPU render passes with bright-pass bloom and shadow stages |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
-| `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system |
+| `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
 | `editor_state` | new engine architecture | Stateful editor API with undo/redo, selection transforms, duplication, deletion and reparenting |
 | `editor_snapping` | new engine architecture | Deterministic JSON-configurable transform snapping integrated into editor_state node events |

@@ -126,6 +126,23 @@ impl BehaviorTree {
         let status = self.root.tick(blackboard, &mut emitted);
         (status, emitted)
     }
+
+    /// Evaluate from named perception facts; conditions such as
+    /// `visible:enemy` or `heard:enemy` are read directly by selectors.
+    pub fn tick_blackboard(
+        &self, board: &crate::perception::Blackboard,
+    ) -> (BehaviorStatus, Vec<String>) {
+        let mut facts = BTreeMap::new();
+        for (key, value) in &board.facts { facts.insert(key.clone(), *value); }
+        self.tick(&facts)
+    }
+
+    /// Sense-then-decide in one call for agents driven by a perception pass.
+    pub fn tick_perception(
+        &self, snapshot: &crate::perception::PerceptionSnapshot,
+    ) -> (BehaviorStatus, Vec<String>) {
+        self.tick_blackboard(&crate::perception::Blackboard::from_snapshot(snapshot))
+    }
 }
 
 /// ECS component binding a tree to per-entity state.

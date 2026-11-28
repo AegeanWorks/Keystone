@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic polygon navmesh routing with LOS smoothing and sight/hearing perception that feeds named behavior-tree facts.
 - Added deterministic two-bone IK: pole-vector bend plane, reach and joint-limit clamping, pose constraints in animation state machines and an engine entry point.
 - Consolidated 71 integration-test binaries into one `tests/all.rs` harness
   and unified dev/test build profiles; all 682 tests still pass.
