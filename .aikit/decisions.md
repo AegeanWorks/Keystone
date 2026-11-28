@@ -2672,3 +2672,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: A Gauss-Seidel multi-point manifold changed angular response for existing off-center contacts, so face patches need a solver that preserves symmetry.
 - **Decision**: Generate four deterministic clipped points only for tangentially aligned box face contacts. Compute all normal impulses from the frozen pre-solve state with a Jacobi effective mass, aggregate their impulses into the existing pair cache, and apply summed linear and angular impulses once. Off-center and edge contacts remain single-point.
 - **Consequences**: Four integration contracts cover point count, zero induced spin, aggregated warm start and deterministic replay. Existing angular-contact, cache, constraint and oriented-collision suites remain green. Persistent per-point manifolds and friction warm starting remain future work.
+
+### ADR-341: Persist content manifests atomically
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Bundle manifests could be produced in memory but export pipelines needed crash-safe, byte-stable files.
+- **Decision**: Add ContentBundle::write and read. Writes serialize pretty JSON deterministically to a unique temporary file, flush and fsync it, rename atomically, and best-effort fsync the parent directory. Reads parse strictly and reject malformed or unsupported manifests.
+- **Consequences**: Three integration contracts cover byte-stable round trips, absence of temporary files and malformed input rejection. Existing content bundle tests remain green. Archive payload generation remains future work.

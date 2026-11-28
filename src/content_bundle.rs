@@ -5,8 +5,10 @@
 
 use crate::error::{KeystoneError, Result};
 use serde_json::{json, Value};
-use std::fs;
+use std::fs::{self, File};
+use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const BUNDLE_VERSION: u32 = 1;
 pub const MAX_BUNDLE_FILE_BYTES: usize = 16 * 1024 * 1024;
@@ -93,6 +95,38 @@ impl ContentBundle {
             .map(|entry| entry.path.as_str())
             .collect::<Vec<_>>();
         Ok(*self == Self::build(root, &paths)?)
+    }
+
+    /// Atomically write this manifest as deterministic JSON bytes.
+    pub fn write(&self, path: &Path) -> Result<()> {
+        let bytes = serde_json::to_vec_pretty(&self.to_json())
+            .map_err(|error| KeystoneError::invalid(format!("content manifest serialization failed: {error}")))?;
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or_default();
+        let temporary = path.with_extension(format!("tmp-{}-{stamp}", std::process::id()));
+        let mut file = File::create_new(&temporary)?;
+        file.write_all(&bytes)?;
+        file.sync_all()?;
+        drop(file);
+        if let Err(error) = fs::rename(&temporary, path) {
+            let _ = fs::remove_file(&temporary);
+            return Err(error.into());
+        }
+        if let Some(parent) = path.parent() {
+            if let Ok(directory) = File::open(parent) {
+                let _ = directory.sync_all();
+            }
+        }
+        Ok(())
+    }
+
+    pub fn read(path: &Path) -> Result<Self> {
+        let mut bytes = Vec::new();
+        File::open(path)?.read_to_end(&mut bytes)?;
+        let value = serde_json::from_slice(&bytes)
+            .map_err(|error| KeystoneError::invalid(format!("content manifest is invalid JSON: {error}")))?;
+        Self::from_json(&value)
     }
 
     pub fn digest(&self, path: &str) -> Option<u64> {

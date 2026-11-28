@@ -92,6 +92,8 @@ All notable changes to Keystone. The released version is declared in
 - Added four-point clipped manifolds for tangentially aligned box face contacts
   with symmetric Jacobi impulses and aggregate warm-start state. Off-center
   contacts retain the original single-point solver.
+- Added atomic deterministic manifest write/read for content bundles using temp
+  files, fsync and final rename.
 
 ## 0.46.0
 
