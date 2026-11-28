@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795856802.95741,
-    "completed_head": "5465e7444132595f555cdcb080caab6e67f7fd51",
-    "completed_tree": "917156d1f619b45aa3dbd59826374ed9412b8c0c",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795863876.08367,
+    "lease_until": 1795865070.42902,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-content-archive-v1",
-    "updated_at": 1795856676.08367,
+    "status": "in_progress",
+    "task_id": "keystone-archive-verify-v1",
+    "updated_at": 1795857870.42902,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first batched selection delete, undo and root protection contracts; [2/2] integrate node delete action with RemoveNodes",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Selected nodes delete together, clear selection entries and restore exactly on undo",
-        "mitigation": "Validate all ids before mutation, reject root before commit, and test selection default, undo/redo and invalid ids",
-        "risks": "contract: node delete action; dependency: RemoveNodes core event; concurrency: pure imperative editor; state: no schema change",
-        "why": "Visual authoring needs atomic selection deletion with a single undo step"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "28df844c5d9e2bc21e4117599392d15f3fed69351f621bcafd0495ce488e96b9",
-      "status": "in_progress",
-      "task_id": "keystone-editor-delete-v1",
-      "timestamp": 1795850868.88894,
-      "timestamp_str": "2026-11-28 10:27:48",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first batched delete contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-editor-delete-v1",
-      "timestamp": 1795850881.35372,
-      "timestamp_str": "2026-11-28 10:28:01",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver batched selection deletion with root protection and one undo step",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "3af9c0a819797672598d7155adcc5a6efa018c213f8608897a83ea416d76cc3a",
-      "status": "in_progress",
-      "task_id": "keystone-editor-delete-v1",
-      "timestamp": 1795851351.33502,
-      "timestamp_str": "2026-11-28 10:35:51",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Batched deletion 4/4, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/editor_state.rs",
-        "tests/editor_delete_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-delete-v1",
-      "timestamp": 1795851364.06175,
-      "timestamp_str": "2026-11-28 10:36:04",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Batched deletion delivered: 4/4 contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/editor_state.rs",
-        "tests/editor_delete_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-delete-v1",
-      "timestamp": 1795851455.21987,
-      "timestamp_str": "2026-11-28 10:37:35",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-editor-delete-v1' completed successfully.",
-      "head": "f3f016d976ba5583be7b7099ceca34df08538d62",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-editor-delete-v1",
-      "timestamp": 1795851578.80454,
-      "timestamp_str": "2026-11-28 10:39:38"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean b930977; editor can create, delete and transform nodes but cannot reparent authored subtrees",
@@ -436,6 +299,131 @@
       "task_id": "keystone-content-archive-v1",
       "timestamp": 1795856802.95741,
       "timestamp_str": "2026-11-28 12:06:42"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean c536a6e; KSAR1 extraction validates structure but not whether asset payloads still match manifest digests",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857062.70942,
+      "timestamp_str": "2026-11-28 12:11:02",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first archive digest verification and tamper contracts; [2/2] expose deterministic content digest and verify all entries before extraction",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Pre-extraction verification rejects tampered archives deterministically before any files are written",
+        "mitigation": "Reuse the manifest digest function, compare every payload before extraction, and test valid, tampered and truncated archives",
+        "risks": "contract: new verification API and digest helper; dependency: existing FNV digest; concurrency: pure bytes; state: no files written on failure",
+        "why": "A structurally valid archive can still carry corrupted payload bytes that would be written to disk unnoticed"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "03b2fc4e5f17f16255e6bb41e30559cc91f5fdc5c8ed76af140fd08f1bd9f733",
+      "status": "in_progress",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857077.71909,
+      "timestamp_str": "2026-11-28 12:11:17",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first archive integrity contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857092.76288,
+      "timestamp_str": "2026-11-28 12:11:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver pre-extraction KSAR1 digest verification with no partial writes on tamper",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "877c8c8d4c2826b0facd6bb49f004e59a952df9b9de6251f4fc2426310ed4594",
+      "status": "in_progress",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857774.50882,
+      "timestamp_str": "2026-11-28 12:22:54",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Archive integrity 4/4, functional full-feature suites and full release build pass; render budget deferred under llama load; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/content_archive.rs",
+        "src/content_bundle.rs",
+        "tests/archive_integrity_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857778.85558,
+      "timestamp_str": "2026-11-28 12:22:58",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Archive integrity delivered: 4/4 contracts, functional full-feature suites, full release build and 11/11 default gates pass; render budget deferred under llama load; checklists: passed for completed checks",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-archive-verify-v1",
+      "timestamp": 1795857870.42902,
+      "timestamp_str": "2026-11-28 12:24:30",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
