@@ -2784,3 +2784,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: KSAR1 archives stored every asset raw; ADR-347 left compression as future work.
 - **Decision**: Add export_compressed producing KSAR2 with deterministic run-length encoding per asset and a raw flag when RLE is not smaller. Decoding auto-detects KSAR1/KSAR2, validates entry flags and RLE output length against the manifest digest before verification or extraction.
 - **Consequences**: Four integration contracts cover byte stability and size reduction, extraction with digest verification, tamper rejection and KSAR1 compatibility with malformed-flag rejection. Existing archive suites remain green. Authentication remains future work.
+
+### ADR-357: Sign exported content archives
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Archive digests detect corruption but an attacker can rewrite both payload and manifest; ADR-356 left signing as future work.
+- **Decision**: Add export_signed producing KSAR3: a KSAR2 archive with its magic changed and a trailing HMAC-SHA256 tag over all preceding bytes using the existing deterministic netcode auth primitive. verify_with_key and extract_with_key authenticate the tag before decoding or writing files; key-less APIs reject KSAR3.
+- **Consequences**: Four integration contracts cover byte stability, correct-key verification and extraction, wrong-key and tamper rejection before writes, and truncation handling. KSAR1/KSAR2 behavior is unchanged.

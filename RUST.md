@@ -146,7 +146,7 @@ in-tree.
 | `lod` | new engine architecture | Distance/screen-error LOD with hysteresis and farthest-first streaming budget |
 | `content_pipeline` | new engine architecture | Authored sample-scene DTOs and textured PBR GPU rendering |
 | `content_bundle` | new engine architecture | Deterministic sorted asset manifests, content digests and atomic manifest I/O |
-| `content_archive` | new engine architecture | Byte-stable KSAR1/KSAR2 export, deterministic RLE compression, atomic writes, digest verification and path-safe extraction |
+| `content_archive` | new engine architecture | Byte-stable KSAR1/KSAR2/KSAR3 export, deterministic RLE compression, optional HMAC signing, digest verification and path-safe extraction |
 | `instance_stream` | new engine architecture | 100k-instance field, deterministic LOD plan, instanced GPU draw |
 | `benchmark` | new engine architecture | Measured wall-clock FPS for the software renderer |
 | `project_lifecycle` | new engine architecture | Pure load/export state machine and traced I/O-at-edge shell |

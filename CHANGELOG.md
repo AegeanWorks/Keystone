@@ -125,6 +125,8 @@ All notable changes to Keystone. The released version is declared in
   clips keep their first and last samples at the new rate.
 - Added opt-in KSAR2 archive export with deterministic run-length compression,
   raw fallback and automatic KSAR1/KSAR2 verification and extraction.
+- Added opt-in KSAR3 signed archives with a trailing HMAC-SHA256 tag verified
+  before manifest decode or file extraction.
 
 ## 0.46.0
 

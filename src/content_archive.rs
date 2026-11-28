@@ -5,6 +5,7 @@
 //! identical archives without timestamps or host-specific metadata.
 
 use crate::content_bundle::{content_digest, ContentBundle};
+use crate::netcode::auth::hmac_sha256;
 use crate::error::{KeystoneError, Result};
 use serde_json::to_vec;
 use std::fs::{self, File};
@@ -18,6 +19,8 @@ const MAGIC_COMPRESSED: &[u8; 5] = b"KSAR2";
 const VERSION_COMPRESSED: u32 = 2;
 const FLAG_RAW: u8 = 0;
 const FLAG_RLE: u8 = 1;
+const MAGIC_SIGNED: &[u8; 5] = b"KSAR3";
+const TAG_BYTES: usize = 32;
 const HEADER_BYTES: usize = 15;
 const MAX_ARCHIVE_BYTES: usize = 64 * 1024 * 1024;
 
@@ -79,6 +82,30 @@ impl ContentArchive {
         Ok(bytes)
     }
 
+    /// Export a KSAR3 archive with a trailing HMAC-SHA256 tag over all prior bytes.
+    pub fn export_signed(root: &Path, paths: &[&str], key: &[u8]) -> Result<Vec<u8>> {
+        let mut bytes = Self::export_compressed(root, paths)?;
+        bytes[..MAGIC.len()].copy_from_slice(MAGIC_SIGNED);
+        let tag = hmac_sha256(key, &bytes);
+        bytes.extend_from_slice(&tag);
+        if bytes.len() > MAX_ARCHIVE_BYTES {
+            return Err(KeystoneError::invalid("signed content archive exceeds the size limit"));
+        }
+        Ok(bytes)
+    }
+
+    /// Verify a signed archive's tag before decoding its manifest and payloads.
+    pub fn verify_with_key(bytes: &[u8], key: &[u8]) -> Result<ContentBundle> {
+        let authenticated = authenticated_bytes(bytes, key)?;
+        Self::verify(&authenticated)
+    }
+
+    /// Authenticate a signed archive before writing any extracted file.
+    pub fn extract_with_key(bytes: &[u8], key: &[u8], destination: &Path) -> Result<ContentBundle> {
+        let authenticated = authenticated_bytes(bytes, key)?;
+        Self::extract(&authenticated, destination)
+    }
+
     pub fn write(root: &Path, paths: &[&str], destination: &Path) -> Result<()> {
         let bytes = Self::export(root, paths)?;
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH)
@@ -130,6 +157,21 @@ impl ContentArchive {
         }
         Ok(manifest)
     }
+}
+
+fn authenticated_bytes(bytes: &[u8], key: &[u8]) -> Result<Vec<u8>> {
+    if !bytes.starts_with(MAGIC_SIGNED) || bytes.len() < HEADER_BYTES + TAG_BYTES {
+        return Err(KeystoneError::invalid("signed content archive is truncated"));
+    }
+    let split = bytes.len() - TAG_BYTES;
+    let expected = hmac_sha256(key, &bytes[..split]);
+    let mismatch = expected.iter().zip(&bytes[split..]).fold(0u8, |difference, (a, b)| difference | (a ^ b));
+    if mismatch != 0 {
+        return Err(KeystoneError::invalid("signed content archive tag is invalid"));
+    }
+    let mut data = bytes[..split].to_vec();
+    data[..MAGIC.len()].copy_from_slice(MAGIC_COMPRESSED);
+    Ok(data)
 }
 
 fn decode(bytes: &[u8]) -> Result<(ContentBundle, Vec<Vec<u8>>)> {
