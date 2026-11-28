@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795841581.7463,
+    "completed_head": "78756136d9a53e02258be4d2b1c50861bbe5ac85",
+    "completed_tree": "046f99d7b6577b2132bb8610def89ffdcc827fe9",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795848645.40286,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-content-bundle-v1",
     "updated_at": 1795841445.40286,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-angular-friction-v1' completed successfully.",
-      "head": "08844631b0ebf8664c202d1dbbefa55729790a32",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-angular-friction-v1",
-      "timestamp": 1795816646.21073,
-      "timestamp_str": "2026-11-28 00:57:26"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 4426c15; contact impulses are recomputed from scratch each tick, so resting stacks sink and converge more slowly than with persistent manifold state",
@@ -444,6 +430,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-content-bundle-v1' completed successfully.",
+      "head": "78756136d9a53e02258be4d2b1c50861bbe5ac85",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-content-bundle-v1",
+      "timestamp": 1795841581.7463,
+      "timestamp_str": "2026-11-28 07:53:01"
     }
   ],
   "version": 1
