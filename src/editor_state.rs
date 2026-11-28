@@ -223,6 +223,25 @@ impl EditorState {
             }));
         }
         if family == "node" && method.eq_ignore_ascii_case("POST")
+            && payload.get("action").and_then(Value::as_str) == Some("delete")
+        {
+            let ids = match payload.get("ids") {
+                Some(value) => value.as_array()
+                    .ok_or_else(|| KeystoneError::invalid("delete ids must be an array"))?
+                    .iter().map(|entry| entry.as_str()
+                        .map(str::to_string)
+                        .ok_or_else(|| KeystoneError::invalid("delete ids must be strings")))
+                    .collect::<Result<Vec<_>>>()?,
+                None => self.selection().to_vec(),
+            };
+            self.commit(EditorEvent::RemoveNodes(ids))?;
+            return Ok(json!({
+                "schema": 1,
+                "revision": self.revision(),
+                "nodes": self.scene().nodes().len(),
+            }));
+        }
+        if family == "node" && method.eq_ignore_ascii_case("POST")
             && payload.get("action").and_then(Value::as_str) == Some("duplicate")
         {
             let ids = match payload.get("ids") {

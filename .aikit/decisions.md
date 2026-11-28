@@ -2700,3 +2700,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The editor could transform selections but had no deterministic way to duplicate authored subtrees without ID collisions.
 - **Decision**: Add batched AddNodes/RemoveNodes events and a node duplicate action that clones selected subtrees, remaps every descendant ID deterministically, retries root suffixes on collision, and records one history entry for the batch.
 - **Consequences**: Four integration contracts cover subtree remapping, atomic undo/redo, repeated collision avoidance and invalid-id rejection. Existing editor suites remain green.
+
+### ADR-345: Add batched editor deletion
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: The editor could delete one node at a time but lacked atomic deletion of a whole selection.
+- **Decision**: Add a node delete action that accepts explicit ids or the current selection, validates them through the existing RemoveNodes core event, and records one history entry. Root and unknown ids reject before commit.
+- **Consequences**: Four integration contracts cover atomic deletion, undo/redo, explicit ids overriding selection and invalid-id rejection. Existing duplication and transform suites remain green.

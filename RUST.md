@@ -130,7 +130,7 @@ in-tree.
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
-| `editor_state` | new engine architecture | Stateful editor API with undo/redo, selection transforms and collision-free subtree duplication |
+| `editor_state` | new engine architecture | Stateful editor API with undo/redo, selection transforms, duplication and batched deletion |
 | `editor_snapping` | new engine architecture | Deterministic JSON-configurable transform snapping integrated into editor_state node events |
 | `math3d::Mat3` | new engine architecture | Inverse-transpose normal matrices for non-uniform scale |
 | `debug_draw` | new engine architecture | Wireframe line/AABB overlay projected after post-processing |

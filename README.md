@@ -121,8 +121,8 @@ renderer statistics.
   rotation and scale snapping for visual authoring tools; `editor_state` accepts
   an optional `snap` payload on node add/update requests. `/api/transform`
   applies batched translate, rotate and scale edits to selections with one undo
-  step and optional snapping. Node duplication remaps subtree IDs collision-free
-  with one undo step.
+  step and optional snapping. Node duplication remaps subtree IDs collision-free,
+  and batched deletion removes a whole selection with one undo step.
 - `content_bundle` builds reproducible project asset manifests with sorted
   paths, bounded reads and FNV-1a content digests for export verification, with
   atomic deterministic manifest persistence.
