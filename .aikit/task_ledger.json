@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795847435.46582,
+    "completed_head": "c60b58db11d313a02daeb81a2eb338c19455b136",
+    "completed_tree": "2daa1d41c1ee41f7ac1d5dae88d5dcb25cc6a18f",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795854498.95459,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-bundle-io-v1",
     "updated_at": 1795847298.95459,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean Keystone at 2ae83f3; session tokens identify reconnects but no deterministic per-session packet-authentication key is distributed to clients",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-session-keys-v1",
-      "timestamp": 1795843627.23571,
-      "timestamp_str": "2026-11-28 08:27:07",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first deterministic session key derivation and Welcome/Resumed integration contracts; [2/2] implement SessionKeyAuthority with HMAC-SHA256 and verify all gates",
@@ -452,6 +438,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-bundle-io-v1' completed successfully.",
+      "head": "c60b58db11d313a02daeb81a2eb338c19455b136",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-bundle-io-v1",
+      "timestamp": 1795847435.46582,
+      "timestamp_str": "2026-11-28 09:30:35"
     }
   ],
   "version": 1
