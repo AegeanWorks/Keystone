@@ -1,83 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795897511.53159,
-    "completed_head": "84727aa5d1f8fbb730de78c4239e74e745cc7b69",
-    "completed_tree": "dc86244b336a7cb46a054cbf548429db5dfe42ae",
-    "continuations": [
-      {
-        "agent": "opencode:hy4-flash-free",
-        "at": 1795897505.8786,
-        "from": "opencode:ses_df0952a4effeZD394jT7CT8GRC"
-      }
-    ],
+    "active_phase": 4,
+    "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795904705.8786,
+    "lease_until": 1795905549.13676,
     "owner": "opencode:hy4-flash-free",
-    "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-audio-spatial-cone-v1",
-    "updated_at": 1795897505.8786,
-    "workspaces": [
-      {
-        "name": "keystone",
-        "path": "projects/keystone"
-      }
-    ]
+    "started_by": "opencode:hy4-flash-free",
+    "status": "in_progress",
+    "task_id": "keystone-animation-easing-v1",
+    "updated_at": 1795898349.13676
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Resample delivered: 4/4 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-audio-resample-v1",
-      "timestamp": 1795864188.46363,
-      "timestamp_str": "2026-11-28 14:09:48",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-audio-resample-v1' completed successfully.",
-      "head": "39714a947a57ba1497816b3f169fa68f674ea928",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-audio-resample-v1",
-      "timestamp": 1795864220.75711,
-      "timestamp_str": "2026-11-28 14:10:20"
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean 813c4c8; KSAR1 stores every asset raw, and ADR-347 explicitly left compression as future work",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-compression-v1",
-      "timestamp": 1795864306.09045,
-      "timestamp_str": "2026-11-28 14:11:46",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first compressed archive, decode compatibility and tamper contracts; [2/2] implement opt-in KSAR2 with deterministic RLE and per-entry raw fallback",
@@ -421,6 +354,47 @@
       "task_id": "keystone-audio-spatial-cone-v1",
       "timestamp": 1795897511.53159,
       "timestamp_str": "2026-11-28 23:25:11"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 29c4626; Track interpolation accepts only linear/step, while Unity AnimationCurve and Unreal keyframes support eased cubic interpolation",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-animation-easing-v1",
+      "timestamp": 1795897532.33128,
+      "timestamp_str": "2026-11-28 23:25:32"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/2] Add failing-first easing contracts for factor curves, endpoints, quats, validation and JSON round trip; [2/2] add ease-in/ease-out/ease-in-out interpolation to Track::new and sample and update docs",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Opt-in ease-in, ease-out and ease-in-out keyframe modes give smoother deterministic motion with exact endpoint preservation and JSON round trips",
+        "mitigation": "Keep linear/step bit-identical, validate new modes at construction, clamp easing factors to [0,1], and pin exact midpoints plus monotonicity with failing-first integration tests",
+        "risks": "contract: Track::new accepted interpolation values and Track::sample factor; dependency: math3d Vec3/Quat lerp/slerp; concurrency: pure numeric sampling; state: no schema break for existing linear/step tracks",
+        "why": "Unity AnimationCurve and Unreal animation keys expose eased interpolation; Keystone tracks are limited to linear/step, so authored motion looks mechanical"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "b8b63a8bf35f8fee6acaaf2c97a24792ecc50c516e6f50fc38d62fe153112d3e",
+      "status": "in_progress",
+      "task_id": "keystone-animation-easing-v1",
+      "timestamp": 1795897532.52899,
+      "timestamp_str": "2026-11-28 23:25:32"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 2/2] Eased keyframe modes landed in b8b1a07: ease-in/ease-out/ease-in-out factor curves in Track::sample with clamped endpoints and unchanged linear/step behavior; 5 failing-first contracts pass; full cargo test = 682 tests / 74 suites, 0 failures",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-animation-easing-v1",
+      "timestamp": 1795898349.13676,
+      "timestamp_str": "2026-11-28 23:39:09"
     }
   ],
   "version": 1
