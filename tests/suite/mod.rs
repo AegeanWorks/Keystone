@@ -86,3 +86,4 @@ mod fbx_binary_parity;
 mod fbx_mesh_parity;
 mod platform_cook_parity;
 mod embedded_textures_parity;
+mod platform_launch_parity;

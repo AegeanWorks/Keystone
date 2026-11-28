@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added real deterministic Windows/Linux/Web launcher payloads with digest verification and an actual Windows host launch check.
 - Added embedded FBX PNG textures with validated material slots, RGBA decoding and glTF parity.
 - Added deterministic Windows/Linux/Web cook targets with byte-stable bundled packages, launchers and digests.
 - Extended binary FBX import to mesh geometry with positions, normals, UVs, indices, material slots and blend shapes, verified against OBJ and glTF.

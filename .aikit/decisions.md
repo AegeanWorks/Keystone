@@ -2931,3 +2931,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Binary FBX import carried materials but no image payloads, so DCC textures still needed external files and could not reach the material graph.
 - **Decision**: Add an `embedded_textures` module with validated PNG images, data-URI encode/decode, RGBA8 decoding and material texture slots. Extend the binary FBX subset with blob properties, Textures and TextureSlots nodes, add both lists to `ImportedScene`, and add `content_pipeline::decode_embedded_textures`.
 - **Consequences**: Five failing-first contracts pin image/slot validation, data-URI round trips, byte-stable FBX embedding, glTF embedded-texture parity and pipeline decoding. Importers remain read-only and only PNG images are accepted.
+
+### ADR-378: Add real platform launchers and launch verification
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Platform packages named a launcher but carried no executable payload, so a cooked bundle could not be integrity-checked or actually launched.
+- **Decision**: Add a `platform_launch` module producing deterministic Windows (`run.cmd`), Linux (`run.sh`) and Web (`index.html`) launcher payloads with SHA-256 digests and structural verification. Embed the payload in every platform package with manifest metadata, and add `verify_package_launch` plus `content_pipeline::verify_bundle_launch` to check packaged bytes on disk.
+- **Consequences**: Five failing-first contracts pin launcher byte stability, integrity rejection, package integration and on-disk verification; a Windows-host test actually executes the generated cmd launcher. Launchers are written only to explicit output directories.

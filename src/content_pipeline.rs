@@ -337,6 +337,18 @@ pub fn decode_embedded_textures(
         .collect()
 }
 
+/// Verify the launcher actually written into a packaged bundle on disk.
+pub fn verify_bundle_launch(
+    out_dir: impl AsRef<Path>, package: &crate::content_build::PlatformPackage,
+) -> Result<Value> {
+    let launcher = crate::platform_launch::build_launcher(package.platform, &package.label)?;
+    let path = out_dir.as_ref().join(&launcher.path);
+    let bytes = std::fs::read(&path)?;
+    crate::platform_launch::verify_launcher(&crate::platform_launch::LaunchArtifact {
+        platform: package.platform, path: launcher.path, bytes, sha256: launcher.sha256,
+    })
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

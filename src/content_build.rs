@@ -280,10 +280,6 @@ impl PlatformPackage {
     }
 }
 
-fn web_index(label: &str) -> Vec<u8> {
-    format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>{label}</title></head><body><script src=\"manifest.json\"></script></body></html>\n").into_bytes()
-}
-
 /// Package cooked sources for one platform into deterministic bytes.
 pub fn package_for_platform(
     target: &PlatformTarget, sources: &BTreeMap<String, Vec<u8>>, label: &str,
@@ -301,13 +297,14 @@ pub fn package_for_platform(
         } else { name.clone() };
         files.push(PackagedFile { path, bytes: bytes.clone(), digest: digest_hex(bytes) });
     }
-    if target.platform == Platform::Web {
-        let index = web_index(label);
-        files.push(PackagedFile { path: "index.html".to_string(), digest: digest_hex(&index), bytes: index });
-    }
+    let launcher = crate::platform_launch::build_launcher(target.platform, label)?;
+    files.push(PackagedFile {
+        path: launcher.path.clone(), bytes: launcher.bytes.clone(), digest: launcher.sha256.clone(),
+    });
     let manifest = json!({
         "schema": 1, "label": label, "target": target.name,
         "platform": target.platform.as_str(), "launcher": target.platform.launcher(),
+        "launcher_payload": launcher.path, "launcher_sha256": launcher.sha256,
         "files": files.iter().map(|file| json!({
             "path": file.path, "digest": file.digest, "bytes": file.bytes.len(),
         })).collect::<Vec<_>>(),
@@ -330,6 +327,17 @@ pub fn package_for_platform(
     out.extend_from_slice(&(manifest_bytes.len() as u64).to_be_bytes());
     out.extend_from_slice(&manifest_bytes);
     Ok(PlatformPackage { label: label.to_string(), platform: target.platform, files, manifest, bytes: out })
+}
+
+/// Verify the launcher payload embedded in a platform package.
+pub fn verify_package_launch(package: &PlatformPackage) -> Result<Value> {
+    let launcher = crate::platform_launch::build_launcher(package.platform, &package.label)?;
+    let payload = package.files.iter().find(|file| file.path == launcher.path)
+        .ok_or_else(|| KeystoneError::invalid("package lacks its launcher payload"))?;
+    crate::platform_launch::verify_launcher(&crate::platform_launch::LaunchArtifact {
+        platform: package.platform, path: payload.path.clone(),
+        bytes: payload.bytes.clone(), sha256: payload.digest.clone(),
+    })
 }
 
 /// Write a package's files, manifest and binary payload into an output directory.

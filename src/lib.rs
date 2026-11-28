@@ -129,6 +129,7 @@ pub mod overlay;
 pub mod particles;
 pub mod pathfinding;
 pub mod persistence;
+pub mod platform_launch;
 pub mod pbr;
 pub mod physics;
 pub mod physics_world;
