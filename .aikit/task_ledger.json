@@ -1,17 +1,20 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795873719.32159,
-    "completed_head": "799ad364195a98ae7729ea788aca7eb0440a1752",
-    "completed_tree": "fc85df60b5a6b68ba1a4441d8a8f1d6d6d2ea95e",
-    "continuations": [],
-    "last_phase": "phase 4",
-    "lease_until": 1795880855.33959,
-    "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+    "active_phase": 4,
+    "continuations": [
+      {
+        "agent": "opencode:hy4-flash-free",
+        "at": 1795897505.8786,
+        "from": "opencode:ses_df0952a4effeZD394jT7CT8GRC"
+      }
+    ],
+    "last_phase": "verification",
+    "lease_until": 1795904705.8786,
+    "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-content-archive-signing-v1",
-    "updated_at": 1795873655.33959,
+    "status": "in_progress",
+    "task_id": "keystone-audio-spatial-cone-v1",
+    "updated_at": 1795897505.8786,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,85 +23,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean 90630d1; mixer rejects clips whose sample rates differ and audio has no deterministic resampling",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-audio-resample-v1",
-      "timestamp": 1795863597.95369,
-      "timestamp_str": "2026-11-28 13:59:57",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first resample and cross-rate mix contracts; [2/2] implement deterministic linear interpolation resampling in audio_voice",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Clips can be resampled sample-exactly and mixed across rates without changing existing single-rate behavior",
-        "mitigation": "Use integer-scaled source positions with linear interpolation, clamp the final endpoint, validate rates before allocation, and test up/down sampling, determinism, silence and cross-rate mixes",
-        "risks": "contract: new resample and resample_mix APIs in audio_voice; dependency: existing AudioClip and mix_clips only; concurrency: pure sample arrays; state: no schema change",
-        "why": "Imported audio clips often use different sample rates, and the current mixer rejects them outright"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "98222ce22a09ebe6759ce739291224929af040b666d7d701da963c8e9aabae2e",
-      "status": "in_progress",
-      "task_id": "keystone-audio-resample-v1",
-      "timestamp": 1795863605.09177,
-      "timestamp_str": "2026-11-28 14:00:05",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first audio resampling contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-audio-resample-v1",
-      "timestamp": 1795863611.39612,
-      "timestamp_str": "2026-11-28 14:00:11",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver endpoint-preserving linear resampling and cross-rate mixdown",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "46134b0e076d1984a4f0a51b7bef474c9611fe7375330b4cdadb1e74c07fa447",
-      "status": "in_progress",
-      "task_id": "keystone-audio-resample-v1",
-      "timestamp": 1795864080.72844,
-      "timestamp_str": "2026-11-28 14:08:00",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Resample contracts 4/4, full-feature suite including render budget and full release build pass; running default gate",
@@ -424,6 +348,86 @@
       "task_id": "keystone-content-archive-signing-v1",
       "timestamp": 1795873719.32159,
       "timestamp_str": "2026-11-28 16:48:39"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 78f9f88; positional audio has distance attenuation but no directional speaker cones",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-cone-v1",
+      "timestamp": 1795879098.05448,
+      "timestamp_str": "2026-11-28 18:18:18",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first cone gain, validation and spatial mix contracts; [2/2] add opt-in directional cones to SoundSource and wire them through mono/stereo spatial mixers and reports",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Opt-in inner/outer cones with outer gain attenuate sources by listener angle deterministically",
+        "mitigation": "Keep the existing constructor cone-free, validate angles and forward vectors before storing, use cosine thresholds for stable interpolation, and test inside/outside/edge angles and both mixers",
+        "risks": "contract: SoundSource builder and cone_gain API plus mixer/report wiring; dependency: math3d and existing audio modules; concurrency: pure numeric computations; state: no schema change for existing sources",
+        "why": "Positional sources radiate equally in every direction, unlike Unity/Unreal directional audio emitters"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "b4ca10e78850b20e39600e081e443e1cce6b9324e45b8a62701f147a464da615",
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-cone-v1",
+      "timestamp": 1795879112.37927,
+      "timestamp_str": "2026-11-28 18:18:32",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first spatial cone contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-cone-v1",
+      "timestamp": 1795879138.41215,
+      "timestamp_str": "2026-11-28 18:18:58",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "continued_from": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[milestone 2/2] Directional spatial cones landed in a28f718: opt-in SoundSource::with_cone with cosine inner/outer angles + outer gain, wired into mono/stereo mixes and JSON reports; 4 new cone contracts pass; full cargo test = 677 tests / 73 suites, 0 failures",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-audio-spatial-cone-v1",
+      "timestamp": 1795897505.8786,
+      "timestamp_str": "2026-11-28 23:25:05",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
