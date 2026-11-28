@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795903292.20967,
-    "completed_head": "cb6853f00d360c615924544699ab141b6140381b",
-    "completed_tree": "a75af871d65efe11bec72f91c8d6393a1c93e144",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795910491.31934,
+    "lease_until": 1795911090.64201,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-transparent-oit-v1",
-    "updated_at": 1795903291.31934
+    "status": "in_progress",
+    "task_id": "keystone-editor-authoring-v1",
+    "updated_at": 1795903890.64201
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 68b5ed4; png.rs only exports RGB8, TextureData loads RGBA but cannot export, and no mipmap, atlas or material-slot authoring exists",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-texture-authoring-v1",
-      "timestamp": 1795899848.27343,
-      "timestamp_str": "2026-11-29 00:04:08"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for mips, premultiplied alpha, atlas/PNG round trip, slot validation, texture server and pipeline load; [2/3] implement texture_authoring and wire TextureServer + content_pipeline; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic mipmaps, shelf atlas packing, validated material slots and RGBA PNG export give production content a repeatable offline pipeline wired through the asset server",
-        "mitigation": "Write failing-first contracts before implementation, use premultiplied alpha for box-filtered mips, sort atlas inputs by name for stable placement, verify PNG round trip by decoding our own output, and run full suite plus all strict gates",
-        "risks": "contract: new texture_authoring module plus TextureServer and content_pipeline entry points; dependency: png crate and existing TextureData/AssetServer; concurrency: pure sorting and BTreeMap state; state: no existing texture or material schema changes",
-        "why": "Unity and Unreal ship authored texture pipelines with mip chains, atlases and validated material slots; Keystone could load RGBA but not author or export it"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "70b6f0aab43dc0ffdfae82bbebf58f629a22d65301a92ca15e02c449c802fff0",
-      "status": "in_progress",
-      "task_id": "keystone-texture-authoring-v1",
-      "timestamp": 1795899848.4353,
-      "timestamp_str": "2026-11-29 00:04:08"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Texture authoring landed in 394879b: premultiplied mip chains, name-sorted shelf atlas with UVs, validated material slots and stored-deflate RGBA PNG export; TextureServer and content_pipeline::load_texture_content wiring; 6 failing-first contracts plus 2 module tests; full suite 710 tests and 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-texture-authoring-v1",
-      "timestamp": 1795900462.65571,
-      "timestamp_str": "2026-11-29 00:14:22"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-transparent-oit-v1",
       "timestamp": 1795903292.20967,
       "timestamp_str": "2026-11-29 01:01:32"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 2a520e4; editor_state has selection/history dispatch but no viewport camera, gizmo projection or status report, and web_routes has no viewport/gizmo endpoints",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-editor-authoring-v1",
+      "timestamp": 1795903411.5225,
+      "timestamp_str": "2026-11-29 01:03:31"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for viewport camera, gizmo handles, status, editor state dispatch, web routes and engine; [2/3] implement editor_authoring and wire all three surfaces; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A deterministic viewport camera, gizmo handle projection and undo/redo status give scene authoring a visual-editing contract across editor state, web routes and the engine",
+        "mitigation": "Write failing-first contracts for viewport math, gizmo projection, status, state dispatch, routes and engine wiring; verify all strict gates and golden hashes stay unchanged",
+        "risks": "contract: new editor_authoring module, EditorState fields/routes, web route table and engine fields/methods; dependency: math3d/scene only; concurrency: pure projection and immutable snapshots; state: default viewport is deterministic and does not mutate scenes",
+        "why": "Unity/Unreal expose a viewport with inspector and transform gizmos; Keystone editor API is JSON-only with no camera or gizmo projection surface"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "32c0f3e392bd42e733338b6f17d5bf2e47816332251e95a2bb9fadc56f71d0e0",
+      "status": "in_progress",
+      "task_id": "keystone-editor-authoring-v1",
+      "timestamp": 1795903411.82806,
+      "timestamp_str": "2026-11-29 01:03:31"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Visual-editor authoring landed in 997b363: orbit viewport camera with projection and view rays, three gizmo modes with projected handles, inspector status, new stateful viewport/gizmo routes, web route entries and Engine editor session methods; 6 failing-first contracts plus 2 module tests; full suite 746 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-authoring-v1",
+      "timestamp": 1795903890.64201,
+      "timestamp_str": "2026-11-29 01:11:30"
     }
   ],
   "version": 1
