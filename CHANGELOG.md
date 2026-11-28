@@ -123,6 +123,8 @@ All notable changes to Keystone. The released version is declared in
   colliders, returning entity ids in stable order for trigger-style checks.
 - Added deterministic linear audio resampling and cross-rate mixdown; resampled
   clips keep their first and last samples at the new rate.
+- Added opt-in KSAR2 archive export with deterministic run-length compression,
+  raw fallback and automatic KSAR1/KSAR2 verification and extraction.
 
 ## 0.46.0
 

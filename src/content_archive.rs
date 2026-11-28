@@ -14,6 +14,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAGIC: &[u8; 5] = b"KSAR1";
 const VERSION: u32 = 1;
+const MAGIC_COMPRESSED: &[u8; 5] = b"KSAR2";
+const VERSION_COMPRESSED: u32 = 2;
+const FLAG_RAW: u8 = 0;
+const FLAG_RLE: u8 = 1;
 const HEADER_BYTES: usize = 15;
 const MAX_ARCHIVE_BYTES: usize = 64 * 1024 * 1024;
 
@@ -37,6 +41,37 @@ impl ContentArchive {
             bytes.extend_from_slice(entry.path.as_bytes());
             bytes.extend_from_slice(&(asset.len() as u64).to_le_bytes());
             bytes.extend_from_slice(&asset);
+        }
+        if bytes.len() > MAX_ARCHIVE_BYTES {
+            return Err(KeystoneError::invalid("content archive exceeds the size limit"));
+        }
+        Ok(bytes)
+    }
+
+    /// Export a byte-stable KSAR2 archive with deterministic run-length compression.
+    pub fn export_compressed(root: &Path, paths: &[&str]) -> Result<Vec<u8>> {
+        let manifest = ContentBundle::build(root, paths)?;
+        let manifest_bytes = to_vec(&manifest.to_json())
+            .map_err(|error| KeystoneError::invalid(format!("archive manifest serialization failed: {error}")))?;
+        let mut bytes = Vec::with_capacity(HEADER_BYTES + manifest_bytes.len());
+        bytes.extend_from_slice(MAGIC_COMPRESSED);
+        bytes.extend_from_slice(&VERSION_COMPRESSED.to_le_bytes());
+        bytes.extend_from_slice(&(manifest.entries.len() as u32).to_le_bytes());
+        bytes.extend_from_slice(&(manifest_bytes.len() as u32).to_le_bytes());
+        bytes.extend_from_slice(&manifest_bytes);
+        for entry in &manifest.entries {
+            let asset = fs::read(root.join(&entry.path))?;
+            let encoded = rle_encode(&asset);
+            let (flag, stored) = if encoded.len() < asset.len() {
+                (FLAG_RLE, encoded)
+            } else {
+                (FLAG_RAW, asset)
+            };
+            bytes.extend_from_slice(&(entry.path.len() as u16).to_le_bytes());
+            bytes.extend_from_slice(entry.path.as_bytes());
+            bytes.push(flag);
+            bytes.extend_from_slice(&(stored.len() as u64).to_le_bytes());
+            bytes.extend_from_slice(&stored);
         }
         if bytes.len() > MAX_ARCHIVE_BYTES {
             return Err(KeystoneError::invalid("content archive exceeds the size limit"));
@@ -101,12 +136,17 @@ fn decode(bytes: &[u8]) -> Result<(ContentBundle, Vec<Vec<u8>>)> {
     if bytes.len() < HEADER_BYTES || bytes.len() > MAX_ARCHIVE_BYTES {
         return Err(KeystoneError::invalid("content archive length is invalid"));
     }
-    if &bytes[..MAGIC.len()] != MAGIC {
+    let compressed = if bytes.starts_with(MAGIC) {
+        false
+    } else if bytes.starts_with(MAGIC_COMPRESSED) {
+        true
+    } else {
         return Err(KeystoneError::invalid("content archive magic is invalid"));
-    }
+    };
     let mut cursor = MAGIC.len();
     let version = read_u32(bytes, &mut cursor)?;
-    if version != VERSION {
+    let expected_version = if compressed { VERSION_COMPRESSED } else { VERSION };
+    if version != expected_version {
         return Err(KeystoneError::invalid("unsupported content archive version"));
     }
     let count = read_u32(bytes, &mut cursor)? as usize;
@@ -127,13 +167,66 @@ fn decode(bytes: &[u8]) -> Result<(ContentBundle, Vec<Vec<u8>>)> {
         if path != entry.path {
             return Err(KeystoneError::invalid("archive path does not match the manifest"));
         }
-        let asset_len = read_u64(bytes, &mut cursor)? as usize;
-        entries.push(take(bytes, &mut cursor, asset_len)?.to_vec());
+        let flag = if compressed { read_u8(bytes, &mut cursor)? } else { FLAG_RAW };
+        let stored_len = read_u64(bytes, &mut cursor)? as usize;
+        let stored = take(bytes, &mut cursor, stored_len)?;
+        let asset = match flag {
+            FLAG_RAW => stored.to_vec(),
+            FLAG_RLE => {
+                let expected = usize::try_from(entry.len)
+                    .map_err(|_| KeystoneError::invalid("archive entry length is too large"))?;
+                rle_decode(stored, expected)?
+            }
+            _ => return Err(KeystoneError::invalid("archive entry flag is invalid")),
+        };
+        entries.push(asset);
     }
     if cursor != bytes.len() {
         return Err(KeystoneError::invalid("content archive has trailing bytes"));
     }
     Ok((manifest, entries))
+}
+
+fn read_u8(bytes: &[u8], cursor: &mut usize) -> Result<u8> {
+    let slice = take(bytes, cursor, 1)?;
+    Ok(slice[0])
+}
+
+fn rle_encode(bytes: &[u8]) -> Vec<u8> {
+    let mut encoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        let value = bytes[index];
+        let mut end = index + 1;
+        while end < bytes.len() && bytes[end] == value && end - index < u8::MAX as usize {
+            end += 1;
+        }
+        encoded.push((end - index) as u8);
+        encoded.push(value);
+        index = end;
+    }
+    encoded
+}
+
+fn rle_decode(bytes: &[u8], expected: usize) -> Result<Vec<u8>> {
+    if bytes.len() % 2 != 0 {
+        return Err(KeystoneError::invalid("archive RLE payload has an incomplete run"));
+    }
+    let mut decoded = Vec::with_capacity(expected);
+    for pair in bytes.chunks_exact(2) {
+        let count = pair[0] as usize;
+        if count == 0 {
+            return Err(KeystoneError::invalid("archive RLE run is empty"));
+        }
+        decoded.extend(std::iter::repeat_n(pair[1], count));
+        if decoded.len() > expected {
+            return Err(KeystoneError::invalid("archive RLE payload exceeds the manifest length"));
+        }
+    }
+    if decoded.len() != expected {
+        return Err(KeystoneError::invalid("archive RLE payload length does not match the manifest"));
+    }
+    Ok(decoded)
 }
 
 fn read_u16(bytes: &[u8], cursor: &mut usize) -> Result<u16> {

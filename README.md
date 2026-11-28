@@ -142,7 +142,9 @@ renderer statistics.
   paths, bounded reads and FNV-1a content digests for export verification, with
   atomic deterministic manifest persistence. `content_archive` exports those
   bundles as byte-stable KSAR1 archives with atomic writes, pre-extraction
-  digest verification and path-safe extraction.
+  digest verification and path-safe extraction. An opt-in KSAR2 variant adds
+  deterministic run-length compression with a raw fallback; verify and extract
+  auto-detect both formats.
 - `project_lifecycle` is the pure load/export state machine: typed states and
   events with a total transition function; `export_project_traced` is the
   I/O-at-edge shell that performs each filesystem step only when asked.

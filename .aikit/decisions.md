@@ -2777,3 +2777,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The mixer rejected clips with different sample rates and the audio layer had no resampling primitive.
 - **Decision**: Add resample and resample_mix to audio_voice. Resampling uses integer-scaled source positions with linear interpolation chosen so the first and last frames map exactly to the source endpoints; cross-rate mixing aligns every voice to the first clip's rate before the existing deterministic mix.
 - **Consequences**: Four integration contracts cover up/down sampling, endpoint preservation, deterministic cross-rate mixes and invalid rates. Existing stereo and spatial audio suites remain green.
+
+### ADR-356: Add deterministic archive compression
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: KSAR1 archives stored every asset raw; ADR-347 left compression as future work.
+- **Decision**: Add export_compressed producing KSAR2 with deterministic run-length encoding per asset and a raw flag when RLE is not smaller. Decoding auto-detects KSAR1/KSAR2, validates entry flags and RLE output length against the manifest digest before verification or extraction.
+- **Consequences**: Four integration contracts cover byte stability and size reduction, extraction with digest verification, tamper rejection and KSAR1 compatibility with malformed-flag rejection. Existing archive suites remain green. Authentication remains future work.
