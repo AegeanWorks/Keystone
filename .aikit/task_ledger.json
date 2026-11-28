@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795906969.2465,
-    "completed_head": "6e14bf048c193b88a9fa7d0cc15de259be2a946c",
-    "completed_tree": "c602d2e9f27037ed1561c7800347af9beb412ede",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795914168.58719,
+    "lease_until": 1795914493.28256,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-fbx-mesh-v1",
-    "updated_at": 1795906968.58719
+    "status": "in_progress",
+    "task_id": "keystone-platform-cook-v1",
+    "updated_at": 1795907293.28256
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 98144ca; content loading exists but there is no deterministic import/cook graph, incremental rebuild report or cooked bundle export",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-content-build-v1",
-      "timestamp": 1795905041.96276,
-      "timestamp_str": "2026-11-29 01:30:41"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for dependency graph, digests, incremental cook, bundle export and server wiring; [2/3] implement content_build and wire content_pipeline + asset_server; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A deterministic cook graph with digests, incremental rebuild reports and bundled export makes production content reproducible and auditable",
-        "mitigation": "Write failing-first contracts for graph order, digest tracking, incremental rebuilds and bundle determinism; verify temp-file isolation, full suite and strict gates",
-        "risks": "contract: new content_build module, content_pipeline/asset_server entry points; dependency: std fs, rng::sha256 and serde_json only; concurrency: BTree ordering with sequential file reads; state: cooked outputs are explicit files, no source mutation",
-        "why": "Unity/Unreal asset pipelines cook sources with dependency tracking and incremental rebuilds; Keystone only loads sources ad hoc without a build graph"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "2b6d695246b19e2030ef2ed3d1939b97eb474252c153a39633b96327c2201d4e",
-      "status": "in_progress",
-      "task_id": "keystone-content-build-v1",
-      "timestamp": 1795905042.12019,
-      "timestamp_str": "2026-11-29 01:30:42"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Content cook pipeline landed in d8e5964: dependency graph with cycle detection, SHA-256 source digests, incremental rebuild reports with dependent propagation, deterministic bundles, cook_project_content output writing and CookedServer; 6 failing-first contracts + 2 module tests; full suite 766 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-content-build-v1",
-      "timestamp": 1795905285.98746,
-      "timestamp_str": "2026-11-29 01:34:45"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-fbx-mesh-v1",
       "timestamp": 1795906969.2465,
       "timestamp_str": "2026-11-29 02:02:49"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean a87cfa2; deterministic bundles exist but there are no Windows/Linux/Web cook targets or platform-specific packaged output",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-platform-cook-v1",
+      "timestamp": 1795907038.20097,
+      "timestamp_str": "2026-11-29 02:03:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for platform parsing, package bytes, per-platform transforms and pipeline writes; [2/3] implement platform packaging in content_build and wire content_pipeline; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic platform targets give reproducible Windows/Linux/Web packages with manifest digests, launcher metadata and bundled export",
+        "mitigation": "Write failing-first contracts for target validation, cross-platform byte differences, manifest content, pipeline writes and determinism; verify full suite and strict gates",
+        "risks": "contract: content_build platform types and content_pipeline entry point; dependency: existing digest/bundle helpers only; concurrency: BTree ordered package entries; state: package writes are explicit and never modify cooked sources",
+        "why": "Unity/Unreal produce platform-specific cooked builds; Keystone has one generic bundle with no target metadata, launcher or per-platform paths"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "f47c869770a2f14e50776b2ba8fb3eb2fa48cb0987565954bbd4657557237a20",
+      "status": "in_progress",
+      "task_id": "keystone-platform-cook-v1",
+      "timestamp": 1795907046.64099,
+      "timestamp_str": "2026-11-29 02:04:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Platform cook targets landed in db08cd1: Windows/Linux/Web targets with byte-stable KSPKG1 packages, per-platform path and launcher metadata, digests, generated Web index.html and content_pipeline::cook_platform_bundle; 5 failing-first contracts; full suite 796 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-platform-cook-v1",
+      "timestamp": 1795907293.28256,
+      "timestamp_str": "2026-11-29 02:08:13"
     }
   ],
   "version": 1
