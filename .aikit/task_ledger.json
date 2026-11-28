@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795904504.41069,
-    "completed_head": "cd530f7348c9f0550425420b4eb93d9e75de29a8",
-    "completed_tree": "f63ad07e7469b80d9cb87253e7ac71406a3c5343",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795911702.85389,
+    "lease_until": 1795912161.54455,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-gizmo-widget-v1",
-    "updated_at": 1795904502.85389
+    "status": "in_progress",
+    "task_id": "keystone-editor-widgets-v1",
+    "updated_at": 1795904961.54455
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean e2a806d; no G-buffer module, no multiple-render-target pipeline and no deferred lighting pass in frame graph or wgpu path",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-gbuffer-v1",
-      "timestamp": 1795901818.19243,
-      "timestamp_str": "2026-11-29 00:36:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for G-buffer writes, mesh rasterization, deferred lighting and frame-graph gating; [2/3] implement gbuffer core, WGSL MRT shaders and WgpuDevice::render_scene_gbuffer; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A deterministic G-buffer with MRT and a separate lighting pass gives many-light deferred shading, verifiable on both the headless frame graph and real wgpu hardware",
-        "mitigation": "Write failing-first contracts for depth testing, rasterized attributes, lighting response and graph gating; validate WGSL with naga; verify default suite, --features full compile, hardware determinism and all strict gates",
-        "risks": "contract: new gbuffer module, two graph passes and a feature-gated wgpu MRT entry point; dependency: math3d/scene only in default build; concurrency: pure buffers under sequential rasterization; state: new passes default-disabled so captures and hashes stay unchanged",
-        "why": "Unreal/Unity deferred renderers split geometry into albedo/normal/depth targets before lighting; Keystone still shades during rasterization, limiting light count and post depth"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "c1d86d3c528d2ec4fff67e729a3027dfdda439ef329553ffeeecc43e0768b0f4",
-      "status": "in_progress",
-      "task_id": "keystone-gbuffer-v1",
-      "timestamp": 1795901818.36749,
-      "timestamp_str": "2026-11-29 00:36:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] G-buffer deferred renderer landed in e340ce3: albedo/normal/depth targets with depth-tested rasterization and deferred lighting, opt-in graph stages, two naga-validated WGSL shaders and WgpuDevice::render_scene_gbuffer MRT path; 4 failing-first default contracts + 2 module tests + naga validation + hardware determinism; full suite 723 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-gbuffer-v1",
-      "timestamp": 1795902400.29252,
-      "timestamp_str": "2026-11-29 00:46:40"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-gizmo-widget-v1",
       "timestamp": 1795904504.41069,
       "timestamp_str": "2026-11-29 01:21:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 74bc4b9; EditorSurface has panels, viewport and gizmos but no inspector rows, timeline scrub or asset browser widgets",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-editor-widgets-v1",
+      "timestamp": 1795904600.52803,
+      "timestamp_str": "2026-11-29 01:23:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for inspector rows, timeline, asset cards, surface/state routes and wgpu rendering; [2/3] implement editor_widgets and wire all surfaces; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic widget layouts give the windowed editor reusable inspector/timeline/browser geometry with picking and GPU rendering",
+        "mitigation": "Write failing-first contracts for layout, scrub, picking, state routes and GPU output; validate WGSL reuse and hardware determinism; run full suite and strict gates",
+        "risks": "contract: new editor_widgets module, EditorSurface state/methods, three editor routes and a wgpu widget entry point; dependency: math3d/scene/gizmo mesh only; concurrency: pure layout computation; state: route-count parity pins historical plus new routes explicitly",
+        "why": "A production editor needs inspector fields, animation timeline and asset browser; Keystone exposes these only as raw JSON routes with no deterministic widget layout"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "4220231afb896ef93047e348d9055794b47dbfc3e98fbf35eb90843f366b5aa3",
+      "status": "in_progress",
+      "task_id": "keystone-editor-widgets-v1",
+      "timestamp": 1795904600.72291,
+      "timestamp_str": "2026-11-29 01:23:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Editor widgets landed in 77eec25: deterministic inspector rows, timeline scrub/playhead and sorted asset cards with picking, EditorSurface widget state and pointer hit tests, three editor/web routes and WgpuDevice::render_editor_widgets; 5 failing-first contracts + 2 module tests + hardware check; full suite 758 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-widgets-v1",
+      "timestamp": 1795904961.54455,
+      "timestamp_str": "2026-11-29 01:29:21"
     }
   ],
   "version": 1
