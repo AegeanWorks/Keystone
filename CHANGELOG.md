@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added packaging of the fully linked cargo release engine binary with digest manifest and real hardware launch verification.
 - Added deterministic native PE/ELF launcher binaries with digest verification and real host execution in platform packages.
 - Added interactive node-graph editing in the winit window: pointer hit-testing, node dragging, edge creation and undoable property edits.
 - Added a node-graph editor layer with undo/redo, transform/material/light property widgets, asset drag-drop and a wgpu deferred viewport preview.

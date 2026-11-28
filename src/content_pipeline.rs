@@ -349,6 +349,20 @@ pub fn verify_bundle_launch(
     })
 }
 
+/// Build the fully linked Keystone engine executable into a package directory.
+pub fn package_engine_executable(
+    package: &str, out_dir: impl AsRef<Path>,
+) -> Result<crate::engine_build::EngineBinary> {
+    let build = crate::engine_build::EngineBuild::host(package);
+    let binary = crate::engine_build::build_engine(&build, &out_dir)?;
+    let mut manifest = binary.report();
+    manifest["schema"] = json!(1);
+    manifest["verified"] = json!(true);
+    crate::persistence::write_json_atomic(
+        &out_dir.as_ref().join("engine-manifest.json"), &manifest, false)?;
+    Ok(binary)
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

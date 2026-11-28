@@ -2959,3 +2959,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Platform launchers were cmd/shell/HTML payloads, not native executables, so packaged builds lacked a real binary artifact.
 - **Decision**: Add a `native_binary` module that emits fixed x86-64 PE32+ and ELF64 launcher bytes with a tiny exit-0 stub, no linker and zero timestamps. Verify headers, entry point and digest in `verify_native`, embed the executable in Windows/Linux packages with manifest digests, verify it with `verify_package_native`, and add `write_and_probe` that writes and actually executes the binary.
 - **Consequences**: Six failing-first contracts pin header validity, byte stability, corruption rejection, package integration and a real Windows host execution with exit code 0. Web packages intentionally have no native executable.
+
+### ADR-382: Package the fully linked Keystone engine executable
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Platform packages carried a minimal launcher stub, not the actual linked Keystone engine binary produced by the project's release build.
+- **Decision**: Add an `engine_build` module that runs the project's cargo release build with a bounded timeout, locates the host-target binary, copies it into a package directory and records its SHA-256. Add `verify_engine_binary` (PE/ELF magic, size, digest) and `launch_engine` (captured stdout/stderr), plus `content_pipeline::package_engine_executable` to write an engine manifest.
+- **Consequences**: Four failing-first contracts verify the descriptor, the ~1 MB linked binary, its digest, package manifest and real launches with `--help`/`--version`. Nested cargo uses the warm target directory; timeouts bound both build and launch.
