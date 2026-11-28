@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795903891.97699,
-    "completed_head": "6a39f9984f01cfab3edc2452fd3a5f63902665c2",
-    "completed_tree": "d9fa7e191e60d19591533c875328352fa7b25d8a",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795911090.64201,
+    "lease_until": 1795911702.85389,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-editor-authoring-v1",
-    "updated_at": 1795903890.64201
+    "status": "in_progress",
+    "task_id": "keystone-gizmo-widget-v1",
+    "updated_at": 1795904502.85389
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean e33f3e0; frame_graph has only scene/shadow/bloom/post/overlay and WgpuDevice has no SSAO or cascade-shadow deferred path",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-deferred-render-v1",
-      "timestamp": 1795900678.78168,
-      "timestamp_str": "2026-11-29 00:17:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for cascades, seeded SSAO kernel, pixel effects and frame-graph pass wiring; [2/3] implement deferred_render, depth accessor, graph passes and wgpu entry point; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic cascade splits and seeded SSAO give the headless and wgpu paths a real deferred upgrade with measurable pixel effects and reproducible reports",
-        "mitigation": "Write failing-first contracts for split math, kernel seeding, pixel effects and graph wiring, keep wgpu code feature-gated, verify default suite plus --features full compile, then run all strict gates",
-        "risks": "contract: new deferred_render module, frame graph passes and a feature-gated wgpu entry point; dependency: math3d and rng only in default build; concurrency: pure numeric kernels; state: new passes default-disabled so golden hashes and existing captures stay unchanged",
-        "why": "The gap analysis flags renderer depth (GI/production rendering) as a top remaining gap; Unity/Unreal expose SSAO post-processing and cascaded shadow maps"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "3785a25997e33c335bbc2dc4c1a00cfd815054808d1ea8dc3eed0e5c90d24ac4",
-      "status": "in_progress",
-      "task_id": "keystone-deferred-render-v1",
-      "timestamp": 1795900679.93467,
-      "timestamp_str": "2026-11-29 00:17:59"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Deferred rendering landed in 3c235ee: practical cascade splits with per-cascade light matrices, seeded SSAO kernel and depth-based post pass, opt-in frame-graph stages and a wgpu deferred entry point verified on real hardware; 5 failing-first default contracts + 2 module tests + 1 hardware test; full suite 717 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-deferred-render-v1",
-      "timestamp": 1795901725.11163,
-      "timestamp_str": "2026-11-29 00:35:25"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-editor-authoring-v1",
       "timestamp": 1795903891.97699,
       "timestamp_str": "2026-11-29 01:11:31"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean b6cdd64; EditorSurface tracks panels/selection only and has no viewport, gizmo mesh, picking or GPU widget rendering",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-gizmo-widget-v1",
+      "timestamp": 1795903978.17584,
+      "timestamp_str": "2026-11-29 01:12:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for gizmo mesh, picking, surface sync and hardware rendering; [2/3] implement editor_gizmo_render, wire EditorSurface/NativeWindow and WgpuDevice; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Projected gizmo quads and deterministic nearest-axis picking connect viewport state to real winit/wgpu interaction with reproducible output",
+        "mitigation": "Write failing-first contracts for mesh geometry, picking, surface sync and GPU output; validate WGSL with naga and verify on real hardware; run full suite and strict gates",
+        "risks": "contract: new editor_gizmo_render module, EditorSurface fields/methods and a feature-gated wgpu render entry point; dependency: math3d/editor_authoring only in default build; concurrency: pure geometry and picking; state: surface mirror does not mutate scenes",
+        "why": "A visual editor needs rendered transform handles and mouse picking; the authoring state exists but the window/wgpu surface cannot draw or hit-test gizmos"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "cb2413b5c78b49fbaca9c5be99d70a36aee6cca039133c2a7ee284bcf8cec5df",
+      "status": "in_progress",
+      "task_id": "keystone-gizmo-widget-v1",
+      "timestamp": 1795903978.3791,
+      "timestamp_str": "2026-11-29 01:12:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Gizmo widget landed in 67ec982: coloured axis-quad mesh with nearest-axis pointer picking, EditorSurface viewport/gizmo mirror and NativeWindow::pick, naga-validated WGSL and WgpuDevice::render_editor_gizmos with empty-mesh path; 3 failing-first default contracts + 2 module tests + native window + hardware checks; full suite 751 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-gizmo-widget-v1",
+      "timestamp": 1795904502.85389,
+      "timestamp_str": "2026-11-29 01:21:42"
     }
   ],
   "version": 1
