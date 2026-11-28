@@ -237,6 +237,10 @@ pub struct AnimationStateMachine {
     pub current: String,
     pub events: Vec<String>,
     pub controller: AnimationController,
+    /// IK constraints applied to the sampled pose in declaration order.
+    pub ik_constraints: Vec<crate::ik::LimbIkConstraint>,
+    /// Reports from the most recent frame's IK solves.
+    pub ik_reports: Vec<Value>,
 }
 
 impl AnimationStateMachine {
@@ -273,6 +277,7 @@ impl AnimationStateMachine {
             states: table, transitions, parameters: Rc::new(RefCell::new(parameters)),
             current: String::new(), events: Vec::new(),
             controller: AnimationController::new(),
+            ik_constraints: Vec::new(), ik_reports: Vec::new(),
         };
         for state in machine.states.values() {
             let mut clip = state.clip.clone();
@@ -382,7 +387,12 @@ impl AnimationStateMachine {
                 self.parameters.borrow_mut().insert(parameter, Parameter::Bool(false));
             }
         }
-        let (pose, events) = self.controller.advance_with_events(dt)?;
+        let (mut pose, events) = self.controller.advance_with_events(dt)?;
+        self.ik_reports.clear();
+        for constraint in &self.ik_constraints {
+            let solution = constraint.apply(&mut pose)?;
+            self.ik_reports.push(constraint.report(&solution));
+        }
         self.events.extend(events);
         Ok(pose)
     }
@@ -410,6 +420,10 @@ impl AnimationStateMachine {
             "blend_space2d": state.blend_space2d.as_ref().map(BlendSpace2D::report).unwrap_or(Value::Null),
             "blend_parameters": if state.blend_space2d.is_some() { json!([state.blend_parameters.0, state.blend_parameters.1]) } else { Value::Null },
             "events": self.events,
+            "ik": json!({
+                "constraints": self.ik_constraints.len(),
+                "reports": self.ik_reports,
+            }),
         })
     }
 

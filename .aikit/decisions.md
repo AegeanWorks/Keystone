@@ -2812,3 +2812,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Keystone had 71 top-level `tests/*.rs` binaries and no `[profile.test]` tuning, which broke AIKit's resource-discipline gate and inflated O(N) link time.
 - **Decision**: Move every test into `tests/suite/` behind a single `tests/all.rs` harness, add unified `[profile.dev]`/`[profile.test]` with `debug = 0` and `opt-level = 2` for dependencies, and point the `dogfood` gate at `cargo test --test all dogfood`.
 - **Consequences**: All 682 tests still pass in one binary; hygiene, guidelines, secrets, test, mechanics, describe, determinism, golden_hash, headless, release and dogfood gates all pass.
+
+### ADR-361: Add deterministic two-bone inverse kinematics
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Keystone could only sample authored keyframes; inverse kinematics, a standard Unity/Unreal rigging feature, was absent entirely.
+- **Decision**: Add an `ik` module with a law-of-cosines two-bone solver, pole-vector bend plane with a deterministic collinear fallback, reach and joint-limit clamping that preserves bone lengths, a `LimbIkConstraint` that rewrites animation poses with bone-space rotations, state-machine constraint application and an `Engine::solve_limb_ik` scene entry point.
+- **Consequences**: Eight failing-first integration contracts plus two module tests pin angles, segment lengths, pole determinism, clamps, validation, pose rewrites and both wiring paths; existing animation state machines and JSON stay unchanged because constraints default to empty.

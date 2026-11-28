@@ -220,6 +220,23 @@ impl<G: GameModule> Engine<G> {
         Ok(report)
     }
 
+    /// Solve a named limb from the scene's current node positions.
+    pub fn solve_limb_ik(&self, constraint: &crate::ik::LimbIkConstraint) -> Result<Value> {
+        let mut pose = std::collections::BTreeMap::new();
+        for name in [&constraint.root, &constraint.joint, &constraint.tip] {
+            let node = self.scene.root.find_by_name(name)
+                .ok_or_else(|| crate::error::KeystoneError::invalid(
+                    format!("scene lacks IK node {name:?}")))?;
+            pose.insert(name.clone(), node.transform.clone());
+        }
+        let solution = constraint.apply(&mut pose)?;
+        let mut report = solution.report();
+        report["root"] = json!(constraint.root);
+        report["joint"] = json!(constraint.joint);
+        report["tip"] = json!(constraint.tip);
+        Ok(report)
+    }
+
     pub fn snapshot(&self) -> Result<Value> { Ok(self.game.snapshot()) }
 }
 

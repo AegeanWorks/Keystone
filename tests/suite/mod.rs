@@ -69,3 +69,4 @@ mod runtime_lifecycle_parity;
 mod skinning_parity;
 mod stream_state_parity;
 mod transparent_rendering_parity;
+mod ik_parity;

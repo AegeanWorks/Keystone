@@ -65,7 +65,8 @@ renderer statistics.
 - `animation`, `animation_blend`, `animation_state`, `root_motion*`, `particles`,
   `character`, `navigation`, `nav_agent`, `pathfinding`, `steering` — gameplay
   primitives. Tracks support linear, step and eased (in/out/in-out)
-  interpolation.
+  interpolation; `ik` solves two-bone limbs from a target with a pole vector,
+  reach clamping and joint limits.
 - `persistence`, `project`, `assets`, `asset_io`, `content`, `gltf*`, `export`,
   and the `*_library` modules — projects and file-backed content.
 - `gpu`, `gpu_passes`, `render`, `png`, `ui*`, `audio*`, `web*` — rendering,

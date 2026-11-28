@@ -50,6 +50,7 @@ in-tree.
 | `history` | `keystone/history.py` | Bounded undo/redo of JSON snapshots |
 | `component_codec` | `keystone/component_codec.py` | Typed component encode/decode with registry |
 | `animation` | `keystone/animation.py` | Tracks with linear/step/eased keyframe sampling, clips, blending, controller |
+| `ik` | new engine architecture | Deterministic two-bone IK with pole vector, reach/joint-limit clamping and pose constraints |
 | `texture` | `keystone/texture.py` | RGBA textures, checker and procedural patterns |
 | `obj_loader` | `keystone/obj_loader.py` | Streaming OBJ parser with flat normals |
 | `py_random` | (CPython `random.Random`) | MT19937 stream for Python-compatible spawning |
