@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795901727.50414,
-    "completed_head": "0e8f73719250e2fbb3f3445231f64a649579d122",
-    "completed_tree": "d9ab8ed9f61a2fc5785665824732e7cf2abb4066",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795908925.11163,
+    "lease_until": 1795909600.29252,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-deferred-render-v1",
-    "updated_at": 1795901725.11163
+    "status": "in_progress",
+    "task_id": "keystone-gbuffer-v1",
+    "updated_at": 1795902400.29252
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 8eabb02; strict gate reports 71 top-level test binaries (max 5) and missing [profile.test] tuning",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-test-harness-v1",
-      "timestamp": 1795898427.84863,
-      "timestamp_str": "2026-11-28 23:40:27"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/2] Capture failing hygiene gate and consolidate all tests/*.rs under tests/suite with tests/all.rs plus unified dev/test profiles; [2/2] verify 682 tests and 11/11 strict gates then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "One consolidated harness links once instead of 71 times, unified profiles cut debug compile cost, and all 11 strict gates pass again",
-        "mitigation": "Move files with git mv, keep each test module self-contained, verify the exact 682-test count and all strict gates before recording completion",
-        "risks": "contract: test module paths change to suite::<name>; dependency: none; concurrency: tests still run in the standard parallel harness; state: no engine code changes",
-        "why": "AIKit updated hygiene rules now require <=5 top-level test binaries and unified debug=0 dev/test profiles; keystone has 71 separate harnesses inflating link time"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "9d2b6c8831f49c77569bd5652eb6671faed87c83f40100387dae161febedf63c",
-      "status": "in_progress",
-      "task_id": "keystone-test-harness-v1",
-      "timestamp": 1795898428.0023,
-      "timestamp_str": "2026-11-28 23:40:28"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 2/2] Harness consolidation landed in 440299f: 71 test binaries moved under tests/suite behind tests/all.rs, unified dev/test profiles, dogfood gate retargeted; 682 tests pass and 11/11 strict gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-test-harness-v1",
-      "timestamp": 1795898731.24203,
-      "timestamp_str": "2026-11-28 23:45:31"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-deferred-render-v1",
       "timestamp": 1795901727.50414,
       "timestamp_str": "2026-11-29 00:35:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean e2a806d; no G-buffer module, no multiple-render-target pipeline and no deferred lighting pass in frame graph or wgpu path",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-gbuffer-v1",
+      "timestamp": 1795901818.19243,
+      "timestamp_str": "2026-11-29 00:36:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for G-buffer writes, mesh rasterization, deferred lighting and frame-graph gating; [2/3] implement gbuffer core, WGSL MRT shaders and WgpuDevice::render_scene_gbuffer; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A deterministic G-buffer with MRT and a separate lighting pass gives many-light deferred shading, verifiable on both the headless frame graph and real wgpu hardware",
+        "mitigation": "Write failing-first contracts for depth testing, rasterized attributes, lighting response and graph gating; validate WGSL with naga; verify default suite, --features full compile, hardware determinism and all strict gates",
+        "risks": "contract: new gbuffer module, two graph passes and a feature-gated wgpu MRT entry point; dependency: math3d/scene only in default build; concurrency: pure buffers under sequential rasterization; state: new passes default-disabled so captures and hashes stay unchanged",
+        "why": "Unreal/Unity deferred renderers split geometry into albedo/normal/depth targets before lighting; Keystone still shades during rasterization, limiting light count and post depth"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "c1d86d3c528d2ec4fff67e729a3027dfdda439ef329553ffeeecc43e0768b0f4",
+      "status": "in_progress",
+      "task_id": "keystone-gbuffer-v1",
+      "timestamp": 1795901818.36749,
+      "timestamp_str": "2026-11-29 00:36:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] G-buffer deferred renderer landed in e340ce3: albedo/normal/depth targets with depth-tested rasterization and deferred lighting, opt-in graph stages, two naga-validated WGSL shaders and WgpuDevice::render_scene_gbuffer MRT path; 4 failing-first default contracts + 2 module tests + naga validation + hardware determinism; full suite 723 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-gbuffer-v1",
+      "timestamp": 1795902400.29252,
+      "timestamp_str": "2026-11-29 00:46:40"
     }
   ],
   "version": 1
