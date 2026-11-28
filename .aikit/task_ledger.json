@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795849571.63081,
+    "completed_head": "cd5520abaa337e2f844de23ef0206ab75882b4f9",
+    "completed_tree": "c1b96ff41d56cf1c3a109b748d45cb5cb7e837f6",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795856616.18969,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-editor-transform-ops-v1",
     "updated_at": 1795849416.18969,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean 5c77bf6; content manifests have JSON conversion but no atomic deterministic file persistence for export pipelines",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-bundle-io-v1",
-      "timestamp": 1795846734.23536,
-      "timestamp_str": "2026-11-28 09:18:54",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first atomic write/read, stable bytes and corrupt manifest contracts; [2/2] implement temp-file fsync replace and verify all gates",
@@ -456,6 +442,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-editor-transform-ops-v1' completed successfully.",
+      "head": "cd5520abaa337e2f844de23ef0206ab75882b4f9",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795849571.63081,
+      "timestamp_str": "2026-11-28 10:06:11"
     }
   ],
   "version": 1
