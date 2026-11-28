@@ -116,6 +116,9 @@ All notable changes to Keystone. The released version is declared in
   initial sync, publish, resync and retransmission. Default delivery is unchanged.
 - Added drainable, hysteresis-aware interest enter/leave events for deterministic
   client-side proxy spawn and despawn.
+- Added deterministic rigid-body raycasts: sphere and oriented-box hits with
+  surface point and world normal, nearest-hit and distance-sorted all-hit queries
+  with an entity ignore set.
 
 ## 0.46.0
 

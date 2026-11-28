@@ -121,7 +121,9 @@ renderer statistics.
   and expires pairs that separate. Tangentially aligned box face contacts use a
   deterministic four-point manifold solved with Jacobi impulses; off-center
   contacts keep the single-point solver. Its broadphase indexes positions once
-  per step.
+  per step. Deterministic ray queries hit sphere and oriented-box colliders,
+  returning nearest or distance-sorted all-hits with surface point and world
+  normal; an ignore set filters entities without mutating the world.
 - `frame_graph`, `behavior_tree`, `profiler` — ordered render passes (with a
   real bloom and shadow-map stages), JSON behavior trees as ECS systems, and
   opt-in per-system frame timings. The ECS supports change-detection-driven

@@ -2756,3 +2756,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Interest filtering selected entities but gave clients no signal for when a remote proxy should be created or destroyed.
 - **Decision**: Track a reported entity set per client and diff it against each filtered snapshot into sorted entered/left vectors. Events are drain-once, hysteresis-aware via the existing retained set, and scoped per client.
 - **Consequences**: Four integration contracts cover initial enters, sorted leave/enter transitions, hysteresis suppression and per-client drain isolation. Existing interest and replication suites remain green.
+
+### ADR-353: Add deterministic rigid-body raycasts
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Scene picking used AABBs only, so queries did not respect the oriented colliders the physics solver uses.
+- **Decision**: Add PhysicsRay and PhysicsRayHit to physics_world with ray/sphere and slab-based ray/oriented-box intersection in body-local space. Queries are read-only over the ECS world, return surface point and world normal, support an entity ignore set, and sort all hits by distance then entity id.
+- **Consequences**: Five integration contracts cover nearest sphere hits, rotated box extents, ignore sets, sorted all-hits and invalid-ray rejection. Existing physics suites remain green.

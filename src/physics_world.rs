@@ -6,6 +6,7 @@
 //! entity order, so replay hashes stay identical across processes.
 
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
+use crate::error::{KeystoneError, Result};
 use crate::math3d::{Quat, Vec3};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1211,4 +1212,149 @@ mod tests {
         assert!(PhysicsBody::new(Collider::sphere(1.0).unwrap(), -1.0, 0.0).is_err());
         assert!(PhysicsBody::new(Collider::sphere(1.0).unwrap(), 1.0, 2.0).is_err());
     }
+}
+
+/// A normalized ray used for deterministic physics queries.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PhysicsRay {
+    pub origin: Vec3,
+    pub direction: Vec3,
+}
+
+impl PhysicsRay {
+    pub fn new(origin: Vec3, direction: Vec3) -> Result<Self> {
+        origin.require_finite("ray origin")?;
+        direction.require_finite("ray direction")?;
+        if direction.length_squared() < 1e-12 {
+            return Err(KeystoneError::invalid("ray direction must be non-zero"));
+        }
+        Ok(Self { origin, direction: direction.normalized() })
+    }
+}
+
+/// A deterministic hit against one rigid-body collider.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PhysicsRayHit {
+    pub entity: Entity,
+    pub distance: f64,
+    pub point: Vec3,
+    pub normal: Vec3,
+}
+
+/// Return the nearest rigid-body hit for a ray, if any.
+pub fn raycast(
+    world: &World,
+    ray: PhysicsRay,
+    max_distance: f64,
+    ignore: Option<&BTreeSet<Entity>>,
+) -> Result<Option<PhysicsRayHit>> {
+    Ok(raycast_all(world, ray, max_distance, ignore)?.into_iter().next())
+}
+
+/// Return every rigid-body hit sorted by distance then entity id.
+pub fn raycast_all(
+    world: &World,
+    ray: PhysicsRay,
+    max_distance: f64,
+    ignore: Option<&BTreeSet<Entity>>,
+) -> Result<Vec<PhysicsRayHit>> {
+    if !max_distance.is_finite() || max_distance < 0.0 {
+        return Err(KeystoneError::invalid("ray max distance must be finite and non-negative"));
+    }
+    let mut hits = Vec::new();
+    for (entity, position, body) in world.query2::<Position, PhysicsBody>() {
+        if ignore.is_some_and(|ids| ids.contains(&entity)) {
+            continue;
+        }
+        let orientation = body_orientation(world, entity).unwrap_or(Quat::IDENTITY);
+        let contact = match body.collider {
+            Collider::Sphere { radius } => sphere_hit(ray, position.0, radius),
+            Collider::Box { half } => box_hit(ray, position.0, half, orientation)?,
+        };
+        if let Some((distance, normal)) = contact {
+            if distance >= 0.0 && distance <= max_distance {
+                hits.push(PhysicsRayHit {
+                    entity,
+                    distance,
+                    point: ray.origin + ray.direction * distance,
+                    normal,
+                });
+            }
+        }
+    }
+    hits.sort_by(|a, b| a.distance.total_cmp(&b.distance).then_with(|| a.entity.cmp(&b.entity)));
+    Ok(hits)
+}
+
+fn sphere_hit(ray: PhysicsRay, center: Vec3, radius: f64) -> Option<(f64, Vec3)> {
+    let offset = ray.origin - center;
+    let projection = offset.dot(ray.direction);
+    let discriminant = projection * projection - (offset.length_squared() - radius * radius);
+    if discriminant < 0.0 {
+        return None;
+    }
+    let root = discriminant.sqrt();
+    let mut distance = -projection - root;
+    if distance < 0.0 {
+        distance = -projection + root;
+    }
+    if distance < 0.0 {
+        return None;
+    }
+    let point = ray.origin + ray.direction * distance;
+    let normal = if (point - center).length_squared() < 1e-18 {
+        -ray.direction
+    } else {
+        (point - center).normalized()
+    };
+    Some((distance, normal))
+}
+
+fn box_hit(ray: PhysicsRay, center: Vec3, half: Vec3, orientation: Quat) -> Result<Option<(f64, Vec3)>> {
+    let inverse = orientation.conjugate();
+    let local_origin = inverse.rotate(ray.origin - center)?;
+    let local_direction = inverse.rotate(ray.direction)?;
+    let axes = [
+        (half.x, local_origin.x, local_direction.x),
+        (half.y, local_origin.y, local_direction.y),
+        (half.z, local_origin.z, local_direction.z),
+    ];
+    let mut near = f64::NEG_INFINITY;
+    let mut far = f64::INFINITY;
+    let mut local_normal = Vec3::ZERO;
+    for (axis, (extent, origin, direction)) in axes.iter().enumerate() {
+        if direction.abs() < 1e-12 {
+            if origin.abs() > *extent {
+                return Ok(None);
+            }
+            continue;
+        }
+        let inverse_direction = 1.0 / direction;
+        let mut low = (-extent - origin) * inverse_direction;
+        let mut high = (extent - origin) * inverse_direction;
+        let mut sign = -1.0;
+        if low > high {
+            std::mem::swap(&mut low, &mut high);
+            sign = 1.0;
+        }
+        if low > near {
+            near = low;
+            local_normal = match axis {
+                0 => Vec3::new(sign, 0.0, 0.0),
+                1 => Vec3::new(0.0, sign, 0.0),
+                _ => Vec3::new(0.0, 0.0, sign),
+            };
+        }
+        if high < far {
+            far = high;
+        }
+        if near > far {
+            return Ok(None);
+        }
+    }
+    let distance = if near >= 0.0 { near } else { far };
+    if distance < 0.0 {
+        return Ok(None);
+    }
+    Ok(Some((distance, orientation.rotate(local_normal)?)))
 }
