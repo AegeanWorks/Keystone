@@ -201,7 +201,9 @@ fn schema_versions_and_web_routes_match_python() {
         "editor": 66, "prefab": 2, "scene": 5, "web_api": 1,
     }));
     assert_eq!(editor_schema()["editor_schema"], 66);
-    assert_eq!(ROUTES.len(), 28);
+    // 28 historical Python-compatible routes plus two Rust-only visual-authoring
+    // extensions: /api/viewport and /api/gizmo (ADR-368).
+    assert_eq!(ROUTES.len(), 30);
     assert_eq!(dispatch("/api/editor", "GET", None).unwrap()["schema"], 66);
     assert_eq!(dispatch("/api/scene", "GET", None).unwrap()["schema"], 5);
 

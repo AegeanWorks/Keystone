@@ -2861,3 +2861,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The G-buffer path could only shade opaque geometry; transparent meshes were sorted per mesh and excluded from deferred lighting.
 - **Decision**: Add a `transparent_oit` module accumulating weighted colour plus revealage with stable (row, column, depth) ordering, expose `gbuffer::composite_transparent_oit`, add an opt-in frame-graph `oit` stage, and add two naga-validated WGSL shaders with `WgpuDevice::render_scene_oit` MRT accumulation and fullscreen resolve over the opaque frame.
 - **Consequences**: Five failing-first default contracts plus two module tests pin validation, order independence, blend math and graph gating; naga validation and a hardware determinism test cover the WGSL path. The stage is default-disabled, so existing captures and golden hashes stay unchanged.
+
+### ADR-368: Add deterministic visual-editor authoring
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The editor API had selection and undo/redo but no viewport camera, transform-gizmo projection or inspector status, so authoring was purely document-based.
+- **Decision**: Add an `editor_authoring` core with a validated orbit `ViewportCamera` (world-to-screen projection and view rays), three gizmo modes with projected axis handles, and an `EditorStatusSnapshot`. Extend `EditorState` with viewport/gizmo routes and status in its report, add `/api/viewport` and `/api/gizmo` web routes, and let `Engine` own an editor session with viewport, gizmo and status methods.
+- **Consequences**: Six failing-first contracts plus two module tests pin camera validation, projection determinism, gizmo axes, status, stateful routes, web route exposure and engine wiring; existing editor documents and scene schemas are unchanged.

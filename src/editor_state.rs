@@ -133,10 +133,18 @@ fn transform_event(scene: &Scene, selection: &[String], payload: &Value) -> Resu
 #[derive(Clone)]
 pub struct EditorState {
     core: EditorCoreState,
+    pub viewport: crate::editor_authoring::ViewportCamera,
+    pub gizmo_mode: crate::editor_authoring::GizmoMode,
 }
 
 impl EditorState {
-    pub fn new(scene: Scene) -> Self { Self { core: EditorCoreState::new(scene) } }
+    pub fn new(scene: Scene) -> Self {
+        Self {
+            core: EditorCoreState::new(scene),
+            viewport: crate::editor_authoring::ViewportCamera::default(),
+            gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
+        }
+    }
 
     pub fn scene(&self) -> &Scene { self.core.scene() }
     pub fn selection(&self) -> &[String] { self.core.selection() }
@@ -275,6 +283,43 @@ impl EditorState {
                 "nodes": self.scene().nodes().len(),
             }));
         }
+        if family == "viewport" {
+            if method.eq_ignore_ascii_case("POST") {
+                let target = match payload.get("target") {
+                    Some(Value::Array(values)) if values.len() == 3 => {
+                        let numbers: Result<Vec<f64>> = values.iter().map(|value| value.as_f64()
+                            .ok_or_else(|| KeystoneError::invalid("viewport target must be numeric"))
+                        ).collect();
+                        let numbers = numbers?;
+                        crate::math3d::Vec3::new(numbers[0], numbers[1], numbers[2])
+                    }
+                    Some(_) => return Err(KeystoneError::invalid("viewport target needs three numbers")),
+                    None => self.viewport.target,
+                };
+                let number = |key: &str, fallback: f64| payload.get(key)
+                    .and_then(Value::as_f64).unwrap_or(fallback);
+                self.viewport = crate::editor_authoring::ViewportCamera::new(
+                    target, number("distance", self.viewport.distance),
+                    number("yaw", self.viewport.yaw), number("pitch", self.viewport.pitch),
+                    number("fov_y_degrees", self.viewport.fov_y_degrees),
+                )?;
+            }
+            let mut report = self.viewport.report();
+            report["schema"] = json!(1);
+            return Ok(report);
+        }
+        if family == "gizmo" {
+            if method.eq_ignore_ascii_case("POST") {
+                let mode = payload.get("mode").and_then(Value::as_str)
+                    .ok_or_else(|| KeystoneError::invalid("gizmo POST needs a mode"))?;
+                self.gizmo_mode = crate::editor_authoring::GizmoMode::from_str(mode)?;
+            }
+            let handles = self.projected_gizmo(320, 240)?;
+            return Ok(json!({
+                "schema": 1, "mode": self.gizmo_mode.as_str(),
+                "handles": handles.iter().map(|handle| handle.report()).collect::<Vec<_>>(),
+            }));
+        }
         if let Some(event) = Self::event_for(path, method, &payload)? {
             self.commit(event)?;
         }
@@ -304,10 +349,27 @@ impl EditorState {
         })
     }
 
+    /// Project the selected node's gizmo into viewport pixels.
+    pub fn projected_gizmo(
+        &self, width: usize, height: usize,
+    ) -> Result<Vec<crate::editor_authoring::GizmoHandle>> {
+        let transform = self.selection().first()
+            .and_then(|id| self.scene().root.find_by_name(id))
+            .map(|node| node.transform.clone())
+            .unwrap_or_default();
+        crate::editor_authoring::gizmo_handles(
+            &self.viewport, self.gizmo_mode, &transform, width, height)
+    }
+
     pub fn report(&self) -> Value {
         json!({
             "schema": 1, "revision": self.revision(),
             "selection": self.selection(), "nodes": self.scene().nodes().len(),
+            "viewport": self.viewport.report(),
+            "status": crate::editor_authoring::EditorStatusSnapshot::new(
+                self.revision(), self.core.undo_depth(), self.core.redo_depth(),
+                self.selection().len(),
+            ).report(),
         })
     }
 }

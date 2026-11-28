@@ -30,6 +30,8 @@ pub struct Engine<G: GameModule> {
     pub frame_graph: crate::frame_graph::FrameGraph,
     /// Wireframe primitives drawn in the overlay pass.
     pub debug_draw: crate::debug_draw::DebugDraw,
+    /// Visual-authoring session mirroring the scene at construction time.
+    pub editor: crate::editor_state::EditorState,
     step: f64,
 }
 
@@ -52,6 +54,10 @@ impl<G: GameModule> Engine<G> {
         schedule.add(crate::physics_world::PhysicsSystem);
         schedule.add(crate::ecs::RenderSystem);
 
+        let ids: Vec<String> = scene.nodes().iter().map(|node| node.id.clone()).collect();
+        let mut editor = crate::editor_state::EditorState::new(scene.clone());
+        let _ = editor.dispatch("/api/selection", "POST", Some(&json!({"ids": ids})));
+
         Ok(Self {
             game, scene, input,
             clock: FixedStepClock::with_defaults(),
@@ -59,11 +65,41 @@ impl<G: GameModule> Engine<G> {
             world, schedule,
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
+            editor,
             step: 1.0 / 60.0,
         })
     }
 
     pub fn describe(&self, binds_input: bool) -> Result<Value> { describe_game(&self.game, binds_input) }
+
+    /// Authoring inspector status for the current engine frame.
+    pub fn editor_status(&self) -> Value {
+        let status = crate::editor_authoring::EditorStatusSnapshot::new(
+            self.editor.revision(), 0, 0, self.editor.selection().len());
+        json!({
+            "schema": 1, "frames": self.frames, "nodes": self.scene.nodes().len(),
+            "status": status.report(),
+        })
+    }
+
+    /// Viewport camera report for a given screen size.
+    pub fn editor_viewport(&self, width: usize, height: usize) -> Result<Value> {
+        let _ = width.checked_mul(height).ok_or_else(||
+            crate::error::KeystoneError::invalid("viewport dimensions overflow"))?;
+        Ok(json!({
+            "schema": 1, "width": width, "height": height,
+            "viewport": self.editor.viewport.report(),
+        }))
+    }
+
+    /// Projected transform gizmo handles for the selected nodes.
+    pub fn editor_gizmo(&self, width: usize, height: usize) -> Result<Value> {
+        Ok(json!({
+            "schema": 1, "mode": self.editor.gizmo_mode.as_str(),
+            "handles": self.editor.projected_gizmo(width, height)?
+                .iter().map(|handle| handle.report()).collect::<Vec<_>>(),
+        }))
+    }
 
     fn lifecycle_state(&self) -> crate::runtime_lifecycle::EngineState {
         crate::runtime_lifecycle::EngineState {

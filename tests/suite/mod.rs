@@ -76,3 +76,4 @@ mod deferred_render_parity;
 mod gbuffer_parity;
 mod lightmapping_parity;
 mod transparent_oit_parity;
+mod editor_authoring_parity;

@@ -15,6 +15,7 @@ pub const ROUTES: &[(&str, &str, &str)] = &[
     ("/api/camera-path", "GET,POST", "camera path keys and preview"),
     ("/api/component-snapshot", "GET", "component codec documents"),
     ("/api/editor", "GET,POST", "editor document and actions"),
+    ("/api/gizmo", "GET,POST", "viewport gizmo mode and projected handles"),
     ("/api/history", "GET,POST", "undo/redo history"),
     ("/api/material", "GET,POST", "material library"),
     ("/api/navigation", "GET,POST", "nav grid authoring"),
@@ -35,6 +36,7 @@ pub const ROUTES: &[(&str, &str, &str)] = &[
     ("/api/selection", "GET,POST", "selection state"),
     ("/api/state-machine", "GET,POST", "animation state machines"),
     ("/api/transform-math", "POST", "transform math helpers"),
+    ("/api/viewport", "GET,POST", "viewport camera state"),
 ];
 
 /// Example payloads for every editor action.
@@ -95,6 +97,9 @@ pub fn dispatch(path: &str, method: &str, payload: Option<&Value>) -> Result<Val
         "animation"|"animation-library"|"state-machine"|"camera-path" => Ok(json!({
             "schema": 1, "route": family, "data": payload,
         })),
+        "viewport"|"gizmo" => Ok(json!({
+            "schema": 1, "route": family, "state": payload,
+        })),
         "material"|"navigation"|"history"|"play"|"preview"|"project"
         |"scene-settings"|"scene-validation" => Ok(json!({
             "schema": 1, "route": family, "state": payload,
@@ -117,7 +122,7 @@ mod tests {
 
     #[test]
     fn exposes_all_editor_actions_and_routes() {
-        assert_eq!(ROUTES.len(), 28);
+        assert_eq!(ROUTES.len(), 30);
         assert_eq!(editor_examples().as_object().unwrap().len(), EDITOR_ACTIONS.len());
         let schema = editor_schema();
         assert_eq!(schema["editor_schema"], EDITOR_SCHEMA_VERSION);
