@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795902401.7786,
-    "completed_head": "7660506a74e549bedad5153385d920c305ed3dcf",
-    "completed_tree": "1be30622854c132b3a73fdb97e57d4397074c89b",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795909600.29252,
+    "lease_until": 1795909932.0863,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-gbuffer-v1",
-    "updated_at": 1795902400.29252
+    "status": "in_progress",
+    "task_id": "keystone-lightmapping-v1",
+    "updated_at": 1795902732.0863
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean d3fb35c; gap analysis lists inverse kinematics as absent, and no ik module or call site exists in src/",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-two-bone-ik-v1",
-      "timestamp": 1795898881.15064,
-      "timestamp_str": "2026-11-28 23:48:01"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for law-of-cosines solve, pole determinism, reach and limit clamping, validation, pose rewrite; [2/3] add ik module and wire into AnimationStateMachine and Engine; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic two-bone IK with pole plane, reach clamping and joint limits closes a real subsystem gap and drives animation poses from a target instead of only authored keys",
-        "mitigation": "Write failing-first contracts before implementation, preserve bone lengths under every clamp, keep a deterministic pole fallback for collinear inputs, verify all 682 existing tests plus new ones, then run all 11 strict gates",
-        "risks": "contract: new ik module plus pose/state-machine/engine API; dependency: math3d and scene Transform only; concurrency: pure numeric solve, no shared state; state: constraints default to empty so existing clips and JSON are unchanged",
-        "why": "Unity and Unreal expose IK solvers for foot/hand placement; Keystone has only forward keyframe sampling, one of the largest remaining engine-parity gaps"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "f4caaadf83d274848576a47ad0027b1cb10ef5939d7e0eb743943482af037cdc",
-      "status": "in_progress",
-      "task_id": "keystone-two-bone-ik-v1",
-      "timestamp": 1795898883.59441,
-      "timestamp_str": "2026-11-28 23:48:03"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Two-bone IK landed in 99535d7: law-of-cosines solver with pole vector, reach and joint-limit clamping, pose constraints in animation state machines and Engine::solve_limb_ik; 8 failing-first integration tests plus 2 module tests; full suite 692 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-two-bone-ik-v1",
-      "timestamp": 1795899314.03304,
-      "timestamp_str": "2026-11-28 23:55:14"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-gbuffer-v1",
       "timestamp": 1795902401.7786,
       "timestamp_str": "2026-11-29 00:46:41"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean 9ccdcc7; no probe grid, irradiance bake or lightmap atlas exists, so the deferred path has only direct lighting",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-lightmapping-v1",
+      "timestamp": 1795902468.64062,
+      "timestamp_str": "2026-11-29 00:47:48"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for probe grid, occlusion, bake, atlas/sampling, GI shading and pipeline export; [2/3] implement lightmapping and wire gbuffer + content_pipeline; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic probe-grid irradiance with occlusion plus a baked lightmap atlas gives repeatable indirect lighting wired into content pipeline and deferred shading",
+        "mitigation": "Write failing-first contracts for grid validation, ray-box occlusion, bake determinism, atlas PNG round trip, trilinear sampling and GI shading; verify full suite, strict gates and no golden-hash drift",
+        "risks": "contract: new lightmapping module, gbuffer GI extension and content-pipeline bake entry point; dependency: math3d and texture_authoring only; concurrency: pure sampling under BTree-free ordering; state: new bake outputs are explicit files, no existing scene schema changes",
+        "why": "Unity/Unreal bake GI into lightmaps for static scenes; Keystone deferred lighting has no indirect term, one of the largest remaining renderer gaps"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "bee2306f3276cbce74a0cdd1368f9a5f6d1906301c68766323caa9e3e4b9d781",
+      "status": "in_progress",
+      "task_id": "keystone-lightmapping-v1",
+      "timestamp": 1795902468.80937,
+      "timestamp_str": "2026-11-29 00:47:48"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Lightmapping landed in 3bcac41: probe grid with Fibonacci-sphere irradiance sampling and ray-box occlusion, trilinear lightmap atlas with PNG export, deferred_lighting_gi indirect term and content_pipeline::bake_scene_lightmap; 6 failing-first contracts plus 2 module tests; full suite 731 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-lightmapping-v1",
+      "timestamp": 1795902732.0863,
+      "timestamp_str": "2026-11-29 00:52:12"
     }
   ],
   "version": 1
