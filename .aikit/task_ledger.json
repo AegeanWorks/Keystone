@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795864980.23678,
-    "completed_head": "3934e9ab156518d2c1f71a27ad6f1ecba54fa7f3",
-    "completed_tree": "7ae138c1850a985e3927c1d3ff63931d5447955c",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795872142.56605,
+    "lease_until": 1795880855.33959,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-content-archive-compression-v1",
-    "updated_at": 1795864942.56605,
+    "status": "in_progress",
+    "task_id": "keystone-content-archive-signing-v1",
+    "updated_at": 1795873655.33959,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,113 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first point/sphere overlap, ignore-set and rotation contracts; [2/2] implement deterministic overlap queries over rigid-body colliders in physics_world",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Point and sphere queries return sorted entity ids with stable tie-breaking and do not mutate the world",
-        "mitigation": "Validate inputs before iteration, transform queries into box-local space via conjugate rotation, sort results by entity id, and test point, sphere, tangent, rotated box and ignore-set cases",
-        "risks": "contract: new overlap API in physics_world; dependency: existing ecs and math3d; concurrency: pure read-only queries; state: no simulation change",
-        "why": "Triggers and area checks need read-only overlap tests against the same oriented colliders the solver uses"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "fbb70bf1dbaf27b589c62e158aa27dc3832f418f5b283375cc102de250728b71",
-      "status": "in_progress",
-      "task_id": "keystone-physics-overlap-v1",
-      "timestamp": 1795862743.65901,
-      "timestamp_str": "2026-11-28 13:45:43",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first physics overlap contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-physics-overlap-v1",
-      "timestamp": 1795862749.60837,
-      "timestamp_str": "2026-11-28 13:45:49",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic point and sphere overlap queries over oriented colliders",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "8ec71773d498259c5fe43a1ec72896b45a726e58f58acd760a51569e505d9b4a",
-      "status": "in_progress",
-      "task_id": "keystone-physics-overlap-v1",
-      "timestamp": 1795863320.50767,
-      "timestamp_str": "2026-11-28 13:55:20",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Overlap contracts 4/4, functional full-feature suite and full release build pass; 320x240 timing deferred under llama load; running default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_overlap_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-overlap-v1",
-      "timestamp": 1795863328.5408,
-      "timestamp_str": "2026-11-28 13:55:28",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Overlap delivered: 4/4 contracts, functional full-feature suite, full release build and 11/11 default gates pass; 320x240 timing deferred under llama load; checklists: passed for completed checks",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-overlap-v1",
-      "timestamp": 1795863466.86498,
-      "timestamp_str": "2026-11-28 13:57:46",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "delivery": {
@@ -425,6 +315,112 @@
       "task_id": "keystone-content-archive-compression-v1",
       "timestamp": 1795864980.23678,
       "timestamp_str": "2026-11-28 14:23:00"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 7809c10; KSAR2 verifies digests but cannot authenticate an archive, and ADR-356 left signing as future work",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-signing-v1",
+      "timestamp": 1795865075.13386,
+      "timestamp_str": "2026-11-28 14:24:35",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first signed archive, wrong-key and pre-extraction rejection contracts; [2/2] implement KSAR3 with a trailing HMAC-SHA256 tag over the archive bytes",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Opt-in signed archives authenticate the complete byte stream before decode or extraction using the existing deterministic HMAC primitive",
+        "mitigation": "Append a fixed 32-byte tag over all preceding bytes, verify it before decoding, reject signed archives from key-less APIs, and test determinism, correct/wrong keys and tamper-before-write",
+        "risks": "contract: new export_signed/verify_with_key/extract_with_key APIs; dependency: netcode::auth::hmac_sha256; concurrency: pure bytes plus existing atomic IO; state: KSAR1/KSAR2 behavior unchanged",
+        "why": "Content digests detect corruption but not a deliberately rewritten archive and matching manifest"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "74b08f4aec51f5a19fd1ac35d3275dd035fab29b741a641d50bd33d5b97d2541",
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-signing-v1",
+      "timestamp": 1795865091.37359,
+      "timestamp_str": "2026-11-28 14:24:51",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first archive signing contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-signing-v1",
+      "timestamp": 1795865097.82518,
+      "timestamp_str": "2026-11-28 14:24:57",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Signing contracts 4/4, functional full-feature suite and full release build pass; timing tests deferred under heavy load; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/content_archive.rs",
+        "tests/content_archive_signing_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-signing-v1",
+      "timestamp": 1795873411.02344,
+      "timestamp_str": "2026-11-28 16:43:31",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Signing delivered: 4/4 contracts, functional full-feature suite, full release build and 11/11 default gates pass; timing tests deferred under heavy load; checklists: passed for completed checks",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-content-archive-signing-v1",
+      "timestamp": 1795873655.33959,
+      "timestamp_str": "2026-11-28 16:47:35",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
