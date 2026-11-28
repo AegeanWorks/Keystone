@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795848468.18527,
-    "completed_head": "b23b45b0fb83134b0e182b34a33ea50b298f5366",
-    "completed_tree": "03ba5bbdc6a180b243fd4e0be642d4ad68564361",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795855526.30454,
+    "lease_until": 1795856616.18969,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-editor-snap-integration-v1",
-    "updated_at": 1795848326.30454,
+    "status": "in_progress",
+    "task_id": "keystone-editor-transform-ops-v1",
+    "updated_at": 1795849416.18969,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,140 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first four-point face manifold and unchanged angular contracts; [2/2] implement deterministic overlap clipping and Jacobi impulse aggregation",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Symmetric face manifolds improve contact representation while Jacobi impulses preserve zero net torque on symmetric patches",
-        "mitigation": "Compute all point impulses from a frozen pre-solve state, apply their sum once, aggregate cache impulses, and keep single-point Gauss-Seidel unchanged",
-        "risks": "contract: new manifold count in PhysicsReport; dependency: existing SAT/cache; concurrency: deterministic ordering; state: no persistence",
-        "why": "Face contacts need multiple support points without changing established angular-contact behavior"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "829526d4da2bcda018c88962bfc9b31efa0ee9a86fa1131b9de0fe0414e9bd5c",
-      "status": "in_progress",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795845615.34763,
-      "timestamp_str": "2026-11-28 09:00:15",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first Jacobi manifold contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795845628.47253,
-      "timestamp_str": "2026-11-28 09:00:28",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver four-point Jacobi face manifolds preserving single-point off-center behavior",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d06b170e6324ea9f1bdc5d6fa6d55793abb8802b8470be899a939db222b2d655",
-      "status": "in_progress",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795846257.24291,
-      "timestamp_str": "2026-11-28 09:10:57",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Jacobi manifolds 4/4, existing physics suites, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_manifold_jacobi_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795846272.81241,
-      "timestamp_str": "2026-11-28 09:11:12",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Jacobi manifolds delivered: 4/4 contracts, physics suites, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/physics_world.rs",
-        "tests/physics_manifold_jacobi_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795846382.90957,
-      "timestamp_str": "2026-11-28 09:13:02",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-manifold-jacobi-v1' completed successfully.",
-      "head": "6edf629705d5311b13e02364429c4245c0923d34",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-manifold-jacobi-v1",
-      "timestamp": 1795846528.82438,
-      "timestamp_str": "2026-11-28 09:15:28"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean 5c77bf6; content manifests have JSON conversion but no atomic deterministic file persistence for export pipelines",
@@ -457,6 +320,142 @@
       "task_id": "keystone-editor-snap-integration-v1",
       "timestamp": 1795848468.18527,
       "timestamp_str": "2026-11-28 09:47:48"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 35fe8c7; editor has per-node add/update but no selection-wide translate/rotate/scale operations",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795848661.00959,
+      "timestamp_str": "2026-11-28 09:51:01",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first selection transform, snapping and history contracts; [2/2] implement batched UpdateNodes core event and /api/transform dispatch",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Selection-wide translation, rotation and scale become deterministic editor events with optional snapping and single-step undo/redo",
+        "mitigation": "Validate all ids before mutation, build inverse events from current nodes, clamp/bound finite values and test routing plus undo continuity",
+        "risks": "contract: new UpdateNodes core event and transform route; dependency: existing scene/snap modules; concurrency: pure core; state: no schema change",
+        "why": "Visual authoring needs uniform edits to multiple selected nodes with one undo step"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "38d94bf1f98888ce7f6ae48b66edee08d0e44d6dc5f0b26a6ff80df04f799aa9",
+      "status": "in_progress",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795848673.54316,
+      "timestamp_str": "2026-11-28 09:51:13",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first editor transform operation contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795848687.35201,
+      "timestamp_str": "2026-11-28 09:51:27",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver batched selection transform operations with optional snapping and single undo step",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "eac3a4e5f478661fad0448681d44d532fa56edaa84905528780aad2875b00a3c",
+      "status": "in_progress",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795849283.01605,
+      "timestamp_str": "2026-11-28 10:01:23",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Transform operations 4/4, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/editor_core.rs",
+        "src/editor_state.rs",
+        "tests/editor_transform_ops_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795849305.32396,
+      "timestamp_str": "2026-11-28 10:01:45",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Transform operations delivered: 4/4 contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/editor_core.rs",
+        "src/editor_state.rs",
+        "tests/editor_transform_ops_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-transform-ops-v1",
+      "timestamp": 1795849416.18969,
+      "timestamp_str": "2026-11-28 10:03:36",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
