@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795857910.14751,
-    "completed_head": "d7a186d108dae733502ec1366cbcceb6fa6a7183",
-    "completed_tree": "9e7ab1ad3078eaf30abdfc35f1f686999fb02718",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795865070.42902,
+    "lease_until": 1795865721.94556,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-archive-verify-v1",
-    "updated_at": 1795857870.42902,
+    "status": "in_progress",
+    "task_id": "keystone-audio-stereo-envelope-v1",
+    "updated_at": 1795858521.94556,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,130 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first reparent, cycle, root and undo contracts; [2/2] implement Reparent core event and node reparent action",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Nodes can move between parents deterministically with cycle protection and a single undo step",
-        "mitigation": "Validate both ids, reject root child and descendant parents, record inverse parent id, and test hierarchy plus undo",
-        "risks": "contract: new Reparent core event and action; dependency: scene tree; concurrency: pure core; state: no schema change",
-        "why": "Scene authoring needs hierarchy edits without rebuilding whole scenes or creating cycles"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "77d26e2e8407fb0664641ac83f46b825d8b4d169ec6d7ebf4ed00af3a3be9189",
-      "status": "in_progress",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795851739.613,
-      "timestamp_str": "2026-11-28 10:42:19",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first reparent contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795851757.22696,
-      "timestamp_str": "2026-11-28 10:42:37",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Deliver deterministic node reparenting with descendant-cycle protection and one undo step",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "14283355010ebb36fbc6147511b183ce877f08d132c677b206fb5a914d334e30",
-      "status": "in_progress",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795852883.74476,
-      "timestamp_str": "2026-11-28 11:01:23",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Reparenting 4/4, functional full-feature suites and full release build pass; render budget deferred under external TGE load; running default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/editor_core.rs",
-        "src/editor_state.rs",
-        "tests/editor_reparent_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795852903.16443,
-      "timestamp_str": "2026-11-28 11:01:43",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Reparenting delivered: 4/4 contracts, functional full-feature suites, full release build and 11/11 default gates pass; render budget deferred under external TGE load; checklists: passed for completed checks",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795853265.64859,
-      "timestamp_str": "2026-11-28 11:07:45",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-editor-reparent-v1' completed successfully.",
-      "head": "d582d2c9854ce50ac4bae4dd473127b08c7ccbd7",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-editor-reparent-v1",
-      "timestamp": 1795853451.28295,
-      "timestamp_str": "2026-11-28 11:10:51"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean d744981; content_bundle produces manifests but no portable archive payload for exported assets",
@@ -427,6 +300,131 @@
       "task_id": "keystone-archive-verify-v1",
       "timestamp": 1795857910.14751,
       "timestamp_str": "2026-11-28 12:25:10"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean bcf63a1; audio is mono with bus/distance gain only, lacking stereo panning and amplitude envelopes",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858029.62125,
+      "timestamp_str": "2026-11-28 12:27:09",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first stereo pan, ADSR envelope, stereo mix and JSON contracts; [2/2] implement audio_voice module with validated equal-power pan and discrete envelope ramps",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Mono clips can be panned equal-power into deterministic stereo and shaped by reusable ADSR envelopes",
+        "mitigation": "Validate all parameters before allocation, use fixed integer sample ramps for envelopes, clamp mixed output, and test hard-pan, center, ramp endpoints, invalid input and JSON round-trip",
+        "risks": "contract: new audio_voice module; dependency: existing AudioClip and std only; concurrency: pure sample arrays; state: no schema change to existing clips",
+        "why": "Runtime audio cannot place sounds in a stereo field or shape their amplitude over time, a baseline Unity/Unreal capability"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "54c3b0e5acbec94319baebfa554b3aaf2c099306355cfbaa07f784ccaae8b3cc",
+      "status": "in_progress",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858035.98147,
+      "timestamp_str": "2026-11-28 12:27:15",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first stereo audio contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858040.76904,
+      "timestamp_str": "2026-11-28 12:27:20",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver equal-power stereo panning, ADSR envelopes and deterministic stereo mixdown",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "ff45f02ea7a862ab1d36f304e318137f8e7e66d861233e7ddfd709d9ed9f0e3b",
+      "status": "in_progress",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858422.78142,
+      "timestamp_str": "2026-11-28 12:33:42",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Stereo audio 4/4, full-feature suite including render budget and full release build pass; running default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/lib.rs",
+        "src/audio_voice.rs",
+        "tests/audio_stereo_envelope_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858428.048,
+      "timestamp_str": "2026-11-28 12:33:48",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Stereo audio delivered: 4/4 contracts, full-feature suite including render budget, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-audio-stereo-envelope-v1",
+      "timestamp": 1795858521.94556,
+      "timestamp_str": "2026-11-28 12:35:21",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
