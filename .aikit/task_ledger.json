@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795908531.0676,
-    "completed_head": "4618fe802850f8ed5012c265a9a9b615b08948a9",
-    "completed_tree": "fe48619d02a0fda4a87e8746794d01b021f4d3c3",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795915730.31964,
+    "lease_until": 1795916273.5519,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-node-graph-v1",
-    "updated_at": 1795908530.31964
+    "status": "in_progress",
+    "task_id": "keystone-graph-interaction-v1",
+    "updated_at": 1795909073.5519
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 6f3bd7a; binary FBX importer covers materials/skins/animations but no mesh geometry, so OBJ/glTF meshes cannot round-trip through the production path",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-fbx-mesh-v1",
-      "timestamp": 1795906658.86072,
-      "timestamp_str": "2026-11-29 01:57:38"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for binary mesh round trip, OBJ/glTF parity, ASCII mesh parse and validation; [2/3] extend production_assets and fbx_binary with mesh geometry; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A normalized mesh type with mesh-data conversion gives binary FBX full geometry parity with OBJ and glTF imports plus blend-shape channels",
-        "mitigation": "Write failing-first parity contracts against OBJ and glTF fixtures, validate index/array lengths, verify full suite and strict gates",
-        "risks": "contract: ImportedScene gains a meshes field and fbx_binary gains mesh nodes; dependency: MeshData/Vec3 only; concurrency: BTree ordered output; state: importers are read-only and existing scenes have empty mesh lists",
-        "why": "Mesh geometry is the core of production assets; without positions/normals/UVs/indices, material slots and blend shapes, the FBX importer cannot replace DCC mesh ingest"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "38130167d5789ded258447805b64230c0a292b28cbcda14f10e3778a948b7b6d",
-      "status": "in_progress",
-      "task_id": "keystone-fbx-mesh-v1",
-      "timestamp": 1795906659.09368,
-      "timestamp_str": "2026-11-29 01:57:39"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] FBX mesh geometry landed in c6e570a: ImportedMesh with validated positions/normals/UVs/indices/material slots/blend shapes, MeshData conversion, ASCII mesh sections and binary FBX Meshes nodes; 5 failing-first parity contracts against OBJ and glTF; full suite 791 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-fbx-mesh-v1",
-      "timestamp": 1795906968.58719,
-      "timestamp_str": "2026-11-29 02:02:48"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-node-graph-v1",
       "timestamp": 1795908531.0676,
       "timestamp_str": "2026-11-29 02:28:51"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Node graph edits are route-driven only with no pointer hit-testing dragging or edge creation in the live window",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-graph-interaction-v1",
+      "timestamp": 1795908630.86348,
+      "timestamp_str": "2026-11-29 02:30:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first pointer gesture undo property and window dispatch contracts; [2/3] implement editor_interaction and wire surfaces; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Pointer driven node selection dragging edge creation and property editing become deterministic and replayable",
+        "mitigation": "Write failing-first contracts and a hardware pointer check then verify all gates",
+        "risks": "contract: new editor_interaction module and surface wiring; dependency: existing graph history; concurrency: single threaded events; state: each gesture is one undoable edit",
+        "why": "A visual editor must respond to mouse input rather than JSON routes only"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "17401143f7570030a12f5563f020e3f41f738502b28f806c691b3cea57295f37",
+      "status": "in_progress",
+      "task_id": "keystone-graph-interaction-v1",
+      "timestamp": 1795908643.8828,
+      "timestamp_str": "2026-11-29 02:30:43"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Interactive graph editing landed in 2bce3bb: pointer phases with node hit-testing, port detection, drag offsets, edge creation on release, undoable property edits, graph node property maps and MoveNode/SetProperty edits, mirrored into editor state/surface with new routes and NativeWindow::dispatch_pointer; 5 failing-first contracts plus winit hardware gesture check; full suite 824 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-graph-interaction-v1",
+      "timestamp": 1795909073.5519,
+      "timestamp_str": "2026-11-29 02:37:53"
     }
   ],
   "version": 1
