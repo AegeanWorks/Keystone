@@ -85,6 +85,8 @@ All notable changes to Keystone. The released version is declared in
   impulses, warm-start subsequent steps, and expire when pairs separate.
 - Added deterministic editor transform snapping with JSON-configurable grid,
   rotation and scale steps plus wrapped Euler output.
+- Added reproducible content bundle manifests with sorted paths, project-root
+  validation, bounded reads and per-file content digests for export checks.
 
 ## 0.46.0
 

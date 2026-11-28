@@ -2651,3 +2651,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Visual authoring tools had no shared, repeatable policy for alignment to translation grids, angle steps and scale increments.
 - **Decision**: Add a pure editor_snapping module with validated SnapSettings and snapped transform helpers. Steps are finite positive JSON-configurable values; translation and scale round to the nearest step, Euler degrees snap then wrap into [0, 360), and negative zero is normalized. The module does not mutate scenes, rendering state or replay.
 - **Consequences**: Six integration contracts cover step validation, deterministic rounding, rotation wrapping, non-finite rejection, complete snapped transforms and JSON round trips. Existing engine suites remain unchanged. Runtime editor route integration is future work.
+
+### ADR-338: Add deterministic content bundle manifests
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Production packaging lacked a reproducible, path-safe manifest capable of detecting changed assets before export.
+- **Decision**: Add a content_bundle module that canonicalizes relative paths under the project root, rejects traversal and absolute paths, caps file size, sorts entries by path and records per-file FNV-1a digests. JSON manifests round-trip with strict version validation and verify compares the manifest against current files.
+- **Consequences**: Five integration contracts cover deterministic ordering, tamper detection, path safety, size bounds and JSON validation. Existing content and engine suites remain unchanged. Archive creation and compression are future work.

@@ -116,6 +116,8 @@ renderer statistics.
   hierarchy updates and deterministic concurrent system execution.
 - `editor_snapping` provides deterministic, JSON-configurable translation,
   rotation and scale snapping for visual authoring tools.
+- `content_bundle` builds reproducible project asset manifests with sorted
+  paths, bounded reads and FNV-1a content digests for export verification.
 - `project_lifecycle` is the pure load/export state machine: typed states and
   events with a total transition function; `export_project_traced` is the
   I/O-at-edge shell that performs each filesystem step only when asked.
