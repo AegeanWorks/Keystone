@@ -21,6 +21,7 @@ pub const ROUTES: &[(&str, &str, &str)] = &[
     ("/api/timeline", "GET,POST", "animation timeline and scrub"),
     ("/api/asset-browser", "GET,POST", "sorted asset browser cards"),
     ("/api/material", "GET,POST", "material library"),
+    ("/api/node-graph", "GET,POST", "node graph editing and history"),
     ("/api/navigation", "GET,POST", "nav grid authoring"),
     ("/api/node", "POST", "node authoring and editing"),
     ("/api/play", "GET,POST", "play mode controls"),
@@ -100,7 +101,7 @@ pub fn dispatch(path: &str, method: &str, payload: Option<&Value>) -> Result<Val
         "animation"|"animation-library"|"state-machine"|"camera-path" => Ok(json!({
             "schema": 1, "route": family, "data": payload,
         })),
-        "viewport"|"gizmo"|"inspector"|"timeline"|"asset-browser" => Ok(json!({
+        "viewport"|"gizmo"|"inspector"|"timeline"|"asset-browser"|"node-graph" => Ok(json!({
             "schema": 1, "route": family, "state": payload,
         })),
         "material"|"navigation"|"history"|"play"|"preview"|"project"
@@ -125,7 +126,7 @@ mod tests {
 
     #[test]
     fn exposes_all_editor_actions_and_routes() {
-        assert_eq!(ROUTES.len(), 33);
+        assert_eq!(ROUTES.len(), 34);
         assert_eq!(editor_examples().as_object().unwrap().len(), EDITOR_ACTIONS.len());
         let schema = editor_schema();
         assert_eq!(schema["editor_schema"], EDITOR_SCHEMA_VERSION);

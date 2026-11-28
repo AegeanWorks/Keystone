@@ -135,6 +135,8 @@ pub struct EditorState {
     core: EditorCoreState,
     pub viewport: crate::editor_authoring::ViewportCamera,
     pub gizmo_mode: crate::editor_authoring::GizmoMode,
+    pub graph: crate::node_graph_editor::NodeGraph,
+    pub graph_history: crate::node_graph_editor::GraphHistory,
 }
 
 impl EditorState {
@@ -143,6 +145,9 @@ impl EditorState {
             core: EditorCoreState::new(scene),
             viewport: crate::editor_authoring::ViewportCamera::default(),
             gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
+            graph: crate::node_graph_editor::NodeGraph::new(),
+            graph_history: crate::node_graph_editor::GraphHistory::new(
+                crate::node_graph_editor::NodeGraph::new()),
         }
     }
 
@@ -320,6 +325,39 @@ impl EditorState {
                 "handles": handles.iter().map(|handle| handle.report()).collect::<Vec<_>>(),
             }));
         }
+        if family == "node-graph" {
+            if method.eq_ignore_ascii_case("POST") {
+                let action = payload.get("action").and_then(Value::as_str)
+                    .ok_or_else(|| KeystoneError::invalid("node-graph POST needs an action"))?;
+                let edit = match action {
+                    "add" => {
+                        let id = payload.get("id").and_then(Value::as_str)
+                            .ok_or_else(|| KeystoneError::invalid("node add needs an id"))?;
+                        let kind = payload.get("kind").and_then(Value::as_str)
+                            .ok_or_else(|| KeystoneError::invalid("node add needs a kind"))?;
+                        let number = |key: &str| payload.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+                        crate::node_graph_editor::GraphEdit::AddNode(
+                            crate::node_graph_editor::GraphNode::new(
+                                id, crate::node_graph_editor::NodeKind::from_str(kind)?,
+                                [number("x"), number("y")])?)
+                    }
+                    "remove" => {
+                        let id = payload.get("id").and_then(Value::as_str)
+                            .ok_or_else(|| KeystoneError::invalid("node remove needs an id"))?;
+                        crate::node_graph_editor::GraphEdit::RemoveNode(id.to_string())
+                    }
+                    "undo" => { self.graph_history.undo()?; return Ok(self.graph_history.report()); }
+                    "redo" => { self.graph_history.redo()?; return Ok(self.graph_history.report()); }
+                    other => return Err(KeystoneError::invalid(format!("unknown graph action: {other}"))),
+                };
+                self.graph_history.apply(edit)?;
+                self.graph = self.graph_history.current().clone();
+            }
+            return Ok(json!({
+                "schema": 1, "graph": self.graph.report(),
+                "history": self.graph_history.report(),
+            }));
+        }
         if matches!(family, "inspector" | "timeline" | "asset-browser") {
             let transform = self.selection().first()
                 .and_then(|id| self.scene().root.find_by_name(id))
@@ -377,6 +415,8 @@ impl EditorState {
             "schema": 1, "revision": self.revision(),
             "selection": self.selection(), "nodes": self.scene().nodes().len(),
             "viewport": self.viewport.report(),
+            "graph": self.graph.report(),
+            "graph_history": self.graph_history.report(),
             "status": crate::editor_authoring::EditorStatusSnapshot::new(
                 self.revision(), self.core.undo_depth(), self.core.redo_depth(),
                 self.selection().len(),

@@ -117,6 +117,7 @@ pub mod meshes;
 pub mod nav_agent;
 pub mod nav_authoring;
 pub mod navigation;
+pub mod node_graph_editor;
 pub mod navmesh;
 pub mod perception;
 pub mod navigation_core;

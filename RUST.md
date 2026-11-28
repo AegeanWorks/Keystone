@@ -147,6 +147,7 @@ in-tree.
 | `fbx_binary` | new engine architecture | Binary FBX 7.x node subset writer/parser with mesh geometry, embedded textures and glTF/ASCII parity |
 | `embedded_textures` | new engine architecture | Embedded PNG validation, data URIs, RGBA decoding and material texture slots |
 | `platform_launch` | new engine architecture | Deterministic cmd/shell/HTML launcher payloads with digest and on-disk launch verification |
+| `node_graph_editor` | new engine architecture | Node graph with undo/redo, property widgets, drag-drop and deferred viewport preview |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

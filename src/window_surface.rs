@@ -64,6 +64,8 @@ pub struct EditorSurface {
     hovered_gizmo: Option<usize>,
     selected_transform: crate::scene::Transform,
     pub widgets: crate::editor_widgets::WidgetFrame,
+    pub graph: crate::node_graph_editor::NodeGraph,
+    pub property_rows: Vec<crate::node_graph_editor::PropertyRow>,
 }
 
 impl Default for EditorSurface {
@@ -78,6 +80,8 @@ impl Default for EditorSurface {
             hovered_gizmo: None,
             selected_transform: crate::scene::Transform::default(),
             widgets: crate::editor_widgets::WidgetFrame::empty(),
+            graph: crate::node_graph_editor::NodeGraph::new(),
+            property_rows: Vec::new(),
         }
     }
 }
@@ -159,6 +163,22 @@ impl EditorSurface {
         Ok(())
     }
 
+    /// Mirror the authoritative graph state into the windowed surface.
+    pub fn sync_graph_from_editor(&mut self, state: &crate::editor_state::EditorState) {
+        self.graph = state.graph.clone();
+    }
+
+    pub fn set_property_rows(&mut self, rows: Vec<crate::node_graph_editor::PropertyRow>) {
+        self.property_rows = rows;
+    }
+
+    /// Resolve an asset drop onto the mirrored node graph.
+    pub fn drop_asset(
+        &self, asset: &str, point: [f64; 2], radius: f64,
+    ) -> Option<String> {
+        crate::node_graph_editor::resolve_drop(&self.graph, asset, point, radius)
+    }
+
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
     pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
 
@@ -194,6 +214,10 @@ impl EditorSurface {
                 "mode": self.gizmo_mode.as_str(), "hovered": self.hovered_gizmo,
             },
             "widgets": self.widgets.report(),
+            "graph": self.graph.report(),
+            "properties": self.property_rows.iter().map(|row| json!({
+                "label": row.label, "value": row.value, "rect": row.rect,
+            })).collect::<Vec<_>>(),
         })
     }
 }

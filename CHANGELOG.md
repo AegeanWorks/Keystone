@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added a node-graph editor layer with undo/redo, transform/material/light property widgets, asset drag-drop and a wgpu deferred viewport preview.
 - Added real deterministic Windows/Linux/Web launcher payloads with digest verification and an actual Windows host launch check.
 - Added embedded FBX PNG textures with validated material slots, RGBA decoding and glTF parity.
 - Added deterministic Windows/Linux/Web cook targets with byte-stable bundled packages, launchers and digests.

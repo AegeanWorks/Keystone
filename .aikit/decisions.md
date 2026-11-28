@@ -2938,3 +2938,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Platform packages named a launcher but carried no executable payload, so a cooked bundle could not be integrity-checked or actually launched.
 - **Decision**: Add a `platform_launch` module producing deterministic Windows (`run.cmd`), Linux (`run.sh`) and Web (`index.html`) launcher payloads with SHA-256 digests and structural verification. Embed the payload in every platform package with manifest metadata, and add `verify_package_launch` plus `content_pipeline::verify_bundle_launch` to check packaged bytes on disk.
 - **Consequences**: Five failing-first contracts pin launcher byte stability, integrity rejection, package integration and on-disk verification; a Windows-host test actually executes the generated cmd launcher. Launchers are written only to explicit output directories.
+
+### ADR-379: Add a deterministic node-graph visual editor layer
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Editor state had panels, gizmos and widgets but no node graph, graph undo/redo, property widgets for core resources or deferred viewport preview wiring.
+- **Decision**: Add a `node_graph_editor` module with validated nodes/edges, snapshot undo/redo, property rows for transforms, materials and lights, and nearest-node drag-drop resolution. Mirror the graph into `EditorState` and `EditorSurface`, expose `/api/node-graph` routes, and add `WgpuDevice::render_node_graph_preview` over the existing wgpu G-buffer/deferred path.
+- **Consequences**: Five failing-first contracts plus two module tests pin graph operations, history, property rows, drag-drop and routes; a hardware test verifies deterministic viewport screenshot bytes. Graph edits are snapshots and never mutate the scene directly.

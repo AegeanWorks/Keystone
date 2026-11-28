@@ -1710,6 +1710,18 @@ impl WgpuDevice {
         self.read_texture_rgba(&target, width, height)
     }
 
+    /// Render a deferred viewport preview for the node-graph editor.
+    #[cfg(feature = "gpu")]
+    pub fn render_node_graph_preview(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        lights: &[crate::scene::DirectionalLight],
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        self.render_scene_gbuffer(
+            nodes, camera, lights, crate::math3d::Vec3::new(0.2, 0.2, 0.25), width, height)
+    }
+
     /// Render editor widget quads through the same deterministic overlay path.
     #[cfg(feature = "gpu")]
     pub fn render_editor_widgets(

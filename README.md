@@ -97,7 +97,9 @@ renderer statistics.
   `content_build` also packages cooked assets for Windows, Linux and Web with
   deterministic manifests and real launcher payloads with digest verification.
   `embedded_textures` decodes PNG
-  payloads and material texture slots embedded in binary FBX with glTF parity. See `GPU_PARITY.md` for the mapping from
+  payloads and material texture slots embedded in binary FBX with glTF parity.
+  `node_graph_editor` adds graph editing with undo/redo, property widgets,
+  asset drag-drop and a deferred wgpu viewport preview. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for
