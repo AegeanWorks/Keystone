@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added a deterministic binary FBX 7.x subset importer/writer with glTF and ASCII parity, detected by header magic in the production asset pipeline.
 - Added real-time priority asset streaming with resident/byte budgets, eviction feedback and an asset-server pump that unloads evicted handles.
 - Added a normalised production asset importer for glTF/FBX materials, skins and animations with dependency streaming and hardware parity benchmarks.
 - Added a deterministic content cook pipeline: dependency graph, source digests, incremental rebuild reports, cooked output files and bundled export.

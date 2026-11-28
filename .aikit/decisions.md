@@ -2903,3 +2903,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: LOD streaming resolved by distance alone and the asset server had no admission budget or eviction feedback for real-time frame decisions.
 - **Decision**: Add a `priority_stream` module with validated requests, resident/byte policies, stable priority admission, lowest-priority eviction and explicit eviction reasons. Feed LOD groups into it with distance-derived priority, drive per-asset lifecycle states through the existing StreamState core, and add a `StreamingServer` shell that loads admitted handles and unloads evicted ones.
 - **Consequences**: Five failing-first contracts plus two module tests pin admission order, priority protection, byte budgets, LOD wiring, feedback stability and server pump behaviour. A lower-priority request can never evict a higher-priority resident; eviction only releases handles, never source files.
+
+### ADR-374: Add a deterministic binary FBX importer
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Production DCC tools export binary FBX, but Keystone only read glTF JSON and an ASCII FBX subset.
+- **Decision**: Add an `fbx_binary` module implementing a deterministic FBX 7.x node subset (string, integer, real and real-array properties) with a writer and parser for normalized materials, skins and animations. Detect binary FBX by header magic in `content_pipeline::import_production_asset` and keep ASCII/glTF paths unchanged.
+- **Consequences**: Four failing-first contracts plus two module tests pin byte-stable round trips, glTF and ASCII report parity, corrupt-file rejection and magic detection. Node offsets are computed as absolute file positions; the parser is read-only and the writer is explicit.

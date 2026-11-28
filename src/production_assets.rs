@@ -98,7 +98,7 @@ pub struct ImportedScene {
 }
 
 impl ImportedScene {
-    fn finish(
+    pub fn finish(
         name: String, materials: Vec<ImportedMaterial>, skins: Vec<ImportedSkin>,
         animations: Vec<ImportedTrack>,
     ) -> Self {

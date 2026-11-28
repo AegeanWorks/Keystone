@@ -82,3 +82,4 @@ mod editor_widgets_parity;
 mod content_build_parity;
 mod production_assets_parity;
 mod priority_stream_parity;
+mod fbx_binary_parity;
