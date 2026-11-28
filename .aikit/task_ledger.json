@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795859186.58275,
+    "completed_head": "0fe7cf26f0c3e18aea342ec54ae3b84e7bc50cec",
+    "completed_tree": "f11905c2ebca48036d5dbf71be8bbfaeff20f97a",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795866346.63624,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-audio-spatial-stereo-v1",
     "updated_at": 1795859146.63624,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Grounded clean c536a6e; KSAR1 extraction validates structure but not whether asset payloads still match manifest digests",
-      "files_affected": [],
-      "phase": "phase 1",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-archive-verify-v1",
-      "timestamp": 1795857062.70942,
-      "timestamp_str": "2026-11-28 12:11:02",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "[1/2] Add failing-first archive digest verification and tamper contracts; [2/2] expose deterministic content digest and verify all entries before extraction",
@@ -425,6 +411,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-audio-spatial-stereo-v1' completed successfully.",
+      "head": "0fe7cf26f0c3e18aea342ec54ae3b84e7bc50cec",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-audio-spatial-stereo-v1",
+      "timestamp": 1795859186.58275,
+      "timestamp_str": "2026-11-28 12:46:26"
     }
   ],
   "version": 1
