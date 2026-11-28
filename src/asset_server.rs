@@ -146,6 +146,17 @@ impl MeshServer {
     }
 }
 
+/// Convenience server for cooked assets loaded as raw bytes with digests.
+pub type CookedServer = AssetServer<crate::content_build::CookedAsset>;
+
+impl CookedServer {
+    pub fn load_cooked_server() -> Self { Self::new() }
+
+    pub fn update_cooked(&mut self) -> usize {
+        self.update(|path| crate::content_build::CookedAsset::from_path(path))
+    }
+}
+
 /// Convenience server for authored RGBA textures loaded from PNG files.
 pub type TextureServer = AssetServer<crate::texture::TextureData>;
 

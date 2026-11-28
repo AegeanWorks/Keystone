@@ -2882,3 +2882,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The windowed surface had viewport and gizmos but no inspector fields, animation timeline or asset browser, so editing still required raw JSON routes.
 - **Decision**: Add an `editor_widgets` core producing deterministic inspector rows, timeline playhead/ticks/tracks and sorted asset cards with pointer picking, plus quad geometry for the overlay pass. Extend `EditorSurface` with widget state/methods/report, add `/api/inspector`, `/api/timeline` and `/api/asset-browser` routes in editor state and web routes, and render the widget mesh through `WgpuDevice::render_editor_widgets`.
 - **Consequences**: Five failing-first contracts plus two module tests pin layout, scrub, sorting, picking, routes and state reports; a hardware test covers deterministic GPU output. The historical route-count parity assertion is updated explicitly from 30 to 33 for the three new routes.
+
+### ADR-371: Add a deterministic production content cook pipeline
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Content sources were loaded ad hoc; there was no dependency graph, source digest tracking, incremental rebuild report or bundled cooked export for production-scale assets.
+- **Decision**: Add a `content_build` module with an ordered dependency graph (cycle detection), SHA-256 source digests, a cook pass that rebuilds changed sources and their dependents, and a length-prefixed deterministic bundle. Extend `content_pipeline::cook_project_content` to write cooked bytes plus a JSON manifest, and add `CookedServer` to the typed asset server.
+- **Consequences**: Six failing-first contracts plus two module tests pin graph ordering, cycles, incremental rebuilds, manifest and bundle determinism, output files and cooked handle resolution. Sources are only read, never mutated.

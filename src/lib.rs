@@ -49,6 +49,7 @@ pub mod clock;
 pub mod component_codec;
 pub mod component_snapshot_routes;
 pub mod content;
+pub mod content_build;
 pub mod content_archive;
 pub mod content_bundle;
 pub mod content_pipeline;

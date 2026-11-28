@@ -79,3 +79,4 @@ mod transparent_oit_parity;
 mod editor_authoring_parity;
 mod gizmo_widget_parity;
 mod editor_widgets_parity;
+mod content_build_parity;

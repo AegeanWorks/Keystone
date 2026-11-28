@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added a deterministic content cook pipeline: dependency graph, source digests, incremental rebuild reports, cooked output files and bundled export.
 - Added deterministic inspector, timeline and asset-browser widgets with editor routes, surface state and wgpu overlay rendering.
 - Wired viewport/gizmo state into the winit editor surface and wgpu: projected coloured gizmo quads, mouse-axis picking and a naga-validated gizmo shader.
 - Added deterministic visual-editor authoring: orbit viewport camera, projected transform gizmos, inspector status and new viewport/gizmo routes on editor state and the engine.

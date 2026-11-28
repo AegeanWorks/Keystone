@@ -281,6 +281,26 @@ pub fn bake_scene_lightmap(
     Ok(BakedLightmap { bake, atlas, png, report })
 }
 
+/// Cook all jobs into `out_dir`, writing cooked bytes and a JSON manifest.
+pub fn cook_project_content(
+    jobs: &[crate::content_build::CookJob],
+    graph: &crate::content_build::DependencyGraph,
+    previous: Option<&crate::content_build::ContentManifest>,
+    out_dir: impl AsRef<Path>,
+) -> Result<crate::content_build::CookReport> {
+    let report = crate::content_build::cook(jobs, graph, previous)?;
+    let root = out_dir.as_ref();
+    for job in jobs {
+        let destination = root.join(&job.output);
+        if let Some(parent) = destination.parent() { std::fs::create_dir_all(parent)?; }
+        std::fs::write(&destination, std::fs::read(&job.source)?)?;
+    }
+    std::fs::create_dir_all(root)?;
+    crate::persistence::write_json_atomic(
+        &root.join("cooked/manifest.json"), &report.manifest.report(), false)?;
+    Ok(report)
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }
