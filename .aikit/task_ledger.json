@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795844303.63093,
+    "completed_head": "cab2faa37d6a222213349fd7b4a6c27e6e48dece",
+    "completed_tree": "29787d5dcc1d0123aefd0009ff78a30ac188ca1d",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795851361.88247,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-session-keys-v1",
     "updated_at": 1795844161.88247,
     "workspaces": [
@@ -17,23 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-contact-cache-v1' completed successfully.",
-      "head": "8528bd12c8c2e9c6de0ea8ad5a7badabf840f012",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-contact-cache-v1",
-      "timestamp": 1795819375.84563,
-      "timestamp_str": "2026-11-28 01:42:55"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean Keystone at 31e4cc4; editor transforms have no reusable deterministic snapping policy for translation, rotation and scale authoring",
@@ -444,6 +430,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-session-keys-v1' completed successfully.",
+      "head": "cab2faa37d6a222213349fd7b4a6c27e6e48dece",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-session-keys-v1",
+      "timestamp": 1795844303.63093,
+      "timestamp_str": "2026-11-28 08:38:23"
     }
   ],
   "version": 1
