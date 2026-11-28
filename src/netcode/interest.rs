@@ -11,6 +11,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub const MAX_INTEREST_ENTITIES: usize = 4096;
 
+/// Entity ids that crossed a client's relevancy boundary on the last filter.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct InterestChange {
+    pub entered: Vec<usize>,
+    pub left: Vec<usize>,
+}
+
 /// Geometric rules that decide which entities are relevant to a viewer.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InterestPolicy {
@@ -106,7 +113,8 @@ impl InterestPolicy {
 #[derive(Debug, Clone)]
 struct InterestClient {
     viewer: [f64; 3],
-    relevant: BTreeSet<usize>,
+    reported: BTreeSet<usize>,
+    pending: InterestChange,
 }
 
 /// Deterministic filtering state for any number of replication clients.
@@ -126,7 +134,11 @@ impl InterestManager {
         if self.clients.contains_key(&client_id) {
             return Err(KeystoneError::invalid("interest client is already registered"));
         }
-        self.clients.insert(client_id, InterestClient { viewer, relevant: BTreeSet::new() });
+        self.clients.insert(client_id, InterestClient {
+            viewer,
+            reported: BTreeSet::new(),
+            pending: InterestChange::default(),
+        });
         Ok(())
     }
 
@@ -146,15 +158,25 @@ impl InterestManager {
     pub fn filter(&mut self, client_id: u64, snapshot: &Snapshot) -> Result<Snapshot> {
         let client = self.clients.get_mut(&client_id)
             .ok_or_else(|| KeystoneError::invalid("interest filter requested an unknown client"))?;
-        let relevant = self.policy.select(&snapshot.values, client.viewer, &client.relevant)?;
-        client.relevant = relevant.clone();
+        let relevant = self.policy.select(&snapshot.values, client.viewer, &client.reported)?;
+        let entered = relevant.difference(&client.reported).copied().collect();
+        let left = client.reported.difference(&relevant).copied().collect();
+        client.pending = InterestChange { entered, left };
+        client.reported = relevant.clone();
         let values = self.policy.project(&snapshot.values, &relevant);
         Snapshot::new(snapshot.tick, values)
     }
 
+    /// Take the enter/leave events accumulated by the last filter for a client.
+    pub fn drain_changes(&mut self, client_id: u64) -> Result<InterestChange> {
+        let client = self.clients.get_mut(&client_id)
+            .ok_or_else(|| KeystoneError::invalid("interest events requested an unknown client"))?;
+        Ok(std::mem::take(&mut client.pending))
+    }
+
     pub fn relevant(&self, client_id: u64) -> Result<&BTreeSet<usize>> {
         self.clients.get(&client_id)
-            .map(|client| &client.relevant)
+            .map(|client| &client.reported)
             .ok_or_else(|| KeystoneError::invalid("interest status requested an unknown client"))
     }
 
@@ -162,7 +184,7 @@ impl InterestManager {
     pub fn preview(&self, client_id: u64, snapshot: &Snapshot) -> Result<Snapshot> {
         let client = self.clients.get(&client_id)
             .ok_or_else(|| KeystoneError::invalid("interest preview requested an unknown client"))?;
-        let relevant = self.policy.select(&snapshot.values, client.viewer, &client.relevant)?;
+        let relevant = self.policy.select(&snapshot.values, client.viewer, &client.reported)?;
         let values = self.policy.project(&snapshot.values, &relevant);
         Snapshot::new(snapshot.tick, values)
     }

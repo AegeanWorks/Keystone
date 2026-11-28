@@ -2749,3 +2749,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Replication delivered every authored entity to every client; large worlds need server-side relevancy without changing delivery guarantees.
 - **Decision**: Add netcode::interest with a validated entity-major InterestPolicy and a per-client InterestManager that selects entities by viewer distance, hysteresis and always-relevant ids, then projects whole entity blocks in stable ascending order. ReplicationServer enables it opt-in and applies the same filtered view to initial sync, publish, resync and retransmission.
 - **Consequences**: Five integration contracts cover policy validation, stable per-client views, hysteresis retention, distinct server deliveries and unchanged default replication. Existing netcode suites remain green.
+
+### ADR-352: Expose deterministic interest change events
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Interest filtering selected entities but gave clients no signal for when a remote proxy should be created or destroyed.
+- **Decision**: Track a reported entity set per client and diff it against each filtered snapshot into sorted entered/left vectors. Events are drain-once, hysteresis-aware via the existing retained set, and scoped per client.
+- **Consequences**: Four integration contracts cover initial enters, sorted leave/enter transitions, hysteresis suppression and per-client drain isolation. Existing interest and replication suites remain green.

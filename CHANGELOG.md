@@ -114,6 +114,8 @@ All notable changes to Keystone. The released version is declared in
 - Added opt-in replication area-of-interest: deterministic per-client entity
   filtering by viewer distance, hysteresis and always-relevant ids, applied to
   initial sync, publish, resync and retransmission. Default delivery is unchanged.
+- Added drainable, hysteresis-aware interest enter/leave events for deterministic
+  client-side proxy spawn and despawn.
 
 ## 0.46.0
 
