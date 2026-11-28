@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795900463.35665,
-    "completed_head": "0e25bca093433822e633ee772d0b41794413b4b7",
-    "completed_tree": "dd860bc61c9addd61ee57ef238adee0e69085239",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795907662.65571,
+    "lease_until": 1795908925.11163,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-texture-authoring-v1",
-    "updated_at": 1795900462.65571
+    "status": "in_progress",
+    "task_id": "keystone-deferred-render-v1",
+    "updated_at": 1795901725.11163
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 29c4626; Track interpolation accepts only linear/step, while Unity AnimationCurve and Unreal keyframes support eased cubic interpolation",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-animation-easing-v1",
-      "timestamp": 1795897532.33128,
-      "timestamp_str": "2026-11-28 23:25:32"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/2] Add failing-first easing contracts for factor curves, endpoints, quats, validation and JSON round trip; [2/2] add ease-in/ease-out/ease-in-out interpolation to Track::new and sample and update docs",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Opt-in ease-in, ease-out and ease-in-out keyframe modes give smoother deterministic motion with exact endpoint preservation and JSON round trips",
-        "mitigation": "Keep linear/step bit-identical, validate new modes at construction, clamp easing factors to [0,1], and pin exact midpoints plus monotonicity with failing-first integration tests",
-        "risks": "contract: Track::new accepted interpolation values and Track::sample factor; dependency: math3d Vec3/Quat lerp/slerp; concurrency: pure numeric sampling; state: no schema break for existing linear/step tracks",
-        "why": "Unity AnimationCurve and Unreal animation keys expose eased interpolation; Keystone tracks are limited to linear/step, so authored motion looks mechanical"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "b8b63a8bf35f8fee6acaaf2c97a24792ecc50c516e6f50fc38d62fe153112d3e",
-      "status": "in_progress",
-      "task_id": "keystone-animation-easing-v1",
-      "timestamp": 1795897532.52899,
-      "timestamp_str": "2026-11-28 23:25:32"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 2/2] Eased keyframe modes landed in b8b1a07: ease-in/ease-out/ease-in-out factor curves in Track::sample with clamped endpoints and unchanged linear/step behavior; 5 failing-first contracts pass; full cargo test = 682 tests / 74 suites, 0 failures",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-animation-easing-v1",
-      "timestamp": 1795898349.13676,
-      "timestamp_str": "2026-11-28 23:39:09"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-texture-authoring-v1",
       "timestamp": 1795900463.35665,
       "timestamp_str": "2026-11-29 00:14:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Grounded clean e33f3e0; frame_graph has only scene/shadow/bloom/post/overlay and WgpuDevice has no SSAO or cascade-shadow deferred path",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-deferred-render-v1",
+      "timestamp": 1795900678.78168,
+      "timestamp_str": "2026-11-29 00:17:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first contracts for cascades, seeded SSAO kernel, pixel effects and frame-graph pass wiring; [2/3] implement deferred_render, depth accessor, graph passes and wgpu entry point; [3/3] ADR/docs, full suite and strict gates, then commit",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic cascade splits and seeded SSAO give the headless and wgpu paths a real deferred upgrade with measurable pixel effects and reproducible reports",
+        "mitigation": "Write failing-first contracts for split math, kernel seeding, pixel effects and graph wiring, keep wgpu code feature-gated, verify default suite plus --features full compile, then run all strict gates",
+        "risks": "contract: new deferred_render module, frame graph passes and a feature-gated wgpu entry point; dependency: math3d and rng only in default build; concurrency: pure numeric kernels; state: new passes default-disabled so golden hashes and existing captures stay unchanged",
+        "why": "The gap analysis flags renderer depth (GI/production rendering) as a top remaining gap; Unity/Unreal expose SSAO post-processing and cascaded shadow maps"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "3785a25997e33c335bbc2dc4c1a00cfd815054808d1ea8dc3eed0e5c90d24ac4",
+      "status": "in_progress",
+      "task_id": "keystone-deferred-render-v1",
+      "timestamp": 1795900679.93467,
+      "timestamp_str": "2026-11-29 00:17:59"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Deferred rendering landed in 3c235ee: practical cascade splits with per-cascade light matrices, seeded SSAO kernel and depth-based post pass, opt-in frame-graph stages and a wgpu deferred entry point verified on real hardware; 5 failing-first default contracts + 2 module tests + 1 hardware test; full suite 717 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-deferred-render-v1",
+      "timestamp": 1795901725.11163,
+      "timestamp_str": "2026-11-29 00:35:25"
     }
   ],
   "version": 1
