@@ -74,3 +74,4 @@ mod navmesh_perception_parity;
 mod texture_authoring_parity;
 mod deferred_render_parity;
 mod gbuffer_parity;
+mod lightmapping_parity;

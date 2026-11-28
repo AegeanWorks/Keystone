@@ -2847,3 +2847,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Shading still happened during rasterization, so light count and post-processing were limited; the renderer lacked the packed albedo/normal/depth targets used by deferred engines.
 - **Decision**: Add a `gbuffer` module with depth-tested albedo/normal/depth buffers, mesh rasterization and an ambient-plus-directional deferred lighting pass. Add opt-in `gbuffer` and `deferred` frame-graph stages, two WGSL shaders (MRT geometry + fullscreen lighting) validated by naga, and `WgpuDevice::render_scene_gbuffer` which renders into two colour targets plus depth and resolves them in a separate lighting pass.
 - **Consequences**: Four failing-first default contracts plus two module tests pin depth testing, rasterized attributes, lighting response and graph gating; naga validation and a hardware determinism test cover the WGSL path. Opaque geometry is in scope; transparent meshes stay on the forward path and the new passes remain opt-in.
+
+### ADR-366: Add deterministic lightmapping and GI probes
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Deferred shading had only direct light; a Unreal/Unity-style static GI bake with probe irradiance and occlusion was missing.
+- **Decision**: Add a `lightmapping` module with a validated probe grid, deterministic Fibonacci-sphere sampling, ray-box occlusion, baked irradiance probes and a trilinearly sampled RGBA lightmap atlas exported as PNG. Extend `gbuffer::deferred_lighting_gi` with a per-pixel indirect term and add `content_pipeline::bake_scene_lightmap` that bakes, exports and reports in one call.
+- **Consequences**: Six failing-first contracts plus two module tests pin grid validation, ray occlusion, bake reproducibility, atlas PNG round trips, trilinear sampling, GI brightening and pipeline export; direct-only shading is unchanged because its GI closure returns zero.

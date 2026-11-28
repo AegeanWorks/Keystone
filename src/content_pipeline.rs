@@ -249,6 +249,38 @@ pub fn load_texture_content(
     Ok(AuthoredTextures { atlas: authored.atlas, mips: authored.mips, png: authored.png, report })
 }
 
+/// A completed GI bake with its exported atlas PNG.
+#[derive(Debug, Clone)]
+pub struct BakedLightmap {
+    pub bake: crate::lightmapping::BakeResult,
+    pub atlas: crate::lightmapping::LightmapAtlas,
+    pub png: Vec<u8>,
+    pub report: Value,
+}
+
+/// Bake probe irradiance, pack a lightmap atlas and export it as a PNG.
+pub fn bake_scene_lightmap(
+    grid: &crate::lightmapping::ProbeGrid,
+    lights: &[crate::scene::DirectionalLight],
+    occluders: &[crate::lightmapping::Occluder],
+    samples: usize,
+    path: impl AsRef<Path>,
+) -> Result<BakedLightmap> {
+    let bake = crate::lightmapping::bake_grid(grid, lights, occluders, samples)?;
+    let atlas = crate::lightmapping::LightmapAtlas::from_bake(grid, &bake)?;
+    let texture = atlas.texture();
+    crate::texture_authoring::save_rgba_png(path, &texture)?;
+    let png = crate::texture_authoring::encode_rgba_png(&texture)?;
+    let report = json!({
+        "schema": 1,
+        "grid": grid.report(),
+        "bake": bake.report(),
+        "atlas": atlas.report(),
+        "png_bytes": png.len(),
+    });
+    Ok(BakedLightmap { bake, atlas, png, report })
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

@@ -132,6 +132,14 @@ pub fn rasterize_mesh(
 pub fn deferred_lighting(
     buffer: &GBuffer, lights: &[DirectionalLight], ambient: Vec3,
 ) -> Result<Framebuffer> {
+    deferred_lighting_gi(buffer, lights, ambient, &|_x, _y| Vec3::ZERO)
+}
+
+/// Deferred shading with an additional indirect term per screen pixel.
+pub fn deferred_lighting_gi(
+    buffer: &GBuffer, lights: &[DirectionalLight], ambient: Vec3,
+    gi: &dyn Fn(usize, usize) -> Vec3,
+) -> Result<Framebuffer> {
     ambient.require_finite("deferred ambient")?;
     let mut frame = Framebuffer::new(buffer.width, buffer.height);
     frame.clear([0, 0, 0]);
@@ -141,7 +149,10 @@ pub fn deferred_lighting(
     for y in 0..buffer.height {
         for x in 0..buffer.width {
             let Some(sample) = buffer.at(x, y).filter(|s| s.depth.is_finite()) else { continue; };
-            let mut rgb = [ambient.x, ambient.y, ambient.z];
+            let indirect = gi(x, y);
+            let mut rgb = [
+                ambient.x + indirect.x, ambient.y + indirect.y, ambient.z + indirect.z,
+            ];
             for light in lights {
                 let ndl = sample.normal.dot(-light.direction.normalized()).max(0.0);
                 let contribution = ndl * light.intensity;

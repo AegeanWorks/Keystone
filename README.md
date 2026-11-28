@@ -77,7 +77,9 @@ renderer statistics.
   interface, audio and console layers. `deferred_render` adds cascade shadow
   splits and seeded SSAO post-processing to both the frame graph and the
   optional wgpu path. `gbuffer` packs albedo/normal/depth targets and shades
-  them in a separate deferred lighting pass on both paths. See `GPU_PARITY.md` for the mapping from
+  them in a separate deferred lighting pass on both paths. `lightmapping`
+  bakes probe-grid irradiance with occlusion into an exported lightmap atlas
+  that feeds indirect lighting. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

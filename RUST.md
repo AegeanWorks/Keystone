@@ -136,6 +136,7 @@ in-tree.
 | `frame_graph` | new engine architecture | Ordered CPU render passes with bloom, shadow, opt-in cascade and SSAO stages |
 | `deferred_render` | new engine architecture | Practical cascade splits, light-space matrices and seeded SSAO post-processing |
 | `gbuffer` | new engine architecture | Albedo/normal/depth targets, mesh rasterization and deferred lighting with wgpu MRT |
+| `lightmapping` | new engine architecture | Probe-grid irradiance bake with ray occlusion and trilinear lightmap atlas sampling |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
