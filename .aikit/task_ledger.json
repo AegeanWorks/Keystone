@@ -1,36 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795899314.86018,
+    "completed_head": "98e798db269a9cb5723a24123b37f14cbdc27432",
+    "completed_tree": "8cd5fa0e932c5977ff2d3d40dd7f3f4b0a1480f3",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795906514.03304,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-two-bone-ik-v1",
     "updated_at": 1795899314.03304
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first archive signing contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-content-archive-signing-v1",
-      "timestamp": 1795865097.82518,
-      "timestamp_str": "2026-11-28 14:24:57",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Signing contracts 4/4, functional full-feature suite and full release build pass; timing tests deferred under heavy load; running default gate",
@@ -345,6 +328,23 @@
       "status": "in_progress",
       "task_id": "keystone-two-bone-ik-v1",
       "timestamp": 1795899314.03304,
+      "timestamp_str": "2026-11-28 23:55:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-two-bone-ik-v1' completed successfully.",
+      "head": "98e798db269a9cb5723a24123b37f14cbdc27432",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-two-bone-ik-v1",
+      "timestamp": 1795899314.86018,
       "timestamp_str": "2026-11-28 23:55:14"
     }
   ],
