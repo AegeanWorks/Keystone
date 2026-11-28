@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795827944.53533,
+    "completed_head": "97e682fc8ad1303a1a2f050ea9dc2779123e15f1",
+    "completed_tree": "3413d8df6dfd3d0d429a8e089528c4ec0a19559e",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1795834948.26905,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-editor-snapping-v1",
     "updated_at": 1795827748.26905,
     "workspaces": [
@@ -17,35 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Packet authentication delivered: 6/6 new contracts, existing netcode suites, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/netcode.rs",
-        "src/netcode/auth.rs",
-        "tests/netcode_packet_auth_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-packet-auth-v1",
-      "timestamp": 1795807270.92672,
-      "timestamp_str": "2026-11-27 22:21:10",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "delivery": {
@@ -444,6 +418,23 @@
           "path": "projects/keystone"
         }
       ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-editor-snapping-v1' completed successfully.",
+      "head": "97e682fc8ad1303a1a2f050ea9dc2779123e15f1",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-editor-snapping-v1",
+      "timestamp": 1795827944.53533,
+      "timestamp_str": "2026-11-28 04:05:44"
     }
   ],
   "version": 1
