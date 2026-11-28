@@ -122,7 +122,8 @@ renderer statistics.
   an optional `snap` payload on node add/update requests. `/api/transform`
   applies batched translate, rotate and scale edits to selections with one undo
   step and optional snapping. Node duplication remaps subtree IDs collision-free,
-  and batched deletion removes a whole selection with one undo step.
+  and batched deletion removes a whole selection with one undo step. Node
+  reparenting moves subtrees with cycle protection and one undo step.
 - `content_bundle` builds reproducible project asset manifests with sorted
   paths, bounded reads and FNV-1a content digests for export verification, with
   atomic deterministic manifest persistence.

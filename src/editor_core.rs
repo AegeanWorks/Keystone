@@ -99,7 +99,8 @@ impl EditorCoreState {
                 EditorEvent::AddNode(node) if node.find_by_id(id).is_some() => return true,
                 EditorEvent::AddNodes(nodes) if nodes.iter().any(|node| node.find_by_id(id).is_some()) => return true,
                 EditorEvent::RemoveNode(_) | EditorEvent::RemoveNodes(_)
-                | EditorEvent::UpdateNode(_, _) | EditorEvent::UpdateNodes(_) => {
+                | EditorEvent::UpdateNode(_, _) | EditorEvent::UpdateNodes(_)
+                | EditorEvent::Reparent { .. } => {
                     return self.scene().find(id).is_some();
                 }
                 _ => {}
@@ -128,6 +129,7 @@ pub enum EditorEvent {
     RemoveNodes(Vec<String>),
     UpdateNode(String, Node),
     UpdateNodes(Vec<(String, Node)>),
+    Reparent { child: String, parent: String },
     Undo,
     Redo,
 }
@@ -159,6 +161,45 @@ impl EditorRejection {
     }
 }
 
+fn remove_child(node: &mut Node, id: &str) -> Option<Node> {
+    if let Some(index) = node.children.iter().position(|child| child.id == id) {
+        return Some(node.children.remove(index));
+    }
+    for child in &mut node.children {
+        if let Some(found) = remove_child(child, id) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+fn insert_child(node: &mut Node, parent: &str, child: Node) -> bool {
+    if node.id == parent {
+        node.children.push(child);
+        return true;
+    }
+    for descendant in &mut node.children {
+        if insert_child(descendant, parent, child.clone()) {
+            return true;
+        }
+    }
+    false
+}
+
+fn find_parent(node: &Node, id: &str) -> Option<String> {
+    if node.children.iter().any(|child| child.id == id) {
+        return Some(node.id.clone());
+    }
+    node.children.iter().find_map(|child| find_parent(child, id))
+}
+
+fn collect_descendants(node: &Node, ids: &mut Vec<String>) {
+    for child in &node.children {
+        ids.push(child.id.clone());
+        collect_descendants(child, ids);
+    }
+}
+
 /// Replay an already-validated scene event without fallible I/O or allocation
 /// beyond the owned event payload. Duplicate-id validation happened at append.
 fn replay_scene_event(scene: &mut Scene, event: EditorEvent) {
@@ -182,6 +223,11 @@ fn replay_scene_event(scene: &mut Scene, event: EditorEvent) {
                 if let Some(target) = scene.root.find_by_id_mut(&id) {
                     *target = node;
                 }
+            }
+        }
+        EditorEvent::Reparent { child, parent } => {
+            if let Some(node) = remove_child(&mut scene.root, &child) {
+                insert_child(&mut scene.root, &parent, node);
             }
         }
         EditorEvent::Select(_) | EditorEvent::Undo | EditorEvent::Redo => {}
@@ -286,6 +332,27 @@ fn apply_inner(
             let forward = EditorEvent::RemoveNodes(ids.clone());
             next.selection.retain(|selected| !ids.contains(selected));
             next.push_scene_event(EditorEvent::RemoveNodes(ids));
+            if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
+        }
+        EditorEvent::Reparent { child, parent } => {
+            if child == "root" || parent == child {
+                return Err(EditorRejection::RootRemoval);
+            }
+            let node = next.scene().find(&child).cloned()
+                .ok_or_else(|| EditorRejection::UnknownId(child.clone()))?;
+            if parent != "root" && next.scene().find(&parent).is_none() {
+                return Err(EditorRejection::UnknownId(parent.clone()));
+            }
+            let mut descendants = Vec::new();
+            collect_descendants(&node, &mut descendants);
+            if descendants.contains(&parent) {
+                return Err(EditorRejection::RootRemoval);
+            }
+            let old_parent = find_parent(&next.scene().root, &child)
+                .ok_or_else(|| EditorRejection::UnknownId(child.clone()))?;
+            let inverse = EditorEvent::Reparent { child: child.clone(), parent: old_parent };
+            let forward = EditorEvent::Reparent { child: child.clone(), parent: parent.clone() };
+            next.push_scene_event(EditorEvent::Reparent { child, parent });
             if record { push_history(&mut next, HistoryEntry { inverse, forward }); }
         }
         EditorEvent::Undo => {

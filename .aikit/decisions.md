@@ -2707,3 +2707,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The editor could delete one node at a time but lacked atomic deletion of a whole selection.
 - **Decision**: Add a node delete action that accepts explicit ids or the current selection, validates them through the existing RemoveNodes core event, and records one history entry. Root and unknown ids reject before commit.
 - **Consequences**: Four integration contracts cover atomic deletion, undo/redo, explicit ids overriding selection and invalid-id rejection. Existing duplication and transform suites remain green.
+
+### ADR-346: Add safe editor node reparenting
+- **Date**: 2026-11-28
+- **Status**: Accepted
+- **Context**: Scene authoring lacked hierarchy edits; rebuilding entire scenes to move nodes would break persistent-delta efficiency and undo granularity.
+- **Decision**: Add a Reparent core event that removes a node from its current parent and inserts it under the requested parent, rejecting root children, missing nodes and descendant cycles. Record inverse parent id for one-step undo.
+- **Consequences**: Four integration contracts cover hierarchy movement, undo/redo, root/cycle/missing-id rejection and returning nodes to root. Existing editor suites remain green.

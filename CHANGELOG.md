@@ -101,6 +101,8 @@ All notable changes to Keystone. The released version is declared in
 - Added deterministic node duplication with collision-free subtree ID remapping
   and one undo step per duplicated batch.
 - Added batched selection deletion with root protection and one undo step.
+- Added deterministic node reparenting with descendant-cycle protection and one
+  undo step.
 
 ## 0.46.0
 

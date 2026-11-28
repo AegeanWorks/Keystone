@@ -223,6 +223,20 @@ impl EditorState {
             }));
         }
         if family == "node" && method.eq_ignore_ascii_case("POST")
+            && payload.get("action").and_then(Value::as_str) == Some("reparent")
+        {
+            let child = payload.get("id").and_then(Value::as_str)
+                .ok_or_else(|| KeystoneError::invalid("reparent needs an id"))?.to_string();
+            let parent = payload.get("parent").and_then(Value::as_str)
+                .unwrap_or("root").to_string();
+            self.commit(EditorEvent::Reparent { child, parent })?;
+            return Ok(json!({
+                "schema": 1,
+                "revision": self.revision(),
+                "nodes": self.scene().nodes().len(),
+            }));
+        }
+        if family == "node" && method.eq_ignore_ascii_case("POST")
             && payload.get("action").and_then(Value::as_str) == Some("delete")
         {
             let ids = match payload.get("ids") {
