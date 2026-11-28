@@ -1,17 +1,14 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795850698.17884,
-    "completed_head": "3c05d091034c234a6507d6856e83f8c9a91deee2",
-    "completed_tree": "bc46c796bca3c72f3909fef12bb7ed48a48f43b8",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1795857728.33142,
+    "lease_until": 1795858655.21987,
     "owner": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
     "started_by": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-    "status": "completed",
-    "task_id": "keystone-editor-duplicate-v1",
-    "updated_at": 1795850528.33142,
+    "status": "in_progress",
+    "task_id": "keystone-editor-delete-v1",
+    "updated_at": 1795851455.21987,
     "workspaces": [
       {
         "name": "keystone",
@@ -20,142 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/2] Add failing-first editor dispatch snap, default compatibility and invalid-setting contracts; [2/2] integrate optional snap payload into node add/update events",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Editor node add/update requests can opt into grid/angle/scale snapping while unchanged payloads keep current behavior",
-        "mitigation": "Parse snap settings strictly, apply only when present, reject invalid settings, and test add/update, default compatibility and undo continuity",
-        "risks": "contract: optional snap field in node POST payload; dependency: existing editor_snapping; concurrency: imperative editor state; state: no schema change",
-        "why": "Pure snapping helpers are not reachable from the live editor API, so authored transforms cannot be aligned deterministically"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9a3b23f632b4113e41c2c7c2afb4577db9bce7d787d7e587522ee8dc927bde7f",
-      "status": "in_progress",
-      "task_id": "keystone-editor-snap-integration-v1",
-      "timestamp": 1795847663.21934,
-      "timestamp_str": "2026-11-28 09:34:23",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Adding failing-first editor snap integration contracts",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl"
-      ],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "keystone-editor-snap-integration-v1",
-      "timestamp": 1795847684.56491,
-      "timestamp_str": "2026-11-28 09:34:44",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "[1/1] Integrate optional SnapSettings into editor node add/update dispatch with quaternion snapping",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "ca2d20b44af374f88b2f4a1c3c71b8c4e2e35afc9ba52b914a57e17403eb88f5",
-      "status": "in_progress",
-      "task_id": "keystone-editor-snap-integration-v1",
-      "timestamp": 1795848211.47949,
-      "timestamp_str": "2026-11-28 09:43:31",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "description": "Editor snap integration 4/4, full-feature suite and full release build pass; running final default gate",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/editor_snapping.rs",
-        "src/editor_state.rs",
-        "tests/editor_state_snap_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-snap-integration-v1",
-      "timestamp": 1795848225.80785,
-      "timestamp_str": "2026-11-28 09:43:45",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "checklists": "passed",
-      "description": "Editor snap integration delivered: 4/4 contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "CHANGELOG.md",
-        "README.md",
-        "RUST.md",
-        "src/editor_snapping.rs",
-        "src/editor_state.rs",
-        "tests/editor_state_snap_parity.rs"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-snap-integration-v1",
-      "timestamp": 1795848326.30454,
-      "timestamp_str": "2026-11-28 09:45:26",
-      "workspaces": [
-        {
-          "name": "keystone",
-          "path": "projects/keystone"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-editor-snap-integration-v1' completed successfully.",
-      "head": "b23b45b0fb83134b0e182b34a33ea50b298f5366",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-editor-snap-integration-v1",
-      "timestamp": 1795848468.18527,
-      "timestamp_str": "2026-11-28 09:47:48"
-    },
     {
       "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
       "description": "Grounded clean 35fe8c7; editor has per-node add/update but no selection-wide translate/rotate/scale operations",
@@ -461,6 +322,140 @@
       "task_id": "keystone-editor-duplicate-v1",
       "timestamp": 1795850698.17884,
       "timestamp_str": "2026-11-28 10:24:58"
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Grounded clean 90a69d0; editor can duplicate selections but cannot delete a whole selection atomically",
+      "files_affected": [],
+      "phase": "phase 1",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-editor-delete-v1",
+      "timestamp": 1795850856.80014,
+      "timestamp_str": "2026-11-28 10:27:36",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/2] Add failing-first batched selection delete, undo and root protection contracts; [2/2] integrate node delete action with RemoveNodes",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Selected nodes delete together, clear selection entries and restore exactly on undo",
+        "mitigation": "Validate all ids before mutation, reject root before commit, and test selection default, undo/redo and invalid ids",
+        "risks": "contract: node delete action; dependency: RemoveNodes core event; concurrency: pure imperative editor; state: no schema change",
+        "why": "Visual authoring needs atomic selection deletion with a single undo step"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "28df844c5d9e2bc21e4117599392d15f3fed69351f621bcafd0495ce488e96b9",
+      "status": "in_progress",
+      "task_id": "keystone-editor-delete-v1",
+      "timestamp": 1795850868.88894,
+      "timestamp_str": "2026-11-28 10:27:48",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Adding failing-first batched delete contracts",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl"
+      ],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "keystone-editor-delete-v1",
+      "timestamp": 1795850881.35372,
+      "timestamp_str": "2026-11-28 10:28:01",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "[1/1] Deliver batched selection deletion with root protection and one undo step",
+      "files_affected": [],
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "3af9c0a819797672598d7155adcc5a6efa018c213f8608897a83ea416d76cc3a",
+      "status": "in_progress",
+      "task_id": "keystone-editor-delete-v1",
+      "timestamp": 1795851351.33502,
+      "timestamp_str": "2026-11-28 10:35:51",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "description": "Batched deletion 4/4, full-feature suite and full release build pass; running final default gate",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/editor_state.rs",
+        "tests/editor_delete_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-delete-v1",
+      "timestamp": 1795851364.06175,
+      "timestamp_str": "2026-11-28 10:36:04",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:ses_df0952a4effeZD394jT7CT8GRC",
+      "checklists": "passed",
+      "description": "Batched deletion delivered: 4/4 contracts, full-feature suite, full release build and 11/11 default gates pass; checklists: passed",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "CHANGELOG.md",
+        "README.md",
+        "RUST.md",
+        "src/editor_state.rs",
+        "tests/editor_delete_parity.rs"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-delete-v1",
+      "timestamp": 1795851455.21987,
+      "timestamp_str": "2026-11-28 10:37:35",
+      "workspaces": [
+        {
+          "name": "keystone",
+          "path": "projects/keystone"
+        }
+      ]
     }
   ],
   "version": 1
