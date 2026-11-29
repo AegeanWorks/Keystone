@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795929628.49446,
+    "completed_head": "57a81881da089de045b217fc6030ef7206a9e642",
+    "completed_tree": "601a7cc32726feeb09c35e3e22c03c93604c21d9",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795936827.79702,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-event-bus-v1",
     "updated_at": 1795929627.79702
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-ocean-surface-v1' completed successfully.",
-      "head": "6a59816b2ec8a3553ba88d5de0f709da18b97688",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-ocean-surface-v1",
-      "timestamp": 1795924074.41378,
-      "timestamp_str": "2026-11-29 06:47:54"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Atomic JSON IO exists but there is no versioned save-game slot store with checksum verification and schema migration",
@@ -300,6 +286,23 @@
       "task_id": "keystone-event-bus-v1",
       "timestamp": 1795929627.79702,
       "timestamp_str": "2026-11-29 08:20:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-event-bus-v1' completed successfully.",
+      "head": "57a81881da089de045b217fc6030ef7206a9e642",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-event-bus-v1",
+      "timestamp": 1795929628.49446,
+      "timestamp_str": "2026-11-29 08:20:28"
     }
   ],
   "version": 1
