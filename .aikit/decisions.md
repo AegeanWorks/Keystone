@@ -3253,3 +3253,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Reflection probes existed but had no bounded priority streaming or serialized settings.
 - **Decision**: Add a `reflection_streaming` module with serializable settings/sources, camera-distance priority ranking, bounded resident sets and eviction reports, replayable via JSON. Engine owns a default stream and exposes `reflection_stream_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, priority replay and engine wiring; two module tests pin invalid steps and duplicate ids. Snapshots are owned copies and never mutate probe sources.
+
+### ADR-424: Add deterministic temporal anti-aliasing
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: FXAA existed but there was no temporal accumulation with serialized settings or replayable history.
+- **Decision**: Add a `temporal_aa` module with serializable settings and a fixed-step exponential history accumulator that is replayable via JSON. Add `taa_resolve.wgsl` to blend history in compute, `taa_present.wgsl` to display it, and `WgpuDevice::render_temporal_aa`. Engine owns a runtime and exposes `taa_report()`.
+- **Consequences**: Three default contracts pin settings round-trip, history replay and engine wiring; a hardware contract proves deterministic pixels that change with history. Two module tests pin invalid frames and blend ranges. Snapshots are owned copies.

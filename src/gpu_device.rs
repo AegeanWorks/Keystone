@@ -4480,6 +4480,150 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Resolve temporal history in compute and present the accumulated frame.
+    #[cfg(feature = "gpu")]
+    pub fn render_temporal_aa(
+        &self, runtime: &crate::temporal_aa::TaaRuntime,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 || runtime.history().is_empty() {
+            return Err(KeystoneError::invalid("TAA render needs dimensions and history"));
+        }
+        let settings = runtime.settings();
+        let history = runtime.history();
+        let current_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_taa_current"), contents: bytemuck_cast(history),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let history_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_taa_history"), contents: bytemuck_cast(history),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut resolve_params = vec![0u8; 16];
+        for (index, value) in [history.len() as f32, settings.blend as f32,
+            if settings.clamp_history { 1.0 } else { 0.0 }, 0.0].iter().enumerate() {
+            resolve_params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let resolve_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_taa_resolve_params"), contents: &resolve_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let resolve_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_taa_resolve"),
+            source: wgpu::ShaderSource::Wgsl(TAA_RESOLVE_SHADER.into()),
+        });
+        let resolve_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_taa_resolve_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let resolve_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_taa_resolve_pipeline_layout"),
+            bind_group_layouts: &[Some(&resolve_layout)], ..Default::default()
+        });
+        let resolve_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_taa_resolve_pipeline"), layout: Some(&resolve_pipeline_layout),
+            module: &resolve_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let resolve_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_taa_resolve_bind"), layout: &resolve_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: current_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: history_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: resolve_uniform.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let present_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_taa_present"),
+            source: wgpu::ShaderSource::Wgsl(TAA_PRESENT_SHADER.into()),
+        });
+        let mut viewport = vec![0u8; 16];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            viewport[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let viewport_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_taa_viewport"), contents: &viewport,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let present_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_taa_present_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let present_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_taa_present_pipeline_layout"),
+            bind_group_layouts: &[Some(&present_layout)], ..Default::default()
+        });
+        let present_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_taa_present_pipeline"), layout: Some(&present_pipeline_layout),
+            vertex: wgpu::VertexState { module: &present_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &present_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let present_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_taa_present_bind"), layout: &present_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: history_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: viewport_buffer.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_taa_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_taa_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&resolve_pipeline);
+            pass.set_bind_group(0, &resolve_bind, &[]);
+            pass.dispatch_workgroups(history.len().div_ceil(64) as u32, 1, 1);
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_taa_present_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&present_pipeline);
+            pass.set_bind_group(0, &present_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -5788,6 +5932,8 @@ const CLUSTER_LOD_SHADER: &str = include_str!("../assets/shaders/cluster_lod.wgs
 const CLUSTER_DRAW_SHADER: &str = include_str!("../assets/shaders/cluster_draw.wgsl");
 const PARTICLE_FORCES_SHADER: &str = include_str!("../assets/shaders/particle_forces.wgsl");
 const PARTICLE_FORCE_DRAW_SHADER: &str = include_str!("../assets/shaders/particle_force_draw.wgsl");
+const TAA_RESOLVE_SHADER: &str = include_str!("../assets/shaders/taa_resolve.wgsl");
+const TAA_PRESENT_SHADER: &str = include_str!("../assets/shaders/taa_present.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

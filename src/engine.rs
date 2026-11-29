@@ -88,6 +88,8 @@ pub struct Engine<G: GameModule> {
     pub force_fields: crate::particle_force_fields::ForceFieldRuntime,
     /// Reflection probe streaming state.
     pub reflection_stream: crate::reflection_streaming::ReflectionStreamRuntime,
+    /// Temporal anti-aliasing state.
+    pub taa_runtime: crate::temporal_aa::TaaRuntime,
     step: f64,
 }
 
@@ -118,6 +120,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let taa_runtime = crate::temporal_aa::TaaRuntime::new(
+            crate::temporal_aa::TaaSettings::new(64, 48, 0.9, 1.0, true)
+                .expect("default TAA settings are valid"),
+        ).expect("default TAA runtime is valid");
         let reflection_stream = crate::reflection_streaming::ReflectionStreamRuntime::new(
             crate::reflection_streaming::StreamingSettings::new(2, 24.0, 1.5)
                 .expect("default stream settings are valid"),
@@ -248,7 +254,7 @@ impl<G: GameModule> Engine<G> {
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
-            reflection_stream,
+            reflection_stream, taa_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -407,6 +413,8 @@ impl<G: GameModule> Engine<G> {
     pub fn force_field_report(&self) -> serde_json::Value { self.force_fields.report() }
 
     pub fn reflection_stream_report(&self) -> serde_json::Value { self.reflection_stream.report() }
+
+    pub fn taa_report(&self) -> serde_json::Value { self.taa_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

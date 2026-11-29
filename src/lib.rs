@@ -236,6 +236,7 @@ pub mod testing;
 pub mod terrain_clipmap;
 pub mod terrain_splat;
 pub mod texture;
+pub mod temporal_aa;
 pub mod texture_atlas;
 pub mod virtual_texture;
 pub mod virtual_shadow;
