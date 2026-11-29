@@ -1,66 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795935780.57371,
-    "completed_head": "63f2a79acaa37b63766f54b8c27a78af9e2c76c1",
-    "completed_tree": "349c840c7023274d19ae76e2c09cbfed37455285",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795942979.57301,
+    "lease_until": 1795943680.97093,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-mesh-cluster-lod-v1",
-    "updated_at": 1795935779.57301
+    "status": "in_progress",
+    "task_id": "keystone-particle-force-fields-v1",
+    "updated_at": 1795936480.97093
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first zone serialization impulse replay and engine contracts; [2/3] implement audio_reverb with deterministic convolution; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized zones with deterministic impulse responses give replayable spatial audio processing",
-        "mitigation": "Write failing-first contracts for zone round-trip IR replay and engine wiring, then run all gates",
-        "risks": "contract: new audio_reverb module plus engine field; dependency: existing AudioClip and Vec3; concurrency: pure deterministic DSP; state: runtime snapshots are owned copies",
-        "why": "Reverb zones are a core production audio feature missing from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "2b5154b6b10fd4d2a2a2984ff90733a1c5ed123225d97fab61521974eafa4054",
-      "status": "in_progress",
-      "task_id": "keystone-audio-reverb-v1",
-      "timestamp": 1795931646.69068,
-      "timestamp_str": "2026-11-29 08:54:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Audio reverb landed in 9d061b6: serialized reverb zones, seeded exponential impulse response, listener-distance gain, fixed-step state and deterministic convolution, engine reverb_report wiring; 4 failing-first replay/engine contracts plus 2 module tests; full suite 1033 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-audio-reverb-v1",
-      "timestamp": 1795932261.64068,
-      "timestamp_str": "2026-11-29 09:04:21"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-audio-reverb-v1' completed successfully.",
-      "head": "0a1efa27764dbccbc504000e260d0cde52cdc7c3",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-audio-reverb-v1",
-      "timestamp": 1795932262.53899,
-      "timestamp_str": "2026-11-29 09:04:22"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Animation clips store uncompressed f64 keyframes; there is no quantized serialized compression with deterministic decompression",
@@ -294,6 +244,47 @@
       "task_id": "keystone-mesh-cluster-lod-v1",
       "timestamp": 1795935780.57371,
       "timestamp_str": "2026-11-29 10:03:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "GPU particle simulation exists but has no serialized force fields or compute acceleration",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-particle-force-fields-v1",
+      "timestamp": 1795935838.03305,
+      "timestamp_str": "2026-11-29 10:03:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first field replay and hardware force-dependent screenshot contracts; [2/3] implement particle_force_fields with compute acceleration and rendering; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized fields with deterministic GPU acceleration give replayable particle motion",
+        "mitigation": "Write failing-first contracts for replay and hardware field-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute and render shaders, wgpu method, engine field; dependency: storage staging; concurrency: one invocation per particle; state: snapshots are owned copies",
+        "why": "Particles need spatial force fields for production VFX"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "763cadd801b134a8c812d4fa3635d9d0b606e3587339947c251b938d770cc01a",
+      "status": "in_progress",
+      "task_id": "keystone-particle-force-fields-v1",
+      "timestamp": 1795935838.20096,
+      "timestamp_str": "2026-11-29 10:03:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Particle force fields landed in 50fc009: serialized attract/repel/vortex zones with deterministic acceleration and fixed-step state, particle_forces.wgsl compute acceleration into particle storage, particle_force_draw.wgsl rendering and WgpuDevice::render_particle_forces, engine force_field_report wiring; 3 failing-first replay/engine contracts plus hardware field-dependent pixels and 2 module tests; full suite 1053 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-particle-force-fields-v1",
+      "timestamp": 1795936480.97093,
+      "timestamp_str": "2026-11-29 10:14:40"
     }
   ],
   "version": 1
