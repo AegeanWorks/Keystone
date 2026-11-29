@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored achievement tracker, quest log and dialogue tree.
 - Added subagent-authored loot tables, status effects and XP progression.
 - Added subagent-authored path tracing cache, build profiles and animation montage.
 - Added subagent-authored perceptual image metrics, quadric mesh simplification and impostor LOD.

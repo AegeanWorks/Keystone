@@ -196,6 +196,12 @@ pub struct Engine<G: GameModule> {
     pub status: crate::status_effects::StatusRuntime,
     /// XP progression tracks.
     pub progression: crate::progression::ProgressionRuntime,
+    /// Achievement tracker.
+    pub achievements: crate::achievement_tracker::AchievementRuntime,
+    /// Quest log.
+    pub quests: crate::quest_log::QuestRuntime,
+    /// Dialogue tree.
+    pub dialogue: crate::dialogue_tree::DialogueRuntime,
     step: f64,
 }
 
@@ -305,6 +311,18 @@ impl<G: GameModule> Engine<G> {
         let progression = crate::progression::ProgressionRuntime::new(
             crate::progression::ProgressionSettings::new(16, 100, 2, 50, 1)
                 .expect("default progression settings are valid"),
+        );
+        let achievements = crate::achievement_tracker::AchievementRuntime::new(
+            crate::achievement_tracker::AchievementSettings::new(32, 64)
+                .expect("default achievement settings are valid"),
+        );
+        let quests = crate::quest_log::QuestRuntime::new(
+            crate::quest_log::QuestSettings::new(32, 64)
+                .expect("default quest settings are valid"),
+        );
+        let dialogue = crate::dialogue_tree::DialogueRuntime::new(
+            crate::dialogue_tree::DialogueSettings::new(64, 32)
+                .expect("default dialogue settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -593,6 +611,7 @@ impl<G: GameModule> Engine<G> {
             audio_occlusion, waveform_synth, equipment, spawn_director,
             motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
             path_trace_runtime, build_profiles, montage, loot, status, progression,
+            achievements, quests, dialogue,
             step: 1.0 / 60.0,
         })
     }
@@ -875,6 +894,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn achievements_report(&self) -> serde_json::Value { self.achievements.settings().report() }
+
+    pub fn quest_report(&self) -> serde_json::Value { self.quests.settings().report() }
+
+    pub fn dialogue_report(&self) -> serde_json::Value {
+        let mut report = self.dialogue.report();
+        report["max_nodes"] = self.dialogue.settings().report()["max_nodes"].clone();
+        report
+    }
 
     pub fn build_profiles_report(&self) -> serde_json::Value { self.build_profiles.settings().report() }
 

@@ -3631,3 +3631,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Health, equipment and inventory tracked character state but no XP/level progression curve existed.
 - **Decision**: Add a `progression` module (authored by a subagent) with serializable thresholds, checked level-up events, point spending and JSON replay. Engine owns progression tracks and exposes `progression_report()`. No GPU path is warranted for integer math.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins threshold values and level-up stability. Two module tests pin invalid growth and point requirements. Snapshots are owned copies.
+
+### ADR-478: Add deterministic achievement tracker
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Counters existed in progression but no named achievement definitions with one-shot unlocks.
+- **Decision**: Add an `achievement_tracker` module (authored by a subagent) with serializable definitions, checked counter accumulation and FIFO unlock log replayable via JSON. Engine exposes `achievements_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins one-shot unlocks and order stability. Two module tests pin invalid capacity and unknown tables. Snapshots are owned copies.
+
+### ADR-479: Add deterministic quest log
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Objectives existed in scene validation but no runtime quest state machine with counter-driven completion.
+- **Decision**: Add a `quest_log` module (authored by a subagent) with serializable quests/objectives, start/progress/fail transitions and JSON replay. Engine exposes `quest_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins transition stability and no duplicate events. Two module tests pin invalid capacity and invalid start. Snapshots are owned copies.
+
+### ADR-480: Add deterministic dialogue tree
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Localization handled strings but no branching dialogue with replayable choice history.
+- **Decision**: Add a `dialogue_tree` module (authored by a subagent) with serializable nodes/choices, bounded history and JSON replay. Engine exposes `dialogue_report()`. CPU-only; existing UI renders the text.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins choice stability and replay. Two module tests pin invalid capacity and unknown begin. Snapshots are owned copies.

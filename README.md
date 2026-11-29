@@ -209,6 +209,9 @@ renderer statistics.
   `loot_tables` rolls replayable weighted drops with pity.
   `status_effects` applies replayable timed buffs and debuffs.
   `progression` levels tracks from deterministic XP thresholds.
+  `achievement_tracker` records replayable one-shot counter unlocks.
+  `quest_log` runs replayable counter-driven quest state machines.
+  `dialogue_tree` navigates replayable branching conversations.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

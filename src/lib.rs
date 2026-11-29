@@ -7,6 +7,7 @@
 
 pub mod __main__;
 pub mod _version;
+pub mod achievement_tracker;
 pub mod agents;
 pub mod analysis;
 pub mod ambient_occlusion;
@@ -82,6 +83,7 @@ pub mod content_pipeline;
 pub mod context;
 pub mod culling;
 pub mod debug_draw;
+pub mod dialogue_tree;
 pub mod decal_system;
 pub mod destruction;
 pub mod deferred_render;
@@ -216,6 +218,7 @@ pub mod prefab_override_routes;
 pub mod prefab_verdict_routes;
 pub mod preview_routes;
 pub mod progression;
+pub mod quest_log;
 pub mod project_lifecycle;
 pub mod primitives;
 pub mod production_assets;

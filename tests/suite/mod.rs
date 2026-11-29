@@ -186,3 +186,6 @@ mod animation_montage_parity;
 mod loot_tables_parity;
 mod status_effects_parity;
 mod progression_parity;
+mod achievement_tracker_parity;
+mod quest_log_parity;
+mod dialogue_tree_parity;
