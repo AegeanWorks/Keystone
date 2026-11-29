@@ -230,6 +230,9 @@ in-tree.
 | `fluid_field` | physics | Replayable SPH-like density, pressure and viscosity |
 | `ragdoll` | physics | Replayable bone-joint constraint solving |
 | `audio_occlusion` | audio | Replayable geometry occlusion rays with gain clamping |
+| `waveform_synth` | audio | Replayable multi-waveform sample synthesis |
+| `equipment` | gameplay | Replayable equipment slots with transactional swaps |
+| `spawn_director` | gameplay | Replayable rule-driven prefab spawning |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

@@ -171,3 +171,6 @@ mod subtitle_track_parity;
 mod fluid_field_parity;
 mod ragdoll_parity;
 mod audio_occlusion_parity;
+mod waveform_synth_parity;
+mod equipment_parity;
+mod spawn_director_parity;

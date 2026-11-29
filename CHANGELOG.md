@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored waveform synthesis, equipment slots and spawn director.
 - Hardened wave 11 subsystems from peer review: functional ragdoll joints/stiffness, fluid dt/state bounds, occlusion gain smoothing and live engine reports.
 - Added subagent-authored fluid field, ragdoll joints and audio occlusion.
 - Added subagent-authored inventory, biquad audio filter and subtitle scheduler.

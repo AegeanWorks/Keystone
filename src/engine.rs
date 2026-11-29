@@ -166,6 +166,12 @@ pub struct Engine<G: GameModule> {
     pub ragdoll_runtime: crate::ragdoll::RagdollRuntime,
     /// Audio occlusion rays.
     pub audio_occlusion: crate::audio_occlusion::OcclusionRuntime,
+    /// Waveform synthesizer.
+    pub waveform_synth: crate::waveform_synth::SynthRuntime,
+    /// Equipment slot runtime.
+    pub equipment: crate::equipment::EquipmentRuntime,
+    /// Spawn director.
+    pub spawn_director: crate::spawn_director::SpawnRuntime,
     step: f64,
 }
 
@@ -208,6 +214,23 @@ impl<G: GameModule> Engine<G> {
             crate::screen_space_refraction::RefractionSettings::new(64, 48, 16, 1.33, 0.5, 0.1)
                 .expect("default refraction settings are valid"),
         ).expect("default refraction runtime is valid");
+        let waveform_synth = crate::waveform_synth::SynthRuntime::new(
+            crate::waveform_synth::SynthSettings::new(
+                crate::waveform_synth::WaveformKind::Sine, 440.0, 22050, 1.0, 64,
+            ).expect("default waveform settings are valid"),
+        ).expect("default waveform runtime is valid");
+        let equipment = crate::equipment::EquipmentRuntime::new(
+            crate::equipment::EquipmentSettings::new(
+                vec![crate::equipment::EquipSlot::Head, crate::equipment::EquipSlot::Chest,
+                     crate::equipment::EquipSlot::Hands, crate::equipment::EquipSlot::Feet,
+                     crate::equipment::EquipSlot::MainHand, crate::equipment::EquipSlot::OffHand],
+                100.0,
+            ).expect("default equipment settings are valid"),
+        );
+        let spawn_director = crate::spawn_director::SpawnRuntime::new(
+            crate::spawn_director::SpawnSettings::new(0xC0FFEE, 4, 32)
+                .expect("default spawn settings are valid"),
+        );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -492,7 +515,7 @@ impl<G: GameModule> Engine<G> {
             net_sim, localization, asset_references, audio_dynamics, health, command_palette,
             upscale_runtime, area_light_runtime, refraction_runtime,
             inventory, audio_filter, subtitle_track, fluid_runtime, ragdoll_runtime,
-            audio_occlusion,
+            audio_occlusion, waveform_synth, equipment, spawn_director,
             step: 1.0 / 60.0,
         })
     }
@@ -737,6 +760,12 @@ impl<G: GameModule> Engine<G> {
         report["max_occluders"] = self.audio_occlusion.settings().report()["max_occluders"].clone();
         report
     }
+
+    pub fn waveform_report(&self) -> serde_json::Value { self.waveform_synth.report() }
+
+    pub fn equipment_report(&self) -> serde_json::Value { self.equipment.report() }
+
+    pub fn spawn_report(&self) -> serde_json::Value { self.spawn_director.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

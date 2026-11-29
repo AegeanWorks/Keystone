@@ -3526,3 +3526,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Spatial audio had distance/cone attenuation but no geometry occlusion rays.
 - **Decision**: Add an `audio_occlusion` module (authored by a subagent) with serializable AABB occluders, deterministic slab intersection and gain clamping replayable via JSON. Engine owns a runtime and exposes `audio_occlusion_report()`. No GPU path or physics dependency is introduced.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins blocked/clear paths and insertion-order independence. Two module tests pin invalid attenuation and rect bounds. Snapshots are owned copies.
+
+### ADR-463: Add deterministic waveform synthesis
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Audio primitives included sine/square/noise but no saw, triangle or wavetable synthesis.
+- **Decision**: Add a `waveform_synth` module (authored by a subagent) with serializable waveform/frequency/sample-rate settings and deterministic phase advancement replayable via JSON. Engine owns a synthesizer and exposes `waveform_report()`. No GPU path is warranted for scalar sample generation.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins waveform distinctness. Two module tests pin invalid frequency and saw determinism. Snapshots are owned copies.
+
+### ADR-464: Add deterministic equipment slots
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Inventory tracked item stacks but there was no dedicated equipment slot system.
+- **Decision**: Add an `equipment` module (authored by a subagent) with serializable slot lists, transactional equip/unequip and JSON replay. Engine owns equipment and exposes `equipment_report()`. No GPU path is warranted for discrete state.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins replacement and JSON replay. Two module tests pin empty slots and unknown slot rejection. Snapshots are owned copies.
+
+### ADR-465: Add deterministic spawn director
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Prefab libraries existed but there was no deterministic rule-driven spawn scheduling.
+- **Decision**: Add a `spawn_director` module (authored by a subagent) with serializable seed/rules, LCG rolls, bounded event capacity and JSON replay. Engine owns a director and exposes `spawn_report()`. No GPU path is warranted for integer scheduling.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins seed determinism and capacity bounds. Two module tests pin invalid capacity and LCG determinism. Snapshots are owned copies.

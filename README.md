@@ -194,6 +194,9 @@ renderer statistics.
   `fluid_field` simulates replayable SPH-like density and viscosity.
   `ragdoll` resolves replayable bone-joint constraints.
   `audio_occlusion` traces replayable geometry attenuation for sound sources.
+  `waveform_synth` generates replayable saw/triangle/wavetable samples.
+  `equipment` manages replayable character equip slots.
+  `spawn_director` schedules replayable rule-based prefab spawns.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
