@@ -183,3 +183,6 @@ mod impostor_lod_parity;
 mod path_tracing_cache_parity;
 mod build_profiles_parity;
 mod animation_montage_parity;
+mod loot_tables_parity;
+mod status_effects_parity;
+mod progression_parity;

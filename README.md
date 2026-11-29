@@ -206,6 +206,9 @@ renderer statistics.
   `path_tracing_cache` stores replayable fixed-seed radiance samples.
   `build_profiles` registers replayable build profiles and import presets.
   `animation_montage` composites sections and fires notifies deterministically.
+  `loot_tables` rolls replayable weighted drops with pity.
+  `status_effects` applies replayable timed buffs and debuffs.
+  `progression` levels tracks from deterministic XP thresholds.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

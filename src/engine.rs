@@ -190,6 +190,12 @@ pub struct Engine<G: GameModule> {
     pub build_profiles: crate::build_profiles::ProfileRuntime,
     /// Animation montage composite.
     pub montage: crate::animation_montage::MontageRuntime,
+    /// Weighted loot tables.
+    pub loot: crate::loot_tables::LootRuntime,
+    /// Timed status effects.
+    pub status: crate::status_effects::StatusRuntime,
+    /// XP progression tracks.
+    pub progression: crate::progression::ProgressionRuntime,
     step: f64,
 }
 
@@ -287,6 +293,18 @@ impl<G: GameModule> Engine<G> {
         let montage = crate::animation_montage::MontageRuntime::new(
             crate::animation_montage::MontageSettings::new(8, 16, 0.1)
                 .expect("default montage settings are valid"),
+        );
+        let loot = crate::loot_tables::LootRuntime::new(
+            crate::loot_tables::LootSettings::new(0xC0FFEE, 32, 64, 64, 8)
+                .expect("default loot settings are valid"),
+        );
+        let status = crate::status_effects::StatusRuntime::new(
+            crate::status_effects::StatusSettings::new(32, 64, 16)
+                .expect("default status settings are valid"),
+        );
+        let progression = crate::progression::ProgressionRuntime::new(
+            crate::progression::ProgressionSettings::new(16, 100, 2, 50, 1)
+                .expect("default progression settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -574,7 +592,7 @@ impl<G: GameModule> Engine<G> {
             inventory, audio_filter, subtitle_track, fluid_runtime, ragdoll_runtime,
             audio_occlusion, waveform_synth, equipment, spawn_director,
             motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
-            path_trace_runtime, build_profiles, montage,
+            path_trace_runtime, build_profiles, montage, loot, status, progression,
             step: 1.0 / 60.0,
         })
     }
@@ -847,6 +865,16 @@ impl<G: GameModule> Engine<G> {
     pub fn impostor_report(&self) -> serde_json::Value { self.impostor_runtime.report() }
 
     pub fn path_trace_report(&self) -> serde_json::Value { self.path_trace_runtime.report() }
+
+    pub fn loot_report(&self) -> serde_json::Value { self.loot.report() }
+
+    pub fn status_report(&self) -> serde_json::Value {
+        let mut report = self.status.report();
+        report["max_definitions"] = self.status.settings().report()["max_definitions"].clone();
+        report
+    }
+
+    pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
 
     pub fn build_profiles_report(&self) -> serde_json::Value { self.build_profiles.settings().report() }
 

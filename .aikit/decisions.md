@@ -3610,3 +3610,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Animation clips had notifies but no composite sections/slots with deterministic advance and fired-notify tracking.
 - **Decision**: Add an `animation_montage` module (authored by a subagent) with serializable sections, notifies and blend settings, fixed-step playback and JSON replay. Engine owns a montage and exposes `montage_report()`. Existing animation controllers consume the chosen pose; no new shader.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins notify order and replay. Two module tests pin invalid capacity and single-fire notifies. Snapshots are owned copies.
+
+### ADR-475: Add deterministic loot tables
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Spawn director gated drops by weight but there was no weighted item selection with pity.
+- **Decision**: Add a `loot_tables` module (authored by a subagent) with serializable entries/seed/pity, integer-only LCG rolls and JSON replay. Engine owns a loot runtime and exposes `loot_report()`. No GPU path is warranted for integer rolls.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins pity and insertion-order stability. Two module tests pin invalid capacity and unknown tables. Snapshots are owned copies.
+
+### ADR-476: Add deterministic status effects
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Abilities applied instantaneous attribute deltas but had no timed, stackable per-target status registry.
+- **Decision**: Add a `status_effects` module (authored by a subagent) with serializable definitions, refresh/stack/independent policies, periodic tick events and JSON replay. Engine owns a status runtime and exposes `status_report()`. No GPU path is warranted for scalar attributes.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins stack policy behavior and order independence. Two module tests pin invalid capacity and unknown effects. Snapshots are owned copies.
+
+### ADR-477: Add deterministic XP progression
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Health, equipment and inventory tracked character state but no XP/level progression curve existed.
+- **Decision**: Add a `progression` module (authored by a subagent) with serializable thresholds, checked level-up events, point spending and JSON replay. Engine owns progression tracks and exposes `progression_report()`. No GPU path is warranted for integer math.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins threshold values and level-up stability. Two module tests pin invalid growth and point requirements. Snapshots are owned copies.

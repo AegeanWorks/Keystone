@@ -242,6 +242,9 @@ in-tree.
 | `path_tracing_cache` | rendering | Replayable fixed-seed radiance cache |
 | `build_profiles` | tooling | Replayable build profile and import preset registry |
 | `animation_montage` | animation | Replayable composite sections with notify firing |
+| `loot_tables` | gameplay | Replayable weighted drops with pity |
+| `status_effects` | gameplay | Replayable timed buffs/debuffs with stack policies |
+| `progression` | gameplay | Replayable XP thresholds and level points |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
