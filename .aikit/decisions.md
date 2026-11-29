@@ -3204,3 +3204,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Reflection probes existed but there was no screen-space reflection pass with serialized settings or deterministic ray results.
 - **Decision**: Add a `screen_space_reflections` module with serializable settings and fixed-step analytic ray results mirrored in replayable state. Add `ssr_trace.wgsl` to compute reflection hits into a storage buffer, `ssr_composite.wgsl` to blend them, and `WgpuDevice::render_ssr`. Engine advances the runtime and exposes `ssr_report()`.
 - **Consequences**: Three default contracts pin settings round-trip/ray replay and engine wiring; a hardware contract proves deterministic pixels and intensity dependence. Two module tests pin invalid steps and cutoff ranges. Runtime snapshots are owned copies.
+
+### ADR-417: Add deterministic screen-space contact shadows
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Virtual shadow maps handled large-scale shadows but there was no screen-space contact shading with serialized settings or GPU compositing.
+- **Decision**: Add a `screen_space_contact_shadows` module with serializable settings and fixed-step analytic occlusion mirrored in replayable state. Add `contact_shadows.wgsl` to compute occlusion into a storage buffer, `contact_composite.wgsl` to darken the shaded frame, and `WgpuDevice::render_contact_shadows`. Engine advances the runtime and exposes `contact_shadow_report()`.
+- **Consequences**: Three default contracts pin settings round-trip/occlusion replay and engine wiring; a hardware contract proves deterministic pixels and intensity dependence. Two module tests pin invalid steps and sample bounds. Runtime snapshots are owned copies.

@@ -198,6 +198,7 @@ pub mod samples;
 pub mod save_game;
 pub mod scene;
 pub mod screen_space_reflections;
+pub mod screen_space_contact_shadows;
 pub mod scene_diff;
 pub mod scene_group_routes;
 pub mod shader_asset;

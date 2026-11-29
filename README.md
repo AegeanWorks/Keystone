@@ -148,6 +148,7 @@ renderer statistics.
   `volumetric_fog` integrates density in compute and composites it on the GPU.
   `event_bus` delivers ordered gameplay events to serialized subscribers.
   `screen_space_reflections` traces replayable reflections on the GPU.
+  `screen_space_contact_shadows` adds GPU-computed grounding occlusion.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
