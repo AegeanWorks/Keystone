@@ -363,6 +363,24 @@ pub fn package_engine_executable(
     Ok(binary)
 }
 
+/// Cross-compile and package linked engine binaries for Windows and Linux.
+pub fn package_cross_engine(
+    package: &str, out_dir: impl AsRef<Path>,
+) -> Result<crate::engine_build::CrossMatrix> {
+    let matrix = crate::engine_build::build_cross_matrix(package, &out_dir)?;
+    for entry in &matrix.entries {
+        let manifest = json!({
+            "schema": 1, "package": package, "target": entry.target.as_str(),
+            "platform": entry.platform, "file": entry.file_name,
+            "bytes": entry.bytes.len(), "sha256": entry.sha256,
+        });
+        crate::persistence::write_json_atomic(
+            &out_dir.as_ref().join(format!("engine-{}.json", entry.target.as_str())),
+            &manifest, false)?;
+    }
+    Ok(matrix)
+}
+
 pub fn sample_scene_path() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/scenes/sample_scene.json"))
 }

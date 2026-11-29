@@ -2966,3 +2966,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Platform packages carried a minimal launcher stub, not the actual linked Keystone engine binary produced by the project's release build.
 - **Decision**: Add an `engine_build` module that runs the project's cargo release build with a bounded timeout, locates the host-target binary, copies it into a package directory and records its SHA-256. Add `verify_engine_binary` (PE/ELF magic, size, digest) and `launch_engine` (captured stdout/stderr), plus `content_pipeline::package_engine_executable` to write an engine manifest.
 - **Consequences**: Four failing-first contracts verify the descriptor, the ~1 MB linked binary, its digest, package manifest and real launches with `--help`/`--version`. Nested cargo uses the warm target directory; timeouts bound both build and launch.
+
+### ADR-383: Cross-compile the linked engine for Windows and Linux
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Engine packaging produced only the host binary, but shipped builds need both Windows PE and Linux ELF engine executables.
+- **Decision**: Add `CrossTarget` (windows-gnu and linux-musl triples), `CrossBuild`, `build_cross`, `verify_cross`, `launch_cross` and `build_cross_matrix` to `engine_build`. Linux builds use the self-contained musl target with rust-lld and static CRT. `content_pipeline::package_cross_engine` writes per-target manifests and copies both linked binaries.
+- **Consequences**: Five failing-first contracts verify both real linked binaries, their magic/digests, host-appropriate launch (host target executes; foreign target reports not launchable) and pipeline manifests. Cross builds are target-specific; host launch never attempts a foreign executable.

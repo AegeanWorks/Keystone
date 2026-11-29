@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added cross-compiled linked engine binaries for Windows PE and Linux ELF with per-target digests, manifests and host-appropriate launch checks.
 - Added packaging of the fully linked cargo release engine binary with digest manifest and real hardware launch verification.
 - Added deterministic native PE/ELF launcher binaries with digest verification and real host execution in platform packages.
 - Added interactive node-graph editing in the winit window: pointer hit-testing, node dragging, edge creation and undoable property edits.

@@ -103,7 +103,9 @@ renderer statistics.
   wires winit pointer events to node dragging, edge creation and property edits.
   `native_binary` emits deterministic PE/ELF launcher executables with digest
   verification and real host launch probes. `engine_build` packages the
-  fully linked cargo release engine binary with a digest manifest and launch test. See `GPU_PARITY.md` for the mapping from
+  fully linked cargo release engine binary with a digest manifest and launch test.
+  Cross-target builds produce both Windows PE and Linux ELF engine binaries
+  with host-appropriate launch verification. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for
