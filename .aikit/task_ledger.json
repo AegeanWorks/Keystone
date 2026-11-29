@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795942705.75982,
-    "completed_head": "ed8a5f1bbb7e7a76ac44fcec9d726b781238b903",
-    "completed_tree": "7548ef2ed65d43055cb3011f51f9d7433f014d92",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795949904.6966,
+    "lease_until": 1795950177.42565,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-volumetric-clouds-v1",
-    "updated_at": 1795942704.6966
+    "status": "in_progress",
+    "task_id": "keystone-light-cookie-v1",
+    "updated_at": 1795942977.42565
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Post effects exist but there is no chromatic aberration subsystem with serialized strength and GPU channel offset",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-chromatic-aberration-v1",
-      "timestamp": 1795940955.21202,
-      "timestamp_str": "2026-11-29 11:29:15"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement chromatic_aberration with compute offsets and wgpu apply; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized settings with deterministic radial offsets give replayable grading and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware strength-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/apply shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Chromatic aberration is a common production lens effect absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "a252a793311db070e2272481c97736daae2b33165aae7079107cd9f158d9bf3e",
-      "status": "in_progress",
-      "task_id": "keystone-chromatic-aberration-v1",
-      "timestamp": 1795940956.14661,
-      "timestamp_str": "2026-11-29 11:29:16"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Chromatic aberration landed in dfee7eb: serializable radial/linear strength settings with replayable channel-offset field, chromatic_generate.wgsl compute offsets, chromatic_apply.wgsl channel shift and WgpuDevice::render_chromatic_aberration, engine chromatic_report wiring; 3 failing-first replay/engine contracts plus hardware strength-dependent pixels and 2 module tests; full suite 1098 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-chromatic-aberration-v1",
-      "timestamp": 1795941235.50936,
-      "timestamp_str": "2026-11-29 11:33:55"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-volumetric-clouds-v1",
       "timestamp": 1795942705.75982,
       "timestamp_str": "2026-11-29 11:58:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Lighting exists but there is no light cookie subsystem with serialized scale/rotation and GPU projection",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-light-cookie-v1",
+      "timestamp": 1795942740.19441,
+      "timestamp_str": "2026-11-29 11:59:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement light_cookie with compute attenuation and wgpu projection; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized scale/rotation with deterministic attenuation gives replayable projected lighting and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware rotation-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
+        "why": "Light cookies are a production lighting feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "38a43dfd96a52ba4cf77368bffeafb781b3557446d6a5454b5106beecff5850b",
+      "status": "in_progress",
+      "task_id": "keystone-light-cookie-v1",
+      "timestamp": 1795942740.40421,
+      "timestamp_str": "2026-11-29 11:59:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Light cookies landed in bd44b63: serializable scale/rotation settings with replayable rotated radial/grid attenuation, cookie_generate.wgsl compute attenuation, cookie_project.wgsl GPU projection and WgpuDevice::render_light_cookie, engine cookie_report wiring; 3 failing-first replay/engine contracts plus hardware rotation-dependent pixels and 2 module tests; full suite 1123 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-light-cookie-v1",
+      "timestamp": 1795942977.42565,
+      "timestamp_str": "2026-11-29 12:02:57"
     }
   ],
   "version": 1
