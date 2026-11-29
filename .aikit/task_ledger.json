@@ -1,66 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795934798.49254,
-    "completed_head": "ea26265a1f32ec76a5c52cbdcc8a09d99d4f3c6d",
-    "completed_tree": "d663ef42baede568200436e7a52e6b697434f81c",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795941997.07424,
+    "lease_until": 1795942979.57301,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-texture-atlas-v1",
-    "updated_at": 1795934797.07424
+    "status": "in_progress",
+    "task_id": "keystone-mesh-cluster-lod-v1",
+    "updated_at": 1795935779.57301
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware contact shadow screenshot contracts; [2/3] implement screen_space_contact_shadows with compute occlusion and wgpu compositing; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized settings with deterministic occlusion give replayable grounding and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware intensity-dependent pixels, then run all gates",
-        "risks": "contract: new module, two WGSL shaders, wgpu method and engine field; dependency: storage staging; concurrency: one compute invocation per pixel; state: snapshots are owned copies",
-        "why": "Contact shadows ground objects and are missing from the renderer"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "54fa00af97e8dacdbcedf39a6888c9fe9a1322f1bd86954f82140955013a492a",
-      "status": "in_progress",
-      "task_id": "keystone-contact-shadows-v1",
-      "timestamp": 1795930492.84203,
-      "timestamp_str": "2026-11-29 08:34:52"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Contact shadows landed in 1f6bc94: serialized settings with fixed-step analytic occlusion and replayable state, contact_shadows.wgsl compute occlusion into storage buffer, contact_composite.wgsl darkening pass and WgpuDevice::render_contact_shadows, engine clock wiring; 3 failing-first replay/engine contracts plus hardware intensity-dependent pixels and 2 module tests; full suite 1027 tests, 11/11 gates pass; SSR hardware rechecked after method restore",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-contact-shadows-v1",
-      "timestamp": 1795931517.3451,
-      "timestamp_str": "2026-11-29 08:51:57"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-contact-shadows-v1' completed successfully.",
-      "head": "f2cda4cefe203bcbd1e524759ff392cf3e7de77a",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-contact-shadows-v1",
-      "timestamp": 1795931518.31336,
-      "timestamp_str": "2026-11-29 08:51:58"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Spatial audio exists but there are no reverb zones with serialized settings, deterministic impulse responses or fixed-step convolution",
@@ -294,6 +244,47 @@
       "task_id": "keystone-texture-atlas-v1",
       "timestamp": 1795934798.49254,
       "timestamp_str": "2026-11-29 09:46:38"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "LOD groups exist but there is no GPU-driven mesh cluster LOD with compute visibility and replayable selection",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-mesh-cluster-lod-v1",
+      "timestamp": 1795934889.26387,
+      "timestamp_str": "2026-11-29 09:48:09"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first cluster replay and hardware camera-dependent screenshot contracts; [2/3] implement mesh_cluster_lod with compute selection and rendering; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized cluster groups with deterministic selection give replayable GPU-driven LOD",
+        "mitigation": "Write failing-first contracts for replay and hardware camera-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute and render shaders, wgpu method, engine field; dependency: storage staging; concurrency: one invocation per cluster; state: snapshots are owned copies",
+        "why": "Large meshes need per-cluster GPU LOD selection for scalable rendering"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "f815329ce09c7549e7cf785ecf7d013330747d7c32565638d91a6149d715134a",
+      "status": "in_progress",
+      "task_id": "keystone-mesh-cluster-lod-v1",
+      "timestamp": 1795934889.47749,
+      "timestamp_str": "2026-11-29 09:48:09"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Mesh cluster LOD landed in b6931ff: serializable clusters/groups with fixed-step distance selection, cluster_lod.wgsl compute levels into storage buffer, cluster_draw.wgsl tile rendering and WgpuDevice::render_mesh_clusters, engine mesh_cluster_report wiring; 3 failing-first replay/engine contracts plus hardware camera-dependent pixels and 2 module tests; full suite 1048 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-mesh-cluster-lod-v1",
+      "timestamp": 1795935779.57301,
+      "timestamp_str": "2026-11-29 10:02:59"
     }
   ],
   "version": 1
