@@ -1,134 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795991426.6327,
-    "completed_head": "6f68ccf386d61fb7c48c088d0ae29f4d8cae8644",
-    "completed_tree": "e74e9211e190dd305b87597b4cb203a37a552642",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1795998626.17924,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires frame budget tracker"
+    },
+    "last_phase": "planning",
+    "lease_until": 1795998727.53762,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-audio-ducking-v1",
-    "updated_at": 1795991426.17924
+    "status": "in_progress",
+    "task_id": "keystone-frame-budget-v1",
+    "updated_at": 1795991527.53762
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-curve-evaluator-v1' completed successfully.",
-      "head": "22484a356d31a15cedb1cec8aac62377eec4d405",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-curve-evaluator-v1",
-      "timestamp": 1795986700.65577,
-      "timestamp_str": "2026-11-30 00:11:40"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Wave 24 review found boundedness and mid-run replay gaps in noise/cooldown/curve modules",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-wave24-review-hardening-v1",
-      "timestamp": 1795988409.8747,
-      "timestamp_str": "2026-11-30 00:40:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Finite outputs and genuine mid-run replay for all three modules",
-        "mitigation": "Add failing-first tests then rerun all gates",
-        "risks": "contract: module and test edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Peer review surfaced validated-input panics and weak replay coverage"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "1b4f9cefb58e2f994a64d74a679a58c982cb9b4736488c20b1304052fcfd63d9",
-      "status": "in_progress",
-      "task_id": "keystone-wave24-review-hardening-v1",
-      "timestamp": 1795988411.13528,
-      "timestamp_str": "2026-11-30 00:40:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Wave 24 hardening landed in 6aa83e0: bounded noise frequency and coordinate clamping, bounded curve keys, validated cooldown snapshots with event caps, mid-run restore-continuation tests; 16 targeted contracts pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-wave24-review-hardening-v1",
-      "timestamp": 1795988411.94969,
-      "timestamp_str": "2026-11-30 00:40:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-wave24-review-hardening-v1' completed successfully.",
-      "head": "6aa83e0232e42e945b03049686b03cda25c9b409",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-wave24-review-hardening-v1",
-      "timestamp": 1795988412.20222,
-      "timestamp_str": "2026-11-30 00:40:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing procedural name generator",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-name-generator-v1",
-      "timestamp": 1795990507.1337,
-      "timestamp_str": "2026-11-30 01:15:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires procedural name generator"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-name-generator-v1",
-      "timestamp": 1795990509.70475,
-      "timestamp_str": "2026-11-30 01:15:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing hitstop time freeze",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-hitstop-v1",
-      "timestamp": 1795990510.33529,
-      "timestamp_str": "2026-11-30 01:15:10"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-hitstop-v1' without --complete or --reset",
@@ -292,6 +180,113 @@
       "task_id": "keystone-audio-ducking-v1",
       "timestamp": 1795991426.6327,
       "timestamp_str": "2026-11-30 01:30:26"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing tween engine",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-tween-engine-v1",
+      "timestamp": 1795991525.17537,
+      "timestamp_str": "2026-11-30 01:32:05"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires tween engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-tween-engine-v1",
+      "timestamp": 1795991525.58058,
+      "timestamp_str": "2026-11-30 01:32:05"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing spatial hash grid",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-spatial-hash-v1",
+      "timestamp": 1795991526.33956,
+      "timestamp_str": "2026-11-30 01:32:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-spatial-hash-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-tween-engine-v1",
+      "timestamp": 1795991526.33956,
+      "timestamp_str": "2026-11-30 01:32:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires spatial hash grid"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-spatial-hash-v1",
+      "timestamp": 1795991526.90547,
+      "timestamp_str": "2026-11-30 01:32:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing frame budget tracker",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-frame-budget-v1",
+      "timestamp": 1795991527.32325,
+      "timestamp_str": "2026-11-30 01:32:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-frame-budget-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-spatial-hash-v1",
+      "timestamp": 1795991527.32325,
+      "timestamp_str": "2026-11-30 01:32:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires frame budget tracker"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-frame-budget-v1",
+      "timestamp": 1795991527.53762,
+      "timestamp_str": "2026-11-30 01:32:07"
     }
   ],
   "version": 1
