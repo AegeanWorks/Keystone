@@ -1,58 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795937125.85291,
-    "completed_head": "dc5f9f956fd0a4b42e118c969142329fdcb8d43e",
-    "completed_tree": "17c170fa85e5ad744aaed2f419ac9fd1e82cd235",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795944312.65122,
+    "lease_until": 1795944898.56581,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-reflection-streaming-v1",
-    "updated_at": 1795937112.65122
+    "status": "in_progress",
+    "task_id": "keystone-temporal-aa-v1",
+    "updated_at": 1795937698.56581
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-animation-compression-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-texture-atlas-v1",
-      "timestamp": 1795933690.46984,
-      "timestamp_str": "2026-11-29 09:28:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Animation compression landed in c5ea0b6: 1..=16 bit quantized position/rotation/scale keyframes with deterministic decompression and serialized CompressedClip documents, engine compression_report wiring; 3 failing-first contracts plus 2 module tests; full suite 1038 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-animation-compression-v1",
-      "timestamp": 1795933690.46984,
-      "timestamp_str": "2026-11-29 09:28:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-animation-compression-v1' completed successfully.",
-      "head": "0899aa6825dcf15573e0dc304bf0b3fc6b284e98",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-animation-compression-v1",
-      "timestamp": 1795933691.77382,
-      "timestamp_str": "2026-11-29 09:28:11"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Resumed 'keystone-texture-atlas-v1' after a pause",
@@ -295,6 +253,47 @@
       "task_id": "keystone-reflection-streaming-v1",
       "timestamp": 1795937125.85291,
       "timestamp_str": "2026-11-29 10:25:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "FXAA exists but there is no temporal anti-aliasing with serialized settings, history buffers and GPU resolve",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-temporal-aa-v1",
+      "timestamp": 1795937195.36916,
+      "timestamp_str": "2026-11-29 10:26:35"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings history replay and hardware screenshot contracts; [2/3] implement temporal_aa with compute resolve and wgpu present; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized TAA settings with deterministic history give replayable resolves and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware frame-dependent pixels, then run all gates",
+        "risks": "contract: new module, two WGSL shaders, wgpu method and engine field; dependency: storage buffers; concurrency: one invocation per pixel writing disjoint slots; state: history snapshots are owned copies",
+        "why": "Temporal accumulation is a core production anti-aliasing feature missing from the renderer"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "15c86136c54bc24a5135f5f05ee8670b2c8ccf82ae2dcd6d6484232d96bfe4a4",
+      "status": "in_progress",
+      "task_id": "keystone-temporal-aa-v1",
+      "timestamp": 1795937195.53062,
+      "timestamp_str": "2026-11-29 10:26:35"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Temporal AA landed in 1ebbce2: serializable settings with deterministic fixed-step history accumulation, taa_resolve.wgsl compute blending, taa_present.wgsl grayscale presentation, WgpuDevice::render_temporal_aa and engine taa_report; 3 failing-first replay/engine contracts plus hardware history-dependent pixels and 2 module tests; full suite 1063 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-temporal-aa-v1",
+      "timestamp": 1795937698.56581,
+      "timestamp_str": "2026-11-29 10:34:58"
     }
   ],
   "version": 1
