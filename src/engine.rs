@@ -66,6 +66,8 @@ pub struct Engine<G: GameModule> {
     pub save_store: crate::save_game::SaveStore,
     /// Fixed-step decal runtime.
     pub decal_runtime: crate::decal_system::DecalRuntime,
+    /// Hierarchical gameplay tag registry.
+    pub tag_registry: crate::gameplay_tags::GameplayTagRegistry,
     step: f64,
 }
 
@@ -95,6 +97,9 @@ impl<G: GameModule> Engine<G> {
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
+        let mut tag_registry = crate::gameplay_tags::GameplayTagRegistry::new();
+        let _ = tag_registry.register("state");
+        let _ = tag_registry.register("state.idle");
         let decal_runtime = crate::decal_system::DecalRuntime::new(vec![
             crate::decal_system::DecalDefinition::new(
                 "default", crate::math3d::Vec3::ZERO, crate::math3d::Vec3::ONE,
@@ -169,7 +174,7 @@ impl<G: GameModule> Engine<G> {
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
-            splat_runtime, ocean_runtime, save_store, decal_runtime,
+            splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             step: 1.0 / 60.0,
         })
     }
@@ -302,6 +307,8 @@ impl<G: GameModule> Engine<G> {
     pub fn save_report(&self) -> serde_json::Value { self.save_store.report() }
 
     pub fn decal_report(&self) -> serde_json::Value { self.decal_runtime.report() }
+
+    pub fn tag_report(&self) -> serde_json::Value { self.tag_registry.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

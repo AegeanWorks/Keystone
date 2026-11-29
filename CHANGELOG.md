@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added hierarchical gameplay tags with serialized queries and parent-aware matching.
 - Added deterministic decals with serialized definitions, fixed-step fading and wgpu projection.
 - Added versioned save-game slots with checksum verification and legacy schema migration.
 - Added a deterministic ocean surface with fixed-step inverse-FFT waves and wgpu PBR rendering.

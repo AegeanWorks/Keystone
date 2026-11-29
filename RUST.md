@@ -180,6 +180,7 @@ in-tree.
 | `ocean_surface` | rendering | Serialized wave spectrum, fixed-step inverse FFT and wgpu PBR ocean shading |
 | `save_game` | persistence | Versioned save slots, checksum verification and schema migration |
 | `decal_system` | rendering | Serialized decal definitions, fixed-step fading and GPU projection |
+| `gameplay_tags` | gameplay | Hierarchical tag registry and serialized parent-aware queries |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

@@ -106,6 +106,7 @@ pub mod gpu;
 pub mod gui_widgets;
 pub mod gbuffer;
 pub mod gameplay_abilities;
+pub mod gameplay_tags;
 pub mod gpu_passes;
 pub mod hash;
 pub mod hiz_culling;

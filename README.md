@@ -144,6 +144,7 @@ renderer statistics.
   `ocean_surface` synthesizes waves with a fixed-step inverse FFT and shades
   them on the GPU. `save_game` stores checksummed, versioned save slots.
   `decal_system` projects fading decals through a WGSL overlay.
+  `gameplay_tags` provides hierarchical tags and serialized matching queries.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

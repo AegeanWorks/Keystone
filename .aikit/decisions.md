@@ -3176,3 +3176,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: No decal subsystem existed with serialized definitions, fixed-step lifetimes or GPU projection.
 - **Decision**: Add a `decal_system` module with serializable definitions, replayable emission/aging and normalized projection parameters. Add `decal_project.wgsl` and `WgpuDevice::render_decals`, which blends active decals in a fullscreen pass. Engine owns a runtime and exposes `decal_report()`.
 - **Consequences**: Three default contracts pin definition round-trip, lifetime replay and engine wiring; a hardware contract proves emitted decals change pixels. Two module tests pin invalid steps and lifetime bounds. Runtime snapshots are owned copies and never mutate definitions.
+
+### ADR-413: Add hierarchical gameplay tags
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Abilities, AI and state filtering had no shared hierarchical tag registry or serialized query format.
+- **Decision**: Add a `gameplay_tags` module with a sorted dotted-path registry, parent validation, child lookup, serialized `GameplayTagQuery` requirements/exclusions and parent-aware matching. Engine owns a default registry and exposes `tag_report()`.
+- **Consequences**: Three failing-first contracts pin hierarchy/serialization, query matching and engine wiring; two module tests pin orphan-parent rejection and empty queries. Registries and queries are owned serializable snapshots.
