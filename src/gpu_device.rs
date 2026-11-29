@@ -2271,6 +2271,205 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Integrate particles in a compute shader and draw the live ones.
+    #[cfg(feature = "gpu")]
+    pub fn simulate_and_render_particles(
+        &self, world: &crate::gpu_particles::ParticleComputeWorld,
+        width: u32, height: u32,
+    ) -> Result<(Vec<u8>, Vec<crate::gpu_particles::ParticleState>)> {
+        use crate::gpu_particles::ParticleState;
+        use crate::math3d::Vec3;
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 { return Err(KeystoneError::invalid("render dimensions must be positive")); }
+        let capacity = world.capacity();
+        let dt = 1.0f64 / 60.0;
+        let mut bytes = Vec::with_capacity(capacity * 48);
+        for slot in 0..capacity {
+            let (position, velocity, age, lifetime, alive) = match world.particles().get(slot) {
+                Some(particle) => (particle.position, particle.velocity, particle.age,
+                    particle.lifetime, if particle.alive() { 1.0f32 } else { 0.0 }),
+                None => (Vec3::ZERO, Vec3::ZERO, 0.0, 1.0, 0.0),
+            };
+            for value in [position.x as f32, position.y as f32, position.z as f32, 0.0] {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [velocity.x as f32, velocity.y as f32, velocity.z as f32, 0.0] {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [age as f32, lifetime as f32, alive, 0.0] {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        let particle_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_particles"), contents: &bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
+        });
+        let mut compute_params = Vec::with_capacity(16);
+        for value in [dt as f32] { compute_params.extend_from_slice(&value.to_le_bytes()); }
+        for value in [world.report()["tick"].as_u64().unwrap_or(0) as u32,
+            capacity as u32, world.emitters().len() as u32] {
+            compute_params.extend_from_slice(&value.to_le_bytes());
+        }
+        let compute_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_particle_compute_params"), contents: &compute_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_particles_compute"),
+            source: wgpu::ShaderSource::Wgsl(PARTICLES_COMPUTE_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_particle_compute_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_particle_compute_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_particle_compute_pipeline"),
+            layout: Some(&compute_pipeline_layout), module: &compute_shader,
+            entry_point: Some("cs_main"), compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_particle_compute_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: particle_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: compute_uniform.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_particle_compute_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_particle_compute_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(capacity.div_ceil(64) as u32, 1, 1);
+        }
+        let readback = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_particle_readback"), size: bytes.len() as u64,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        encoder.copy_buffer_to_buffer(&particle_buffer, 0, &readback, 0, bytes.len() as u64);
+        self.queue.submit(std::iter::once(encoder.finish()));
+        let (sender, receiver) = std::sync::mpsc::channel();
+        readback.slice(..).map_async(wgpu::MapMode::Read, move |result| { let _ = sender.send(result); });
+        loop {
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU particle poll failed: {error}")))?;
+            if let Ok(result) = receiver.try_recv() {
+                result.map_err(|_| KeystoneError::invalid("GPU particle readback failed"))?;
+                break;
+            }
+        }
+        let read_f32 = |data: &[u8], index: usize| -> f32 {
+            let start = index * 4;
+            f32::from_le_bytes([data[start], data[start + 1], data[start + 2], data[start + 3]])
+        };
+        let mut live = Vec::new();
+        {
+            let view = readback.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU particle map failed"))?;
+            for slot in 0..capacity {
+                let base = slot * 12;
+                if read_f32(&view, base + 10) < 0.5 { continue; }
+                live.push(ParticleState {
+                    position: Vec3::new(read_f32(&view, base) as f64,
+                        read_f32(&view, base + 1) as f64, read_f32(&view, base + 2) as f64),
+                    velocity: Vec3::new(read_f32(&view, base + 4) as f64,
+                        read_f32(&view, base + 5) as f64, read_f32(&view, base + 6) as f64),
+                    age: read_f32(&view, base + 8) as f64,
+                    lifetime: read_f32(&view, base + 9) as f64,
+                });
+            }
+        }
+        readback.unmap();
+
+        let target = self.shared_target(width, height);
+        let render_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_particles_render"),
+            source: wgpu::ShaderSource::Wgsl(PARTICLES_RENDER_SHADER.into()),
+        });
+        let mut viewport = vec![0u8; 16];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            viewport[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let render_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_particle_render_params"), contents: &viewport,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let render_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_particle_render_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0,
+                    visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let render_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_particle_render_pipeline_layout"),
+            bind_group_layouts: &[Some(&render_layout)], ..Default::default()
+        });
+        let render_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_particle_render_pipeline"), layout: Some(&render_pipeline_layout),
+            vertex: wgpu::VertexState { module: &render_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &render_shader,
+                entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let render_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_particle_render_bind"), layout: &render_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: particle_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: render_uniform.as_entire_binding() },
+            ],
+        });
+        let mut render_encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_particle_render_encoder"),
+        });
+        {
+            let mut pass = render_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_particle_render_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&render_pipeline);
+            pass.set_bind_group(0, &render_bind, &[]);
+            pass.draw(0..6, 0..live.len() as u32);
+        }
+        self.queue.submit(std::iter::once(render_encoder.finish()));
+        Ok((self.read_texture_rgba(&target.color, width, height)?, live))
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -3555,6 +3754,8 @@ fn bytemuck_cast<T: Copy>(values: &[T]) -> &[u8] {
 const PBR_SHADER: &str = include_str!("../assets/shaders/pbr.wgsl");
 const PBR_IBL_SHADER: &str = include_str!("../assets/shaders/pbr_ibl.wgsl");
 const VIRTUAL_TEXTURE_SHADER: &str = include_str!("../assets/shaders/virtual_texture.wgsl");
+const PARTICLES_COMPUTE_SHADER: &str = include_str!("../assets/shaders/particles_compute.wgsl");
+const PARTICLES_RENDER_SHADER: &str = include_str!("../assets/shaders/particles_render.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

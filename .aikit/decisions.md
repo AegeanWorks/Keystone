@@ -3085,3 +3085,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Asset and world streaming existed but there was no virtual-texture feedback page table, serialized cache state or GPU-side virtual sampling.
 - **Decision**: Add a `virtual_texture` module with screen-space derivative feedback, mip/page selection, a bounded deterministic LRU page cache with JSON state, a physical atlas builder and CPU virtual sampling. Add `virtual_texture.wgsl` and `WgpuDevice::render_virtual_texture`, which uploads a page-table storage buffer and samples the atlas through it in a fullscreen pass.
 - **Consequences**: Four default contracts pin feedback deduplication, mip selection, LRU replay and byte-exact virtual sampling; a hardware contract proves deterministic pixels and page-table-dependent differences. Cache snapshots are owned copies and never mutate source textures.
+
+### ADR-400: Add GPU compute particle simulation
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The CPU particle system produced deterministic emitters and fixed-step state but had no compute-driven integration or hardware rendering proof.
+- **Decision**: Add a `gpu_particles` module with serializable emitters, splitmix-seeded deterministic spawning and a fixed-step CPU mirror of GPU state. Add `particles_compute.wgsl` and `particles_render.wgsl` plus `WgpuDevice::simulate_and_render_particles`, which uploads particle slots to a storage buffer, dispatches one integration invocation per slot, reads back live state and draws quads from the same buffer.
+- **Consequences**: Two failing-first contracts pin emitter/world replay and seed-dependent state; a hardware contract proves byte-identical repeats, non-black pixels and seed-dependent differences. Emitter snapshots are owned copies and never mutate scene data.

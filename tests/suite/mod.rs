@@ -108,3 +108,4 @@ mod net_runtime_parity;
 mod editor_workspace_parity;
 mod winit_event_routing_parity;
 mod virtual_texture_parity;
+mod gpu_particles_parity;

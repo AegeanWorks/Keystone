@@ -91,6 +91,7 @@ pub mod gl_backend;
 pub mod gpu_skinning;
 #[cfg(feature = "gpu")]
 pub mod gpu_device;
+pub mod gpu_particles;
 #[cfg(feature = "gpu")]
 pub mod gpu_cluster_culling;
 #[cfg(feature = "audio")]
