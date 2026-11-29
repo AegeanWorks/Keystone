@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795942705.75982,
+    "completed_head": "ed8a5f1bbb7e7a76ac44fcec9d726b781238b903",
+    "completed_tree": "7548ef2ed65d43055cb3011f51f9d7433f014d92",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795949904.6966,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-volumetric-clouds-v1",
     "updated_at": 1795942704.6966
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-tone-mapping-v1' completed successfully.",
-      "head": "57312c8a053b6c5ebb98c89d81117100319fee4e",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-tone-mapping-v1",
-      "timestamp": 1795940934.64499,
-      "timestamp_str": "2026-11-29 11:28:54"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Post effects exist but there is no chromatic aberration subsystem with serialized strength and GPU channel offset",
@@ -300,6 +286,23 @@
       "task_id": "keystone-volumetric-clouds-v1",
       "timestamp": 1795942704.6966,
       "timestamp_str": "2026-11-29 11:58:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-volumetric-clouds-v1' completed successfully.",
+      "head": "ed8a5f1bbb7e7a76ac44fcec9d726b781238b903",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-volumetric-clouds-v1",
+      "timestamp": 1795942705.75982,
+      "timestamp_str": "2026-11-29 11:58:25"
     }
   ],
   "version": 1
