@@ -1,48 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795974624.55461,
-    "completed_head": "9031e9875d2bb8d1c852b77b6fc8223722e44492",
-    "completed_tree": "051466d99eee9cc0378db17a4630a1382ecc7937",
+    "completed_at": 1795974625.73172,
+    "completed_head": "b96590dee6ebbf76b3b36baa095c0cb9f147cb34",
+    "completed_tree": "c6b1ec146848b224b496e3fdcc47019f717a43eb",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795981824.31558,
+    "lease_until": 1795981825.52005,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-equipment-v1",
-    "updated_at": 1795974624.31558
+    "task_id": "keystone-spawn-director-v1",
+    "updated_at": 1795974625.52005
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] ragdoll landed in 1c08ffe: subagent-authored id-ordered bone-joint constraint solver with engine ragdoll_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1274 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-ragdoll-v1",
-      "timestamp": 1795971921.25678,
-      "timestamp_str": "2026-11-29 20:05:21"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-ragdoll-v1' completed successfully.",
-      "head": "8e9d388e87858bceb8e0e81ef1a710f09276ce8d",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-ragdoll-v1",
-      "timestamp": 1795971925.15205,
-      "timestamp_str": "2026-11-29 20:05:25"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
@@ -182,22 +153,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-spawn-director-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-equipment-v1",
-      "timestamp": 1795973150.53988,
-      "timestamp_str": "2026-11-29 20:25:50"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing spawn director",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-spawn-director-v1",
+      "timestamp": 1795973150.53988,
+      "timestamp_str": "2026-11-29 20:25:50"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-spawn-director-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-equipment-v1",
       "timestamp": 1795973150.53988,
       "timestamp_str": "2026-11-29 20:25:50"
     },
@@ -221,6 +192,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-waveform-synth-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-spawn-director-v1",
+      "timestamp": 1795974622.14765,
+      "timestamp_str": "2026-11-29 20:50:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] waveform_synth landed in ecea9bc: subagent-authored multi-waveform synthesizer with phase replay and engine waveform_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1294 tests, 11/11 gates pass",
       "files_affected": [],
@@ -228,16 +209,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-waveform-synth-v1",
-      "timestamp": 1795974622.14765,
-      "timestamp_str": "2026-11-29 20:50:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-waveform-synth-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-spawn-director-v1",
       "timestamp": 1795974622.14765,
       "timestamp_str": "2026-11-29 20:50:22"
     },
@@ -286,6 +257,35 @@
       "task_id": "keystone-equipment-v1",
       "timestamp": 1795974624.55461,
       "timestamp_str": "2026-11-29 20:50:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] spawn_director landed in ecea9bc: subagent-authored LCG rule-based spawn scheduler with engine spawn_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1294 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-spawn-director-v1",
+      "timestamp": 1795974625.52005,
+      "timestamp_str": "2026-11-29 20:50:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-spawn-director-v1' completed successfully.",
+      "head": "b96590dee6ebbf76b3b36baa095c0cb9f147cb34",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-spawn-director-v1",
+      "timestamp": 1795974625.73172,
+      "timestamp_str": "2026-11-29 20:50:25"
     }
   ],
   "version": 1
