@@ -148,6 +148,12 @@ pub struct Engine<G: GameModule> {
     pub health: crate::health::HealthRuntime,
     /// Fuzzy command palette.
     pub command_palette: crate::command_palette::CommandPalette,
+    /// Temporal upscaling state.
+    pub upscale_runtime: crate::temporal_upscale::UpscaleRuntime,
+    /// Rectangular area light state.
+    pub area_light_runtime: crate::area_light::AreaLightRuntime,
+    /// Screen-space refraction state.
+    pub refraction_runtime: crate::screen_space_refraction::RefractionRuntime,
     step: f64,
 }
 
@@ -178,6 +184,18 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let upscale_runtime = crate::temporal_upscale::UpscaleRuntime::new(
+            crate::temporal_upscale::UpscaleSettings::new(32, 24, 64, 48, 0.2, 0.9, 1.0)
+                .expect("default upscale settings are valid"),
+        ).expect("default upscale runtime is valid");
+        let area_light_runtime = crate::area_light::AreaLightRuntime::new(
+            crate::area_light::AreaLightSettings::new(64, 48, 8)
+                .expect("default area light settings are valid"),
+        ).expect("default area light runtime is valid");
+        let refraction_runtime = crate::screen_space_refraction::RefractionRuntime::new(
+            crate::screen_space_refraction::RefractionSettings::new(64, 48, 16, 1.33, 0.5, 0.1)
+                .expect("default refraction settings are valid"),
+        ).expect("default refraction runtime is valid");
         let audio_dynamics = crate::audio_dynamics::DynamicsRuntime::new(
             crate::audio_dynamics::DynamicsSettings::new(-18.0, 4.0, 6.0, 16, 128, 6.0, 0.0)
                 .expect("default dynamics settings are valid"),
@@ -435,6 +453,7 @@ impl<G: GameModule> Engine<G> {
             smaa_runtime, shaft_runtime, planar_runtime, auto_exposure_runtime,
             cloth_runtime, day_cycle_runtime, gi_runtime, sss_runtime, destruction_runtime,
             net_sim, localization, asset_references, audio_dynamics, health, command_palette,
+            upscale_runtime, area_light_runtime, refraction_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -653,6 +672,12 @@ impl<G: GameModule> Engine<G> {
     pub fn health_report(&self) -> serde_json::Value { self.health.settings().report() }
 
     pub fn command_palette_report(&self) -> serde_json::Value { self.command_palette.settings().report() }
+
+    pub fn upscale_report(&self) -> serde_json::Value { self.upscale_runtime.report() }
+
+    pub fn area_light_report(&self) -> serde_json::Value { self.area_light_runtime.report() }
+
+    pub fn refraction_report(&self) -> serde_json::Value { self.refraction_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

@@ -162,3 +162,6 @@ mod asset_references_parity;
 mod audio_dynamics_parity;
 mod health_parity;
 mod command_palette_parity;
+mod temporal_upscale_parity;
+mod area_light_parity;
+mod screen_space_refraction_parity;

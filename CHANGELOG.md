@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored temporal upscale, rectangular area lights and screen-space refraction (CPU-first).
 - Added subagent-authored audio dynamics, per-entity health and fuzzy command palette.
 - Added subagent-authored network link simulation, localization catalogs and asset reference graph.
 - Hardened subagent-authored subsystems from peer review: cloth velocity replay, destruction finite-state and area partition, exposure finiteness, GI intensity isolation.

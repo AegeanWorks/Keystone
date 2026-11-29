@@ -3463,3 +3463,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Editor keybindings existed but there was no searchable, ranked command palette.
 - **Decision**: Add a `command_palette` module (authored by a subagent) with serializable result limits, deterministic subsequence scoring, bounded MRU history and JSON replay. Engine owns a palette and exposes `command_palette_report()`. Existing GUI widgets can render the rows without new shaders.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins ranking and execution determinism. Two module tests pin invalid limits and subsequence scoring. Snapshots are owned copies.
+
+### ADR-454: Add deterministic temporal upscaling
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: TAA blended same-resolution history but there was no internal-to-target resolution reconstruction.
+- **Decision**: Add a `temporal_upscale` module (authored by a subagent) with serializable source/target dimensions, Halton jitter, bilinear reconstruction and history blending replayable via JSON. Engine owns a runtime and exposes `upscale_report()`. GPU passes are deferred to a later wave.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins bounded output and jitter sensitivity. Two module tests pin invalid scale and Halton determinism. Snapshots are owned copies.
+
+### ADR-455: Add deterministic rectangular area lights
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Lighting was punctual only; no rectangular emitter type existed.
+- **Decision**: Add an `area_light` module (authored by a subagent) with serializable rect lights, golden-ratio sampled irradiance and JSON replay. Engine owns a runtime and exposes `area_light_report()`. GPU projection is deferred to a later wave.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins linearity with intensity. Two module tests pin invalid samples and zero extents. Snapshots are owned copies.
+
+### ADR-456: Add deterministic screen-space refraction
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: SSR handled reflections but no Snell/Beer-Lambert refraction transport existed.
+- **Decision**: Add a `screen_space_refraction` module (authored by a subagent) with serializable IOR/thickness/dispersion, deterministic ray-marched offsets and absorption replayable via JSON. Engine owns a runtime and exposes `refraction_report()`. GPU compositing is deferred to a later wave.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins IOR-dependent offsets and absence of NaN. Two module tests pin invalid IOR and bounded offsets. Snapshots are owned copies.
