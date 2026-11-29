@@ -1,48 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795964957.87,
-    "completed_head": "b85f02455e13eb874334d0d6a67bd2865e89fe76",
-    "completed_tree": "9282fd71f3deb586717d7e717029b4db3b44167d",
+    "completed_at": 1795964967.6115,
+    "completed_head": "b1ccefcb1165f7a6d60924c45f25d79203df6189",
+    "completed_tree": "e2686850e88642d1c7fb145263097236f245f377",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795972152.38605,
+    "lease_until": 1795972163.98119,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-net-sim-v1",
-    "updated_at": 1795964952.38605
+    "task_id": "keystone-localization-v1",
+    "updated_at": 1795964963.98119
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-screen-space-gi-v1' completed successfully.",
-      "head": "861b5e7e3a36e628a68b58cb7a8693dad21fb13d",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-screen-space-gi-v1",
-      "timestamp": 1795961206.44608,
-      "timestamp_str": "2026-11-29 17:06:46"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] SSS landed in 8333962-style integration commit: subagent-authored serializable radius/samples/tint/strength with replayable diffusion, sss_visualize.wgsl and WgpuDevice::render_subsurface_scattering, engine sss_report; 3 failing-first replay/engine contracts plus hardware setting-dependent pixels and 2 module tests; full suite 1179 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-subsurface-scattering-v1",
-      "timestamp": 1795961207.44979,
-      "timestamp_str": "2026-11-29 17:06:47"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -178,22 +149,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-localization-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-net-sim-v1",
-      "timestamp": 1795963615.17363,
-      "timestamp_str": "2026-11-29 17:46:55"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing deterministic locale catalogs with fallback and plurals in the engine",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-localization-v1",
+      "timestamp": 1795963615.17363,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-localization-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-net-sim-v1",
       "timestamp": 1795963615.17363,
       "timestamp_str": "2026-11-29 17:46:55"
     },
@@ -217,22 +188,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-asset-references-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-localization-v1",
+      "timestamp": 1795963615.95643,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing deterministic reverse asset dependency graph in the engine",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-asset-references-v1",
-      "timestamp": 1795963615.95643,
-      "timestamp_str": "2026-11-29 17:46:55"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-asset-references-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-localization-v1",
       "timestamp": 1795963615.95643,
       "timestamp_str": "2026-11-29 17:46:55"
     },
@@ -292,6 +263,35 @@
       "task_id": "keystone-net-sim-v1",
       "timestamp": 1795964957.87,
       "timestamp_str": "2026-11-29 18:09:17"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] localization landed in 2f74b30: subagent-authored locale catalog with fallback chains, plurals, pseudo-locale and FIFO lookups, engine localization_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1202 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-localization-v1",
+      "timestamp": 1795964963.98119,
+      "timestamp_str": "2026-11-29 18:09:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-localization-v1' completed successfully.",
+      "head": "b1ccefcb1165f7a6d60924c45f25d79203df6189",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-localization-v1",
+      "timestamp": 1795964967.6115,
+      "timestamp_str": "2026-11-29 18:09:27"
     }
   ],
   "version": 1
