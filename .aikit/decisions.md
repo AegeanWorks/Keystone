@@ -3288,3 +3288,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Motion vectors existed but there was no motion blur subsystem with serialized shutter settings or replayable velocity accumulation.
 - **Decision**: Add a `motion_blur` module with serializable shutter/intensity settings and a fixed-step camera velocity field replayable via JSON. Add `blur_accumulate.wgsl` to integrate a procedurally lit sample along each velocity, `blur_present.wgsl` to display it, and `WgpuDevice::render_motion_blur`. Engine owns a runtime and exposes `blur_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, velocity replay and engine wiring; a hardware contract proves deterministic pixels that change with camera motion. Two module tests pin invalid cameras and shutter ranges. Snapshots are owned copies.
+
+### ADR-429: Add deterministic analytic atmosphere
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Volumetric fog existed but there was no analytic sky/atmosphere subsystem with serialized scattering settings or replayable luminance.
+- **Decision**: Add an `atmosphere` module with serializable rayleigh/turbidity/sun settings and a fixed-step sky luminance field replayable via JSON. Add `atmosphere_generate.wgsl` to compute luminance, `atmosphere_present.wgsl` to display the sky, and `WgpuDevice::render_atmosphere`. Engine owns a runtime and exposes `atmosphere_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, sky replay and engine wiring; a hardware contract proves deterministic pixels that change with sun elevation. Two module tests pin invalid sun and turbidity. Snapshots are owned copies.

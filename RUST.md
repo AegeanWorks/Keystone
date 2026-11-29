@@ -196,6 +196,7 @@ in-tree.
 | `depth_of_field` | rendering | Replayable CoC field with compute blur and GPU bokeh |
 | `ambient_occlusion` | rendering | Replayable depth-based occlusion with compute generation and composite |
 | `motion_blur` | rendering | Serialized shutter settings with compute velocity accumulation |
+| `atmosphere` | rendering | Replayable analytic sky luminance with compute generation |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

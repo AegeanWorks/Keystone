@@ -30,6 +30,7 @@ pub mod asset_routes;
 pub mod asset_lifecycle;
 pub mod asset_server;
 pub mod assets;
+pub mod atmosphere;
 pub mod audio;
 pub mod audio_reverb;
 pub mod audio_spatial;

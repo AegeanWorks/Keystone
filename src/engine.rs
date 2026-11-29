@@ -98,6 +98,8 @@ pub struct Engine<G: GameModule> {
     pub ao_runtime: crate::ambient_occlusion::AoRuntime,
     /// Motion blur state.
     pub blur_runtime: crate::motion_blur::BlurRuntime,
+    /// Analytic atmosphere state.
+    pub atmosphere_runtime: crate::atmosphere::AtmosphereRuntime,
     step: f64,
 }
 
@@ -128,6 +130,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let atmosphere_runtime = crate::atmosphere::AtmosphereRuntime::new(
+            crate::atmosphere::AtmosphereSettings::new(64, 48, 0.5, 2.0, 0.3)
+                .expect("default atmosphere settings are valid"),
+        ).expect("default atmosphere runtime is valid");
         let blur_runtime = crate::motion_blur::BlurRuntime::new(
             crate::motion_blur::BlurSettings::new(64, 48, 0.5, 1.0)
                 .expect("default blur settings are valid"),
@@ -279,6 +285,7 @@ impl<G: GameModule> Engine<G> {
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
+            atmosphere_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -447,6 +454,8 @@ impl<G: GameModule> Engine<G> {
     pub fn ao_report(&self) -> serde_json::Value { self.ao_runtime.report() }
 
     pub fn blur_report(&self) -> serde_json::Value { self.blur_runtime.report() }
+
+    pub fn atmosphere_report(&self) -> serde_json::Value { self.atmosphere_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
