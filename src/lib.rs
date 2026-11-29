@@ -136,6 +136,7 @@ pub mod math3d;
 pub mod menu;
 pub mod mesh_buffer;
 pub mod mesh_builder;
+pub mod mesh_cluster_lod;
 pub mod meshes;
 pub mod nav_agent;
 pub mod nav_authoring;

@@ -152,6 +152,7 @@ renderer statistics.
   `audio_reverb` convolves deterministic zone impulse responses.
   `animation_compression` quantizes keyframes into replayable serialized clips.
   `texture_atlas` packs assets into deterministic serialized layouts.
+  `mesh_cluster_lod` selects per-cluster LOD levels on the GPU.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -188,6 +188,7 @@ in-tree.
 | `audio_reverb` | audio | Serialized reverb zones, deterministic impulse response and convolution |
 | `animation_compression` | animation | Quantized keyframes with deterministic decompression and serialization |
 | `texture_atlas` | content | Deterministic shelf packing with serialized collision-free layouts |
+| `mesh_cluster_lod` | rendering | Serialized mesh clusters, GPU compute LOD selection and rendering |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

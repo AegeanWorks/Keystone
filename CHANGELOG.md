@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added GPU-driven mesh cluster LOD with compute selection and hardware-verified rendering.
 - Added deterministic texture atlas packing with serialized collision-free layouts.
 - Added deterministic quantized animation compression with replayable decompression.
 - Added deterministic audio reverb zones with serialized impulse responses and fixed-step convolution.

@@ -82,6 +82,8 @@ pub struct Engine<G: GameModule> {
     pub compression: crate::animation_compression::CompressionSettings,
     /// Default texture atlas packer.
     pub atlas: crate::texture_atlas::AtlasPacker,
+    /// GPU-driven mesh cluster LOD state.
+    pub mesh_cluster_runtime: crate::mesh_cluster_lod::MeshClusterRuntime,
     step: f64,
 }
 
@@ -112,6 +114,17 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let mesh_cluster_runtime = crate::mesh_cluster_lod::MeshClusterRuntime::new(vec![
+            crate::mesh_cluster_lod::MeshCluster::new(
+                0, crate::math3d::Vec3::ZERO, 1.0, 128, 0.01,
+            ).expect("default cluster is valid"),
+            crate::mesh_cluster_lod::MeshCluster::new(
+                1, crate::math3d::Vec3::new(10.0, 0.0, 0.0), 1.0, 128, 0.02,
+            ).expect("default cluster is valid"),
+            crate::mesh_cluster_lod::MeshCluster::new(
+                2, crate::math3d::Vec3::new(40.0, 0.0, 0.0), 1.0, 128, 0.04,
+            ).expect("default cluster is valid"),
+        ]).expect("default cluster runtime is valid");
         let atlas = crate::texture_atlas::AtlasPacker::new(64, 64, 2)
             .expect("default atlas is valid");
         let compression = crate::animation_compression::CompressionSettings::new(12)
@@ -217,7 +230,7 @@ impl<G: GameModule> Engine<G> {
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
-            reverb_runtime, compression, atlas,
+            reverb_runtime, compression, atlas, mesh_cluster_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -370,6 +383,8 @@ impl<G: GameModule> Engine<G> {
     pub fn compression_report(&self) -> serde_json::Value { json!({"bits": self.compression.bits}) }
 
     pub fn atlas_report(&self) -> serde_json::Value { self.atlas.report() }
+
+    pub fn mesh_cluster_report(&self) -> serde_json::Value { self.mesh_cluster_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

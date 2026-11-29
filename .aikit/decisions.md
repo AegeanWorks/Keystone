@@ -3232,3 +3232,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Texture data existed but there was no deterministic shelf packer producing serialized, collision-free atlas layouts.
 - **Decision**: Add a `texture_atlas` module with padded shelf packing in stable insertion order, serializable `AtlasRect`/`AtlasLayout` snapshots, overflow validation and an engine-owned default packer with `atlas_report()`.
 - **Consequences**: Three failing-first contracts pin deterministic placement, collision freedom, serialization/overflow and engine wiring; two module tests pin duplicate ids and reporting. Layouts are owned copies and never mutate texture sources.
+
+### ADR-421: Add GPU-driven mesh cluster LOD
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: LOD groups selected whole-mesh levels on the CPU; there was no per-cluster GPU selection with replayable state.
+- **Decision**: Add a `mesh_cluster_lod` module with serializable clusters/groups and a fixed-step distance-based selection runtime mirrored in replayable state. Add `cluster_lod.wgsl` to compute levels in a storage buffer, `cluster_draw.wgsl` to draw tiles colored by level, and `WgpuDevice::render_mesh_clusters`. Engine owns a default runtime and exposes `mesh_cluster_report()`.
+- **Consequences**: Three failing-first contracts pin group serialization, selection replay and engine wiring; a hardware contract proves deterministic pixels that change with camera position. Two module tests pin invalid steps and empty groups. Snapshots are owned copies.

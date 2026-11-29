@@ -4173,6 +4173,169 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Select mesh cluster LODs in compute and draw the resulting tiles.
+    #[cfg(feature = "gpu")]
+    pub fn render_mesh_clusters(
+        &self, runtime: &crate::mesh_cluster_lod::MeshClusterRuntime,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 || runtime.clusters().is_empty() {
+            return Err(KeystoneError::invalid("cluster render needs dimensions and clusters"));
+        }
+        let count = runtime.clusters().len();
+        let mut cluster_bytes = Vec::with_capacity(count * 32);
+        for cluster in runtime.clusters() {
+            for value in [cluster.center.x as f32, cluster.center.y as f32,
+                cluster.center.z as f32, cluster.radius as f32] {
+                cluster_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [cluster.id as f32, cluster.triangles as f32,
+                cluster.error as f32, 0.0] {
+                cluster_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        let cluster_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_clusters"), contents: &cluster_bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let zeros = vec![0u32; count];
+        let level_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_cluster_levels"), contents: bytemuck_cast(&zeros),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut params = vec![0u8; 32];
+        let camera = runtime.camera();
+        for (index, value) in [camera.x as f32, camera.y as f32, camera.z as f32, 0.0].iter().enumerate() {
+            params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [count as f32, 0.0, 0.0, 0.0].iter().enumerate() {
+            params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let params_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_cluster_params"), contents: &params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_cluster_lod_compute"),
+            source: wgpu::ShaderSource::Wgsl(CLUSTER_LOD_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_cluster_lod_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_cluster_lod_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_cluster_lod_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_cluster_lod_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: cluster_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: level_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: params_buffer.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let draw_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_cluster_draw"),
+            source: wgpu::ShaderSource::Wgsl(CLUSTER_DRAW_SHADER.into()),
+        });
+        let mut viewport = vec![0u8; 16];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            viewport[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let viewport_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_cluster_viewport"), contents: &viewport,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let draw_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_cluster_draw_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let draw_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_cluster_draw_pipeline_layout"),
+            bind_group_layouts: &[Some(&draw_layout)], ..Default::default()
+        });
+        let draw_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_cluster_draw_pipeline"), layout: Some(&draw_pipeline_layout),
+            vertex: wgpu::VertexState { module: &draw_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &draw_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let draw_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_cluster_draw_bind"), layout: &draw_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: cluster_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: level_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: viewport_buffer.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_cluster_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_cluster_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(count.div_ceil(64) as u32, 1, 1);
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_cluster_draw_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&draw_pipeline);
+            pass.set_bind_group(0, &draw_bind, &[]);
+            pass.draw(0..6, 0..count as u32);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -5477,6 +5640,8 @@ const SSR_TRACE_SHADER: &str = include_str!("../assets/shaders/ssr_trace.wgsl");
 const SSR_COMPOSITE_SHADER: &str = include_str!("../assets/shaders/ssr_composite.wgsl");
 const CONTACT_SHADOWS_SHADER: &str = include_str!("../assets/shaders/contact_shadows.wgsl");
 const CONTACT_COMPOSITE_SHADER: &str = include_str!("../assets/shaders/contact_composite.wgsl");
+const CLUSTER_LOD_SHADER: &str = include_str!("../assets/shaders/cluster_lod.wgsl");
+const CLUSTER_DRAW_SHADER: &str = include_str!("../assets/shaders/cluster_draw.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]
