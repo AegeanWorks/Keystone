@@ -3155,3 +3155,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Terrain clipmaps and PBR texturing existed but there was no layered material splat document, fixed-step mask evaluation or GPU blending path.
 - **Decision**: Add a `terrain_splat` module with serializable layers/documents, deterministic height/slope weight masks evaluated per fixed step, a blended CPU sample API, and a reversible editor that refreshes asset-browser cards. Add `terrain_splat.wgsl` and `WgpuDevice::render_terrain_splat`, which uploads the mask and layer parameters and blends them into a shaded fullscreen image. Engine advances the runtime; `EditorSurface` exposes `refresh_splat_browser()`.
 - **Consequences**: Five default contracts pin document round-trip, mask replay/blending, editor undo/browser, surface wiring and engine report; a hardware contract proves deterministic pixels and layer-color dependence. Two module tests pin invalid steps and editor reporting. Snapshots are owned copies and never mutate layer documents.
+
+### ADR-410: Add a deterministic ocean surface with inverse-FFT waves
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: No water subsystem existed with a wave spectrum, replayable height field or GPU-rendered surface.
+- **Decision**: Add an `ocean_surface` module with serializable spectrum settings and a fixed-step inverse radix-2 FFT synthesis of an evolving complex spectrum. Add `ocean_surface.wgsl` and `WgpuDevice::render_ocean`, which uploads R32Float heights and shades them with normal-derived fresnel/diffuse/specular PBR. Engine advances the runtime and exposes `ocean_report()`.
+- **Consequences**: Three default contracts pin settings round-trip, deterministic FFT replay and engine wiring; a hardware contract proves identical repeats and amplitude-dependent pixels. Two module tests pin the FFT kernel and invalid steps. Runtime snapshots are owned copies and never mutate settings.

@@ -146,6 +146,7 @@ pub mod net_runtime;
 pub mod node_authoring_routes;
 pub mod node_edit_routes;
 pub mod obj_loader;
+pub mod ocean_surface;
 pub mod overlay;
 pub mod particles;
 pub mod pathfinding;

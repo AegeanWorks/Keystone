@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added a deterministic ocean surface with fixed-step inverse-FFT waves and wgpu PBR rendering.
 - Added deterministic terrain material splatting with serialized layers, fixed-step masks, GPU blending and asset-browser editing.
 - Added GPU-driven virtual shadow maps with compute light culling, atlas depth rendering and serialized settings.
 - Added deterministic gameplay abilities with cooldowns, resources, timed effects and widget-backed editor graphs.

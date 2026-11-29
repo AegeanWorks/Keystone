@@ -60,6 +60,8 @@ pub struct Engine<G: GameModule> {
     pub virtual_shadow: crate::virtual_shadow::VirtualShadowRuntime,
     /// Terrain material splat runtime.
     pub splat_runtime: crate::terrain_splat::SplatRuntime,
+    /// Fixed-step ocean surface state.
+    pub ocean_runtime: crate::ocean_surface::OceanRuntime,
     step: f64,
 }
 
@@ -88,6 +90,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_tree = crate::behavior_tree::BehaviorTree::new(
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
+        let ocean_runtime = crate::ocean_surface::OceanRuntime::new(
+            crate::ocean_surface::WaveSpectrumSettings::new(16, 1.0, 0.6, 7)
+                .expect("default ocean settings are valid"),
+        ).expect("default ocean runtime is valid");
         let splat_runtime = crate::terrain_splat::SplatRuntime::new(
             crate::terrain_splat::SplatDocument::new(
                 "default", 8,
@@ -152,7 +158,7 @@ impl<G: GameModule> Engine<G> {
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
-            splat_runtime,
+            splat_runtime, ocean_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -238,6 +244,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.behavior_runtime.step(self.step);
         let _ = self.ability_runtime.step(self.step);
         let _ = self.splat_runtime.step(self.step);
+        let _ = self.ocean_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -278,6 +285,8 @@ impl<G: GameModule> Engine<G> {
     pub fn virtual_shadow_report(&self) -> serde_json::Value { self.virtual_shadow.report() }
 
     pub fn splat_report(&self) -> serde_json::Value { self.splat_runtime.report() }
+
+    pub fn ocean_report(&self) -> serde_json::Value { self.ocean_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

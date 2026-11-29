@@ -141,6 +141,8 @@ renderer statistics.
   `gameplay_abilities` adds cooldown/resource-driven effects and ability graphs.
   `virtual_shadow` culls shadow lights into a GPU atlas with replayable pages.
   `terrain_splat` blends serialized material layers from fixed-step masks.
+  `ocean_surface` synthesizes waves with a fixed-step inverse FFT and shades
+  them on the GPU.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
