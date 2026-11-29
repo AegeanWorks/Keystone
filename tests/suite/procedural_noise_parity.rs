@@ -57,6 +57,11 @@ fn engine_exposes_procedural_noise() {
     assert_eq!(engine.noise_report()["width"], 32);
 }
 
+
+#[test]
+fn settings_reject_huge_frequency() {
+    assert!(NoiseSettings::new(4, 4, 1e12, 7, 2, NoiseKind::Value).is_err());
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "noise-game" }

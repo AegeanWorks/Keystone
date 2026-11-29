@@ -94,6 +94,24 @@ fn engine_exposes_curve_evaluator() {
     assert_eq!(engine.curve_report()["curve_id"], "speed");
 }
 
+
+#[test]
+fn key_rejects_extreme_time() {
+    let mut runtime = CurveRuntime::new(settings()).unwrap();
+    assert!(runtime.add_key(key(1e200, 1.0, CurveInterpolation::Linear)).is_err());
+}
+#[test]
+fn midrun_restore_continues_identically() {
+    let mut first = CurveRuntime::new(settings()).unwrap();
+    first.add_key(key(0.0, 0.0, CurveInterpolation::Linear)).unwrap();
+    first.add_key(key(2.0, 2.0, CurveInterpolation::Cubic)).unwrap();
+    first.step(1.0 / 60.0).unwrap();
+    let mut replay = CurveRuntime::from_json(&first.to_json()).unwrap();
+    for _ in 0..3 {
+        assert_eq!(first.step(1.0 / 60.0).unwrap(), replay.step(1.0 / 60.0).unwrap());
+    }
+    assert_eq!(first.to_json(), replay.to_json());
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "curve-game" }

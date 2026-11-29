@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Hardened wave 23 modules from peer review: bounded noise frequency, bounded curve keys, mid-run replay tests and validated cooldown snapshots.
 - Added subagent-authored procedural noise, cooldown manager and curve evaluator.
 - Added subagent-authored faction reputation, shop economy and fog of war.
 - Added subagent-authored achievement tracker, quest log and dialogue tree.

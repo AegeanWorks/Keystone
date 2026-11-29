@@ -128,8 +128,9 @@ impl CurveRuntime {
 
     /// Insert a key in ascending time order; duplicate times are rejected.
     pub fn add_key(&mut self, key: CurveKey) -> Result<()> {
-        if !key.time.is_finite() || !key.value.is_finite() {
-            return Err(KeystoneError::invalid("curve key time and value must be finite"));
+        if !key.time.is_finite() || !key.value.is_finite()
+            || key.time.abs() > 1e12 || key.value.abs() > 1e12 {
+            return Err(KeystoneError::invalid("curve key time and value must be finite and bounded"));
         }
         if self.keys.len() >= self.settings.max_keys {
             return Err(KeystoneError::state("curve key capacity reached"));

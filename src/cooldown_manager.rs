@@ -185,6 +185,9 @@ impl CooldownRuntime {
             for (id, entry) in entries {
                 let remaining = entry.as_f64()
                     .ok_or_else(|| KeystoneError::invalid("cooldown remaining must be numeric"))?;
+                if !remaining.is_finite() || remaining < 0.0 {
+                    return Err(KeystoneError::invalid("cooldown remaining must be finite and non-negative"));
+                }
                 runtime.remaining.insert(id.clone(), remaining);
             }
         }
@@ -192,10 +195,16 @@ impl CooldownRuntime {
             for (id, entry) in entries {
                 let duration = entry.as_f64()
                     .ok_or_else(|| KeystoneError::invalid("cooldown duration must be numeric"))?;
+                if !duration.is_finite() || duration <= 0.0 {
+                    return Err(KeystoneError::invalid("cooldown duration must be finite and positive"));
+                }
                 runtime.durations.insert(id.clone(), duration);
             }
         }
         if let Some(entries) = value.get("events").and_then(Value::as_array) {
+            if entries.len() > runtime.settings.max_events {
+                return Err(KeystoneError::invalid("cooldown event history exceeds capacity"));
+            }
             for entry in entries {
                 runtime.events.push(CooldownEvent::from_json(entry)?);
             }

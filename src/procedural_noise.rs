@@ -59,7 +59,7 @@ impl NoiseSettings {
         kind: NoiseKind,
     ) -> Result<Self> {
         if width == 0 || height == 0 || !frequency.is_finite() || frequency <= 0.0
-            || !(1..=8).contains(&octaves) {
+            || frequency > 1e6 || !(1..=8).contains(&octaves) {
             return Err(KeystoneError::invalid("noise settings are invalid"));
         }
         Ok(Self { width, height, frequency, seed, octaves, kind })
@@ -149,8 +149,8 @@ impl NoiseRuntime {
         for octave in 0..self.settings.octaves {
             let frequency = self.settings.frequency * (1u64 << octave) as f64;
             let amplitude = 0.5_f64.powi(octave as i32);
-            let fx = x * frequency;
-            let fy = y * frequency;
+            let fx = (x * frequency).clamp(-1e12, 1e12);
+            let fy = (y * frequency).clamp(-1e12, 1e12);
             let ix = fx.floor() as i64;
             let iy = fy.floor() as i64;
             let tx = Self::smooth(fx - ix as f64);

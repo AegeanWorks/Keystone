@@ -61,6 +61,19 @@ fn readiness_gates_triggers_and_events_replay() {
     assert_eq!(replay.to_json(), runtime.to_json());
 }
 
+
+#[test]
+fn midrun_restore_continues_identically() {
+    let mut first = CooldownRuntime::new(CooldownSettings::new(8, 16).unwrap());
+    first.register("dash".into(), 0.25).unwrap();
+    first.trigger("dash").unwrap();
+    first.step(0.1).unwrap();
+    let mut replay = CooldownRuntime::from_json(&first.to_json()).unwrap();
+    for _ in 0..3 {
+        assert_eq!(first.step(0.05).unwrap(), replay.step(0.05).unwrap());
+    }
+    assert_eq!(first.to_json(), replay.to_json());
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "cooldowns-game" }
