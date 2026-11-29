@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic chromatic aberration with compute offsets and GPU channel application.
 - Added deterministic filmic tone mapping with compute LUT generation and GPU application.
 - Added deterministic analytic atmosphere with compute sky luminance and GPU presentation.
 - Added deterministic camera motion blur with compute velocity accumulation and GPU presentation.

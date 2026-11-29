@@ -3302,3 +3302,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Post-processing existed but there was no tone-mapping subsystem with serialized exposure/curve/gamma settings or a replayable LUT.
 - **Decision**: Add a `tone_mapping` module with serializable Reinhard/filmic/ACES curve settings and a fixed-step, replayable LUT. Add `tone_lut.wgsl` to build the curve in compute, `tone_apply.wgsl` to apply it to an HDR frame, and `WgpuDevice::render_tone_mapping`. Engine owns a runtime and exposes `tone_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, LUT replay and engine wiring; a hardware contract proves deterministic pixels that change with exposure. Two module tests pin invalid exposure and curve names. Snapshots are owned copies.
+
+### ADR-431: Add deterministic chromatic aberration
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Post effects existed but there was no chromatic aberration subsystem with serialized strength/radial settings or replayable channel offsets.
+- **Decision**: Add a `chromatic_aberration` module with a fixed-step radial/linear offset field replayable via JSON. Add `chromatic_generate.wgsl` to compute offsets, `chromatic_apply.wgsl` to shift source channels, and `WgpuDevice::render_chromatic_aberration`. Engine owns a runtime and exposes `chromatic_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, offset replay and engine wiring; a hardware contract proves deterministic pixels that change with strength. Two module tests pin invalid strength and dimensions. Snapshots are owned copies.

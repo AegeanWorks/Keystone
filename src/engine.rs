@@ -102,6 +102,8 @@ pub struct Engine<G: GameModule> {
     pub atmosphere_runtime: crate::atmosphere::AtmosphereRuntime,
     /// Filmic tone-mapping state.
     pub tone_runtime: crate::tone_mapping::ToneRuntime,
+    /// Chromatic aberration state.
+    pub chromatic_runtime: crate::chromatic_aberration::ChromaticRuntime,
     step: f64,
 }
 
@@ -132,6 +134,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let chromatic_runtime = crate::chromatic_aberration::ChromaticRuntime::new(
+            crate::chromatic_aberration::ChromaticSettings::new(64, 48, 0.5, true)
+                .expect("default chromatic settings are valid"),
+        ).expect("default chromatic runtime is valid");
         let tone_runtime = crate::tone_mapping::ToneRuntime::new(
             crate::tone_mapping::ToneSettings::new(
                 256, 1.0, 1.0, 2.2, crate::tone_mapping::ToneCurve::Filmic,
@@ -292,7 +298,7 @@ impl<G: GameModule> Engine<G> {
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
-            atmosphere_runtime, tone_runtime,
+            atmosphere_runtime, tone_runtime, chromatic_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -465,6 +471,8 @@ impl<G: GameModule> Engine<G> {
     pub fn atmosphere_report(&self) -> serde_json::Value { self.atmosphere_runtime.report() }
 
     pub fn tone_report(&self) -> serde_json::Value { self.tone_runtime.report() }
+
+    pub fn chromatic_report(&self) -> serde_json::Value { self.chromatic_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
