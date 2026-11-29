@@ -1,63 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1795960087.4786,
+    "completed_head": "833396245d2cc1808c6489ca3715a25878dc5f74",
+    "completed_tree": "eea312a2fccfc29b398243b7065ec581dd07fe12",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Serialized cycle settings with pure sampling give replayable time-of-day state",
-      "mitigation": "Run failing-first contracts, then all gates",
-      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "A weather director ties sky, wind, cloud and fog together"
-    },
-    "last_phase": "planning",
-    "lease_until": 1795967114.59204,
+    "last_phase": "verification",
+    "lease_until": 1795967286.81323,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
-    "task_id": "keystone-day-cycle-v1",
-    "updated_at": 1795959914.59204
+    "status": "completed",
+    "task_id": "keystone-auto-exposure-v1",
+    "updated_at": 1795960086.81323
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "FXAA and TAA exist but there is no subpixel morphological anti-aliasing subsystem with serialized settings and GPU edge/blend passes",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-smaa-v1",
-      "timestamp": 1795953157.96782,
-      "timestamp_str": "2026-11-29 14:52:37"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement smaa with compute edge detection and wgpu blend; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized threshold/search with deterministic edge detection gives replayable AA and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware threshold-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/blend shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "SMAA is a high-quality production anti-aliasing feature absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "aaae32623fcdc8cf658aa702475a93639e29aa5acea06e8b38ab6f3adcb80ac7",
-      "status": "in_progress",
-      "task_id": "keystone-smaa-v1",
-      "timestamp": 1795953158.11115,
-      "timestamp_str": "2026-11-29 14:52:38"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] SMAA landed in 17370e4: serializable threshold/search settings with replayable luminance-contrast edge field, smaa_edges.wgsl compute detection, smaa_blend.wgsl GPU blending and WgpuDevice::render_smaa, engine smaa_report wiring; 3 failing-first replay/engine contracts plus hardware threshold-dependent pixels and 2 module tests; full suite 1138 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-smaa-v1",
-      "timestamp": 1795953454.99694,
-      "timestamp_str": "2026-11-29 14:57:34"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -222,22 +178,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-cloth-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-auto-exposure-v1",
+      "timestamp": 1795959912.68589,
+      "timestamp_str": "2026-11-29 16:45:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Physics has rigid bodies but no deterministic Verlet cloth simulation",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-cloth-v1",
-      "timestamp": 1795959912.68589,
-      "timestamp_str": "2026-11-29 16:45:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-cloth-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-auto-exposure-v1",
       "timestamp": 1795959912.68589,
       "timestamp_str": "2026-11-29 16:45:12"
     },
@@ -297,6 +253,45 @@
       "task_id": "keystone-day-cycle-v1",
       "timestamp": 1795959914.59204,
       "timestamp_str": "2026-11-29 16:45:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Auto exposure landed in 8333962: subagent-authored serializable histogram settings with temporal EV adaptation, exposure_field.wgsl compute luminance, exposure_apply.wgsl GPU adaptation and WgpuDevice::render_auto_exposure, engine auto_exposure_report wiring; 3 failing-first replay/engine contracts plus hardware time-dependent pixels and 2 module tests; full suite 1164 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-auto-exposure-v1",
+      "timestamp": 1795960086.81323,
+      "timestamp_str": "2026-11-29 16:48:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-auto-exposure-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-day-cycle-v1",
+      "timestamp": 1795960086.81323,
+      "timestamp_str": "2026-11-29 16:48:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-auto-exposure-v1' completed successfully.",
+      "head": "833396245d2cc1808c6489ca3715a25878dc5f74",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-auto-exposure-v1",
+      "timestamp": 1795960087.4786,
+      "timestamp_str": "2026-11-29 16:48:07"
     }
   ],
   "version": 1
