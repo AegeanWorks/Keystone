@@ -195,3 +195,6 @@ mod fog_of_war_parity;
 mod procedural_noise_parity;
 mod cooldown_manager_parity;
 mod curve_evaluator_parity;
+mod name_generator_parity;
+mod hitstop_parity;
+mod audio_ducking_parity;

@@ -3694,3 +3694,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Decision**: Add a `curve_evaluator` module (authored by a subagent) with serializable keys, linear/step/cubic interpolation and clamped evaluation replayable via JSON. Engine exposes `curve_report()`. CPU-only.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins interpolation distinctness. Two module tests pin invalid ids and monotone evaluation. Snapshots are owned copies.
 
+### ADR-487: Add deterministic procedural name generator
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `name_generator` module (authored by a subagent) with seeded LCG syllable selection, style tables and a bounded FIFO name log replayable via JSON. Engine exposes `name_report()`. CPU-only.
+- **Context**: World and character authoring had no deterministic procedural name source.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins seed/style divergence. Two module tests pin invalid ranges and determinism. Snapshots are owned copies.
+
+### ADR-488: Add deterministic hitstop
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Gameplay had no reusable fixed-tick time-freeze with bounded event history.
+- **Decision**: Add a `hitstop` module (authored by a subagent) with serializable timescale/frame caps, one-tick decrement and event log replayable via JSON. Engine exposes `hitstop_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins timescale expiry and replay. Two module tests pin invalid timescale and duplicate requests. Snapshots are owned copies.
+
+### ADR-489: Add deterministic audio ducking
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Dynamics processing existed but no sidechain ducking driven by an external detector.
+- **Decision**: Add an `audio_ducking` module (authored by a subagent) with serializable threshold/reduction/attack/release/hold, frame-counted envelope and JSON replay. Engine exposes `ducking_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins ducking and recovery. Two module tests pin invalid reduction and loud-detector ducking. Snapshots are owned copies.
+

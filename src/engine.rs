@@ -214,6 +214,12 @@ pub struct Engine<G: GameModule> {
     pub cooldowns: crate::cooldown_manager::CooldownRuntime,
     /// Curve evaluator.
     pub curve_evaluator: crate::curve_evaluator::CurveRuntime,
+    /// Procedural name generator.
+    pub name_generator: crate::name_generator::NameRuntime,
+    /// Hitstop time freeze.
+    pub hitstop: crate::hitstop::HitstopRuntime,
+    /// Audio sidechain ducking.
+    pub ducking: crate::audio_ducking::DuckRuntime,
     step: f64,
 }
 
@@ -361,6 +367,19 @@ impl<G: GameModule> Engine<G> {
             crate::curve_evaluator::CurveSettings::new("speed", 16, true)
                 .expect("default curve settings are valid"),
         ).expect("default curve runtime is valid");
+        let name_generator = crate::name_generator::NameRuntime::new(
+            crate::name_generator::NameSettings::new(0xC0FFEE, 2, 4,
+                crate::name_generator::NameStyle::Fantasy)
+                .expect("default name settings are valid"),
+        );
+        let hitstop = crate::hitstop::HitstopRuntime::new(
+            crate::hitstop::HitstopSettings::new(16, 30, 0.1)
+                .expect("default hitstop settings are valid"),
+        );
+        let ducking = crate::audio_ducking::DuckRuntime::new(
+            crate::audio_ducking::DuckSettings::new(-12.0, -6.0, 16, 128, 8)
+                .expect("default ducking settings are valid"),
+        ).expect("default ducking runtime is valid");
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -649,7 +668,7 @@ impl<G: GameModule> Engine<G> {
             motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
             path_trace_runtime, build_profiles, montage, loot, status, progression,
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
-            noise_runtime, cooldowns, curve_evaluator,
+            noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
             step: 1.0 / 60.0,
         })
     }
@@ -932,6 +951,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn name_report(&self) -> serde_json::Value { self.name_generator.settings().report() }
+
+    pub fn hitstop_report(&self) -> serde_json::Value { self.hitstop.settings().report() }
+
+    pub fn ducking_report(&self) -> serde_json::Value {
+        let mut report = self.ducking.report();
+        report["threshold_db"] = self.ducking.settings().report()["threshold_db"].clone();
+        report
+    }
 
     pub fn noise_report(&self) -> serde_json::Value {
         let mut report = self.noise_runtime.report();

@@ -218,6 +218,9 @@ renderer statistics.
   `procedural_noise` generates replayable fractal value/gradient fields.
   `cooldown_manager` gates actions with replayable readiness timers.
   `curve_evaluator` samples replayable linear/step/cubic curves.
+  `name_generator` produces replayable seeded procedural names.
+  `hitstop` freezes time for replayable game-feel frames.
+  `audio_ducking` applies replayable sidechain gain reduction.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
