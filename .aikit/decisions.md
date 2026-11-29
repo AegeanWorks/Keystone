@@ -3141,3 +3141,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: No ability definitions, cooldown/resource state or fixed-step effect execution existed in the engine.
 - **Decision**: Add a `gameplay_abilities` module with serializable ability definitions, effect specs (damage/heal/buff/debuff), a fixed-step `AbilityRuntime` tracking cooldowns, mana/health/power attributes and timed effects, and a reversible `AbilityEditor` laying definitions/effects out as retained widgets. Engine advances the runtime on its clock; `EditorSurface` exposes `rebuild_ability_gui()` and `pick_ability_gui()`.
 - **Consequences**: Five default contracts pin definition round-trip, cast/cooldown/effect replay, editor undo/redo and engine wiring; a hardware contract renders the graph through the wgpu overlay. Two module tests pin effect-kind parsing and editor validation. Runtime snapshots are owned copies and never mutate definitions.
+
+### ADR-408: Add GPU-driven virtual shadow maps
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Directional shadow maps existed but there was no virtual atlas with compute light culling or replayable page assignments.
+- **Decision**: Add a `virtual_shadow` module with serializable settings, bounded lights and deterministic caster-to-light page assignments. Add `vsm_cull.wgsl` to count casters per light into a storage buffer, `vsm_depth.wgsl` to rasterize casters into an R32Float atlas, and `vsm_apply.wgsl` to sample the atlas and shade the frame. Add `WgpuDevice::render_virtual_shadows` and engine `virtual_shadow_report()`.
+- **Consequences**: Two default contracts pin settings/assignment replay and engine wiring; a hardware contract proves deterministic caster counts and caster-dependent shadowed pixels. One module test pins light-count validation. Snapshots are owned copies and never mutate scene data.

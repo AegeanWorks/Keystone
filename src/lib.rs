@@ -224,6 +224,7 @@ pub mod testing;
 pub mod terrain_clipmap;
 pub mod texture;
 pub mod virtual_texture;
+pub mod virtual_shadow;
 pub mod texture_authoring;
 pub mod texture_buffer;
 pub mod textures;

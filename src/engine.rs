@@ -56,6 +56,8 @@ pub struct Engine<G: GameModule> {
     pub behavior_runtime: crate::behavior_runtime::BehaviorRuntime,
     /// Fixed-step gameplay ability state.
     pub ability_runtime: crate::gameplay_abilities::AbilityRuntime,
+    /// Virtual shadow atlas assignment state.
+    pub virtual_shadow: crate::virtual_shadow::VirtualShadowRuntime,
     step: f64,
 }
 
@@ -84,6 +86,13 @@ impl<G: GameModule> Engine<G> {
         let behavior_tree = crate::behavior_tree::BehaviorTree::new(
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
+        let virtual_shadow = crate::virtual_shadow::VirtualShadowRuntime::new(
+            crate::virtual_shadow::VirtualShadowSettings::new(128, 32, 4, 0.001)
+                .expect("default virtual shadow settings are valid"),
+            vec![crate::virtual_shadow::ShadowLight::new(
+                1, crate::math3d::Vec3::ZERO, 3.0, 1.0,
+            ).expect("default shadow light is valid")],
+        ).expect("default virtual shadow runtime is valid");
         let ability_runtime = crate::gameplay_abilities::AbilityRuntime::new(vec![
             crate::gameplay_abilities::AbilityDefinition::new(
                 "strike", "Strike", 1.0, 0.0, vec![crate::gameplay_abilities::EffectSpec::new(
@@ -131,7 +140,7 @@ impl<G: GameModule> Engine<G> {
             debug_draw: crate::debug_draw::DebugDraw::new(),
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
-            retarget_runtime, behavior_runtime, ability_runtime,
+            retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             step: 1.0 / 60.0,
         })
     }
@@ -252,6 +261,8 @@ impl<G: GameModule> Engine<G> {
     pub fn behavior_report(&self) -> serde_json::Value { self.behavior_runtime.report() }
 
     pub fn ability_report(&self) -> serde_json::Value { self.ability_runtime.report() }
+
+    pub fn virtual_shadow_report(&self) -> serde_json::Value { self.virtual_shadow.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

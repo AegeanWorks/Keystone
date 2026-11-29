@@ -3126,6 +3126,299 @@ impl WgpuDevice {
         self.queue.submit(std::iter::once(draw_encoder.finish()));
         Ok((self.read_texture_rgba(&target.color, width, height)?, lods))
     }
+    /// Cull shadow lights in compute, render a virtual atlas and apply it.
+    #[cfg(feature = "gpu")]
+    pub fn render_virtual_shadows(
+        &self, settings: &crate::virtual_shadow::VirtualShadowSettings,
+        lights: &[crate::virtual_shadow::ShadowLight], casters: &[crate::physics::AABB],
+        width: u32, height: u32,
+    ) -> Result<(Vec<u8>, Vec<u32>)> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 || lights.is_empty()
+            || lights.len() > settings.max_lights {
+            return Err(KeystoneError::invalid("virtual shadow inputs are invalid"));
+        }
+        let mut light_bytes = Vec::with_capacity(lights.len() * 32);
+        for light in lights {
+            for value in [light.center.x as f32, light.center.y as f32,
+                light.center.z as f32, light.radius as f32] {
+                light_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [light.radius as f32, light.intensity as f32, 0.0, 0.0] {
+                light_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        let mut caster_bytes = Vec::with_capacity(casters.len().max(1) * 32);
+        for box_ in casters {
+            let low = box_.low();
+            let high = box_.high();
+            for value in [low.x as f32, low.y as f32, low.z as f32, 0.0] {
+                caster_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [high.x as f32, high.y as f32, high.z as f32, 0.0] {
+                caster_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        if casters.is_empty() { caster_bytes.resize(32, 0); }
+        let light_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_vsm_lights"), contents: &light_bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let caster_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_vsm_casters"), contents: &caster_bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let zero_counts = vec![0u32; lights.len()];
+        let counts_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_vsm_counts"), contents: bytemuck_cast(&zero_counts),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
+        });
+        let mut cull_params = vec![0u8; 16];
+        for (index, value) in [lights.len() as u32, casters.len() as u32].iter().enumerate() {
+            cull_params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let cull_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_vsm_cull_params"), contents: &cull_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let cull_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_vsm_cull"),
+            source: wgpu::ShaderSource::Wgsl(VSM_CULL_SHADER.into()),
+        });
+        let cull_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_vsm_cull_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 3, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let cull_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_vsm_cull_pipeline_layout"),
+            bind_group_layouts: &[Some(&cull_layout)], ..Default::default()
+        });
+        let cull_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_vsm_cull_pipeline"), layout: Some(&cull_pipeline_layout),
+            module: &cull_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let cull_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_vsm_cull_bind"), layout: &cull_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: light_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: caster_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: counts_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 3, resource: cull_uniform.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_vsm_cull_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_vsm_cull_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&cull_pipeline);
+            pass.set_bind_group(0, &cull_bind, &[]);
+            pass.dispatch_workgroups(lights.len().div_ceil(64) as u32, 1, 1);
+        }
+        let counts_read = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_vsm_counts_read"), size: zero_counts.len() as u64 * 4,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        encoder.copy_buffer_to_buffer(&counts_buffer, 0, &counts_read, 0,
+            zero_counts.len() as u64 * 4);
+        self.queue.submit(std::iter::once(encoder.finish()));
+        let (sender, receiver) = std::sync::mpsc::channel();
+        counts_read.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+            let _ = sender.send(result);
+        });
+        loop {
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU VSM poll failed: {error}")))?;
+            if let Ok(result) = receiver.try_recv() {
+                result.map_err(|_| KeystoneError::invalid("GPU VSM readback failed"))?;
+                break;
+            }
+        }
+        let mut counts = Vec::with_capacity(lights.len());
+        {
+            let view = counts_read.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU VSM map failed"))?;
+            for index in 0..lights.len() {
+                let start = index * 4;
+                counts.push(u32::from_le_bytes([view[start], view[start + 1],
+                    view[start + 2], view[start + 3]]));
+            }
+        }
+        counts_read.unmap();
+
+        let atlas_size = settings.atlas_size;
+        let atlas = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_vsm_atlas"),
+            size: wgpu::Extent3d { width: atlas_size, height: atlas_size,
+                depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::R32Float,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        let atlas_view = atlas.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_vsm_depth"),
+            source: wgpu::ShaderSource::Wgsl(VSM_DEPTH_SHADER.into()),
+        });
+        let mut extent = vec![0u8; 16];
+        for (index, value) in [10.0f32, 10.0, 0.0, 0.0].iter().enumerate() {
+            extent[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let extent_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_vsm_extent"), contents: &extent,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let depth_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_vsm_depth_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let depth_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_vsm_depth_pipeline_layout"),
+            bind_group_layouts: &[Some(&depth_layout)], ..Default::default()
+        });
+        let depth_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_vsm_depth_pipeline"), layout: Some(&depth_pipeline_layout),
+            vertex: wgpu::VertexState { module: &depth_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &depth_shader,
+                entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::R32Float, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let depth_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_vsm_depth_bind"), layout: &depth_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: caster_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: extent_buffer.as_entire_binding() },
+            ],
+        });
+        let mut depth_encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_vsm_depth_encoder"),
+        });
+        {
+            let mut pass = depth_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_vsm_depth_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &atlas_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color { r: 1.0, g: 0.0, b: 0.0, a: 1.0 }),
+                        store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&depth_pipeline);
+            pass.set_bind_group(0, &depth_bind, &[]);
+            pass.draw(0..6, 0..casters.len().max(1) as u32);
+        }
+        self.queue.submit(std::iter::once(depth_encoder.finish()));
+
+        let target = self.shared_target(width, height);
+        let apply_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_vsm_apply"),
+            source: wgpu::ShaderSource::Wgsl(VSM_APPLY_SHADER.into()),
+        });
+        let mut viewport = vec![0u8; 16];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            viewport[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let viewport_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_vsm_viewport"), contents: &viewport,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let apply_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_vsm_apply_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: false },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let apply_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_vsm_apply_pipeline_layout"),
+            bind_group_layouts: &[Some(&apply_layout)], ..Default::default()
+        });
+        let apply_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_vsm_apply_pipeline"), layout: Some(&apply_pipeline_layout),
+            vertex: wgpu::VertexState { module: &apply_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &apply_shader,
+                entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let apply_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_vsm_apply_bind"), layout: &apply_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&atlas_view) },
+                wgpu::BindGroupEntry { binding: 1, resource: viewport_buffer.as_entire_binding() },
+            ],
+        });
+        let mut apply_encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_vsm_apply_encoder"),
+        });
+        {
+            let mut pass = apply_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_vsm_apply_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&apply_pipeline);
+            pass.set_bind_group(0, &apply_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(apply_encoder.finish()));
+        Ok((self.read_texture_rgba(&target.color, width, height)?, counts))
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -4418,6 +4711,9 @@ const INDIRECT_ARGS_SHADER: &str = include_str!("../assets/shaders/indirect_args
 const INDIRECT_DRAW_SHADER: &str = include_str!("../assets/shaders/indirect_draw.wgsl");
 const CLIPMAP_LOD_SHADER: &str = include_str!("../assets/shaders/clipmap_lod.wgsl");
 const CLIPMAP_RENDER_SHADER: &str = include_str!("../assets/shaders/clipmap_render.wgsl");
+const VSM_CULL_SHADER: &str = include_str!("../assets/shaders/vsm_cull.wgsl");
+const VSM_DEPTH_SHADER: &str = include_str!("../assets/shaders/vsm_depth.wgsl");
+const VSM_APPLY_SHADER: &str = include_str!("../assets/shaders/vsm_apply.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

@@ -116,3 +116,4 @@ mod character_motor_parity;
 mod animation_retarget_parity;
 mod behavior_runtime_parity;
 mod gameplay_abilities_parity;
+mod virtual_shadow_parity;
