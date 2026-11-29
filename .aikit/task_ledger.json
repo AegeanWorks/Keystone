@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795940934.64499,
+    "completed_head": "57312c8a053b6c5ebb98c89d81117100319fee4e",
+    "completed_tree": "767fb287cf2b2d7fb42a05d9f6f5265ba79e9a4f",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795948133.96712,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-tone-mapping-v1",
     "updated_at": 1795940933.96712
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-motion-vectors-v1' completed successfully.",
-      "head": "ea2d08c2d4e6323a9c88940ea4e551a1a7c2013c",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-motion-vectors-v1",
-      "timestamp": 1795938420.18055,
-      "timestamp_str": "2026-11-29 10:47:00"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Post-processing exists but there is no depth-of-field subsystem with serialized focus settings and GPU CoC/blur",
@@ -300,6 +286,23 @@
       "task_id": "keystone-tone-mapping-v1",
       "timestamp": 1795940933.96712,
       "timestamp_str": "2026-11-29 11:28:53"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-tone-mapping-v1' completed successfully.",
+      "head": "57312c8a053b6c5ebb98c89d81117100319fee4e",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-tone-mapping-v1",
+      "timestamp": 1795940934.64499,
+      "timestamp_str": "2026-11-29 11:28:54"
     }
   ],
   "version": 1
