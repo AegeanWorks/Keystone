@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795940365.16753,
-    "completed_head": "dc31bc8b941f9f3f7837edc146e8b7d7e45ff226",
-    "completed_tree": "9664f49ad7bfd7c573d6c5a915d16e3fc3772302",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795947564.43398,
+    "lease_until": 1795948133.96712,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-atmosphere-v1",
-    "updated_at": 1795940364.43398
+    "status": "in_progress",
+    "task_id": "keystone-tone-mapping-v1",
+    "updated_at": 1795940933.96712
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "TAA exists but there is no motion-vector field with serialized settings and GPU generation",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-motion-vectors-v1",
-      "timestamp": 1795937772.60343,
-      "timestamp_str": "2026-11-29 10:36:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement motion_vectors with compute generation and wgpu visualization; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized settings with deterministic velocity fields give replayable reprojection data",
-        "mitigation": "Write failing-first contracts for replay and hardware camera-dependent pixels, then run all gates",
-        "risks": "contract: new module, two WGSL shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per pixel; state: snapshots are owned copies",
-        "why": "Temporal passes need per-pixel screen-space velocity for reprojection"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "b8c5575873f5579527242aac8c9dd9fabe812e386a121861ac899da1c5d397f7",
-      "status": "in_progress",
-      "task_id": "keystone-motion-vectors-v1",
-      "timestamp": 1795937772.75718,
-      "timestamp_str": "2026-11-29 10:36:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Motion vectors landed in 775a07e: serializable generation settings with fixed-step camera-parallax velocity field, motion_generate.wgsl compute output, motion_present.wgsl visualization and WgpuDevice::render_motion_vectors, engine motion_vector_report wiring; 3 failing-first replay/engine contracts plus hardware camera-dependent pixels and 2 module tests; full suite 1068 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-motion-vectors-v1",
-      "timestamp": 1795938419.58276,
-      "timestamp_str": "2026-11-29 10:46:59"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-atmosphere-v1",
       "timestamp": 1795940365.16753,
       "timestamp_str": "2026-11-29 11:19:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Post-processing exists but there is no tone mapping subsystem with serialized exposure/curve/gamma settings and GPU LUT application",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-tone-mapping-v1",
+      "timestamp": 1795940413.33675,
+      "timestamp_str": "2026-11-29 11:20:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings LUT replay and hardware screenshot contracts; [2/3] implement tone_mapping with compute LUT and wgpu apply; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized exposure/curve/gamma settings with deterministic LUT give replayable grading and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware exposure-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/apply shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per LUT bin/pixel; state: snapshots are owned copies",
+        "why": "Film tone mapping is a core production color pipeline feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "cf1f5125e7c600a56e0782aaf74f299312db4455abf4ad1c68fce5bfcf0f5fae",
+      "status": "in_progress",
+      "task_id": "keystone-tone-mapping-v1",
+      "timestamp": 1795940413.49034,
+      "timestamp_str": "2026-11-29 11:20:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Tone mapping landed in 83e16fa: serializable reinhard/filmic/ACES curves with exposure/key/gamma and replayable LUT, tone_lut.wgsl compute curve build, tone_apply.wgsl GPU application and WgpuDevice::render_tone_mapping, engine tone_report wiring; 3 failing-first replay/engine contracts plus hardware exposure-dependent pixels and 2 module tests; full suite 1093 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-tone-mapping-v1",
+      "timestamp": 1795940933.96712,
+      "timestamp_str": "2026-11-29 11:28:53"
     }
   ],
   "version": 1
