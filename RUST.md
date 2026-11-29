@@ -251,6 +251,9 @@ in-tree.
 | `faction_reputation` | gameplay | Replayable faction standing with tiers |
 | `economy_shop` | gameplay | Replayable atomic buy/sell transactions |
 | `fog_of_war` | gameplay | Replayable visibility and explored grids |
+| `procedural_noise` | utility | Replayable fractal value/gradient noise |
+| `cooldown_manager` | gameplay | Replayable readiness timers with events |
+| `curve_evaluator` | animation | Replayable curve sampling with interpolation policies |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored procedural noise, cooldown manager and curve evaluator.
 - Added subagent-authored faction reputation, shop economy and fog of war.
 - Added subagent-authored achievement tracker, quest log and dialogue tree.
 - Added subagent-authored loot tables, status effects and XP progression.

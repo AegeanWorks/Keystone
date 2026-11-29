@@ -192,3 +192,6 @@ mod dialogue_tree_parity;
 mod faction_reputation_parity;
 mod economy_shop_parity;
 mod fog_of_war_parity;
+mod procedural_noise_parity;
+mod cooldown_manager_parity;
+mod curve_evaluator_parity;

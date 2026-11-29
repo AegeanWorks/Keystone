@@ -208,6 +208,12 @@ pub struct Engine<G: GameModule> {
     pub shop: crate::economy_shop::ShopRuntime,
     /// Fog of war.
     pub fog_of_war: crate::fog_of_war::FogRuntime,
+    /// Procedural noise field.
+    pub noise_runtime: crate::procedural_noise::NoiseRuntime,
+    /// Generic cooldowns.
+    pub cooldowns: crate::cooldown_manager::CooldownRuntime,
+    /// Curve evaluator.
+    pub curve_evaluator: crate::curve_evaluator::CurveRuntime,
     step: f64,
 }
 
@@ -342,6 +348,19 @@ impl<G: GameModule> Engine<G> {
             crate::fog_of_war::FogSettings::new(64, 48, 8.0, 0.25, 0.3)
                 .expect("default fog settings are valid"),
         ).expect("default fog runtime is valid");
+        let noise_runtime = crate::procedural_noise::NoiseRuntime::new(
+            crate::procedural_noise::NoiseSettings::new(32, 24, 2.0, 0xC0FFEE, 4,
+                crate::procedural_noise::NoiseKind::Value)
+                .expect("default noise settings are valid"),
+        ).expect("default noise runtime is valid");
+        let cooldowns = crate::cooldown_manager::CooldownRuntime::new(
+            crate::cooldown_manager::CooldownSettings::new(32, 64)
+                .expect("default cooldown settings are valid"),
+        );
+        let curve_evaluator = crate::curve_evaluator::CurveRuntime::new(
+            crate::curve_evaluator::CurveSettings::new("speed", 16, true)
+                .expect("default curve settings are valid"),
+        ).expect("default curve runtime is valid");
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -630,6 +649,7 @@ impl<G: GameModule> Engine<G> {
             motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
             path_trace_runtime, build_profiles, montage, loot, status, progression,
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
+            noise_runtime, cooldowns, curve_evaluator,
             step: 1.0 / 60.0,
         })
     }
@@ -912,6 +932,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn noise_report(&self) -> serde_json::Value {
+        let mut report = self.noise_runtime.report();
+        report["width"] = self.noise_runtime.settings().report()["width"].clone();
+        report
+    }
+
+    pub fn cooldown_report(&self) -> serde_json::Value { self.cooldowns.settings().report() }
+
+    pub fn curve_report(&self) -> serde_json::Value { self.curve_evaluator.report() }
 
     pub fn faction_report(&self) -> serde_json::Value { self.faction_reputation.settings().report() }
 

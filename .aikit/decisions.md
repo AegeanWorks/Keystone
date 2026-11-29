@@ -3673,3 +3673,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Decision**: Add a `fog_of_war` module (authored by a subagent) with serializable radius/fade thresholds, reveal falloff and monotone decay replayable via JSON. Engine exposes `fog_of_war_report()`. CPU-only; existing UI can render the grid.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins reveal locality and fade monotonicity. Two module tests pin invalid radius and local reveal. Snapshots are owned copies.
 
+### ADR-484: Add deterministic procedural noise
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Terrain and VFX had fixed patterns but no replayable fractal value/gradient noise field.
+- **Decision**: Add a `procedural_noise` module (authored by a subagent) with serializable octaves/seed/frequency, deterministic lattice hashing and a cached field replayable via JSON. Engine exposes `noise_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins seed/frequency sensitivity. Two module tests pin invalid octaves and sample determinism. Snapshots are owned copies.
+
+### ADR-485: Add deterministic cooldown manager
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Abilities had per-ability cooldowns but no generic reusable readiness tracker with events.
+- **Decision**: Add a `cooldown_manager` module (authored by a subagent) with serializable capacity, fixed-step decrement, readiness gating and event history replayable via JSON. Engine exposes `cooldown_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins readiness gating and event order. Two module tests pin invalid capacity and trigger gating. Snapshots are owned copies.
+
+### ADR-486: Add deterministic curve evaluator
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Animation clips had keys but no generic replayable curve sampler with interpolation policies.
+- **Decision**: Add a `curve_evaluator` module (authored by a subagent) with serializable keys, linear/step/cubic interpolation and clamped evaluation replayable via JSON. Engine exposes `curve_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins interpolation distinctness. Two module tests pin invalid ids and monotone evaluation. Snapshots are owned copies.
+

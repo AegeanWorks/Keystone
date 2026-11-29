@@ -215,6 +215,9 @@ renderer statistics.
   `faction_reputation` tracks replayable standing and tiers.
   `economy_shop` processes replayable atomic buy/sell transactions.
   `fog_of_war` maintains replayable visible and explored grids.
+  `procedural_noise` generates replayable fractal value/gradient fields.
+  `cooldown_manager` gates actions with replayable readiness timers.
+  `curve_evaluator` samples replayable linear/step/cubic curves.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
