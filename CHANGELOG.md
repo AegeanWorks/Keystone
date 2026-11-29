@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Routed real winit keyboard, pointer and resize events into editor keybinding dispatch and GUI widget picking.
 - Added serializable dockable editor layouts with keybinding command dispatch through the retained-mode widget layer.
 - Added an authoritative fixed-step networking runtime with prediction reconciliation and serialized replay verification.
 - Added serialized reflection probes, deterministic cubemap capture and IBL convolution wired into the WGSL PBR renderer.

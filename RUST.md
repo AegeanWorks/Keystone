@@ -165,6 +165,7 @@ in-tree.
 | `reflection_probe` | rendering | Serialized cubemap probes, deterministic capture/convolution and WGSL PBR IBL |
 | `net_runtime` | networking | Authoritative fixed-step snapshots, client prediction/reconciliation and serialized replay |
 | `editor_workspace` | editor | Serializable dock layouts, keybinding command dispatch and widget-layer rendering |
+| `winit_event_router` | window | winit KeyCode/modifier/mouse mapping into editor dispatch and widget picking |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

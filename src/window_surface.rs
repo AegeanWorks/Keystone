@@ -91,6 +91,10 @@ pub struct EditorSurface {
     /// Dockable panel layout and keybinding command dispatch.
     pub workspace: crate::editor_workspace::EditorWorkspace,
     pub workspace_gui: crate::gui_widgets::GuiFrame,
+    /// Last command dispatched from a routed OS key event.
+    pub last_command: String,
+    /// Topmost widget under the most recently routed pointer position.
+    pub hovered_widget: Option<usize>,
 }
 
 impl Default for EditorSurface {
@@ -121,6 +125,7 @@ impl Default for EditorSurface {
             workspace: crate::editor_workspace::EditorWorkspace::new("default")
                 .expect("default workspace is valid"),
             workspace_gui: crate::gui_widgets::GuiFrame::default(),
+            last_command: String::new(), hovered_widget: None,
         }
     }
 }
@@ -299,6 +304,47 @@ impl EditorSurface {
         self.workspace.dispatch_key(key)
     }
 
+    /// Route an OS key with modifier state into command dispatch.
+    pub fn route_key(
+        &mut self, key: &str, ctrl: bool, alt: bool, shift: bool,
+    ) -> Result<Option<String>> {
+        let combo = crate::winit_event_router::key_combo(key, ctrl, alt, shift);
+        if combo.is_empty() { self.last_command.clear(); return Ok(None); }
+        match self.dispatch_key(&combo) {
+            Ok(command) => { self.last_command = command.clone(); Ok(Some(command)) },
+            Err(_) => { self.last_command.clear(); Ok(None) },
+        }
+    }
+
+    /// Route an OS pointer event into widget picking and graph interaction.
+    pub fn route_pointer(
+        &mut self, x: f64, y: f64, pressed: bool, button: PointerButton,
+    ) -> Result<Option<usize>> {
+        self.hovered_widget = crate::gui_widgets::pick_gui_widget(&self.workspace_gui, x, y)
+            .or_else(|| self.pick_script_gui(x, y))
+            .or_else(|| self.pick_anim_gui(x, y));
+        if pressed {
+            let phase = crate::editor_interaction::PointerPhase::Down;
+            let _ = self.pointer_event(phase, button, x, y);
+            let event = crate::editor_interaction::PointerEvent::new(phase, button, x, y)?;
+            let _ = self.script_editor.pointer(&event);
+            let _ = self.anim_editor.pointer(&event);
+        }
+        Ok(self.hovered_widget)
+    }
+
+    /// Route an OS resize into the window config and retained GUI layouts.
+    pub fn route_resize(&mut self, width: u32, height: u32) -> Result<()> {
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("window resize needs positive dimensions"));
+        }
+        self.config.width = width;
+        self.config.height = height;
+        self.rebuild_workspace_gui(width as usize, height as usize)?;
+        self.rebuild_gui(width as usize, height as usize)?;
+        Ok(())
+    }
+
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
     pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
 
@@ -345,6 +391,8 @@ impl EditorSurface {
             "content_workspace": self.content_workspace.report(),
             "workspace": self.workspace.report(),
             "workspace_gui": self.workspace_gui.report(),
+            "last_command": self.last_command,
+            "hovered_widget": self.hovered_widget,
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),
@@ -384,6 +432,60 @@ impl NativeWindow {
     pub fn id(&self) -> String { format!("{:?}", self.window.id()) }
     pub fn request_redraw(&self) { self.window.request_redraw(); }
 
+    /// Run the winit event loop, routing OS input into the editor surface.
+    #[allow(deprecated)]
+    pub fn run(self, surface: &mut EditorSurface) -> Option<()> {
+        use winit::event::{ElementState, Event, WindowEvent};
+        use winit::keyboard::{ModifiersState, PhysicalKey};
+        let Self { _event_loop: event_loop, window } = self;
+        let mut modifiers = (false, false, false);
+        let mut cursor = (0.0_f64, 0.0_f64);
+        event_loop.run(|event, event_loop| {
+            match event {
+                Event::WindowEvent { event, .. } => match event {
+                    WindowEvent::CloseRequested => event_loop.exit(),
+                    WindowEvent::Resized(size) => {
+                        let _ = surface.route_resize(size.width.max(1), size.height.max(1));
+                    },
+                    WindowEvent::ModifiersChanged(state) => {
+                        let state = state.state();
+                        modifiers = (
+                            state.contains(ModifiersState::CONTROL),
+                            state.contains(ModifiersState::ALT),
+                            state.contains(ModifiersState::SHIFT),
+                        );
+                    },
+                    WindowEvent::KeyboardInput { event: key, .. } => {
+                        if key.state == ElementState::Pressed {
+                            let name = match key.physical_key {
+                                PhysicalKey::Code(code) => {
+                                    crate::winit_event_router::winit_key_code_name(code)
+                                },
+                                PhysicalKey::Unidentified(_) => String::new(),
+                            };
+                            let _ = surface.route_key(&name, modifiers.0, modifiers.1, modifiers.2);
+                        }
+                    },
+                    WindowEvent::CursorMoved { position, .. } => {
+                        cursor = (position.x, position.y);
+                        let _ = surface.route_pointer(position.x, position.y, false, PointerButton::Left);
+                    },
+                    WindowEvent::MouseInput { state, button, .. } => {
+                        let pressed = state == ElementState::Pressed;
+                        let mapped = crate::winit_event_router::winit_mouse_button(button);
+                        let _ = surface.route_pointer(cursor.0, cursor.1, pressed, mapped);
+                    },
+                    WindowEvent::RedrawRequested => {
+                        surface.tick();
+                        window.request_redraw();
+                    },
+                    _ => {},
+                },
+                _ => {},
+            }
+        }).ok()?;
+        Some(())
+    }
     /// Translate a window pointer position into a gizmo axis hit test.
     pub fn pick(&self, surface: &mut EditorSurface, x: f64, y: f64) -> Option<usize> {
         let size = self.window.inner_size();

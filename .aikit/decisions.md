@@ -3071,3 +3071,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: `EditorSurface` held a fixed panel list and the GUI widget layer had no dock layout serialization or keyboard command dispatch.
 - **Decision**: Add an `editor_workspace` module with dockable `PanelDock` entries, a serializable `WorkspaceLayout` that renders bounded `GuiWidget` rectangles, normalized `CommandDispatcher` keybindings with a dispatch history, and an `EditorWorkspace` pairing both. Add `EditorPanel::from_str`, own the workspace in `EditorSurface`, and expose `rebuild_workspace_gui()` and `dispatch_key()`.
 - **Consequences**: Five failing-first contracts pin layout round-trip, bounded/pickable rects, command dispatch order, workspace wiring and surface integration; a hardware contract renders the layout through the wgpu overlay. Two module tests pin key normalization and the default panel count.
+
+### ADR-398: Route winit OS events into editor commands and widget picking
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: `NativeWindow` could open a winit window and expose manual pointer helpers, but there was no event loop translating OS keyboard and pointer events into keybinding dispatch or GUI picking.
+- **Decision**: Add a `winit_event_router` module mapping winit `KeyCode`, modifier state and `MouseButton` into canonical binding keys and pointer buttons. Add `EditorSurface::route_key`, `route_pointer` and `route_resize`, and implement `NativeWindow::run` to drive them from `WindowEvent::KeyboardInput`, `ModifiersChanged`, `CursorMoved`, `MouseInput`, `Resized`, `CloseRequested` and `RedrawRequested`.
+- **Consequences**: Five default contracts pin key/pointer/resize routing and surface state; one window-feature contract checks real winit key and mouse types. The event loop records the last command, hovered widget and resize state, and never mutates scene data.
