@@ -1,47 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795976580.75798,
-    "completed_head": "4f72df054e34641a4821819bc17880065bffcd4b",
-    "completed_tree": "3f017baf04e325c7dc3d8110dc436e32b5f29c98",
+    "completed_at": 1795976583.02837,
+    "completed_head": "c0fe3213c1e135f9cbaaa375fc018f7a8b7970bb",
+    "completed_tree": "f5ec452520293ff8826d9809a0d43eb8ce34db4d",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795983779.58603,
+    "lease_until": 1795983782.68398,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-motion-matching-v1",
-    "updated_at": 1795976579.58603
+    "task_id": "keystone-formation-ai-v1",
+    "updated_at": 1795976582.68398
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-spawn-director-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-equipment-v1",
-      "timestamp": 1795973150.53988,
-      "timestamp_str": "2026-11-29 20:25:50"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires spawn director"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-spawn-director-v1",
-      "timestamp": 1795973151.20691,
-      "timestamp_str": "2026-11-29 20:25:51"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-waveform-synth-v1' without --complete or --reset",
@@ -170,22 +142,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-formation-ai-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-motion-matching-v1",
-      "timestamp": 1795974989.99696,
-      "timestamp_str": "2026-11-29 20:56:29"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing formation AI",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795974989.99696,
+      "timestamp_str": "2026-11-29 20:56:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-formation-ai-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-motion-matching-v1",
       "timestamp": 1795974989.99696,
       "timestamp_str": "2026-11-29 20:56:29"
     },
@@ -209,22 +181,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-crafting-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795974990.46299,
+      "timestamp_str": "2026-11-29 20:56:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing crafting recipes",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-crafting-v1",
-      "timestamp": 1795974990.46299,
-      "timestamp_str": "2026-11-29 20:56:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-crafting-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-formation-ai-v1",
       "timestamp": 1795974990.46299,
       "timestamp_str": "2026-11-29 20:56:30"
     },
@@ -284,6 +256,35 @@
       "task_id": "keystone-motion-matching-v1",
       "timestamp": 1795976580.75798,
       "timestamp_str": "2026-11-29 21:23:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] formation_ai landed in 4f72df0: subagent-authored leader-relative slot assignment with engine formation_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1312 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795976582.68398,
+      "timestamp_str": "2026-11-29 21:23:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-formation-ai-v1' completed successfully.",
+      "head": "c0fe3213c1e135f9cbaaa375fc018f7a8b7970bb",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795976583.02837,
+      "timestamp_str": "2026-11-29 21:23:03"
     }
   ],
   "version": 1
