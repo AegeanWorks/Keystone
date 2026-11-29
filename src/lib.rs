@@ -63,6 +63,7 @@ pub mod content_pipeline;
 pub mod context;
 pub mod culling;
 pub mod debug_draw;
+pub mod decal_system;
 pub mod deferred_render;
 pub mod editor;
 pub mod engine_build;

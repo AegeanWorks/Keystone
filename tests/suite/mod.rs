@@ -120,3 +120,4 @@ mod virtual_shadow_parity;
 mod terrain_splat_parity;
 mod ocean_surface_parity;
 mod save_game_parity;
+mod decal_system_parity;

@@ -179,6 +179,7 @@ in-tree.
 | `terrain_splat` | rendering/editor | Serialized splat layers, fixed-step mask evaluation and GPU material blending |
 | `ocean_surface` | rendering | Serialized wave spectrum, fixed-step inverse FFT and wgpu PBR ocean shading |
 | `save_game` | persistence | Versioned save slots, checksum verification and schema migration |
+| `decal_system` | rendering | Serialized decal definitions, fixed-step fading and GPU projection |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

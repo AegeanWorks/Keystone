@@ -64,6 +64,8 @@ pub struct Engine<G: GameModule> {
     pub ocean_runtime: crate::ocean_surface::OceanRuntime,
     /// Versioned save-game slot store.
     pub save_store: crate::save_game::SaveStore,
+    /// Fixed-step decal runtime.
+    pub decal_runtime: crate::decal_system::DecalRuntime,
     step: f64,
 }
 
@@ -93,6 +95,12 @@ impl<G: GameModule> Engine<G> {
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
+        let decal_runtime = crate::decal_system::DecalRuntime::new(vec![
+            crate::decal_system::DecalDefinition::new(
+                "default", crate::math3d::Vec3::ZERO, crate::math3d::Vec3::ONE,
+                crate::math3d::Vec3::ONE, 1.0, 0.5,
+            ).expect("default decal is valid"),
+        ]).expect("default decal runtime is valid");
         let ocean_runtime = crate::ocean_surface::OceanRuntime::new(
             crate::ocean_surface::WaveSpectrumSettings::new(16, 1.0, 0.6, 7)
                 .expect("default ocean settings are valid"),
@@ -161,7 +169,7 @@ impl<G: GameModule> Engine<G> {
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
-            splat_runtime, ocean_runtime, save_store,
+            splat_runtime, ocean_runtime, save_store, decal_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -292,6 +300,8 @@ impl<G: GameModule> Engine<G> {
     pub fn ocean_report(&self) -> serde_json::Value { self.ocean_runtime.report() }
 
     pub fn save_report(&self) -> serde_json::Value { self.save_store.report() }
+
+    pub fn decal_report(&self) -> serde_json::Value { self.decal_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

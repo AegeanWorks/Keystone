@@ -3169,3 +3169,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Atomic JSON file IO existed but there was no save slot format with checksums, schema versions or forward migration.
 - **Decision**: Add a `save_game` module with BLAKE2b-128 checksummed slots, schema versioning, corruption detection on load, deterministic sorted slot ordering and in-place migration of legacy schema-1 payloads. Engine owns a store and exposes `save_report()`.
 - **Consequences**: Four failing-first contracts pin slot round-trip/corruption, migration, replay and engine wiring; two module tests pin blank labels and corrupt-slot rejection. Stores are owned snapshots and never write to disk unless exported through the existing atomic IO helpers.
+
+### ADR-412: Add a deterministic decal projection system
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: No decal subsystem existed with serialized definitions, fixed-step lifetimes or GPU projection.
+- **Decision**: Add a `decal_system` module with serializable definitions, replayable emission/aging and normalized projection parameters. Add `decal_project.wgsl` and `WgpuDevice::render_decals`, which blends active decals in a fullscreen pass. Engine owns a runtime and exposes `decal_report()`.
+- **Consequences**: Three default contracts pin definition round-trip, lifetime replay and engine wiring; a hardware contract proves emitted decals change pixels. Two module tests pin invalid steps and lifetime bounds. Runtime snapshots are owned copies and never mutate definitions.
