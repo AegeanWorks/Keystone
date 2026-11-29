@@ -177,3 +177,6 @@ mod spawn_director_parity;
 mod motion_matching_parity;
 mod formation_ai_parity;
 mod crafting_parity;
+mod visual_regression_parity;
+mod mesh_simplify_parity;
+mod impostor_lod_parity;

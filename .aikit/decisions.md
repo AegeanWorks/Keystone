@@ -3568,3 +3568,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Inventory and equipment existed but there was no recipe queue with atomic consumption.
 - **Decision**: Add a `crafting` module (authored by a subagent) with serializable recipes/stock, FIFO job processing and JSON replay. Engine owns a crafting queue and exposes `crafting_report()`. No GPU path is warranted for discrete bookkeeping.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins atomic failure and FIFO order. Two module tests pin invalid capacity and recipe counts. Snapshots are owned copies.
+
+### ADR-469: Add deterministic perceptual image metrics
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Pixel-diff gates treated every channel shift alike and could emit non-finite PSNR for identical frames.
+- **Decision**: Add a `visual_regression` module (authored by a subagent) with serializable golden images, normalized MAE, capped PSNR and global SSIM over Rec.601 luma, replayable via JSON. Engine owns a runtime and exposes `visual_regression_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins metric monotonicity under perturbation. Two module tests pin buffer validation and ceiling PSNR. Snapshots are owned copies.
+
+### ADR-470: Add deterministic quadric mesh simplification
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Mesh LOD selected existing clusters but never reduced triangle counts.
+- **Decision**: Add a `mesh_simplify` module (authored by a subagent) with canonical triangle input, per-vertex quadrics and deterministic edge-collapse ordering replayable via JSON. Engine owns a simplifier and exposes `simplify_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins canonical permutation invariance and monotonicity. Two module tests pin invalid settings and quadric cost. Snapshots are owned copies.
+
+### ADR-471: Add deterministic view-binned impostor LOD
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Sprites and cluster LOD existed but no azimuth-binned impostor selection with hysteresis.
+- **Decision**: Add an `impostor_lod` module (authored by a subagent) with serializable screen-space thresholds, azimuth binning, hysteresis state and billboard-corner helper, replayable via JSON. Engine owns a runtime and exposes `impostor_report()`. CPU selection is authoritative; rendering reuses existing sprite paths.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins bin mapping and hysteresis stability. Two module tests pin invalid bins and camera-facing corners. Snapshots are owned copies.

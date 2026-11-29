@@ -178,6 +178,12 @@ pub struct Engine<G: GameModule> {
     pub formation: crate::formation_ai::FormationRuntime,
     /// Crafting queue.
     pub crafting: crate::crafting::CraftRuntime,
+    /// Perceptual golden-image metrics.
+    pub visual_regression: crate::visual_regression::VisualRegressionRuntime,
+    /// Quadric mesh simplification.
+    pub simplify: crate::mesh_simplify::SimplifyRuntime,
+    /// View-binned impostor selection.
+    pub impostor_runtime: crate::impostor_lod::ImpostorRuntime,
     step: f64,
 }
 
@@ -248,6 +254,21 @@ impl<G: GameModule> Engine<G> {
         let crafting = crate::crafting::CraftRuntime::new(
             crate::crafting::CraftSettings::new(8, 8)
                 .expect("default crafting settings are valid"),
+        );
+        let visual_regression = crate::visual_regression::VisualRegressionRuntime::new(
+            crate::visual_regression::ImageMetricSettings::new(
+                8, 8, 255.0, 0.01, 0.03, 0.01, 30.0, 0.95, 120.0,
+            ).expect("default image metric settings are valid"),
+            vec![128u8; 8 * 8 * 3],
+        ).expect("default visual regression runtime is valid");
+        let simplify = crate::mesh_simplify::SimplifyRuntime::new(
+            crate::mesh_simplify::SimplifySettings::new(8, 8, 1e-9)
+                .expect("default simplify settings are valid"),
+            crate::mesh_simplify::cube_mesh(),
+        ).expect("default simplify runtime is valid");
+        let impostor_runtime = crate::impostor_lod::ImpostorRuntime::new(
+            crate::impostor_lod::ImpostorSettings::new(8, 48, 60.0, 96.0, 2.0, 0.1, 16)
+                .expect("default impostor settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -534,7 +555,7 @@ impl<G: GameModule> Engine<G> {
             upscale_runtime, area_light_runtime, refraction_runtime,
             inventory, audio_filter, subtitle_track, fluid_runtime, ragdoll_runtime,
             audio_occlusion, waveform_synth, equipment, spawn_director,
-            motion_match, formation, crafting,
+            motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -799,6 +820,12 @@ impl<G: GameModule> Engine<G> {
         report["queue_capacity"] = self.crafting.settings().report()["queue_capacity"].clone();
         report
     }
+
+    pub fn visual_regression_report(&self) -> serde_json::Value { self.visual_regression.report() }
+
+    pub fn simplify_report(&self) -> serde_json::Value { self.simplify.report() }
+
+    pub fn impostor_report(&self) -> serde_json::Value { self.impostor_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

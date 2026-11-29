@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored perceptual image metrics, quadric mesh simplification and impostor LOD.
 - Added subagent-authored motion matching, formation AI and crafting.
 - Added subagent-authored waveform synthesis, equipment slots and spawn director.
 - Hardened wave 11 subsystems from peer review: functional ragdoll joints/stiffness, fluid dt/state bounds, occlusion gain smoothing and live engine reports.
