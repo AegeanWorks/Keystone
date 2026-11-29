@@ -170,6 +170,7 @@ in-tree.
 | `gpu_particles` | rendering | Serialized emitters, fixed-step compute integration and GPU particle rendering |
 | `hiz_culling` | rendering | Serializable HiZ settings, hierarchy build and GPU compute occlusion culling |
 | `indirect_draw` | rendering | GPU-compacted draw args, indirect storage buffers and wgpu draw_indirect |
+| `terrain_clipmap` | rendering/streaming | Serialized clipmap settings, compute tile LODs and height-field rendering |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

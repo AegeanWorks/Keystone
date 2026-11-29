@@ -3106,3 +3106,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: HiZ visibility was read back to the host and used for a direct instanced draw, so draw command generation still depended on CPU work.
 - **Decision**: Add an `indirect_draw` module with serializable settings, draw args and a deterministic CPU reference compaction. Add `indirect_args.wgsl`, which atomically compacts visible object indices into a draw list and increments the instance count of an indirect argument buffer, plus `indirect_draw.wgsl` and `WgpuDevice::render_indirect_culled`, which issues `draw_indirect` from those GPU-generated args.
 - **Consequences**: Two default contracts pin settings/command round-trip and deterministic bounded compaction; a hardware contract proves the GPU-written instance count and draw list, byte-identical repeats, and pixel differences as visibility changes. wgpu names its indirect execution API `draw_indirect`.
+
+### ADR-403: Add GPU-driven terrain clipmap streaming
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: A generic LOD module existed but there was no terrain clipmap with camera-driven tile LOD selection, serialized settings or GPU rendering.
+- **Decision**: Add a `terrain_clipmap` module with serializable settings/frames, an analytic height field, deterministic camera-distance LOD selection and full clipmap frame construction. Add `clipmap_lod.wgsl` to select LODs in compute, `clipmap_render.wgsl` to draw height-displaced tiles, and `WgpuDevice::render_clipmap`. Engine owns default clipmap settings and exposes `clipmap_report()`.
+- **Consequences**: Three default contracts pin settings/frame round-trip, camera-dependent LOD replay and engine wiring; a hardware contract proves identical repeats and camera-dependent LODs and pixels. Settings and frames are owned serializable snapshots.
