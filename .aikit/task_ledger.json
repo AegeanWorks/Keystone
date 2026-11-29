@@ -1,34 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795937125.85291,
+    "completed_head": "dc5f9f956fd0a4b42e118c969142329fdcb8d43e",
+    "completed_tree": "17c170fa85e5ad744aaed2f419ac9fd1e82cd235",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795944312.65122,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-reflection-streaming-v1",
     "updated_at": 1795937112.65122
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first packing determinism serialization and collision contracts; [2/3] implement texture_atlas packer; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A replayable packer gives stable atlas coordinates and bounded growth",
-        "mitigation": "Write failing-first contracts for collision-free deterministic packing and replay, then run all gates",
-        "risks": "contract: new texture_atlas module plus engine field; dependency: existing TextureData; concurrency: deterministic sorted insertion; state: layouts are owned copies",
-        "why": "Batched rendering needs deterministic texture atlas layouts for packed assets"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "58491b3e83d080f839f31517819a88be81d962d4e7549da606b912b0510bb763",
-      "status": "in_progress",
-      "task_id": "keystone-texture-atlas-v1",
-      "timestamp": 1795933094.473,
-      "timestamp_str": "2026-11-29 09:18:14"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-animation-compression-v1' without --complete or --reset",
@@ -293,6 +278,23 @@
       "task_id": "keystone-reflection-streaming-v1",
       "timestamp": 1795937112.65122,
       "timestamp_str": "2026-11-29 10:25:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-reflection-streaming-v1' completed successfully.",
+      "head": "dc5f9f956fd0a4b42e118c969142329fdcb8d43e",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-reflection-streaming-v1",
+      "timestamp": 1795937125.85291,
+      "timestamp_str": "2026-11-29 10:25:25"
     }
   ],
   "version": 1
