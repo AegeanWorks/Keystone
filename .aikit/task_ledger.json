@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795953140.759,
-    "completed_head": "6b42bba6f8e42d80a4910a71742146b5a560e555",
-    "completed_tree": "03c50f353e3dffd9ef699468a86188593e72c308",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795960340.00405,
+    "lease_until": 1795960654.99694,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-color-grading-v1",
-    "updated_at": 1795953140.00405
+    "status": "in_progress",
+    "task_id": "keystone-smaa-v1",
+    "updated_at": 1795953454.99694
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Level content exists but there is no deterministic procedural scatter subsystem for vegetation/prop placement",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-procedural-scatter-v1",
-      "timestamp": 1795942074.71415,
-      "timestamp_str": "2026-11-29 11:47:54"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement scatter_field with deterministic jittered placement and GPU instanced rendering; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized seed/spacing with deterministic placement gives replayable scatter and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware seed-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL shaders, wgpu method, engine field; dependency: storage buffers; concurrency: instanced draws; state: snapshots are owned copies",
-        "why": "Procedural world dressing is a production level-design feature absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ce97cbe9f2e9bbb0e167178422778854755bead93def91c777f9c4b98b2bfd07",
-      "status": "in_progress",
-      "task_id": "keystone-procedural-scatter-v1",
-      "timestamp": 1795942074.9023,
-      "timestamp_str": "2026-11-29 11:47:54"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Procedural scatter landed in 5f7f4f8: serializable bounds/density/seed settings with replayable jittered grid placement, scatter_draw.wgsl instanced quad rendering and WgpuDevice::render_scatter_field, engine scatter_report wiring; 3 failing-first replay/engine contracts plus hardware seed-dependent pixels and 2 module tests; full suite 1113 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-procedural-scatter-v1",
-      "timestamp": 1795942422.36627,
-      "timestamp_str": "2026-11-29 11:53:42"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-color-grading-v1",
       "timestamp": 1795953140.759,
       "timestamp_str": "2026-11-29 14:52:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "FXAA and TAA exist but there is no subpixel morphological anti-aliasing subsystem with serialized settings and GPU edge/blend passes",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-smaa-v1",
+      "timestamp": 1795953157.96782,
+      "timestamp_str": "2026-11-29 14:52:37"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement smaa with compute edge detection and wgpu blend; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized threshold/search with deterministic edge detection gives replayable AA and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware threshold-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/blend shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
+        "why": "SMAA is a high-quality production anti-aliasing feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "aaae32623fcdc8cf658aa702475a93639e29aa5acea06e8b38ab6f3adcb80ac7",
+      "status": "in_progress",
+      "task_id": "keystone-smaa-v1",
+      "timestamp": 1795953158.11115,
+      "timestamp_str": "2026-11-29 14:52:38"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] SMAA landed in 17370e4: serializable threshold/search settings with replayable luminance-contrast edge field, smaa_edges.wgsl compute detection, smaa_blend.wgsl GPU blending and WgpuDevice::render_smaa, engine smaa_report wiring; 3 failing-first replay/engine contracts plus hardware threshold-dependent pixels and 2 module tests; full suite 1138 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-smaa-v1",
+      "timestamp": 1795953454.99694,
+      "timestamp_str": "2026-11-29 14:57:34"
     }
   ],
   "version": 1
