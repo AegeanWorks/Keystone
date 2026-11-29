@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795924074.41378,
-    "completed_head": "6a59816b2ec8a3553ba88d5de0f709da18b97688",
-    "completed_tree": "df69c512e37bcb5160deffcb304ed20be8a64c1b",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795931272.22362,
+    "lease_until": 1795933364.23374,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-ocean-surface-v1",
-    "updated_at": 1795924072.22362
+    "status": "in_progress",
+    "task_id": "keystone-save-game-v1",
+    "updated_at": 1795926164.23374
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Behavior trees evaluate pure facts but there is no stateful fixed-step runtime with serialized blackboard or editor graph editing in the widget layer",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-behavior-runtime-v1",
-      "timestamp": 1795921704.49879,
-      "timestamp_str": "2026-11-29 06:08:24"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first runtime replay editor widget and engine wiring contracts; [2/3] implement behavior_runtime wrapping existing trees and wire EditorSurface/Engine; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized behavior runtime state with widget-backed graph editing gives deterministic AI and inspectable editor authoring",
-        "mitigation": "Write failing-first contracts for replay undo/redo bounded widgets and engine tick, then run all gates",
-        "risks": "contract: new behavior_runtime module plus engine and surface fields; dependency: existing BehaviorTree, GuiWidget and pointer picking; concurrency: pure deterministic evaluation on the engine tick; state: editor history owns tree copies and runtime state never mutates scene sources",
-        "why": "Gameplay AI needs replayable fixed-step decisions and an editable graph in the editor"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ee722d0160b7f5a5757d106d4a6bce6cc13def52c5a71d0ea3d831ade1a8f3f4",
-      "status": "in_progress",
-      "task_id": "keystone-behavior-runtime-v1",
-      "timestamp": 1795921704.6432,
-      "timestamp_str": "2026-11-29 06:08:24"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Behavior runtime landed in f807101: stateful fixed-step BehaviorRuntime wrapping existing trees with serialized blackboard/status/actions, reversible BehaviorEditor laying nodes out as retained widgets, engine clock wiring and EditorSurface rebuild/pick methods; 5 failing-first replay/editor contracts plus hardware GUI rendering and 2 module tests; full suite 969 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-behavior-runtime-v1",
-      "timestamp": 1795922083.58734,
-      "timestamp_str": "2026-11-29 06:14:43"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-ocean-surface-v1",
       "timestamp": 1795924074.41378,
       "timestamp_str": "2026-11-29 06:47:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Atomic JSON IO exists but there is no versioned save-game slot store with checksum verification and schema migration",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-save-game-v1",
+      "timestamp": 1795925556.87009,
+      "timestamp_str": "2026-11-29 07:12:36"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first slot roundtrip corruption migration and replay contracts; [2/3] implement save_game with checksums and schema migration; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized slots with content checksums and migrations give replayable saves and corruption detection",
+        "mitigation": "Write failing-first contracts for round-trip corruption migration and replay, then run all gates",
+        "risks": "contract: new save_game module plus engine field; dependency: existing BLAKE2b hash and atomic JSON IO; concurrency: deterministic sorted slot ordering; state: snapshots are owned copies and never touch disk unless exported",
+        "why": "Games need deterministic, verifiable save slots with forward migration"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "688063b6ff194d3ef6138ab3392f81deefd1cbb25a6f34167e2a9f945ef297c5",
+      "status": "in_progress",
+      "task_id": "keystone-save-game-v1",
+      "timestamp": 1795925557.31096,
+      "timestamp_str": "2026-11-29 07:12:37"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Save-game store landed in 21eb79c: BLAKE2b-128 checksummed versioned slots with corruption detection, legacy schema migration and deterministic replay, engine save_report wiring; 4 failing-first replay/engine contracts plus 2 module tests; full suite 997 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-save-game-v1",
+      "timestamp": 1795926164.23374,
+      "timestamp_str": "2026-11-29 07:22:44"
     }
   ],
   "version": 1
