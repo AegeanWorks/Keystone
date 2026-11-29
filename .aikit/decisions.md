@@ -3505,3 +3505,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Localization resolved strings but nothing scheduled timed captions for HUD rendering.
 - **Decision**: Add a `subtitle_track` module (authored by a subagent) with serializable locale/line/margin settings, timed caption active sets and JSON replay. Engine owns a track and exposes `subtitle_report()`. Text reuses the existing font/UI paths; no new shader.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins active boundaries and priority ordering. Two module tests pin invalid line counts and boundary behavior. Snapshots are owned copies.
+
+### ADR-460: Add deterministic fluid field
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Particle force fields existed but there was no SPH-like fluid density/pressure/viscosity simulation.
+- **Decision**: Add a `fluid_field` module (authored by a subagent) with serializable particle/radius/stiffness/viscosity settings and a fixed-step Jacobi update replayable via JSON. Engine owns a runtime and exposes `fluid_report()`. No GPU path is warranted for the authoritative solver.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins viscosity energy behavior and bounds. Two module tests pin invalid counts and time. Snapshots are owned copies.
+
+### ADR-461: Add deterministic ragdoll joints
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Physics had a single revolute joint but no bone-hierarchy ragdoll with pose constraints.
+- **Decision**: Add a `ragdoll` module (authored by a subagent) with serializable bone/joint settings and a fixed-step id-ordered constraint pass replayable via JSON. Engine owns a runtime and exposes `ragdoll_report()`. Existing skinned rendering is reused; no new shader.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins constraint convergence and insertion-order independence. Two module tests pin invalid beta and zero mass. Snapshots are owned copies.
+
+### ADR-462: Add deterministic audio occlusion
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Spatial audio had distance/cone attenuation but no geometry occlusion rays.
+- **Decision**: Add an `audio_occlusion` module (authored by a subagent) with serializable AABB occluders, deterministic slab intersection and gain clamping replayable via JSON. Engine owns a runtime and exposes `audio_occlusion_report()`. No GPU path or physics dependency is introduced.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins blocked/clear paths and insertion-order independence. Two module tests pin invalid attenuation and rect bounds. Snapshots are owned copies.

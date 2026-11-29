@@ -160,6 +160,12 @@ pub struct Engine<G: GameModule> {
     pub audio_filter: crate::audio_filter::FilterRuntime,
     /// Subtitle caption scheduler.
     pub subtitle_track: crate::subtitle_track::SubtitleRuntime,
+    /// SPH-like fluid field.
+    pub fluid_runtime: crate::fluid_field::FluidRuntime,
+    /// Deterministic ragdoll joints.
+    pub ragdoll_runtime: crate::ragdoll::RagdollRuntime,
+    /// Audio occlusion rays.
+    pub audio_occlusion: crate::audio_occlusion::OcclusionRuntime,
     step: f64,
 }
 
@@ -202,6 +208,18 @@ impl<G: GameModule> Engine<G> {
             crate::screen_space_refraction::RefractionSettings::new(64, 48, 16, 1.33, 0.5, 0.1)
                 .expect("default refraction settings are valid"),
         ).expect("default refraction runtime is valid");
+        let fluid_runtime = crate::fluid_field::FluidRuntime::new(
+            crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
+                .expect("default fluid settings are valid"),
+        ).expect("default fluid runtime is valid");
+        let ragdoll_runtime = crate::ragdoll::RagdollRuntime::new(
+            crate::ragdoll::RagdollSettings::new(0.2, 9.8, 1.0)
+                .expect("default ragdoll settings are valid"),
+        );
+        let audio_occlusion = crate::audio_occlusion::OcclusionRuntime::new(
+            crate::audio_occlusion::OcclusionSettings::new(16, 0.2, 0.5)
+                .expect("default occlusion settings are valid"),
+        );
         let inventory = crate::inventory::InventoryRuntime::new(
             crate::inventory::InventorySettings::new(8, 16, 100.0)
                 .expect("default inventory settings are valid"),
@@ -473,7 +491,8 @@ impl<G: GameModule> Engine<G> {
             cloth_runtime, day_cycle_runtime, gi_runtime, sss_runtime, destruction_runtime,
             net_sim, localization, asset_references, audio_dynamics, health, command_palette,
             upscale_runtime, area_light_runtime, refraction_runtime,
-            inventory, audio_filter, subtitle_track,
+            inventory, audio_filter, subtitle_track, fluid_runtime, ragdoll_runtime,
+            audio_occlusion,
             step: 1.0 / 60.0,
         })
     }
@@ -704,6 +723,12 @@ impl<G: GameModule> Engine<G> {
     pub fn audio_filter_report(&self) -> serde_json::Value { self.audio_filter.report() }
 
     pub fn subtitle_report(&self) -> serde_json::Value { self.subtitle_track.report() }
+
+    pub fn fluid_report(&self) -> serde_json::Value { self.fluid_runtime.settings().report() }
+
+    pub fn ragdoll_report(&self) -> serde_json::Value { self.ragdoll_runtime.report() }
+
+    pub fn audio_occlusion_report(&self) -> serde_json::Value { self.audio_occlusion.settings().report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

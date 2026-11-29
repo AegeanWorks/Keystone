@@ -191,6 +191,9 @@ renderer statistics.
   `inventory` holds transactional, replayable item stacks.
   `audio_filter` applies replayable biquad low/high/band-pass filtering.
   `subtitle_track` schedules replayable timed captions.
+  `fluid_field` simulates replayable SPH-like density and viscosity.
+  `ragdoll` resolves replayable bone-joint constraints.
+  `audio_occlusion` traces replayable geometry attenuation for sound sources.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
