@@ -1,134 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795976584.39183,
-    "completed_head": "46fdbf31cbac072259c5ed7a43bc2f761a96c7bd",
-    "completed_tree": "32faf88c2456db5246df0d0ecbd3d309d39d29dd",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1795983784.09248,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires view-binned impostor LOD"
+    },
+    "last_phase": "planning",
+    "lease_until": 1795984587.64962,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-crafting-v1",
-    "updated_at": 1795976584.09248
+    "status": "in_progress",
+    "task_id": "keystone-impostor-lod-v1",
+    "updated_at": 1795977387.64962
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-waveform-synth-v1' completed successfully.",
-      "head": "ecea9bc9931c6ae8b7c5067e7f53f66ae235b3da",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-waveform-synth-v1",
-      "timestamp": 1795974622.71468,
-      "timestamp_str": "2026-11-29 20:50:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] equipment landed in ecea9bc: subagent-authored equipment slots with transactional swaps and engine equipment_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1294 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-equipment-v1",
-      "timestamp": 1795974624.31558,
-      "timestamp_str": "2026-11-29 20:50:24"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-equipment-v1' completed successfully.",
-      "head": "9031e9875d2bb8d1c852b77b6fc8223722e44492",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-equipment-v1",
-      "timestamp": 1795974624.55461,
-      "timestamp_str": "2026-11-29 20:50:24"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] spawn_director landed in ecea9bc: subagent-authored LCG rule-based spawn scheduler with engine spawn_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1294 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-spawn-director-v1",
-      "timestamp": 1795974625.52005,
-      "timestamp_str": "2026-11-29 20:50:25"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-spawn-director-v1' completed successfully.",
-      "head": "b96590dee6ebbf76b3b36baa095c0cb9f147cb34",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-spawn-director-v1",
-      "timestamp": 1795974625.73172,
-      "timestamp_str": "2026-11-29 20:50:25"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing motion matching",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-motion-matching-v1",
-      "timestamp": 1795974989.61947,
-      "timestamp_str": "2026-11-29 20:56:29"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires motion matching"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-motion-matching-v1",
-      "timestamp": 1795974989.82125,
-      "timestamp_str": "2026-11-29 20:56:29"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing formation AI",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-formation-ai-v1",
-      "timestamp": 1795974989.99696,
-      "timestamp_str": "2026-11-29 20:56:29"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-formation-ai-v1' without --complete or --reset",
@@ -292,6 +180,113 @@
       "task_id": "keystone-crafting-v1",
       "timestamp": 1795976584.39183,
       "timestamp_str": "2026-11-29 21:23:04"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing perceptual image metrics",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-visual-regression-v1",
+      "timestamp": 1795977386.86793,
+      "timestamp_str": "2026-11-29 21:36:26"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires perceptual image metrics"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-visual-regression-v1",
+      "timestamp": 1795977387.03098,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing quadric mesh simplification",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-mesh-simplify-v1",
+      "timestamp": 1795977387.15054,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-mesh-simplify-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-visual-regression-v1",
+      "timestamp": 1795977387.15054,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires quadric mesh simplification"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-mesh-simplify-v1",
+      "timestamp": 1795977387.3371,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing view-binned impostor LOD",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-impostor-lod-v1",
+      "timestamp": 1795977387.4827,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-impostor-lod-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-mesh-simplify-v1",
+      "timestamp": 1795977387.4827,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires view-binned impostor LOD"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-impostor-lod-v1",
+      "timestamp": 1795977387.64962,
+      "timestamp_str": "2026-11-29 21:36:27"
     }
   ],
   "version": 1
