@@ -1,128 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795974625.73172,
-    "completed_head": "b96590dee6ebbf76b3b36baa095c0cb9f147cb34",
-    "completed_tree": "c6b1ec146848b224b496e3fdcc47019f717a43eb",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1795981825.52005,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires crafting recipes"
+    },
+    "last_phase": "planning",
+    "lease_until": 1795982190.65827,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-spawn-director-v1",
-    "updated_at": 1795974625.52005
+    "status": "in_progress",
+    "task_id": "keystone-crafting-v1",
+    "updated_at": 1795974990.65827
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] audio_occlusion landed in 1c08ffe: subagent-authored AABB slab occlusion rays with gain clamping and engine audio_occlusion_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1274 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-audio-occlusion-v1",
-      "timestamp": 1795971943.41285,
-      "timestamp_str": "2026-11-29 20:05:43"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-audio-occlusion-v1' completed successfully.",
-      "head": "9c607d47283ed47878d60033ce626ab9533f664e",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-audio-occlusion-v1",
-      "timestamp": 1795971952.10377,
-      "timestamp_str": "2026-11-29 20:05:52"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Wave 12 review found inert ragdoll joints, non-finite extremes, inert occlusion smoothing and shallow engine reports",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-wave12-review-hardening-v1",
-      "timestamp": 1795972987.879,
-      "timestamp_str": "2026-11-29 20:23:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Wave 12 hardening landed in b5988a4: ragdoll joint kind and stiffness now affect constraints, damping/stiffness bounded to [0,1], fluid dt capped and state guarded, occlusion smoothing implemented, engine reports include live runtime state; all targeted contracts pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-wave12-review-hardening-v1",
-      "timestamp": 1795972990.84306,
-      "timestamp_str": "2026-11-29 20:23:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-wave12-review-hardening-v1' completed successfully.",
-      "head": "b5988a4a91583d1e01fef41c308d0f08c99fcf59",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-wave12-review-hardening-v1",
-      "timestamp": 1795972996.12802,
-      "timestamp_str": "2026-11-29 20:23:16"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing waveform synthesis",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-waveform-synth-v1",
-      "timestamp": 1795973149.74722,
-      "timestamp_str": "2026-11-29 20:25:49"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires waveform synthesis"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-waveform-synth-v1",
-      "timestamp": 1795973149.95713,
-      "timestamp_str": "2026-11-29 20:25:49"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing equipment slots",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-equipment-v1",
-      "timestamp": 1795973150.15391,
-      "timestamp_str": "2026-11-29 20:25:50"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-equipment-v1' without --complete or --reset",
@@ -286,6 +180,113 @@
       "task_id": "keystone-spawn-director-v1",
       "timestamp": 1795974625.73172,
       "timestamp_str": "2026-11-29 20:50:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing motion matching",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-motion-matching-v1",
+      "timestamp": 1795974989.61947,
+      "timestamp_str": "2026-11-29 20:56:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires motion matching"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-motion-matching-v1",
+      "timestamp": 1795974989.82125,
+      "timestamp_str": "2026-11-29 20:56:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing formation AI",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795974989.99696,
+      "timestamp_str": "2026-11-29 20:56:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-formation-ai-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-motion-matching-v1",
+      "timestamp": 1795974989.99696,
+      "timestamp_str": "2026-11-29 20:56:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires formation AI"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795974990.15054,
+      "timestamp_str": "2026-11-29 20:56:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing crafting recipes",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-crafting-v1",
+      "timestamp": 1795974990.46299,
+      "timestamp_str": "2026-11-29 20:56:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-crafting-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-formation-ai-v1",
+      "timestamp": 1795974990.46299,
+      "timestamp_str": "2026-11-29 20:56:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires crafting recipes"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-crafting-v1",
+      "timestamp": 1795974990.65827,
+      "timestamp_str": "2026-11-29 20:56:30"
     }
   ],
   "version": 1
