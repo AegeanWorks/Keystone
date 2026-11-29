@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic depth of field with compute circle-of-confusion and GPU bokeh presentation.
 - Added deterministic motion-vector generation with compute output and GPU visualization.
 - Added deterministic temporal anti-aliasing with compute history resolve and wgpu presentation.
 - Added deterministic reflection probe streaming with priority ranking and serialized settings.

@@ -4755,6 +4755,144 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Compute circle-of-confusion in compute and present a defocused image.
+    #[cfg(feature = "gpu")]
+    pub fn render_depth_of_field(
+        &self, runtime: &crate::depth_of_field::DofRuntime,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 { return Err(KeystoneError::invalid("DoF render needs positive dimensions")); }
+        let settings = runtime.settings();
+        let count = (width * height) as usize;
+        let depth_data: Vec<f32> = runtime.depth().iter().copied().collect();
+        let depth_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_dof_depth"), contents: bytemuck_cast(&depth_data),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let coc_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_dof_coc"), contents: bytemuck_cast(&vec![0.0f32; count]),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut dof_params = vec![0u8; 32];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            dof_params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [settings.focus_distance as f32, settings.aperture as f32,
+            settings.focal_length as f32, 0.0].iter().enumerate() {
+            dof_params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let dof_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_dof_params"), contents: &dof_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_dof_coc"),
+            source: wgpu::ShaderSource::Wgsl(DOF_COC_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_dof_coc_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_dof_coc_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_dof_coc_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_dof_coc_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: depth_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: coc_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: dof_uniform.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let present_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_dof_bokeh"),
+            source: wgpu::ShaderSource::Wgsl(DOF_BOKEH_SHADER.into()),
+        });
+        let present_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_dof_bokeh_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let present_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_dof_bokeh_pipeline_layout"),
+            bind_group_layouts: &[Some(&present_layout)], ..Default::default()
+        });
+        let present_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_dof_bokeh_pipeline"), layout: Some(&present_pipeline_layout),
+            vertex: wgpu::VertexState { module: &present_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &present_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let present_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_dof_bokeh_bind"), layout: &present_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: coc_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: dof_uniform.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_dof_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_dof_coc_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(count.div_ceil(64) as u32, 1, 1);
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_dof_bokeh_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&present_pipeline);
+            pass.set_bind_group(0, &present_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -6067,6 +6205,8 @@ const TAA_RESOLVE_SHADER: &str = include_str!("../assets/shaders/taa_resolve.wgs
 const TAA_PRESENT_SHADER: &str = include_str!("../assets/shaders/taa_present.wgsl");
 const MOTION_GENERATE_SHADER: &str = include_str!("../assets/shaders/motion_generate.wgsl");
 const MOTION_PRESENT_SHADER: &str = include_str!("../assets/shaders/motion_present.wgsl");
+const DOF_COC_SHADER: &str = include_str!("../assets/shaders/dof_coc.wgsl");
+const DOF_BOKEH_SHADER: &str = include_str!("../assets/shaders/dof_bokeh.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

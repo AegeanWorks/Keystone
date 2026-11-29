@@ -134,3 +134,4 @@ mod particle_force_fields_parity;
 mod reflection_streaming_parity;
 mod temporal_aa_parity;
 mod motion_vectors_parity;
+mod depth_of_field_parity;

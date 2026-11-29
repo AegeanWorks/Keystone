@@ -67,6 +67,7 @@ pub mod culling;
 pub mod debug_draw;
 pub mod decal_system;
 pub mod deferred_render;
+pub mod depth_of_field;
 pub mod editor;
 pub mod engine_build;
 pub mod embedded_textures;

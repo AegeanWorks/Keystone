@@ -3267,3 +3267,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Temporal AA existed but had no serialized per-pixel velocity field for reprojection.
 - **Decision**: Add a `motion_vectors` module with serializable generation settings and a fixed-step camera-parallax field replayable via JSON. Add `motion_generate.wgsl` to compute vectors into a storage buffer, `motion_present.wgsl` to visualize them, and `WgpuDevice::render_motion_vectors`. Engine owns a runtime and exposes `motion_vector_report()`.
 - **Consequences**: Three default contracts pin settings round-trip, field replay and engine wiring; a hardware contract proves deterministic pixels that change with camera motion. Two module tests pin invalid cameras and dimensions. Snapshots are owned copies.
+
+### ADR-426: Add deterministic depth of field
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Post-processing existed but there was no depth-of-field subsystem with serialized focus settings or a replayable circle-of-confusion field.
+- **Decision**: Add a `depth_of_field` module with serializable settings, a fixed-step CoC field derived from scene depth and JSON replay. Add `dof_coc.wgsl` to compute CoC in compute, `dof_bokeh.wgsl` to present the defocused image, and `WgpuDevice::render_depth_of_field`. Engine owns a runtime and exposes `dof_report()`.
+- **Consequences**: Three default contracts pin settings round-trip, CoC replay and engine wiring; a hardware contract proves deterministic pixels that change with focus distance. Two module tests pin invalid depth and focus. Snapshots are owned copies.
