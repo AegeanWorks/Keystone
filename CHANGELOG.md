@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic audio reverb zones with serialized impulse responses and fixed-step convolution.
 - Added deterministic screen-space contact shadows with compute occlusion and wgpu compositing.
 - Added deterministic screen-space reflections with compute ray tracing and wgpu compositing.
 - Added a deterministic gameplay event bus with serialized subscriptions and replayable delivery.

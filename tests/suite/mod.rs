@@ -126,3 +126,4 @@ mod volumetric_fog_parity;
 mod event_bus_parity;
 mod screen_space_reflections_parity;
 mod screen_space_contact_shadows_parity;
+mod audio_reverb_parity;

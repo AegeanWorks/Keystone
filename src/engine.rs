@@ -76,6 +76,8 @@ pub struct Engine<G: GameModule> {
     pub ssr_runtime: crate::screen_space_reflections::SSRRuntime,
     /// Fixed-step contact shadow state.
     pub contact_shadow_runtime: crate::screen_space_contact_shadows::ContactShadowRuntime,
+    /// Deterministic audio reverb state.
+    pub reverb_runtime: crate::audio_reverb::ReverbRuntime,
     step: f64,
 }
 
@@ -106,6 +108,12 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let reverb_runtime = crate::audio_reverb::ReverbRuntime::new(
+            8000,
+            vec![crate::audio_reverb::ReverbZone::new(
+                "room", crate::math3d::Vec3::ZERO, 10.0, 0.6, 0.01, 0.4,
+            ).expect("default reverb zone is valid")],
+        ).expect("default reverb runtime is valid");
         let contact_shadow_runtime = crate::screen_space_contact_shadows::ContactShadowRuntime::new(
             crate::screen_space_contact_shadows::ContactShadowSettings::new(
                 64, 48, 8, 0.6, 0.8, 0.01,
@@ -201,6 +209,7 @@ impl<G: GameModule> Engine<G> {
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
+            reverb_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -290,6 +299,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.fog_runtime.step(self.step);
         let _ = self.ssr_runtime.step(self.step);
         let _ = self.contact_shadow_runtime.step(self.step);
+        let _ = self.reverb_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -346,6 +356,8 @@ impl<G: GameModule> Engine<G> {
     pub fn ssr_report(&self) -> serde_json::Value { self.ssr_runtime.report() }
 
     pub fn contact_shadow_report(&self) -> serde_json::Value { self.contact_shadow_runtime.report() }
+
+    pub fn reverb_report(&self) -> serde_json::Value { self.reverb_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

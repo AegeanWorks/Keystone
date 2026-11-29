@@ -3211,3 +3211,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Virtual shadow maps handled large-scale shadows but there was no screen-space contact shading with serialized settings or GPU compositing.
 - **Decision**: Add a `screen_space_contact_shadows` module with serializable settings and fixed-step analytic occlusion mirrored in replayable state. Add `contact_shadows.wgsl` to compute occlusion into a storage buffer, `contact_composite.wgsl` to darken the shaded frame, and `WgpuDevice::render_contact_shadows`. Engine advances the runtime and exposes `contact_shadow_report()`.
 - **Consequences**: Three default contracts pin settings round-trip/occlusion replay and engine wiring; a hardware contract proves deterministic pixels and intensity dependence. Two module tests pin invalid steps and sample bounds. Runtime snapshots are owned copies.
+
+### ADR-418: Add deterministic audio reverb zones
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Spatial audio existed but there were no reverb zones with serialized settings, deterministic impulse responses or replayable convolution.
+- **Decision**: Add an `audio_reverb` module with serializable zones, a seeded exponential impulse response, listener-distance zone gain, fixed-step state and deterministic convolution. Engine advances the runtime and exposes `reverb_report()`.
+- **Consequences**: Four failing-first contracts pin zone round-trip, impulse/convolution replay, listener gain and engine wiring; two module tests pin invalid steps and non-finite input. Runtime snapshots are owned copies.

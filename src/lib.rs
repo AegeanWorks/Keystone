@@ -29,6 +29,7 @@ pub mod asset_lifecycle;
 pub mod asset_server;
 pub mod assets;
 pub mod audio;
+pub mod audio_reverb;
 pub mod audio_spatial;
 pub mod audio_spatial_stereo;
 pub mod audio_voice;
