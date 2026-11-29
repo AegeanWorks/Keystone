@@ -1,34 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795915509.62968,
+    "completed_head": "dc9e630abebecc50cbd9eec523055dd28fd33515",
+    "completed_tree": "36d09cc096f6ca498ae9c8fd442db4bf20d3ef7b",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795922708.93231,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-physics-broadphase-v1",
     "updated_at": 1795915508.93231
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first WGSL compute, GPU-CPU equivalence, determinism and screenshot contracts; [2/3] add compute pipeline with storage buffers and wire render_clustered_scene; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A wgpu compute shader with storage buffers gives scalable per-cluster light lists and hardware-verified pixels",
-        "mitigation": "Compare GPU assignments against the existing deterministic CPU cull on real hardware, then run all gates",
-        "risks": "contract: new compute shader and culling API; dependency: wgpu 30 storage buffers and readback; concurrency: one dispatch with atomic counters; state: GPU buffers rebuilt per dispatch and never mutate scene data",
-        "why": "GPU-driven culling is a core production renderer feature missing from the CPU composite"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "2b40262e473658dd76892a1feb9cade6403d913f4588e283f0e453ce645163ec",
-      "status": "in_progress",
-      "task_id": "keystone-gpu-cluster-culling-v1",
-      "timestamp": 1795912760.22519,
-      "timestamp_str": "2026-11-29 03:39:20"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
@@ -301,6 +286,23 @@
       "task_id": "keystone-physics-broadphase-v1",
       "timestamp": 1795915508.93231,
       "timestamp_str": "2026-11-29 04:25:08"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-physics-broadphase-v1' completed successfully.",
+      "head": "dc9e630abebecc50cbd9eec523055dd28fd33515",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-physics-broadphase-v1",
+      "timestamp": 1795915509.62968,
+      "timestamp_str": "2026-11-29 04:25:09"
     }
   ],
   "version": 1
