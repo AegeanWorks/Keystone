@@ -153,3 +153,6 @@ mod planar_reflection_parity;
 mod auto_exposure_parity;
 mod cloth_parity;
 mod day_cycle_parity;
+mod destruction_parity;
+mod screen_space_gi_parity;
+mod subsurface_scattering_parity;

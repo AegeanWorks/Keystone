@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored screen-space GI, subsurface scattering and Voronoi destruction.
 - Added deterministic auto exposure, Verlet cloth and day/weather cycle from subagent-authored modules.
 - Added deterministic planar reflections with compute UV offsets and GPU projection.
 - Added deterministic light shafts with compute radial accumulation and GPU presentation.

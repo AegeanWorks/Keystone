@@ -130,6 +130,12 @@ pub struct Engine<G: GameModule> {
     pub cloth_runtime: crate::cloth::ClothRuntime,
     /// Time-of-day and weather state.
     pub day_cycle_runtime: crate::day_cycle::DayCycleRuntime,
+    /// Screen-space GI state.
+    pub gi_runtime: crate::screen_space_gi::ScreenSpaceGiRuntime,
+    /// Subsurface scattering state.
+    pub sss_runtime: crate::subsurface_scattering::SubsurfaceRuntime,
+    /// Voronoi destruction state.
+    pub destruction_runtime: crate::destruction::DestructionRuntime,
     step: f64,
 }
 
@@ -160,6 +166,18 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let gi_runtime = crate::screen_space_gi::ScreenSpaceGiRuntime::new(
+            crate::screen_space_gi::GiSettings::new(64, 48, 0.25, 8, 0.8)
+                .expect("default GI settings are valid"),
+        ).expect("default GI runtime is valid");
+        let sss_runtime = crate::subsurface_scattering::SubsurfaceRuntime::new(
+            crate::subsurface_scattering::SssSettings::new(64, 48, 0.3, 8, [1.0, 0.4, 0.25], 0.9)
+                .expect("default SSS settings are valid"),
+        ).expect("default SSS runtime is valid");
+        let destruction_runtime = crate::destruction::DestructionRuntime::new(
+            crate::destruction::DestructionSettings::new(8.0, 6.0, 12, 17, 0.98, 0.4, 9.81)
+                .expect("default destruction settings are valid"),
+        ).expect("default destruction runtime is valid");
         let cloth_runtime = crate::cloth::ClothRuntime::new(
             crate::cloth::ClothSettings::new(16, 12, 0.25, 0.98, 9.81, 3)
                 .expect("default cloth settings are valid"),
@@ -379,7 +397,7 @@ impl<G: GameModule> Engine<G> {
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
             scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
             smaa_runtime, shaft_runtime, planar_runtime, auto_exposure_runtime,
-            cloth_runtime, day_cycle_runtime,
+            cloth_runtime, day_cycle_runtime, gi_runtime, sss_runtime, destruction_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -580,6 +598,12 @@ impl<G: GameModule> Engine<G> {
     pub fn cloth_report(&self) -> serde_json::Value { self.cloth_runtime.report() }
 
     pub fn day_cycle_report(&self) -> serde_json::Value { self.day_cycle_runtime.report() }
+
+    pub fn gi_report(&self) -> serde_json::Value { self.gi_runtime.report() }
+
+    pub fn sss_report(&self) -> serde_json::Value { self.sss_runtime.report() }
+
+    pub fn destruction_report(&self) -> serde_json::Value { self.destruction_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

@@ -3400,3 +3400,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Atmosphere, clouds, fog and wind existed but had no serialized time-of-day and weather director.
 - **Decision**: Add a `day_cycle` module (authored by a subagent) with serializable cycle settings and a pure sampled sun/daylight/wind/cloud/fog field replayable via JSON. Engine owns a runtime and exposes `day_cycle_report()`. No GPU path is warranted because the subsystem is a CPU-side director.
 - **Consequences**: Three failing-first contracts pin settings round-trip, cycle replay and engine wiring; a fourth CPU-only contract verifies two-cycle bounds and replay. Two module tests pin invalid windows and noon/midnight daylight. Snapshots are owned copies.
+
+### ADR-445: Add deterministic screen-space GI
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: AO and SSR existed but there was no screen-space indirect diffuse GI.
+- **Decision**: Add a `screen_space_gi` module (authored by a subagent) with serializable radius/samples/intensity and a fixed-step indirect field replayable via JSON. Add `gi_visualize.wgsl` and `WgpuDevice::render_screen_space_gi`. Engine owns a runtime and exposes `gi_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, field replay and engine wiring; a hardware contract proves deterministic intensity-dependent pixels. Two module tests pin invalid samples and time. Snapshots are owned copies.
+
+### ADR-446: Add deterministic subsurface scattering
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Materials existed but there was no subsurface scattering for translucent light transport.
+- **Decision**: Add a `subsurface_scattering` module (authored by a subagent) with serializable radius/samples/tint/strength and a fixed-step diffusion field replayable via JSON. Add `sss_visualize.wgsl` and `WgpuDevice::render_subsurface_scattering`. Engine owns a runtime and exposes `sss_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, diffusion replay and engine wiring; a hardware contract proves deterministic strength-dependent pixels. Two module tests pin invalid samples and time. Snapshots are owned copies.
+
+### ADR-447: Add deterministic Voronoi destruction
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Physics had rigid bodies but no deterministic Voronoi fracturing for destructible props.
+- **Decision**: Add a `destruction` module (authored by a subagent) with serializable plate/seed settings, seeded Voronoi half-plane clipping, fixed-step impulse integration and JSON replay. Add `destruction_visualize.wgsl` and `WgpuDevice::render_destruction`. Engine owns a runtime and exposes `destruction_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a hardware contract proves deterministic impulse-dependent pixels. Two module tests pin invalid restitution and area partition completeness. Snapshots are owned copies.

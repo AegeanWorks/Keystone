@@ -176,6 +176,9 @@ renderer statistics.
   `auto_exposure` adapts EV from a replayable luminance histogram.
   `cloth` simulates deterministic Verlet cloth with pinned vertices.
   `day_cycle` directs time-of-day sun and weather weights.
+  `screen_space_gi` accumulates replayable indirect diffuse bounce.
+  `subsurface_scattering` holds replayable translucent diffusion.
+  `destruction` partitions and simulates deterministic Voronoi shards.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
