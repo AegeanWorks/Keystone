@@ -2980,3 +2980,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Editor widget state existed as descriptors but the winit/wgpu surface drew only gizmos and a scene preview, with no visible inspector, timeline tracks or asset cards.
 - **Decision**: Add a `gui_widgets` module that lays out inspector fields, asset cards, timeline tracks and a playhead into bounded screen rectangles, converts them to coloured quads through the gizmo mesh path, and hit-tests the topmost widget. Extend `EditorSurface` with a retained GUI frame and add `WgpuDevice::render_editor_gui` for the overlay.
 - **Consequences**: Three failing-first layout/picking contracts plus a real GPU screenshot contract verify deterministic bounds, mesh geometry, picking and non-black pixels. The GUI is a visual view of editor state and never mutates scene data.
+
+### ADR-385: Add archetype/chunk ECS storage
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The ECS used sparse-set columns and system views but lacked the dense archetype/chunk layout and per-component change ticks of production engines.
+- **Decision**: Add an `archetype_ecs` module with registered component strides, archetypes grouped by component set, fixed 256-row chunks, swap-removal on transitions, per-component change ticks, deterministic chunk partitioning across workers, a pure parallel map and a measured benchmark. Mirror ECS `Position` components into the archetype store from the engine runtime without changing the sparse-set World.
+- **Consequences**: Six failing-first contracts pin archetype grouping, values/ticks, transitions, disjoint parallel partitions, serial-parallel equality, benchmark shape and engine sync. Chunk work is pure and deterministic; the existing schedule is unchanged.

@@ -32,6 +32,8 @@ pub struct Engine<G: GameModule> {
     pub debug_draw: crate::debug_draw::DebugDraw,
     /// Visual-authoring session mirroring the scene at construction time.
     pub editor: crate::editor_state::EditorState,
+    /// Dense archetype/chunk mirror of ECS positions for parallel systems.
+    pub archetypes: crate::archetype_ecs::ArchetypeWorld,
     step: f64,
 }
 
@@ -41,6 +43,10 @@ impl<G: GameModule> Engine<G> {
         let mut input = InputMap::default();
         game.bind_input(&mut input)?;
         let ui_actions = game.ui_actions();
+
+        let mut archetypes = crate::archetype_ecs::ArchetypeWorld::new();
+        let _ = archetypes.register("position", 3);
+        for _ in scene.nodes() { let _ = archetypes.spawn(&["position"]); }
 
         let mut world = crate::ecs::World::new();
         crate::runtime::sync_scene_to_world(&scene, &mut world);
@@ -65,7 +71,7 @@ impl<G: GameModule> Engine<G> {
             world, schedule,
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
-            editor,
+            editor, archetypes,
             step: 1.0 / 60.0,
         })
     }
@@ -142,10 +148,23 @@ impl<G: GameModule> Engine<G> {
         let action = actions.cloned().unwrap_or_default();
         self.world.insert_resource(crate::ecs::SimulationStep(self.step));
         self.schedule.run(&mut self.world);
+        self.sync_archetypes();
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
     }
+
+    /// Mirror ECS positions into the archetype chunk columns.
+    pub fn sync_archetypes(&mut self) {
+        let positions: Vec<[f64; 3]> = self.world.query::<crate::ecs::Position>()
+            .into_iter().map(|(_, position)| [position.0.x, position.0.y, position.0.z]).collect();
+        for (index, values) in positions.into_iter().enumerate() {
+            let entity = crate::archetype_ecs::EntityId((index + 1) as u64);
+            let _ = self.archetypes.set(entity, "position", &values);
+        }
+    }
+
+    pub fn archetype_report(&self) -> serde_json::Value { self.archetypes.report() }
 
     /// Advance `count` fixed ticks, returning how many actually ran.
     pub fn run(&mut self, count: usize) -> Result<usize> {

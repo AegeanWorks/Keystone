@@ -93,3 +93,4 @@ mod native_binary_parity;
 mod engine_executable_parity;
 mod cross_engine_parity;
 mod gui_widgets_parity;
+mod archetype_ecs_parity;

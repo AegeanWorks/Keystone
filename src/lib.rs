@@ -17,6 +17,7 @@ pub mod animation_library_routes;
 pub mod animation_routes;
 pub mod animation_state;
 pub mod app;
+pub mod archetype_ecs;
 pub mod asset_actions_routes;
 pub mod asset_io;
 pub mod asset_reload_routes;

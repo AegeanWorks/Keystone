@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic archetype/chunk ECS storage with change detection, parallel chunk scheduling, benchmarks and engine runtime mirroring.
 - Added drawn editor GUI widgets: inspector fields, timeline tracks and asset cards in a deterministic wgpu overlay with picking.
 - Added cross-compiled linked engine binaries for Windows PE and Linux ELF with per-target digests, manifests and host-appropriate launch checks.
 - Added packaging of the fully linked cargo release engine binary with digest manifest and real hardware launch verification.
