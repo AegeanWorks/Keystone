@@ -165,6 +165,7 @@ renderer statistics.
   `chromatic_aberration` generates replayable channel offsets for lens fringing.
   `film_grain` generates replayable seeded noise and applies cinematic grain.
   `wind_field` generates replayable time-evolving wind vectors for vegetation.
+  `scatter_field` places deterministic vegetation and prop instances.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

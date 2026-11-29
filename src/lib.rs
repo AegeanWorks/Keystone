@@ -206,6 +206,7 @@ pub mod root_motion_body;
 pub mod root_motion_presenter;
 pub mod samples;
 pub mod save_game;
+pub mod scatter_field;
 pub mod scene;
 pub mod screen_space_reflections;
 pub mod screen_space_contact_shadows;

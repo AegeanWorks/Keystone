@@ -3323,3 +3323,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Vegetation and particle systems existed but had no deterministic wind field with serialized settings or replayable time evolution.
 - **Decision**: Add a `wind_field` module with serializable strength/frequency settings and a fixed-step time-evolving vector field replayable via JSON. Add `wind_generate.wgsl` to compute vectors, `wind_present.wgsl` to visualize them, and `WgpuDevice::render_wind_field`. Engine owns a runtime and exposes `wind_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, field replay and engine wiring; a hardware contract proves deterministic pixels that change with time. Two module tests pin invalid time and frequency. Snapshots are owned copies.
+
+### ADR-434: Add deterministic procedural scatter
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Level content existed but there was no deterministic scatter subsystem for replayable vegetation/prop placement.
+- **Decision**: Add a `scatter_field` module with serializable bounds/density/seed settings and fixed-step jittered grid placement replayable via JSON. Add `scatter_draw.wgsl` for instanced quad rendering and `WgpuDevice::render_scatter_field`. Engine owns a runtime and exposes `scatter_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, placement replay and engine wiring; a hardware contract proves deterministic pixels that change with seed. Two module tests pin invalid density and bounded placement. Snapshots are owned copies.
