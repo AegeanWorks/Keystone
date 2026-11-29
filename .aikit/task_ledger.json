@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795942978.40183,
+    "completed_head": "9995e9c29cbd6d116209bb78f47adb688390b03a",
+    "completed_tree": "dfef848e6c0fcc6909520c203ad67374793ef922",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795950177.42565,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-light-cookie-v1",
     "updated_at": 1795942977.42565
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-chromatic-aberration-v1' completed successfully.",
-      "head": "ca6fec4bfb792bb1add8ad7db40342c83414167c",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-chromatic-aberration-v1",
-      "timestamp": 1795941236.1745,
-      "timestamp_str": "2026-11-29 11:33:56"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Post effects exist but there is no deterministic film grain subsystem with serialized seed and GPU noise application",
@@ -300,6 +286,23 @@
       "task_id": "keystone-light-cookie-v1",
       "timestamp": 1795942977.42565,
       "timestamp_str": "2026-11-29 12:02:57"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-light-cookie-v1' completed successfully.",
+      "head": "9995e9c29cbd6d116209bb78f47adb688390b03a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-light-cookie-v1",
+      "timestamp": 1795942978.40183,
+      "timestamp_str": "2026-11-29 12:02:58"
     }
   ],
   "version": 1
