@@ -2,7 +2,6 @@
 
 use keystone as k;
 use k::net_sim::{LinkSettings, LinkSimulator};
-use serde_json::json;
 
 fn settings(seed: u64) -> LinkSettings {
     LinkSettings::new(2, 1, 50, 1, 64, seed).unwrap()
