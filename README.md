@@ -172,6 +172,7 @@ renderer statistics.
   `color_grading` builds a replayable lift/gamma/gain LUT and applies it on the GPU.
   `smaa` detects subpixel edges in compute and blends an anti-aliased frame.
   `light_shaft` accumulates replayable screen-space god rays from a sun position.
+  `planar_reflection` projects replayable reflections from a serialized plane.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

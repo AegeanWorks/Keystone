@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic planar reflections with compute UV offsets and GPU projection.
 - Added deterministic light shafts with compute radial accumulation and GPU presentation.
 - Added deterministic subpixel morphological anti-aliasing with compute edge detection and GPU blend.
 - Added deterministic color grading with compute LUT generation and GPU application.

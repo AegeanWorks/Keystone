@@ -167,6 +167,7 @@ pub mod particles;
 pub mod particle_force_fields;
 pub mod pathfinding;
 pub mod persistence;
+pub mod planar_reflection;
 pub mod platform_launch;
 pub mod pbr;
 pub mod physics;

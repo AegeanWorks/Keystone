@@ -122,6 +122,8 @@ pub struct Engine<G: GameModule> {
     pub smaa_runtime: crate::smaa::SmaaRuntime,
     /// Light shaft state.
     pub shaft_runtime: crate::light_shaft::ShaftRuntime,
+    /// Planar reflection state.
+    pub planar_runtime: crate::planar_reflection::PlanarRuntime,
     step: f64,
 }
 
@@ -152,6 +154,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let planar_runtime = crate::planar_reflection::PlanarRuntime::new(
+            crate::planar_reflection::PlanarSettings::new(64, 48, 0.5, 0.8)
+                .expect("default planar settings are valid"),
+        ).expect("default planar runtime is valid");
         let shaft_runtime = crate::light_shaft::ShaftRuntime::new(
             crate::light_shaft::ShaftSettings::new(64, 48, 0.9, 0.96)
                 .expect("default shaft settings are valid"),
@@ -354,7 +360,7 @@ impl<G: GameModule> Engine<G> {
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
             scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
-            smaa_runtime, shaft_runtime,
+            smaa_runtime, shaft_runtime, planar_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -547,6 +553,8 @@ impl<G: GameModule> Engine<G> {
     pub fn smaa_report(&self) -> serde_json::Value { self.smaa_runtime.report() }
 
     pub fn shaft_report(&self) -> serde_json::Value { self.shaft_runtime.report() }
+
+    pub fn planar_report(&self) -> serde_json::Value { self.planar_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

@@ -3372,3 +3372,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Volumetric fog and clouds existed but there was no screen-space light shaft subsystem with serialized density/decay or replayable radial accumulation.
 - **Decision**: Add a `light_shaft` module with serializable density/decay settings and a fixed-step radial occlusion field replayable via JSON. Add `shaft_accumulate.wgsl` to integrate shafts in compute, `shaft_present.wgsl` to display them, and `WgpuDevice::render_light_shaft`. Engine owns a runtime and exposes `shaft_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, shaft replay and engine wiring; a hardware contract proves deterministic pixels that change with density. Two module tests pin invalid sun and decay. Snapshots are owned copies.
+
+### ADR-441: Add deterministic planar reflections
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Screen-space reflections existed but there was no planar reflection subsystem with serialized plane/roughness or replayable UV offsets.
+- **Decision**: Add a `planar_reflection` module with serializable plane/roughness settings and a fixed-step reflection offset field replayable via JSON. Add `planar_offsets.wgsl` to compute offsets, `planar_project.wgsl` to project the reflection, and `WgpuDevice::render_planar_reflection`. Engine owns a runtime and exposes `planar_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, offset replay and engine wiring; a hardware contract proves deterministic pixels that change with plane height. Two module tests pin invalid plane and roughness. Snapshots are owned copies.
