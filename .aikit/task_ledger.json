@@ -1,30 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795913137.7743,
-    "completed_head": "595fe7f7042642f621642d58e5cb078d05963bba",
-    "completed_tree": "6e2dff35341c6993b46c9826b096817c712d9000",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795920337.14891,
+    "lease_until": 1795920802.07965,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-gpu-cluster-culling-v1",
-    "updated_at": 1795913137.14891
+    "status": "in_progress",
+    "task_id": "keystone-gpu-deferred-lighting-v1",
+    "updated_at": 1795913602.07965
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Editor widgets are state descriptors only with no retained-mode drawn GUI in the winit wgpu surface",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-gui-widgets-v1",
-      "timestamp": 1795910842.21629,
-      "timestamp_str": "2026-11-29 03:07:22"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Failing-first layout picking surface and screenshot contracts; [2/3] implement gui_widgets and wire EditorSurface plus wgpu; [3/3] ADR docs full suite and strict gates",
@@ -303,6 +289,18 @@
       "task_id": "keystone-gpu-cluster-culling-v1",
       "timestamp": 1795913137.7743,
       "timestamp_str": "2026-11-29 03:45:37"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] GPU deferred lighting landed in b8b2f9a: reusable G-buffer geometry helper plus a WGSL fullscreen fragment pass that samples albedo, normal and depth textures together with the compute cull light/count/index storage buffers and per-tile GI; CPU composite removed from render_clustered_scene; 2 failing-first contracts and all prior clustered hardware contracts pass; full suite 866 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-gpu-deferred-lighting-v1",
+      "timestamp": 1795913602.07965,
+      "timestamp_str": "2026-11-29 03:53:22"
     }
   ],
   "version": 1
