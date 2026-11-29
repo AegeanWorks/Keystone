@@ -3715,3 +3715,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Decision**: Add an `audio_ducking` module (authored by a subagent) with serializable threshold/reduction/attack/release/hold, frame-counted envelope and JSON replay. Engine exposes `ducking_report()`. CPU-only.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins ducking and recovery. Two module tests pin invalid reduction and loud-detector ducking. Snapshots are owned copies.
 
+### ADR-490: Add deterministic tween engine
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `tween_engine` module (authored by a subagent) with serializable tweens, five easing policies, complete events and JSON replay. Engine exposes `tween_report()`. CPU-only.
+- **Context**: Animation blending existed but no generic value-tween runtime with deterministic easing and completion events.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins easing distinctness and completion replay. Two module tests pin invalid capacity and bounded easing. Snapshots are owned copies.
+
+### ADR-491: Add deterministic spatial hash
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `spatial_hash` module (authored by a subagent) with serializable cell size, deterministic bucket rebuild and sorted radius queries replayable via JSON. Engine exposes `spatial_report()`. CPU-only.
+- **Context**: Broadphase handled physics pairs but there was no reusable 2D spatial index for gameplay queries.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins query locality and insertion-order independence. Two module tests pin invalid cell size and local queries. Snapshots are owned copies.
+
+### ADR-492: Add deterministic frame budget tracker
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `frame_budget` module (authored by a subagent) with serializable budget/threshold, fixed-point warn comparison and bounded sample history replayable via JSON. Engine exposes `budget_report()`. CPU-only; no wall clock.
+- **Context**: Profiling existed but no deterministic per-tick frame-budget accounting with replayable samples.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins over-budget counting and replay. Two module tests pin invalid budget and expensive-stage flags. Snapshots are owned copies.
+

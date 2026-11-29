@@ -221,6 +221,9 @@ renderer statistics.
   `name_generator` produces replayable seeded procedural names.
   `hitstop` freezes time for replayable game-feel frames.
   `audio_ducking` applies replayable sidechain gain reduction.
+  `tween_engine` evaluates replayable eased value transitions.
+  `spatial_hash` indexes replayable 2D gameplay queries.
+  `frame_budget` tracks replayable per-tick frame costs.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

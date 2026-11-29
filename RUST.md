@@ -257,6 +257,9 @@ in-tree.
 | `name_generator` | utility | Replayable seeded procedural name generation |
 | `hitstop` | gameplay | Replayable fixed-tick time freeze |
 | `audio_ducking` | audio | Replayable sidechain gain reduction |
+| `tween_engine` | animation | Replayable eased value transitions |
+| `spatial_hash` | utility | Replayable 2D spatial index with radius queries |
+| `frame_budget` | profiling | Replayable per-tick frame budget accounting |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

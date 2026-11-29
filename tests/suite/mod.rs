@@ -198,3 +198,6 @@ mod curve_evaluator_parity;
 mod name_generator_parity;
 mod hitstop_parity;
 mod audio_ducking_parity;
+mod tween_engine_parity;
+mod spatial_hash_parity;
+mod frame_budget_parity;

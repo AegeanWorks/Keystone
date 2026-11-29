@@ -220,6 +220,12 @@ pub struct Engine<G: GameModule> {
     pub hitstop: crate::hitstop::HitstopRuntime,
     /// Audio sidechain ducking.
     pub ducking: crate::audio_ducking::DuckRuntime,
+    /// Tween engine.
+    pub tweens: crate::tween_engine::TweenRuntime,
+    /// Spatial hash grid.
+    pub spatial: crate::spatial_hash::SpatialRuntime,
+    /// Frame budget tracker.
+    pub budget: crate::frame_budget::BudgetRuntime,
     step: f64,
 }
 
@@ -380,6 +386,18 @@ impl<G: GameModule> Engine<G> {
             crate::audio_ducking::DuckSettings::new(-12.0, -6.0, 16, 128, 8)
                 .expect("default ducking settings are valid"),
         ).expect("default ducking runtime is valid");
+        let tweens = crate::tween_engine::TweenRuntime::new(
+            crate::tween_engine::TweenSettings::new(32, 64)
+                .expect("default tween settings are valid"),
+        );
+        let spatial = crate::spatial_hash::SpatialRuntime::new(
+            crate::spatial_hash::SpatialSettings::new(1.0, 64, 32)
+                .expect("default spatial settings are valid"),
+        ).expect("default spatial runtime is valid");
+        let budget = crate::frame_budget::BudgetRuntime::new(
+            crate::frame_budget::BudgetSettings::new(16_000, 64, 0.8)
+                .expect("default budget settings are valid"),
+        );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -669,6 +687,7 @@ impl<G: GameModule> Engine<G> {
             path_trace_runtime, build_profiles, montage, loot, status, progression,
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
+            tweens, spatial, budget,
             step: 1.0 / 60.0,
         })
     }
@@ -951,6 +970,12 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn tween_report(&self) -> serde_json::Value { self.tweens.settings().report() }
+
+    pub fn spatial_report(&self) -> serde_json::Value { self.spatial.settings().report() }
+
+    pub fn budget_report(&self) -> serde_json::Value { self.budget.settings().report() }
 
     pub fn name_report(&self) -> serde_json::Value { self.name_generator.settings().report() }
 
