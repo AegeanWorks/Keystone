@@ -131,7 +131,8 @@ renderer statistics.
   `virtual_texture` streams feedback-driven page tables and samples them
   through a wgpu atlas. `gpu_particles` integrates serialized emitters in
   a compute shader and renders the live particles. `hiz_culling` adds
-  hierarchical-Z occlusion tests with GPU compute visibility buffers.
+  hierarchical-Z occlusion tests with GPU compute visibility buffers and
+  GPU-generated indirect draw commands.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

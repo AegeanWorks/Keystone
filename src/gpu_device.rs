@@ -2692,6 +2692,251 @@ impl WgpuDevice {
         Ok((self.read_texture_rgba(&target.color, width, height)?, visibility))
     }
 
+    /// Build draw arguments in compute and render via wgpu draw_indirect.
+    #[cfg(feature = "gpu")]
+    pub fn render_indirect_culled(
+        &self, settings: &crate::indirect_draw::IndirectSettings,
+        objects: &[crate::hiz_culling::HiZObject], visibility: &[bool],
+        width: u32, height: u32,
+    ) -> Result<(Vec<u8>, crate::indirect_draw::DrawArgs, Vec<u32>)> {
+        use crate::indirect_draw::DrawArgs;
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 || objects.is_empty()
+            || visibility.len() != objects.len()
+            || visibility.len() > settings.max_instances as usize {
+            return Err(KeystoneError::invalid("indirect draw inputs are inconsistent"));
+        }
+        let count = visibility.len();
+        let vis_bytes: Vec<u32> = visibility.iter().map(|visible| if *visible { 1u32 } else { 0 }).collect();
+        let visibility_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_indirect_visibility"),
+            contents: bytemuck_cast(&vis_bytes),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let zeros = vec![0u32; settings.max_instances as usize];
+        let draw_list_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_indirect_draw_list"),
+            contents: bytemuck_cast(&zeros),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
+        });
+        let initial_args = [settings.vertices_per_instance, 0u32, 0u32, 0u32];
+        let indirect_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_indirect_args"),
+            contents: bytemuck_cast(&initial_args),
+            usage: wgpu::BufferUsages::INDIRECT | wgpu::BufferUsages::STORAGE
+                | wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
+        });
+        let mut object_bytes = Vec::with_capacity(count * 32);
+        for object in objects {
+            for value in [object.rect[0] as f32, object.rect[1] as f32,
+                object.rect[2] as f32, object.rect[3] as f32] {
+                object_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [object.depth as f32, object.id as f32, 0.0, 0.0] {
+                object_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        let object_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_indirect_objects"), contents: &object_bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut params = vec![0u8; 16];
+        for (index, value) in [count as u32, settings.vertices_per_instance].iter().enumerate() {
+            params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let params_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_indirect_params"), contents: &params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_indirect_args"),
+            source: wgpu::ShaderSource::Wgsl(INDIRECT_ARGS_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_indirect_args_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 3, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_indirect_args_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_indirect_args_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_indirect_args_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: visibility_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: indirect_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: draw_list_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 3, resource: params_buffer.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_indirect_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_indirect_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(count.div_ceil(64) as u32, 1, 1);
+        }
+        let args_readback = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_indirect_args_readback"), size: 16,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let list_readback = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_indirect_list_readback"),
+            size: (settings.max_instances * 4) as u64,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        encoder.copy_buffer_to_buffer(&indirect_buffer, 0, &args_readback, 0, 16);
+        encoder.copy_buffer_to_buffer(&draw_list_buffer, 0, &list_readback, 0,
+            (settings.max_instances * 4) as u64);
+        self.queue.submit(std::iter::once(encoder.finish()));
+        let (args_sender, args_receiver) = std::sync::mpsc::channel();
+        args_readback.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+            let _ = args_sender.send(result);
+        });
+        let (list_sender, list_receiver) = std::sync::mpsc::channel();
+        list_readback.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+            let _ = list_sender.send(result);
+        });
+        loop {
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU indirect poll failed: {error}")))?;
+            if let Ok(result) = args_receiver.try_recv() {
+                result.map_err(|_| KeystoneError::invalid("GPU indirect args readback failed"))?;
+                break;
+            }
+        }
+        loop {
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU indirect poll failed: {error}")))?;
+            if let Ok(result) = list_receiver.try_recv() {
+                result.map_err(|_| KeystoneError::invalid("GPU indirect list readback failed"))?;
+                break;
+            }
+        }
+        let read_word = |data: &[u8], index: usize| -> u32 {
+            let start = index * 4;
+            u32::from_le_bytes([data[start], data[start + 1], data[start + 2], data[start + 3]])
+        };
+        let (args, draw_list) = {
+            let view = args_readback.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU indirect args map failed"))?;
+            let list = list_readback.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU indirect list map failed"))?;
+            let args = DrawArgs {
+                vertex_count: read_word(&view, 0), instance_count: read_word(&view, 1),
+                first_vertex: read_word(&view, 2), first_instance: read_word(&view, 3),
+            };
+            let draw_list = (0..args.instance_count as usize)
+                .map(|index| read_word(&list, index)).collect::<Vec<_>>();
+            (args, draw_list)
+        };
+        args_readback.unmap();
+        list_readback.unmap();
+
+        let target = self.shared_target(width, height);
+        let draw_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_indirect_draw"),
+            source: wgpu::ShaderSource::Wgsl(INDIRECT_DRAW_SHADER.into()),
+        });
+        let mut viewport = vec![0u8; 16];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            viewport[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let viewport_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_indirect_viewport"), contents: &viewport,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let draw_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_indirect_draw_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let draw_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_indirect_draw_pipeline_layout"),
+            bind_group_layouts: &[Some(&draw_layout)], ..Default::default()
+        });
+        let draw_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_indirect_draw_pipeline"), layout: Some(&draw_pipeline_layout),
+            vertex: wgpu::VertexState { module: &draw_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &draw_shader,
+                entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let draw_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_indirect_draw_bind"), layout: &draw_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: draw_list_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: object_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: viewport_buffer.as_entire_binding() },
+            ],
+        });
+        let mut draw_encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_indirect_draw_encoder"),
+        });
+        {
+            let mut pass = draw_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_indirect_draw_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&draw_pipeline);
+            pass.set_bind_group(0, &draw_bind, &[]);
+            pass.draw_indirect(&indirect_buffer, 0);
+        }
+        self.queue.submit(std::iter::once(draw_encoder.finish()));
+        Ok((self.read_texture_rgba(&target.color, width, height)?, args, draw_list))
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -3980,6 +4225,8 @@ const PARTICLES_COMPUTE_SHADER: &str = include_str!("../assets/shaders/particles
 const PARTICLES_RENDER_SHADER: &str = include_str!("../assets/shaders/particles_render.wgsl");
 const HIZ_CULL_SHADER: &str = include_str!("../assets/shaders/hiz_cull.wgsl");
 const HIZ_DRAW_SHADER: &str = include_str!("../assets/shaders/hiz_draw.wgsl");
+const INDIRECT_ARGS_SHADER: &str = include_str!("../assets/shaders/indirect_args.wgsl");
+const INDIRECT_DRAW_SHADER: &str = include_str!("../assets/shaders/indirect_draw.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

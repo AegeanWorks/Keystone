@@ -110,6 +110,7 @@ pub mod history_core;
 pub mod history_routes;
 pub mod ik;
 pub mod input;
+pub mod indirect_draw;
 pub mod instance_stream;
 pub mod instancing;
 pub mod io;

@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added GPU-generated indirect draw arguments from HiZ visibility with wgpu draw_indirect rendering.
 - Added GPU-driven hierarchical-Z occlusion culling with serializable settings, compute visibility buffers and engine wiring.
 - Added GPU compute particle simulation with serialized emitters, fixed-step integration and hardware-rendered particles.
 - Added deterministic virtual-texture feedback page tables, serialized page-cache state and wgpu virtual-texture sampling.

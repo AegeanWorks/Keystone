@@ -110,3 +110,4 @@ mod winit_event_routing_parity;
 mod virtual_texture_parity;
 mod gpu_particles_parity;
 mod hiz_culling_parity;
+mod indirect_draw_parity;

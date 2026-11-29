@@ -3099,3 +3099,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Frustum culling existed but there was no hierarchical-Z depth buffer or GPU compute visibility pass for occlusion culling.
 - **Decision**: Add an `hiz_culling` module with serializable cull settings, min-reduced HiZ mip levels, projected object bounds and deterministic CPU cull decisions. Add `hiz_cull.wgsl` and `hiz_draw.wgsl` plus `WgpuDevice::render_hiz_culled`, which uploads an HiZ level as an R32Float texture, writes visibility through a compute pass and draws only visible objects. Expose the culler on `Engine` with `hiz_report()`.
 - **Consequences**: Three default contracts pin settings/result round-trip, hierarchy replay and engine wiring; a hardware contract proves identical repeats and occluder-dependent pixels. Decisions are pure over owned snapshots and never mutate scene data.
+
+### ADR-402: Generate indirect draw commands on the GPU
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: HiZ visibility was read back to the host and used for a direct instanced draw, so draw command generation still depended on CPU work.
+- **Decision**: Add an `indirect_draw` module with serializable settings, draw args and a deterministic CPU reference compaction. Add `indirect_args.wgsl`, which atomically compacts visible object indices into a draw list and increments the instance count of an indirect argument buffer, plus `indirect_draw.wgsl` and `WgpuDevice::render_indirect_culled`, which issues `draw_indirect` from those GPU-generated args.
+- **Consequences**: Two default contracts pin settings/command round-trip and deterministic bounded compaction; a hardware contract proves the GPU-written instance count and draw list, byte-identical repeats, and pixel differences as visibility changes. wgpu names its indirect execution API `draw_indirect`.
