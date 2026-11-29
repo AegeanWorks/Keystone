@@ -207,6 +207,7 @@ in-tree.
 | `irradiance_volume` | rendering | Replayable ambient sample grid with compute generation and slice view |
 | `color_grading` | rendering | Replayable three-channel grading LUT with GPU application |
 | `smaa` | rendering | Replayable subpixel edge field with compute detection and GPU blend |
+| `light_shaft` | rendering | Replayable radial shaft accumulation with GPU presentation |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

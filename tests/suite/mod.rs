@@ -148,3 +148,4 @@ mod light_cookie_parity;
 mod irradiance_volume_parity;
 mod color_grading_parity;
 mod smaa_parity;
+mod light_shaft_parity;

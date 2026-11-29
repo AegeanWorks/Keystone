@@ -3365,3 +3365,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: FXAA and TAA existed but there was no SMAA subsystem with serialized threshold/search settings or replayable edge detection.
 - **Decision**: Add an `smaa` module with serializable threshold/search settings and a fixed-step luminance-contrast edge field replayable via JSON. Add `smaa_edges.wgsl` to detect edges in compute, `smaa_blend.wgsl` to blend the anti-aliased result, and `WgpuDevice::render_smaa`. Engine owns a runtime and exposes `smaa_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, edge replay and engine wiring; a hardware contract proves deterministic pixels that change with threshold. Two module tests pin invalid threshold and search. Snapshots are owned copies.
+
+### ADR-440: Add deterministic light shafts
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Volumetric fog and clouds existed but there was no screen-space light shaft subsystem with serialized density/decay or replayable radial accumulation.
+- **Decision**: Add a `light_shaft` module with serializable density/decay settings and a fixed-step radial occlusion field replayable via JSON. Add `shaft_accumulate.wgsl` to integrate shafts in compute, `shaft_present.wgsl` to display them, and `WgpuDevice::render_light_shaft`. Engine owns a runtime and exposes `shaft_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, shaft replay and engine wiring; a hardware contract proves deterministic pixels that change with density. Two module tests pin invalid sun and decay. Snapshots are owned copies.

@@ -120,6 +120,8 @@ pub struct Engine<G: GameModule> {
     pub grading_runtime: crate::color_grading::GradingRuntime,
     /// SMAA edge state.
     pub smaa_runtime: crate::smaa::SmaaRuntime,
+    /// Light shaft state.
+    pub shaft_runtime: crate::light_shaft::ShaftRuntime,
     step: f64,
 }
 
@@ -150,6 +152,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let shaft_runtime = crate::light_shaft::ShaftRuntime::new(
+            crate::light_shaft::ShaftSettings::new(64, 48, 0.9, 0.96)
+                .expect("default shaft settings are valid"),
+        ).expect("default shaft runtime is valid");
         let smaa_runtime = crate::smaa::SmaaRuntime::new(
             crate::smaa::SmaaSettings::new(64, 48, 0.2, 4)
                 .expect("default SMAA settings are valid"),
@@ -348,7 +354,7 @@ impl<G: GameModule> Engine<G> {
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
             scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
-            smaa_runtime,
+            smaa_runtime, shaft_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -539,6 +545,8 @@ impl<G: GameModule> Engine<G> {
     pub fn grading_report(&self) -> serde_json::Value { self.grading_runtime.report() }
 
     pub fn smaa_report(&self) -> serde_json::Value { self.smaa_runtime.report() }
+
+    pub fn shaft_report(&self) -> serde_json::Value { self.shaft_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

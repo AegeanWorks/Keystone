@@ -133,6 +133,7 @@ pub mod irradiance_volume;
 pub mod library_trash;
 pub mod lifecycle;
 pub mod light_cookie;
+pub mod light_shaft;
 pub mod lightmapping;
 pub mod loader;
 pub mod lod;
