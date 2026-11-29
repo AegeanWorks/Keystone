@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795912177.90506,
-    "completed_head": "23df24575fa37fc8f2b28707e2b5a753b65705a9",
-    "completed_tree": "a77e9cb33d974f388cea30d884df1726c43ef2a4",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795919376.2085,
+    "lease_until": 1795919898.12293,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-world-streaming-v1",
-    "updated_at": 1795912176.2085
+    "status": "in_progress",
+    "task_id": "keystone-clustered-lighting-v1",
+    "updated_at": 1795912698.12293
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Native binaries are minimal launcher stubs not the linked Keystone engine executable",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-engine-executable-v1",
-      "timestamp": 1795909527.14085,
-      "timestamp_str": "2026-11-29 02:45:27"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first build descriptor digest packaging and real launch contracts; [2/3] implement engine_build and wire content_pipeline; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Packaging the cargo-built Keystone binary gives platform builds a genuine engine executable with digest and launch proof",
-        "mitigation": "Write failing-first contracts then build and launch the real engine binary in a hardware test and verify all gates",
-        "risks": "contract: new engine_build module and pipeline entry; dependency: cargo toolchain at build time only; concurrency: nested cargo uses warm target dir; state: binaries copied into explicit output dirs",
-        "why": "A shipped engine needs the real linked engine binary in its package with a verified launch not a stub"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "c331841d8dfa74bff99818dee24bb3e721fd1c6155a5884638a7f7ffd204aa65",
-      "status": "in_progress",
-      "task_id": "keystone-engine-executable-v1",
-      "timestamp": 1795909527.46644,
-      "timestamp_str": "2026-11-29 02:45:27"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Linked engine packaging landed in 84df6cd: engine_build runs the cargo release build with event-driven output capture, locates the host target binary, copies it with SHA-256 manifest, verifies PE/ELF magic and size, and launches it with captured stdout/stderr; 4 failing-first contracts prove help/version launches of the real engine binary; full suite 836 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-engine-executable-v1",
-      "timestamp": 1795910176.99891,
-      "timestamp_str": "2026-11-29 02:56:16"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-world-streaming-v1",
       "timestamp": 1795912177.90506,
       "timestamp_str": "2026-11-29 03:29:37"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Deferred lighting uses a single directional light and separate lightmap sampling with no clustered many-light culling",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-clustered-lighting-v1",
+      "timestamp": 1795912289.84292,
+      "timestamp_str": "2026-11-29 03:31:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first cluster culling GI shading benchmark and screenshot contracts; [2/3] implement clustered_lighting and wire wgpu G-buffer path; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deterministic clustered culling with GI probe sampling gives scalable many-light deferred shading and a hardware screenshot proof",
+        "mitigation": "Write failing-first culling and shading contracts then verify hardware screenshot determinism and all gates",
+        "risks": "contract: new clustered_lighting module plus wgpu entry; dependency: gbuffer and lightmapping cores; concurrency: pure culling and shading; state: shading never mutates scene data",
+        "why": "Production engines shade many lights per cluster with baked GI; Keystone deferred path has one directional light"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "eb272f2068cc399c05d601fd0fd60fa0ba7e53ff7aafb73fde3f727215e14675",
+      "status": "in_progress",
+      "task_id": "keystone-clustered-lighting-v1",
+      "timestamp": 1795912290.17131,
+      "timestamp_str": "2026-11-29 03:31:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Clustered lighting landed in 96a8b0b: bounded point lights, world-space cluster grid with sphere/box culling, cluster-aware point shading with baked GI probe sampling, a measured culling benchmark, and WgpuDevice::render_clustered_scene compositing clustered light energy over the wgpu G-buffer pass; 4 failing-first contracts plus a hardware screenshot that changes with light count; full suite 864 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-clustered-lighting-v1",
+      "timestamp": 1795912698.12293,
+      "timestamp_str": "2026-11-29 03:38:18"
     }
   ],
   "version": 1
