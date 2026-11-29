@@ -1,60 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1795974622.71468,
+    "completed_head": "ecea9bc9931c6ae8b7c5067e7f53f66ae235b3da",
+    "completed_tree": "ab9329b3f16d7acb7433a38f029a07603f8e666e",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Serialized deterministic state with JSON replay",
-      "mitigation": "Run failing-first contracts then all gates",
-      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Production breadth requires spawn director"
-    },
-    "last_phase": "planning",
-    "lease_until": 1795980351.20691,
+    "last_phase": "verification",
+    "lease_until": 1795981822.14765,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
-    "task_id": "keystone-spawn-director-v1",
-    "updated_at": 1795973151.20691
+    "status": "completed",
+    "task_id": "keystone-waveform-synth-v1",
+    "updated_at": 1795974622.14765
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-audio-occlusion-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-ragdoll-v1",
-      "timestamp": 1795970465.14293,
-      "timestamp_str": "2026-11-29 19:41:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires audio occlusion rays"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-audio-occlusion-v1",
-      "timestamp": 1795970465.49743,
-      "timestamp_str": "2026-11-29 19:41:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-fluid-field-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-audio-occlusion-v1",
-      "timestamp": 1795971904.36723,
-      "timestamp_str": "2026-11-29 20:05:04"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
@@ -213,22 +172,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-equipment-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-waveform-synth-v1",
+      "timestamp": 1795973150.15391,
+      "timestamp_str": "2026-11-29 20:25:50"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing equipment slots",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-equipment-v1",
-      "timestamp": 1795973150.15391,
-      "timestamp_str": "2026-11-29 20:25:50"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-equipment-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-waveform-synth-v1",
       "timestamp": 1795973150.15391,
       "timestamp_str": "2026-11-29 20:25:50"
     },
@@ -288,6 +247,45 @@
       "task_id": "keystone-spawn-director-v1",
       "timestamp": 1795973151.20691,
       "timestamp_str": "2026-11-29 20:25:51"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] waveform_synth landed in ecea9bc: subagent-authored multi-waveform synthesizer with phase replay and engine waveform_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1294 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-waveform-synth-v1",
+      "timestamp": 1795974622.14765,
+      "timestamp_str": "2026-11-29 20:50:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-waveform-synth-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-spawn-director-v1",
+      "timestamp": 1795974622.14765,
+      "timestamp_str": "2026-11-29 20:50:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-waveform-synth-v1' completed successfully.",
+      "head": "ecea9bc9931c6ae8b7c5067e7f53f66ae235b3da",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-waveform-synth-v1",
+      "timestamp": 1795974622.71468,
+      "timestamp_str": "2026-11-29 20:50:22"
     }
   ],
   "version": 1
