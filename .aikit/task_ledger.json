@@ -1,77 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795961208.98962,
-    "completed_head": "59adad2da8628b9544c5c02497777d79a0ec410a",
-    "completed_tree": "e9237aaeca6351b0083b680012c0e414b3f0f268",
+    "completed_at": 1795962701.86873,
+    "completed_head": "c7baef8b7d8f6183eddadcbc8c27f172a4eb7c6c",
+    "completed_tree": "f22a4ab4f0a8c36d56159a439c5601ee96160e79",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795968408.72897,
+    "lease_until": 1795969895.68143,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-voronoi-destruction-v1",
-    "updated_at": 1795961208.72897
+    "task_id": "keystone-subagent-review-hardening-v1",
+    "updated_at": 1795962695.68143
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-auto-exposure-v1' completed successfully.",
-      "head": "833396245d2cc1808c6489ca3715a25878dc5f74",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-auto-exposure-v1",
-      "timestamp": 1795960087.4786,
-      "timestamp_str": "2026-11-29 16:48:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Verlet cloth landed in 8333962: subagent-authored serializable grid/damping settings with damped Verlet integration and constraint passes, cloth_strain.wgsl compute visualization, cloth_present.wgsl heatmap and WgpuDevice::render_cloth, engine cloth_report wiring; 3 failing-first replay/engine contracts plus hardware wind-dependent pixels and 2 module tests; full suite 1164 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-cloth-v1",
-      "timestamp": 1795960089.13775,
-      "timestamp_str": "2026-11-29 16:48:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-cloth-v1' completed successfully.",
-      "head": "99f81a6ca17335679d5daa79dd4ec1d4c1b9636f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-cloth-v1",
-      "timestamp": 1795960089.31842,
-      "timestamp_str": "2026-11-29 16:48:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Day cycle landed in 8333962: subagent-authored serializable cycle settings with pure sun/daylight/wind/cloud/fog sampling, JSON replay and engine day_cycle_report; 3 failing-first replay/engine contracts plus a CPU-only two-cycle sweep and 2 module tests; full suite 1164 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-day-cycle-v1",
-      "timestamp": 1795960090.21789,
-      "timestamp_str": "2026-11-29 16:48:10"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -292,6 +234,64 @@
       "task_id": "keystone-voronoi-destruction-v1",
       "timestamp": 1795961208.98962,
       "timestamp_str": "2026-11-29 17:06:48"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Wave 4 peer review found cloth velocity replay, destruction finite-state/area, exposure finiteness and GI isolation defects",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-subagent-review-hardening-v1",
+      "timestamp": 1795962684.22447,
+      "timestamp_str": "2026-11-29 17:31:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules and shaders; [3/3] full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Correct replay and finite state for all validated inputs",
+        "mitigation": "Add failing-first tests then rerun all gates",
+        "risks": "contract: module and test edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Peer review surfaced real replay and robustness defects"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "b02f12541bac31c5ba9f359161df4260268f9c29048d48d7a513472d966bb97c",
+      "status": "in_progress",
+      "task_id": "keystone-subagent-review-hardening-v1",
+      "timestamp": 1795962688.51953,
+      "timestamp_str": "2026-11-29 17:31:28"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Review hardening landed in c7baef8: cloth previous positions serialized for genuine mid-run replay, destruction finite-state guards and relative Voronoi degeneracy, exposure EV clamp and field preallocation, GI hardware intensity isolation and field-equality assertions; 25 targeted contracts pass, full suite green, 11/11 gates",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-subagent-review-hardening-v1",
+      "timestamp": 1795962695.68143,
+      "timestamp_str": "2026-11-29 17:31:35"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-subagent-review-hardening-v1' completed successfully.",
+      "head": "c7baef8b7d8f6183eddadcbc8c27f172a4eb7c6c",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-subagent-review-hardening-v1",
+      "timestamp": 1795962701.86873,
+      "timestamp_str": "2026-11-29 17:31:41"
     }
   ],
   "version": 1
