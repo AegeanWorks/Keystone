@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795939121.64506,
+    "completed_head": "2dcffad4bfd6b674f3f7b0a1723a967dc6f11c5a",
+    "completed_tree": "25fcd8731267718407a37db510ddbc8747105f66",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795946320.91006,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-depth-of-field-v1",
     "updated_at": 1795939120.91006
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-mesh-cluster-lod-v1' completed successfully.",
-      "head": "63f2a79acaa37b63766f54b8c27a78af9e2c76c1",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-mesh-cluster-lod-v1",
-      "timestamp": 1795935780.57371,
-      "timestamp_str": "2026-11-29 10:03:00"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "GPU particle simulation exists but has no serialized force fields or compute acceleration",
@@ -300,6 +286,23 @@
       "task_id": "keystone-depth-of-field-v1",
       "timestamp": 1795939120.91006,
       "timestamp_str": "2026-11-29 10:58:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-depth-of-field-v1' completed successfully.",
+      "head": "2dcffad4bfd6b674f3f7b0a1723a967dc6f11c5a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-depth-of-field-v1",
+      "timestamp": 1795939121.64506,
+      "timestamp_str": "2026-11-29 10:58:41"
     }
   ],
   "version": 1
