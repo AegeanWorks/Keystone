@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795942044.48291,
-    "completed_head": "1a74e759832fa62cff71b1c2361076bf0899d7f3",
-    "completed_tree": "2d74c3cb326ba7dff9cef0d842866d6cf0cf5dd2",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795949243.44181,
+    "lease_until": 1795949622.36627,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-wind-field-v1",
-    "updated_at": 1795942043.44181
+    "status": "in_progress",
+    "task_id": "keystone-procedural-scatter-v1",
+    "updated_at": 1795942422.36627
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Volumetric fog exists but there is no analytic atmosphere/sky subsystem with serialized scattering settings and GPU rendering",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-atmosphere-v1",
-      "timestamp": 1795940125.39093,
-      "timestamp_str": "2026-11-29 11:15:25"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware sun-dependent screenshot contracts; [2/3] implement atmosphere with compute sky generation and wgpu present; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized scattering settings with deterministic sky luminance give replayable atmosphere and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware sun-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Analytic sky and aerial perspective are core production environment features absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "928f3c2a5c5790298b3aee21f81f9728743a1ebf9959f12bfd7a6c175ceff7a9",
-      "status": "in_progress",
-      "task_id": "keystone-atmosphere-v1",
-      "timestamp": 1795940125.5429,
-      "timestamp_str": "2026-11-29 11:15:25"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Atmosphere landed in 982e6ee: serializable rayleigh/turbidity/sun settings with replayable sky luminance field, atmosphere_generate.wgsl compute luminance, atmosphere_present.wgsl sky gradient and WgpuDevice::render_atmosphere, engine atmosphere_report wiring; 3 failing-first replay/engine contracts plus hardware sun-dependent pixels and 2 module tests; full suite 1088 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-atmosphere-v1",
-      "timestamp": 1795940364.43398,
-      "timestamp_str": "2026-11-29 11:19:24"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-wind-field-v1",
       "timestamp": 1795942044.48291,
       "timestamp_str": "2026-11-29 11:47:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Level content exists but there is no deterministic procedural scatter subsystem for vegetation/prop placement",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-procedural-scatter-v1",
+      "timestamp": 1795942074.71415,
+      "timestamp_str": "2026-11-29 11:47:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement scatter_field with deterministic jittered placement and GPU instanced rendering; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized seed/spacing with deterministic placement gives replayable scatter and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware seed-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL shaders, wgpu method, engine field; dependency: storage buffers; concurrency: instanced draws; state: snapshots are owned copies",
+        "why": "Procedural world dressing is a production level-design feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ce97cbe9f2e9bbb0e167178422778854755bead93def91c777f9c4b98b2bfd07",
+      "status": "in_progress",
+      "task_id": "keystone-procedural-scatter-v1",
+      "timestamp": 1795942074.9023,
+      "timestamp_str": "2026-11-29 11:47:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Procedural scatter landed in 5f7f4f8: serializable bounds/density/seed settings with replayable jittered grid placement, scatter_draw.wgsl instanced quad rendering and WgpuDevice::render_scatter_field, engine scatter_report wiring; 3 failing-first replay/engine contracts plus hardware seed-dependent pixels and 2 module tests; full suite 1113 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-procedural-scatter-v1",
+      "timestamp": 1795942422.36627,
+      "timestamp_str": "2026-11-29 11:53:42"
     }
   ],
   "version": 1
