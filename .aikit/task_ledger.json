@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795918147.1586,
-    "completed_head": "9140d00a172a538b12e54d081fa41cd340066b70",
-    "completed_tree": "dcb1270bb032b1ae258126e04c9f47ec9ce30f95",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795925346.4521,
+    "lease_until": 1795925895.5002,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-winit-event-routing-v1",
-    "updated_at": 1795918146.4521
+    "status": "in_progress",
+    "task_id": "keystone-virtual-texture-v1",
+    "updated_at": 1795918695.5002
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Prefab and scene serialization exist but there are no document variants or a multi-document undo/redo workspace with browser integration",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-editor-content-workflow-v1",
-      "timestamp": 1795915600.16125,
-      "timestamp_str": "2026-11-29 04:26:40"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first variant resolution workspace undo/redo persistence browser and surface wiring contracts; [2/3] implement editor_content_workflow and wire EditorSurface; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serializable prefab/scene documents with named variants and a multi-document history give reversible authoring and a browser that tracks open assets",
-        "mitigation": "Write failing-first contracts for variant resolve round-trip multi-document undo and browser refresh, then run all gates",
-        "risks": "contract: new editor_content_workflow module plus EditorSurface field; dependency: existing Prefab/Scene JSON and AssetCard layout; concurrency: deterministic path-based variant patches in sorted order; state: workspace snapshots are owned copies and never mutate source assets",
-        "why": "Production editor workflows need variant-aware documents and undo across multiple open documents"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "2f587b7d399f8ee4d8ca6cc749301b9f518221013e85e65f6de03079dd34e4cc",
-      "status": "in_progress",
-      "task_id": "keystone-editor-content-workflow-v1",
-      "timestamp": 1795915600.34622,
-      "timestamp_str": "2026-11-29 04:26:40"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Content workflow landed in e1d3e36: serializable prefab/scene documents with named path-based variants, a multi-document snapshot history for undo/redo across open documents, asset-browser card generation and EditorSurface refresh integration; 6 failing-first contracts plus hardware browser rendering; full suite 903 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-editor-content-workflow-v1",
-      "timestamp": 1795915948.70142,
-      "timestamp_str": "2026-11-29 04:32:28"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-winit-event-routing-v1",
       "timestamp": 1795918147.1586,
       "timestamp_str": "2026-11-29 05:09:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Streaming exists for assets and world cells but there is no virtual-texture feedback page table with serialized cache state or GPU sampling",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-virtual-texture-v1",
+      "timestamp": 1795918243.61458,
+      "timestamp_str": "2026-11-29 05:10:43"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first feedback page-table replay serialization sampling and hardware contracts; [2/3] implement virtual_texture with deterministic page cache and wgpu sampling shader; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized page tables with reproducible LRU decisions and a wgpu virtual-texture sampler give bounded memory and replayable rendering",
+        "mitigation": "Write failing-first contracts for feedback replay evictions byte sampling and hardware pixel differences, then run all gates",
+        "risks": "contract: new virtual_texture module, WGSL sampler and wgpu method; dependency: existing TextureData and storage-buffer staging; concurrency: deterministic sorted cache updates on the render thread; state: cache snapshots are owned copies and never mutate source textures",
+        "why": "Production large-texture rendering needs feedback-driven virtual texturing with deterministic cache behavior"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "5ddf6979545ac313ac99dd6807224263e60139c8c1483225e029e783c6b3e21d",
+      "status": "in_progress",
+      "task_id": "keystone-virtual-texture-v1",
+      "timestamp": 1795918243.75126,
+      "timestamp_str": "2026-11-29 05:10:43"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Virtual texture streaming landed in 9a13f19: derivative feedback page selection, bounded deterministic LRU page cache with JSON state, physical atlas builder and byte-exact CPU sampling, plus virtual_texture.wgsl and WgpuDevice::render_virtual_texture sampling through a storage-buffer page table; 4 failing-first contracts and a hardware page-table-dependent pixel proof; full suite 935 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-virtual-texture-v1",
+      "timestamp": 1795918695.5002,
+      "timestamp_str": "2026-11-29 05:18:15"
     }
   ],
   "version": 1
