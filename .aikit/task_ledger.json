@@ -1,59 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795914131.0564,
-    "completed_head": "b1001ed9f6cc5405813dd149e464e75a66e08580",
-    "completed_tree": "f6a8b408a19dd3a7e3b3821337d28242bb13400c",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795921329.96728,
+    "lease_until": 1795921873.63935,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-visual-scripting-v1",
-    "updated_at": 1795914129.96728
+    "status": "in_progress",
+    "task_id": "keystone-anim-state-graph-v1",
+    "updated_at": 1795914673.63935
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Archetype ECS landed in 2d82721: registered component strides, archetypes grouped by component set with 256-row chunks, swap-removal transitions, per-component change ticks, deterministic chunk partitioning and pure parallel map with a measured benchmark, mirrored from the engine runtime without changing the sparse-set World; 6 failing-first contracts; full suite 853 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-archetype-ecs-v1",
-      "timestamp": 1795911665.28759,
-      "timestamp_str": "2026-11-29 03:21:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-archetype-ecs-v1' completed successfully.",
-      "head": "98f475944deb91238b5c6ab0fb9a99683268681b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-archetype-ecs-v1",
-      "timestamp": 1795911666.10944,
-      "timestamp_str": "2026-11-29 03:21:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Priority streaming exists but there is no spatial world partition or dependency-aware cell streaming with throughput benchmark",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-world-streaming-v1",
-      "timestamp": 1795911775.57029,
-      "timestamp_str": "2026-11-29 03:22:55"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Failing-first partition dependency budget benchmark and engine wiring contracts; [2/3] implement world_streaming and wire runtime; [3/3] ADR docs full suite and strict gates",
@@ -303,6 +260,47 @@
       "task_id": "keystone-visual-scripting-v1",
       "timestamp": 1795914131.0564,
       "timestamp_str": "2026-11-29 04:02:11"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Animation state machines and blend spaces exist but there is no fixed-step controller runtime with an editable state graph drawn through the widget layer",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-anim-state-graph-v1",
+      "timestamp": 1795914230.94784,
+      "timestamp_str": "2026-11-29 04:03:50"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first serialization fixed-step replay transition editor widget and engine tick contracts; [2/3] implement anim_state_graph reusing AnimationStateMachine and wiring EditorSurface; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A serializable state graph with fixed-step blending gives reproducible poses and editor graph editing through the existing GUI overlay",
+        "mitigation": "Write failing-first contracts for round-trip replay transitions editor undo and engine tick, then run all gates",
+        "risks": "contract: new anim_state_graph module plus engine and surface wiring; dependency: existing AnimationStateMachine, AnimationClip and GuiKind; concurrency: pure deterministic stepping on the engine tick; state: editor history owns graph copies and runtime state never mutates graph sources",
+        "why": "Production animation needs deterministic fixed-step state evaluation and an editable controller graph in the editor"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "070d244882bb8a2992d2915a0cbda77b27cb4f2a0dfbf550e103f90346282f94",
+      "status": "in_progress",
+      "task_id": "keystone-anim-state-graph-v1",
+      "timestamp": 1795914231.1633,
+      "timestamp_str": "2026-11-29 04:03:51"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Animation state graph landed in f39092c: serializable controllers wrapping existing clips/states/transitions with editor positions, a fixed-step AnimStateRuntime driving the existing state machine with trace and pose reports, reversible state/transition editing through the shared visual-script widget kinds, Engine tick wiring and EditorSurface ownership; 6 failing-first contracts plus hardware overlay rendering; full suite 882 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-anim-state-graph-v1",
+      "timestamp": 1795914673.63935,
+      "timestamp_str": "2026-11-29 04:11:13"
     }
   ],
   "version": 1
