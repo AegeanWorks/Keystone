@@ -1,4 +1,4 @@
-﻿//! Deterministic animation-style curve evaluator parity contracts.
+//! Deterministic animation-style curve evaluator parity contracts.
 
 use keystone as k;
 use k::curve_evaluator::{CurveInterpolation, CurveKey, CurveRuntime, CurveSettings};
