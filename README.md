@@ -120,6 +120,8 @@ renderer statistics.
   `asset_hot_reload` watches content hashes, invalidates dependencies and
   refreshes editor asset-browser cards. The fixed-step physics system now
   uses the deterministic spatial-grid broadphase with a measured benchmark.
+  `editor_content_workflow` adds variant-aware prefab/scene documents and a
+  multi-document undo/redo workspace wired to the asset browser.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

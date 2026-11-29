@@ -3043,3 +3043,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Colliders, rigid bodies, a fixed-step integrator and a sequential-impulse solver already existed in `physics_world`, but `overlapping_pairs` scanned every body pair while the deterministic `SpatialGrid` broadphase was unused by the solver.
 - **Decision**: Replace the brute-force pair scan with `broadphase_pairs`, which builds a spatial grid from ECS positions, narrows candidates by AABB overlap and applies the identical bounding-sphere reach test, returning pairs sorted by entity id. Expose the helper publicly, add a brute-force reference and a measured `benchmark_broadphase`, and surface `PhysicsReport` through `Engine::physics_report()`.
 - **Consequences**: Four failing-first contracts pin grid/brute-force equivalence, six-step replay determinism, benchmark shape and engine physics counters. Existing physics tests and the 895-test suite remain green; the solver sees the same pairs in the same order.
+
+### ADR-394: Add a variant-aware multi-document content workflow
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Prefab and scene documents could be serialized, and asset cards could be laid out, but there were no named document variants and no undo/redo spanning multiple open documents.
+- **Decision**: Add an `editor_content_workflow` module with serializable `ContentDocument`s carrying named path-based variants and a `ContentDocumentWorkspace` holding a single snapshot history for edits across all open documents. Variants patch node fields through deterministic slash paths; the workspace rebuilds asset-browser cards from open documents and `EditorSurface` exposes `refresh_content_browser()`.
+- **Consequences**: Six failing-first contracts pin variant resolution and round-trip, invalid path rejection, cross-document undo/redo, workspace persistence and browser wiring; a hardware contract renders the browser cards through the wgpu overlay. Snapshots are owned copies and never mutate source assets.

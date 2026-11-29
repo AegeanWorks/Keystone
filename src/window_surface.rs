@@ -78,6 +78,8 @@ pub struct EditorSurface {
     pub anim_gui: crate::gui_widgets::GuiFrame,
     /// Content-hash watcher driving the asset-browser cards.
     pub asset_reload: crate::asset_hot_reload::HotReloadPipeline,
+    /// Multi-document prefab/scene editing workspace.
+    pub content_workspace: crate::editor_content_workflow::ContentDocumentWorkspace,
 }
 
 impl Default for EditorSurface {
@@ -104,6 +106,7 @@ impl Default for EditorSurface {
                 crate::anim_state_graph::AnimControllerGraph::new()),
             anim_gui: crate::gui_widgets::GuiFrame::default(),
             asset_reload: crate::asset_hot_reload::HotReloadPipeline::new(),
+            content_workspace: crate::editor_content_workflow::ContentDocumentWorkspace::new(),
         }
     }
 }
@@ -266,6 +269,11 @@ impl EditorSurface {
         self.asset_reload.apply_to_browser(&mut self.widgets, width, height)
     }
 
+    /// Refresh asset-browser cards from open content documents.
+    pub fn refresh_content_browser(&mut self, width: usize, height: usize) -> Result<()> {
+        self.content_workspace.apply_to_browser(&mut self.widgets, width, height)
+    }
+
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
     pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
 
@@ -309,6 +317,7 @@ impl EditorSurface {
             "anim_editor": self.anim_editor.report(),
             "anim_gui": self.anim_gui.report(),
             "asset_reload": self.asset_reload.report(),
+            "content_workspace": self.content_workspace.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),
