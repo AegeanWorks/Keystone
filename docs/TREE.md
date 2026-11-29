@@ -11,6 +11,7 @@ keystone/
 ├── assets/
 ├── docs/
 ├── LICENSES/
+├── reports/
 ├── src/
 ├── tests/
 ├── .gitattributes
@@ -46,6 +47,9 @@ keystone/
 | `tests/parity.rs` | Python-derived behavior vectors |
 | `tests/editor_core_parity.rs` | Pure editor transition and performance contracts |
 | `tests/gpu_timestamp_budget.rs` | Optional GPU frame-time verification |
+| `reports/subagent_render_gaps.md` | Subagent analysis of missing rendering subsystems |
+| `reports/subagent_world_gaps.md` | Subagent analysis of missing world/gameplay subsystems |
+| `reports/subagent_verification_audit.md` | Subagent audit of the subsystem landing workflow |
 | `assets/scenes/sample_scene.json` | Authored content-pipeline sample scene |
 
 ## Generated and local files
