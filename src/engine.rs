@@ -34,6 +34,8 @@ pub struct Engine<G: GameModule> {
     pub editor: crate::editor_state::EditorState,
     /// Dense archetype/chunk mirror of ECS positions for parallel systems.
     pub archetypes: crate::archetype_ecs::ArchetypeWorld,
+    /// Spatial world partition and dependency-aware streaming state.
+    pub world_streamer: crate::world_streaming::WorldStreamer,
     step: f64,
 }
 
@@ -43,6 +45,9 @@ impl<G: GameModule> Engine<G> {
         let mut input = InputMap::default();
         game.bind_input(&mut input)?;
         let ui_actions = game.ui_actions();
+
+        let partition = crate::world_streaming::WorldPartition::from_scene(&scene, 10.0).unwrap();
+        let world_streamer = crate::world_streaming::WorldStreamer::new(partition);
 
         let mut archetypes = crate::archetype_ecs::ArchetypeWorld::new();
         let _ = archetypes.register("position", 3);
@@ -71,7 +76,7 @@ impl<G: GameModule> Engine<G> {
             world, schedule,
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
-            editor, archetypes,
+            editor, archetypes, world_streamer,
             step: 1.0 / 60.0,
         })
     }
@@ -149,6 +154,8 @@ impl<G: GameModule> Engine<G> {
         self.world.insert_resource(crate::ecs::SimulationStep(self.step));
         self.schedule.run(&mut self.world);
         self.sync_archetypes();
+        let policy = crate::world_streaming::WorldStreamPolicy::new(8, 1_000_000);
+        let _ = self.world_streamer.update(self.scene.camera.position, &policy);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -165,6 +172,8 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn archetype_report(&self) -> serde_json::Value { self.archetypes.report() }
+
+    pub fn world_stream_report(&self) -> serde_json::Value { self.world_streamer.report() }
 
     /// Advance `count` fixed ticks, returning how many actually ran.
     pub fn run(&mut self, count: usize) -> Result<usize> {

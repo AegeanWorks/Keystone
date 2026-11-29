@@ -2987,3 +2987,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The ECS used sparse-set columns and system views but lacked the dense archetype/chunk layout and per-component change ticks of production engines.
 - **Decision**: Add an `archetype_ecs` module with registered component strides, archetypes grouped by component set, fixed 256-row chunks, swap-removal on transitions, per-component change ticks, deterministic chunk partitioning across workers, a pure parallel map and a measured benchmark. Mirror ECS `Position` components into the archetype store from the engine runtime without changing the sparse-set World.
 - **Consequences**: Six failing-first contracts pin archetype grouping, values/ticks, transitions, disjoint parallel partitions, serial-parallel equality, benchmark shape and engine sync. Chunk work is pure and deterministic; the existing schedule is unchanged.
+
+### ADR-386: Add spatial world partitioning and dependency streaming
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Priority streaming admitted assets by priority but had no spatial partition, cell dependencies or throughput measurement for large scenes.
+- **Decision**: Add a `world_streaming` module with a deterministic grid partition of scene nodes, range queries by focus, dependency-aware admission under resident/byte budgets, per-frame streaming reports and a measured throughput benchmark. Mirror it into the engine runtime and update it each tick from the scene camera.
+- **Consequences**: Five failing-first contracts pin partition determinism, range queries, focus/budget admission, dependency ordering, benchmark shape and engine reports; a GPU-feature hardware benchmark records assets/sec. Streaming decisions never mutate scene sources.
