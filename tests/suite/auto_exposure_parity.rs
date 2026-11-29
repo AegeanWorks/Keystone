@@ -55,6 +55,21 @@ fn hardware_exposure_time_changes_pixels() {
     assert_ne!(pixels, different, "exposure time must change pixels");
 }
 
+
+#[test]
+fn exposure_is_finite_for_extreme_ev() {
+    let mut runtime = AutoExposureRuntime::new(
+        ExposureSettings::new(8, 8, 8, -2000.0, 2000.0, 0.25).unwrap()).unwrap();
+    runtime.step(1.0).unwrap();
+    assert!(runtime.exposure().is_finite());
+}
+
+#[test]
+fn new_preallocates_fields() {
+    let runtime = AutoExposureRuntime::new(
+        ExposureSettings::new(64, 48, 64, -4.0, 4.0, 0.25).unwrap()).unwrap();
+    assert_eq!(runtime.report()["texels"], 64 * 48);
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "exposure-game" }

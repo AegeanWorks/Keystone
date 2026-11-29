@@ -69,6 +69,18 @@ fn hardware_cloth_wind_changes_pixels() {
     assert_ne!(pixels, device.render_cloth(&b, 64, 48).unwrap());
 }
 
+
+#[test]
+fn cloth_replay_preserves_velocity() {
+    let mut original = ClothRuntime::new(settings()).unwrap();
+    let wind = Vec3::new(1.0, 0.5, 0.2);
+    for _ in 0..2 { original.step(1.0 / 60.0, wind).unwrap(); }
+    let mut restored = ClothRuntime::from_json(&original.to_json()).unwrap();
+    for _ in 0..3 {
+        assert_eq!(original.step(1.0 / 60.0, wind).unwrap(), restored.step(1.0 / 60.0, wind).unwrap());
+    }
+    assert_eq!(original.nodes(), restored.nodes());
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "cloth-game" }

@@ -66,6 +66,22 @@ fn hardware_destruction_impulse_changes_pixels() {
     assert_ne!(pixels, device.render_destruction(&b, 64, 48).unwrap());
 }
 
+
+#[test]
+fn destruction_handles_extreme_impulse() {
+    let mut runtime = DestructionRuntime::new(DestructionSettings::new(8.0, 6.0, 12, 17, 0.98, 0.0, 9.81).unwrap()).unwrap();
+    runtime.step(1.0 / 60.0, 1.5e308).unwrap();
+    runtime.step(1.0 / 60.0, 0.0).unwrap();
+    assert!(runtime.cells().iter().all(|cell| cell.cx.is_finite() && cell.cy.is_finite()
+        && cell.vx.is_finite() && cell.vy.is_finite()));
+}
+
+#[test]
+fn destruction_small_plate_partitions_exactly() {
+    let runtime = DestructionRuntime::new(DestructionSettings::new(1e-6, 1e-6, 12, 17, 0.98, 0.4, 9.81).unwrap()).unwrap();
+    let sum = runtime.cells().iter().map(|cell| cell.area).sum::<f64>();
+    assert!((sum - 1e-12).abs() < 1e-18, "area sum {sum} should equal plate area");
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "destruction-game" }

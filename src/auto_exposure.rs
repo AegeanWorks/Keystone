@@ -67,10 +67,12 @@ pub struct AutoExposureRuntime {
 impl AutoExposureRuntime {
     pub fn new(settings: ExposureSettings) -> Result<Self> {
         let ev = (settings.min_ev + settings.max_ev) * 0.5;
+        let texels = settings.width * settings.height;
+        let bins = settings.bins;
         Ok(Self {
             settings,
-            luminance: Vec::new(),
-            histogram: Vec::new(),
+            luminance: vec![0.0; texels],
+            histogram: vec![0; bins],
             ev,
             time: 0.0,
             tick: 0,
@@ -81,7 +83,7 @@ impl AutoExposureRuntime {
     pub fn luminance(&self) -> &[f32] { &self.luminance }
     pub fn histogram(&self) -> &[u32] { &self.histogram }
     pub fn ev(&self) -> f64 { self.ev }
-    pub fn exposure(&self) -> f64 { 2f64.powf(-self.ev) }
+    pub fn exposure(&self) -> f64 { 2f64.powf(-self.ev.clamp(-64.0, 64.0)) }
     pub fn time(&self) -> f64 { self.time }
 
     pub fn step(&mut self, time: f64) -> Result<Value> {

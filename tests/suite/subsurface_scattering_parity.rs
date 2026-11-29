@@ -24,6 +24,7 @@ fn sss_field_replays() {
         assert_eq!(first.step(0.2).unwrap(), replay.step(0.2).unwrap());
     }
     assert_eq!(first.report(), replay.report());
+    assert_eq!(first.diffusion(), replay.diffusion());
     assert_eq!(first.report()["tick"], 3);
     assert_eq!(first.diffusion().len(), 64 * 48);
     assert!(first.diffusion().iter().all(|v| v.is_finite() && *v >= 0.0 && *v <= 1.0));

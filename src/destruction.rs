@@ -197,7 +197,8 @@ impl DestructionRuntime {
                 if other_index == index { continue; }
                 let a = other.0 - site.0;
                 let b = other.1 - site.1;
-                if a * a + b * b < 1e-24 { continue; }
+                let scale = width.max(height).max(1e-12);
+                if a * a + b * b < 1e-24 * scale * scale { continue; }
                 let midpoint = ((site.0 + other.0) * 0.5, (site.1 + other.1) * 0.5);
                 let c = -(a * midpoint.0 + b * midpoint.1);
                 polygon = clip_half_plane(&polygon, a, b, c);
@@ -255,8 +256,12 @@ impl DestructionRuntime {
             let scale = 0.5 + unit(seed, cell.id, 7);
             cell.vx += impulse * scale;
             cell.vy += (gravity - drag * cell.vy) * dt;
+            if !cell.vx.is_finite() { cell.vx = 0.0; }
+            if !cell.vy.is_finite() { cell.vy = 0.0; }
             cell.cx += cell.vx * dt;
             cell.cy += cell.vy * dt;
+            if !cell.cx.is_finite() { cell.cx = width * 0.5; }
+            if !cell.cy.is_finite() { cell.cy = height * 0.5; }
             if cell.cx < 0.0 {
                 cell.cx = 0.0;
                 cell.vx = -cell.vx * restitution;

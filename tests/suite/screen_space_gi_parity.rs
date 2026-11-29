@@ -24,6 +24,7 @@ fn gi_field_replays() {
         assert_eq!(first.step(0.3).unwrap(), replay.step(0.3).unwrap());
     }
     assert_eq!(first.report(), replay.report());
+    assert_eq!(first.indirect(), replay.indirect());
     assert_eq!(first.report()["tick"], 3);
     assert_eq!(first.indirect().len(), 64 * 48 * 3);
     assert!(first.indirect().iter().all(|v| v.is_finite() && *v >= 0.0 && *v <= 1.0));
@@ -46,7 +47,7 @@ fn hardware_gi_intensity_changes_pixels() {
     let mut a = ScreenSpaceGiRuntime::new(settings(0.8)).unwrap();
     let mut b = ScreenSpaceGiRuntime::new(settings(1.6)).unwrap();
     a.step(0.3).unwrap();
-    b.step(1.7).unwrap();
+    b.step(0.3).unwrap();
     let pixels = device.render_screen_space_gi(&a, 64, 48).unwrap();
     assert_eq!(pixels.len(), 64 * 48 * 3);
     assert_eq!(pixels, device.render_screen_space_gi(&a, 64, 48).unwrap());

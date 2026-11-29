@@ -201,6 +201,7 @@ impl ClothRuntime {
             "schema": 1,
             "settings": self.settings.to_json(),
             "nodes": self.nodes.iter().map(ClothNode::to_json).collect::<Vec<_>>(),
+            "previous": self.previous.iter().map(|node| json!([node.x, node.y, node.z])).collect::<Vec<_>>(),
             "time": self.time,
             "tick": self.tick,
         })
@@ -219,7 +220,24 @@ impl ClothRuntime {
         for (index, entry) in entries.iter().enumerate() {
             runtime.nodes[index] = ClothNode::from_json(entry)?;
         }
-        runtime.previous = runtime.nodes.clone();
+        if let Some(entries) = value.get("previous").and_then(Value::as_array) {
+            if entries.len() != runtime.previous.len() {
+                return Err(KeystoneError::invalid("cloth previous array has wrong size"));
+            }
+            for (index, entry) in entries.iter().enumerate() {
+                let pair = entry.as_array()
+                    .ok_or_else(|| KeystoneError::invalid("cloth previous must be a triple"))?;
+                if pair.len() != 3 { return Err(KeystoneError::invalid("cloth previous needs three axes")); }
+                runtime.previous[index].x = pair[0].as_f64()
+                    .ok_or_else(|| KeystoneError::invalid("cloth previous must be numeric"))?;
+                runtime.previous[index].y = pair[1].as_f64()
+                    .ok_or_else(|| KeystoneError::invalid("cloth previous must be numeric"))?;
+                runtime.previous[index].z = pair[2].as_f64()
+                    .ok_or_else(|| KeystoneError::invalid("cloth previous must be numeric"))?;
+            }
+        } else {
+            runtime.previous = runtime.nodes.clone();
+        }
         let time = value.get("time").and_then(Value::as_f64).unwrap_or(f64::NAN);
         if !time.is_finite() {
             return Err(KeystoneError::invalid("cloth time must be finite"));
