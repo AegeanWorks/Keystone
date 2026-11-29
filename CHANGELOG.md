@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic volumetric fog with compute density integration and wgpu compositing.
 - Added hierarchical gameplay tags with serialized queries and parent-aware matching.
 - Added deterministic decals with serialized definitions, fixed-step fading and wgpu projection.
 - Added versioned save-game slots with checksum verification and legacy schema migration.

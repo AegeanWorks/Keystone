@@ -3183,3 +3183,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Abilities, AI and state filtering had no shared hierarchical tag registry or serialized query format.
 - **Decision**: Add a `gameplay_tags` module with a sorted dotted-path registry, parent validation, child lookup, serialized `GameplayTagQuery` requirements/exclusions and parent-aware matching. Engine owns a default registry and exposes `tag_report()`.
 - **Consequences**: Three failing-first contracts pin hierarchy/serialization, query matching and engine wiring; two module tests pin orphan-parent rejection and empty queries. Registries and queries are owned serializable snapshots.
+
+### ADR-414: Add deterministic volumetric fog
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: No volumetric atmosphere subsystem with serialized settings, density integration or GPU compositing existed.
+- **Decision**: Add a `volumetric_fog` module with serializable settings and a fixed-step analytic density integral mirrored in replayable state. Add `fog_integrate.wgsl` to integrate density in compute into a storage buffer, `fog_composite.wgsl` to composite the field, and `WgpuDevice::render_volumetric_fog`. Engine advances the runtime and exposes `fog_report()`.
+- **Consequences**: Three default contracts pin settings round-trip/density replay and engine wiring; a hardware contract proves deterministic pixels and density dependence. Two module tests pin invalid steps and range validation. Runtime snapshots are owned copies.

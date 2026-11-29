@@ -241,6 +241,7 @@ pub mod ui;
 pub mod ui_renderer;
 pub mod version;
 pub mod web;
+pub mod volumetric_fog;
 pub mod world_streaming;
 pub mod visual_script;
 pub mod web_routes;
