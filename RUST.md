@@ -162,6 +162,7 @@ in-tree.
 | `asset_hot_reload` | editor/content | Content-hash change detection, transitive dependency invalidation and asset-browser refresh |
 | `physics_runtime` | physics | Grid-broadphase pair equivalence, fixed-step replay verification and throughput benchmark |
 | `editor_content_workflow` | editor | Variant-aware prefab/scene documents, multi-document undo/redo and asset-browser integration |
+| `reflection_probe` | rendering | Serialized cubemap probes, deterministic capture/convolution and WGSL PBR IBL |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

@@ -3050,3 +3050,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Prefab and scene documents could be serialized, and asset cards could be laid out, but there were no named document variants and no undo/redo spanning multiple open documents.
 - **Decision**: Add an `editor_content_workflow` module with serializable `ContentDocument`s carrying named path-based variants and a `ContentDocumentWorkspace` holding a single snapshot history for edits across all open documents. Variants patch node fields through deterministic slash paths; the workspace rebuilds asset-browser cards from open documents and `EditorSurface` exposes `refresh_content_browser()`.
 - **Consequences**: Six failing-first contracts pin variant resolution and round-trip, invalid path rejection, cross-document undo/redo, workspace persistence and browser wiring; a hardware contract renders the browser cards through the wgpu overlay. Snapshots are owned copies and never mutate source assets.
+
+### ADR-395: Capture reflection probes and convolve IBL in the WGSL PBR path
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Baked irradiance probes supplied diffuse GI only; the WGSL PBR renderer had no captured reflection cubemaps or roughness-dependent image-based lighting.
+- **Decision**: Add a `reflection_probe` module with serializable probes and six-face RGBA cubemaps, deterministic analytic environment capture with AABB occlusion, and roughness convolution. Add `pbr_ibl.wgsl` and `WgpuDevice::render_scene_pbr_ibl`, which uploads the cubemap as a wgpu cube texture and samples it for diffuse and specular IBL inside the Cook-Torrance PBR shader.
+- **Consequences**: Three failing-first contracts pin probe/cubemap round-trip, capture determinism and roughness-dependent convolution; a hardware contract proves identical repeated renders and different pixels for bright versus dark probes. The full GPU-feature suite passes (one flaky timing outlier passed on retry).

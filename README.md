@@ -122,6 +122,8 @@ renderer statistics.
   uses the deterministic spatial-grid broadphase with a measured benchmark.
   `editor_content_workflow` adds variant-aware prefab/scene documents and a
   multi-document undo/redo workspace wired to the asset browser.
+  `reflection_probe` captures serialized cubemaps and convolves IBL for the
+  WGSL PBR renderer.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

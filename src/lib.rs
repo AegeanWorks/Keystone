@@ -170,6 +170,7 @@ pub mod project;
 pub mod project_routes;
 pub mod py_random;
 pub mod render;
+pub mod reflection_probe;
 pub mod renderer;
 pub mod replay;
 pub mod report;
