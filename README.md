@@ -212,6 +212,9 @@ renderer statistics.
   `achievement_tracker` records replayable one-shot counter unlocks.
   `quest_log` runs replayable counter-driven quest state machines.
   `dialogue_tree` navigates replayable branching conversations.
+  `faction_reputation` tracks replayable standing and tiers.
+  `economy_shop` processes replayable atomic buy/sell transactions.
+  `fog_of_war` maintains replayable visible and explored grids.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

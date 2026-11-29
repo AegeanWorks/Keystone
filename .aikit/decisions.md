@@ -3639,6 +3639,27 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Decision**: Add an `achievement_tracker` module (authored by a subagent) with serializable definitions, checked counter accumulation and FIFO unlock log replayable via JSON. Engine exposes `achievements_report()`. CPU-only.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins one-shot unlocks and order stability. Two module tests pin invalid capacity and unknown tables. Snapshots are owned copies.
 
+### ADR-481: Add deterministic faction reputation
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Quests and dialogue had no persistent faction standing with tier thresholds.
+- **Decision**: Add a `faction_reputation` module (authored by a subagent) with serializable thresholds, checked deltas, tier classification and bounded event history replayable via JSON. Engine exposes `faction_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins tier boundaries. Two module tests pin invalid thresholds and unknown factions. Snapshots are owned copies.
+
+### ADR-482: Add deterministic shop economy
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Inventory tracked items but no buy/sell transaction system with atomic failure.
+- **Decision**: Add an `economy_shop` module (authored by a subagent) with serializable items, checked buy/sell transactions and bounded history replayable via JSON. Engine exposes `shop_report()`. CPU-only.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins atomic failure and order independence. Two module tests pin invalid capacity and unknown items. Snapshots are owned copies.
+
+### ADR-483: Add deterministic fog of war
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Volumetric fog rendered atmosphere but there was no 2D explored/visible grid for strategy views.
+- **Decision**: Add a `fog_of_war` module (authored by a subagent) with serializable radius/fade thresholds, reveal falloff and monotone decay replayable via JSON. Engine exposes `fog_of_war_report()`. CPU-only; existing UI can render the grid.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins reveal locality and fade monotonicity. Two module tests pin invalid radius and local reveal. Snapshots are owned copies.
+
 ### ADR-479: Add deterministic quest log
 - **Date**: 2026-11-29
 - **Status**: Accepted

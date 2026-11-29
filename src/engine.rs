@@ -202,6 +202,12 @@ pub struct Engine<G: GameModule> {
     pub quests: crate::quest_log::QuestRuntime,
     /// Dialogue tree.
     pub dialogue: crate::dialogue_tree::DialogueRuntime,
+    /// Faction reputation.
+    pub faction_reputation: crate::faction_reputation::ReputationRuntime,
+    /// Shop economy.
+    pub shop: crate::economy_shop::ShopRuntime,
+    /// Fog of war.
+    pub fog_of_war: crate::fog_of_war::FogRuntime,
     step: f64,
 }
 
@@ -324,6 +330,18 @@ impl<G: GameModule> Engine<G> {
             crate::dialogue_tree::DialogueSettings::new(64, 32)
                 .expect("default dialogue settings are valid"),
         );
+        let faction_reputation = crate::faction_reputation::ReputationRuntime::new(
+            crate::faction_reputation::FactionSettings::new(16, 64, 25, 75)
+                .expect("default faction settings are valid"),
+        );
+        let shop = crate::economy_shop::ShopRuntime::new(
+            crate::economy_shop::ShopSettings::new(16, 64, 1000)
+                .expect("default shop settings are valid"),
+        );
+        let fog_of_war = crate::fog_of_war::FogRuntime::new(
+            crate::fog_of_war::FogSettings::new(64, 48, 8.0, 0.25, 0.3)
+                .expect("default fog settings are valid"),
+        ).expect("default fog runtime is valid");
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -611,7 +629,7 @@ impl<G: GameModule> Engine<G> {
             audio_occlusion, waveform_synth, equipment, spawn_director,
             motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
             path_trace_runtime, build_profiles, montage, loot, status, progression,
-            achievements, quests, dialogue,
+            achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
             step: 1.0 / 60.0,
         })
     }
@@ -894,6 +912,12 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn faction_report(&self) -> serde_json::Value { self.faction_reputation.settings().report() }
+
+    pub fn shop_report(&self) -> serde_json::Value { self.shop.report() }
+
+    pub fn fog_of_war_report(&self) -> serde_json::Value { self.fog_of_war.settings().report() }
 
     pub fn achievements_report(&self) -> serde_json::Value { self.achievements.settings().report() }
 
