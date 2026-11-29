@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic clustered many-light culling, GI probe sampling and clustered deferred compositing over the wgpu G-buffer path.
 - Added spatial world partitioning with dependency-aware streaming, per-frame budgets, engine runtime wiring and hardware throughput benchmarks.
 - Added deterministic archetype/chunk ECS storage with change detection, parallel chunk scheduling, benchmarks and engine runtime mirroring.
 - Added drawn editor GUI widgets: inspector fields, timeline tracks and asset cards in a deterministic wgpu overlay with picking.

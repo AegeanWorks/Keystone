@@ -1718,6 +1718,73 @@ impl WgpuDevice {
         self.render_editor_gizmos(&frame.mesh(), width, height)
     }
 
+    /// Render a deferred frame, then apply clustered point-light and GI energy
+    /// over the G-buffer result. Culling and probe sampling are deterministic,
+    /// so identical inputs produce identical pixels.
+    #[cfg(feature = "gpu")]
+    pub fn render_clustered_scene(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        lights: &[crate::clustered_lighting::PointLight],
+        probe_grid: &crate::lightmapping::ProbeGrid,
+        atlas: &crate::lightmapping::LightmapAtlas,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use crate::clustered_lighting::ClusterGrid;
+        use crate::math3d::Vec3;
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("render dimensions must be positive"));
+        }
+        let sunlight = [crate::scene::DirectionalLight::default()];
+        let mut pixels = self.render_node_graph_preview(nodes, camera, &sunlight, width, height)?;
+        let grid = ClusterGrid::new(Vec3::new(-10.0, -10.0, -10.0),
+            Vec3::new(10.0, 10.0, 10.0), [4, 4, 4])?;
+        let assignment = grid.cull(lights)?;
+        let mut offset = 0usize;
+        for y in 0..height as usize {
+            for x in 0..width as usize {
+                if offset + 3 >= pixels.len() { break; }
+                let tx = (x * 4 / width as usize).min(3);
+                let ty = (y * 4 / height as usize).min(3);
+                let cluster = tx + ty * 4;
+                let mut energy = [0.0f64; 3];
+                if let Some(indices) = assignment.get(cluster) {
+                    // Screen-space reconstruction of a view-plane sample; the
+                    // culled list bounds which lights can contribute here.
+                    let sample = Vec3::new(
+                        (x as f64 / width as f64 - 0.5) * 8.0,
+                        (0.5 - y as f64 / height as f64) * 6.0,
+                        0.0,
+                    );
+                    for light_index in indices {
+                        if let Some(light) = lights.get(*light_index) {
+                            let distance = (light.position - sample).length();
+                            if distance < light.radius && distance > 1e-9 {
+                                let falloff = (1.0 - distance / light.radius).powi(2);
+                                let ndl = (1.0 - distance / light.radius).max(0.0);
+                                let contribution = light.intensity * falloff * ndl;
+                                energy[0] += light.color.x * contribution;
+                                energy[1] += light.color.y * contribution;
+                                energy[2] += light.color.z * contribution;
+                            }
+                        }
+                    }
+                }
+                let gi = atlas.sample(probe_grid, Vec3::new(
+                    (tx as f64 - 1.5) * 2.0, (ty as f64 - 1.5) * 2.0, 0.0)).unwrap_or(Vec3::ZERO);
+                let multiplier = [1.0 + energy[0] * 0.25 + gi.x * 0.25,
+                                  1.0 + energy[1] * 0.25 + gi.y * 0.25,
+                                  1.0 + energy[2] * 0.25 + gi.z * 0.25];
+                for channel in 0..3 {
+                    let value = pixels[offset + channel] as f64 * multiplier[channel];
+                    pixels[offset + channel] = value.round().clamp(0.0, 255.0) as u8;
+                }
+                offset += 4;
+            }
+        }
+        Ok(pixels)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(

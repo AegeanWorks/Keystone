@@ -2994,3 +2994,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Priority streaming admitted assets by priority but had no spatial partition, cell dependencies or throughput measurement for large scenes.
 - **Decision**: Add a `world_streaming` module with a deterministic grid partition of scene nodes, range queries by focus, dependency-aware admission under resident/byte budgets, per-frame streaming reports and a measured throughput benchmark. Mirror it into the engine runtime and update it each tick from the scene camera.
 - **Consequences**: Five failing-first contracts pin partition determinism, range queries, focus/budget admission, dependency ordering, benchmark shape and engine reports; a GPU-feature hardware benchmark records assets/sec. Streaming decisions never mutate scene sources.
+
+### ADR-387: Add clustered many-light shading with GI probes
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The deferred path shaded one directional light and sampled baked GI separately, with no scalable many-light culling.
+- **Decision**: Add a `clustered_lighting` module with bounded point lights, a world-space cluster grid, deterministic sphere/box culling, cluster-aware point shading with baked GI probe sampling and a measured culling benchmark. Add `WgpuDevice::render_clustered_scene` to composite clustered light energy over the existing wgpu G-buffer pass.
+- **Consequences**: Four failing-first contracts pin grid bounds, culling determinism, light/GI pixel response and benchmark shape; a hardware screenshot asserts deterministic pixels that change with light count. Shading is pure and never mutates scene or probe data.

@@ -110,7 +110,9 @@ renderer statistics.
   `archetype_ecs` adds dense chunk storage, component change ticks and
   deterministic parallel system batches to the runtime. `world_streaming`
   partitions scenes into spatial cells and streams dependencies under budget
-  with measured throughput. See `GPU_PARITY.md` for the mapping from
+  with measured throughput. `clustered_lighting` culls many point lights into
+  world-space clusters and samples baked GI probes in the deferred renderer.
+  See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for
