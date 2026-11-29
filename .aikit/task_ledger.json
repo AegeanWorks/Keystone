@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795939806.23377,
-    "completed_head": "2740e1d61573637109f6ea0d12a8bcb004fb0570",
-    "completed_tree": "182d8445b7d5f85a89951d179e4f794865e4b7fb",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795947005.49274,
+    "lease_until": 1795947309.23481,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-ambient-occlusion-v1",
-    "updated_at": 1795939805.49274
+    "status": "in_progress",
+    "task_id": "keystone-motion-blur-v1",
+    "updated_at": 1795940109.23481
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Reflection probes exist but there is no deterministic priority-based streaming cache with serialized settings",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-reflection-streaming-v1",
-      "timestamp": 1795936565.29868,
-      "timestamp_str": "2026-11-29 10:16:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first priority cache replay and engine contracts; [2/3] implement reflection_streaming with bounded LRU probe cache; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized settings with deterministic probe admission/eviction give replayable reflection streaming",
-        "mitigation": "Write failing-first contracts for round-trip replay and engine wiring, then run all gates",
-        "risks": "contract: new module plus engine field; dependency: Vec3 and existing hash; concurrency: deterministic sorted updates; state: snapshots are owned copies",
-        "why": "Production reflection probes need bounded streaming from camera priority"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "eac043c445b9825711a4250b86acd885e679c7fe8b7ae9bdd3b474465cd38dc3",
-      "status": "in_progress",
-      "task_id": "keystone-reflection-streaming-v1",
-      "timestamp": 1795936565.48301,
-      "timestamp_str": "2026-11-29 10:16:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Reflection streaming landed in f5f78aa: serializable settings/sources, camera-distance priority ranking into a bounded resident cache with eviction reports, JSON replay and engine reflection_stream_report; 3 failing-first contracts plus 2 module tests; full suite 1058 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-reflection-streaming-v1",
-      "timestamp": 1795937112.65122,
-      "timestamp_str": "2026-11-29 10:25:12"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-ambient-occlusion-v1",
       "timestamp": 1795939806.23377,
       "timestamp_str": "2026-11-29 11:10:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Motion vectors exist but there is no motion blur subsystem with serialized shutter settings and GPU accumulation",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-motion-blur-v1",
+      "timestamp": 1795939835.42543,
+      "timestamp_str": "2026-11-29 11:10:35"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement motion_blur with compute accumulation and wgpu present; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized shutter settings with deterministic velocity accumulation give replayable blur and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware camera-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
+        "why": "Camera motion blur is a production rendering feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "116d7c29adb89ec0f858dcb282aaa3fcb54e01acc0ade08188d1cd9dff51527a",
+      "status": "in_progress",
+      "task_id": "keystone-motion-blur-v1",
+      "timestamp": 1795939835.57825,
+      "timestamp_str": "2026-11-29 11:10:35"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Motion blur landed in 07e57c4: serializable shutter/intensity settings with replayable camera velocity field, blur_accumulate.wgsl compute integration along velocity, blur_present.wgsl grayscale presentation and WgpuDevice::render_motion_blur, engine blur_report wiring; 3 failing-first replay/engine contracts plus hardware camera-dependent pixels and 2 module tests; full suite 1083 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-motion-blur-v1",
+      "timestamp": 1795940109.23481,
+      "timestamp_str": "2026-11-29 11:15:09"
     }
   ],
   "version": 1
