@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795937699.34028,
-    "completed_head": "b132dd3290a3ca539d2ab557fb42399ce628c413",
-    "completed_tree": "403fbc010d3359a1919d911518780f911c5a61a6",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795944898.56581,
+    "lease_until": 1795945619.58276,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-temporal-aa-v1",
-    "updated_at": 1795937698.56581
+    "status": "in_progress",
+    "task_id": "keystone-motion-vectors-v1",
+    "updated_at": 1795938419.58276
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "No deterministic shelf texture atlas packer with serialized layouts and collision-free placement exists",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-texture-atlas-v1",
-      "timestamp": 1795933705.51263,
-      "timestamp_str": "2026-11-29 09:28:25"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first packing determinism serialization and collision contracts; [2/3] implement texture_atlas packer; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A replayable packer gives stable coordinates and bounded atlas growth",
-        "mitigation": "Write failing-first contracts for collision-free deterministic packing and replay, then run all gates",
-        "risks": "contract: new texture_atlas module plus engine field; dependency: existing TextureData; concurrency: deterministic sorted insertion; state: layouts are owned copies",
-        "why": "Batched rendering needs deterministic atlas layouts for packed assets"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "58491b3e83d080f839f31517819a88be81d962d4e7549da606b912b0510bb763",
-      "status": "in_progress",
-      "task_id": "keystone-texture-atlas-v1",
-      "timestamp": 1795933705.66317,
-      "timestamp_str": "2026-11-29 09:28:25"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Texture atlas landed in be58ce7: padded shelf packing in stable insertion order, serializable AtlasRect/AtlasLayout snapshots, overflow validation and engine atlas_report; 3 failing-first contracts plus 2 module tests; full suite 1043 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-texture-atlas-v1",
-      "timestamp": 1795934797.07424,
-      "timestamp_str": "2026-11-29 09:46:37"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-temporal-aa-v1",
       "timestamp": 1795937699.34028,
       "timestamp_str": "2026-11-29 10:34:59"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "TAA exists but there is no motion-vector field with serialized settings and GPU generation",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-motion-vectors-v1",
+      "timestamp": 1795937772.60343,
+      "timestamp_str": "2026-11-29 10:36:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement motion_vectors with compute generation and wgpu visualization; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized settings with deterministic velocity fields give replayable reprojection data",
+        "mitigation": "Write failing-first contracts for replay and hardware camera-dependent pixels, then run all gates",
+        "risks": "contract: new module, two WGSL shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per pixel; state: snapshots are owned copies",
+        "why": "Temporal passes need per-pixel screen-space velocity for reprojection"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "b8c5575873f5579527242aac8c9dd9fabe812e386a121861ac899da1c5d397f7",
+      "status": "in_progress",
+      "task_id": "keystone-motion-vectors-v1",
+      "timestamp": 1795937772.75718,
+      "timestamp_str": "2026-11-29 10:36:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Motion vectors landed in 775a07e: serializable generation settings with fixed-step camera-parallax velocity field, motion_generate.wgsl compute output, motion_present.wgsl visualization and WgpuDevice::render_motion_vectors, engine motion_vector_report wiring; 3 failing-first replay/engine contracts plus hardware camera-dependent pixels and 2 module tests; full suite 1068 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-motion-vectors-v1",
+      "timestamp": 1795938419.58276,
+      "timestamp_str": "2026-11-29 10:46:59"
     }
   ],
   "version": 1
