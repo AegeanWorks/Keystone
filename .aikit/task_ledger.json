@@ -1,65 +1,20 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795971952.10377,
-    "completed_head": "9c607d47283ed47878d60033ce626ab9533f664e",
-    "completed_tree": "c4d8bae7c4e21eca48849d7dace4a82bb18dd4c5",
+    "completed_at": 1795972996.12802,
+    "completed_head": "b5988a4a91583d1e01fef41c308d0f08c99fcf59",
+    "completed_tree": "de0c187d4fc1975a6c02db51aa217b44c2c059bf",
+    "completed_without_impact_assessment": true,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795979143.41285,
+    "lease_until": 1795980190.84306,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-audio-occlusion-v1",
-    "updated_at": 1795971943.41285
+    "task_id": "keystone-wave12-review-hardening-v1",
+    "updated_at": 1795972990.84306
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-inventory-v1' completed successfully.",
-      "head": "fb55f96751b59a5efc15da1b1f04f2d5ecda6220",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-inventory-v1",
-      "timestamp": 1795970403.59303,
-      "timestamp_str": "2026-11-29 19:40:03"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] audio_filter landed in fb55f96: subagent-authored RBJ biquad low/high/band-pass recurrence with engine audio_filter_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1256 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-audio-filter-v1",
-      "timestamp": 1795970404.85919,
-      "timestamp_str": "2026-11-29 19:40:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-audio-filter-v1' completed successfully.",
-      "head": "5422e0ac0376465e12a2182e695e4a088cf9f58f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-audio-filter-v1",
-      "timestamp": 1795970405.16409,
-      "timestamp_str": "2026-11-29 19:40:05"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
@@ -292,6 +247,46 @@
       "task_id": "keystone-audio-occlusion-v1",
       "timestamp": 1795971952.10377,
       "timestamp_str": "2026-11-29 20:05:52"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Wave 12 review found inert ragdoll joints, non-finite extremes, inert occlusion smoothing and shallow engine reports",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-wave12-review-hardening-v1",
+      "timestamp": 1795972987.879,
+      "timestamp_str": "2026-11-29 20:23:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Wave 12 hardening landed in b5988a4: ragdoll joint kind and stiffness now affect constraints, damping/stiffness bounded to [0,1], fluid dt capped and state guarded, occlusion smoothing implemented, engine reports include live runtime state; all targeted contracts pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-wave12-review-hardening-v1",
+      "timestamp": 1795972990.84306,
+      "timestamp_str": "2026-11-29 20:23:10"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-wave12-review-hardening-v1' completed successfully.",
+      "head": "b5988a4a91583d1e01fef41c308d0f08c99fcf59",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-wave12-review-hardening-v1",
+      "timestamp": 1795972996.12802,
+      "timestamp_str": "2026-11-29 20:23:16"
     }
   ],
   "version": 1
