@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795910177.65912,
-    "completed_head": "fc15e36b5daeac9b79005358f24e9010893a4a70",
-    "completed_tree": "e68658f915faf68236877962413f686cb21e32e7",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795917376.99891,
+    "lease_until": 1795917969.96955,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-engine-executable-v1",
-    "updated_at": 1795910176.99891
+    "status": "in_progress",
+    "task_id": "keystone-cross-engine-v1",
+    "updated_at": 1795910769.96955
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Grounded clean 2aa24fd; platform packages carry launcher metadata only, with no real executable payload or launch verification",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-platform-launch-v1",
-      "timestamp": 1795907752.20962,
-      "timestamp_str": "2026-11-29 02:15:52"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first contracts for launcher builds, integrity verification, package integration and host launch; [2/3] implement platform_launch and wire content_build/content_pipeline; [3/3] ADR/docs, full suite and strict gates, then commit",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic launcher payloads per platform plus structural and host-level launch verification make packaged builds executable and auditable",
-        "mitigation": "Write failing-first contracts for launcher bytes, verification, package integration and host execution; verify full suite and strict gates",
-        "risks": "contract: new platform_launch module plus content_build/content_pipeline entries; dependency: sha256/std::process only; concurrency: pure build and BTree ordered manifests; state: launchers written only to explicit output dirs",
-        "why": "A shipped build needs a real, verifiable launcher; Keystone packages only name a launcher without a payload or integrity check"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "502cadd0a50b76e422b817f012e254a0f1c300e192f2481b8f344a91d30587e9",
-      "status": "in_progress",
-      "task_id": "keystone-platform-launch-v1",
-      "timestamp": 1795907752.34394,
-      "timestamp_str": "2026-11-29 02:15:52"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Real platform launchers landed in 2970246: deterministic Windows cmd, Linux shell and Web HTML payloads with SHA-256 digests, embedded in all platform packages, plus structural verification, on-disk bundle verification and an actual Windows host launch test; 5 failing-first contracts; full suite 810 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-platform-launch-v1",
-      "timestamp": 1795908028.85403,
-      "timestamp_str": "2026-11-29 02:20:28"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-engine-executable-v1",
       "timestamp": 1795910177.65912,
       "timestamp_str": "2026-11-29 02:56:17"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Engine packaging builds only the host target; both Windows PE and Linux ELF linked binaries are required",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-cross-engine-v1",
+      "timestamp": 1795910389.05972,
+      "timestamp_str": "2026-11-29 02:59:49"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first cross target validation matrix digest and host launch contracts; [2/3] implement cross builds in engine_build and wire content_pipeline; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A deterministic cross build matrix packages both PE and ELF engine binaries with digests and host-appropriate launch verification",
+        "mitigation": "Write failing-first contracts then build both linked binaries verify digests and launch the host binary; run all gates",
+        "risks": "contract: cross target API and matrix in engine_build plus pipeline entry; dependency: rustup targets and rust-lld外部环境; concurrency: cargo target locks serialize builds; state: binaries written only to explicit package dirs",
+        "why": "A production engine must ship linked binaries for both Windows and Linux not only the build host"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "3dcf76601145a160f79812876e0d8efb780434b996b1c50ba82fba247d0f0d71",
+      "status": "in_progress",
+      "task_id": "keystone-cross-engine-v1",
+      "timestamp": 1795910389.8552,
+      "timestamp_str": "2026-11-29 02:59:49"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Cross compilation landed in 1599582: CrossTarget windows-gnu and linux-musl with rust-lld static CRT, build_cross matrix producing real linked PE and ELF engine binaries, digest verification, host-appropriate launch checks and content_pipeline per-target manifests; 5 failing-first contracts; full suite 841 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-cross-engine-v1",
+      "timestamp": 1795910769.96955,
+      "timestamp_str": "2026-11-29 03:06:09"
     }
   ],
   "version": 1
