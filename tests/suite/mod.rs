@@ -146,3 +146,4 @@ mod scatter_field_parity;
 mod volumetric_cloud_parity;
 mod light_cookie_parity;
 mod irradiance_volume_parity;
+mod color_grading_parity;

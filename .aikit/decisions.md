@@ -3351,3 +3351,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Lightmapping and reflection probes existed but there was no irradiance volume with serialized grid settings or replayable ambient samples.
 - **Decision**: Add an `irradiance_volume` module with serializable grid spacing/intensity and a fixed-step ambient sample grid replayable via JSON. Add `irradiance_generate.wgsl` to compute samples, `irradiance_present.wgsl` to visualize a slice, and `WgpuDevice::render_irradiance_volume`. Engine owns a runtime and exposes `irradiance_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, grid replay and engine wiring; a hardware contract proves deterministic pixels that change with intensity. Two module tests pin invalid phase and spacing. Snapshots are owned copies.
+
+### ADR-438: Add deterministic color grading
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Tone mapping existed but there was no color-grading subsystem with serialized lift/gamma/gain/saturation or a replayable multi-channel LUT.
+- **Decision**: Add a `color_grading` module with serializable grading settings and a fixed-step three-channel LUT replayable via JSON. Add `grading_lut.wgsl` to build the curve in compute, `grading_apply.wgsl` to apply it with saturation, and `WgpuDevice::render_color_grading`. Engine owns a runtime and exposes `grading_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, LUT replay and engine wiring; a hardware contract proves deterministic pixels that change with lift. Two module tests pin invalid lift and gamma. Snapshots are owned copies.

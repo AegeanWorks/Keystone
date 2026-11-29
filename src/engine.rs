@@ -116,6 +116,8 @@ pub struct Engine<G: GameModule> {
     pub cookie_runtime: crate::light_cookie::CookieRuntime,
     /// Irradiance volume state.
     pub irradiance_runtime: crate::irradiance_volume::IrradianceRuntime,
+    /// Color-grading state.
+    pub grading_runtime: crate::color_grading::GradingRuntime,
     step: f64,
 }
 
@@ -146,6 +148,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let grading_runtime = crate::color_grading::GradingRuntime::new(
+            crate::color_grading::GradingSettings::new(64, 0.05, 1.1, 0.9, 1.2)
+                .expect("default grading settings are valid"),
+        ).expect("default grading runtime is valid");
         let irradiance_runtime = crate::irradiance_volume::IrradianceRuntime::new(
             crate::irradiance_volume::VolumeSettings::new(8, 8, 0.5, 1.0)
                 .expect("default irradiance settings are valid"),
@@ -335,7 +341,7 @@ impl<G: GameModule> Engine<G> {
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
-            scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime,
+            scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -522,6 +528,8 @@ impl<G: GameModule> Engine<G> {
     pub fn cookie_report(&self) -> serde_json::Value { self.cookie_runtime.report() }
 
     pub fn irradiance_report(&self) -> serde_json::Value { self.irradiance_runtime.report() }
+
+    pub fn grading_report(&self) -> serde_json::Value { self.grading_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

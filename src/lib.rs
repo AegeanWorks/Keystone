@@ -58,6 +58,7 @@ pub mod character_motor;
 pub mod cli;
 pub mod chromatic_aberration;
 pub mod clock;
+pub mod color_grading;
 pub mod component_codec;
 pub mod component_snapshot_routes;
 pub mod content;

@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic color grading with compute LUT generation and GPU application.
 - Added deterministic irradiance volumes with compute ambient samples and GPU slice visualization.
 - Added deterministic light cookies with compute attenuation and GPU projection.
 - Added deterministic volumetric clouds with compute density generation and GPU sky presentation.
