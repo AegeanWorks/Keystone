@@ -5683,6 +5683,136 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Generate a wind field in compute and visualize its vectors.
+    #[cfg(feature = "gpu")]
+    pub fn render_wind_field(
+        &self, runtime: &crate::wind_field::WindRuntime,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 { return Err(KeystoneError::invalid("wind render needs positive dimensions")); }
+        let settings = runtime.settings();
+        let count = (width * height) as usize;
+        let mut vector_data = Vec::with_capacity(count * 2);
+        for (x, y) in runtime.vectors() { vector_data.push(*x); vector_data.push(*y); }
+        let vector_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_wind_vectors"), contents: bytemuck_cast(&vector_data),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut wind_params = vec![0u8; 32];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            wind_params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [runtime.time() as f32, settings.strength as f32,
+            settings.frequency as f32, 0.0].iter().enumerate() {
+            wind_params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let wind_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_wind_params"), contents: &wind_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_wind_generate"),
+            source: wgpu::ShaderSource::Wgsl(WIND_GENERATE_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_wind_generate_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_wind_generate_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_wind_generate_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_wind_generate_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: vector_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: wind_uniform.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let present_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_wind_present"),
+            source: wgpu::ShaderSource::Wgsl(WIND_PRESENT_SHADER.into()),
+        });
+        let present_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_wind_present_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let present_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_wind_present_pipeline_layout"),
+            bind_group_layouts: &[Some(&present_layout)], ..Default::default()
+        });
+        let present_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_wind_present_pipeline"), layout: Some(&present_pipeline_layout),
+            vertex: wgpu::VertexState { module: &present_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &present_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let present_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_wind_present_bind"), layout: &present_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: vector_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: wind_uniform.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_wind_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_wind_generate_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(count.div_ceil(64) as u32, 1, 1);
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_wind_present_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&present_pipeline);
+            pass.set_bind_group(0, &present_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -7009,6 +7139,8 @@ const CHROMATIC_GENERATE_SHADER: &str = include_str!("../assets/shaders/chromati
 const CHROMATIC_APPLY_SHADER: &str = include_str!("../assets/shaders/chromatic_apply.wgsl");
 const GRAIN_GENERATE_SHADER: &str = include_str!("../assets/shaders/grain_generate.wgsl");
 const GRAIN_APPLY_SHADER: &str = include_str!("../assets/shaders/grain_apply.wgsl");
+const WIND_GENERATE_SHADER: &str = include_str!("../assets/shaders/wind_generate.wgsl");
+const WIND_PRESENT_SHADER: &str = include_str!("../assets/shaders/wind_present.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

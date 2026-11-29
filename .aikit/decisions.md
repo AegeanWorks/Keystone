@@ -3316,3 +3316,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Post effects existed but there was no film-grain subsystem with a serialized seed or replayable noise field.
 - **Decision**: Add a `film_grain` module with serializable intensity/monochrome/seed settings and a fixed-step deterministic noise field replayable via JSON. Add `grain_generate.wgsl` to compute noise, `grain_apply.wgsl` to apply it, and `WgpuDevice::render_film_grain`. Engine owns a runtime and exposes `grain_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, noise replay and engine wiring; a hardware contract proves deterministic pixels that change with seed. Two module tests pin invalid dimensions and noise determinism. Snapshots are owned copies.
+
+### ADR-433: Add deterministic wind field
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Vegetation and particle systems existed but had no deterministic wind field with serialized settings or replayable time evolution.
+- **Decision**: Add a `wind_field` module with serializable strength/frequency settings and a fixed-step time-evolving vector field replayable via JSON. Add `wind_generate.wgsl` to compute vectors, `wind_present.wgsl` to visualize them, and `WgpuDevice::render_wind_field`. Engine owns a runtime and exposes `wind_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, field replay and engine wiring; a hardware contract proves deterministic pixels that change with time. Two module tests pin invalid time and frequency. Snapshots are owned copies.

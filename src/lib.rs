@@ -264,6 +264,7 @@ pub mod world_streaming;
 pub mod visual_script;
 pub mod web_routes;
 pub mod window_surface;
+pub mod wind_field;
 pub mod winit_event_router;
 pub mod widgets;
 

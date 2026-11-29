@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic wind fields with compute vector generation and GPU visualization.
 - Added deterministic film grain with compute noise and GPU application.
 - Added deterministic chromatic aberration with compute offsets and GPU channel application.
 - Added deterministic filmic tone mapping with compute LUT generation and GPU application.

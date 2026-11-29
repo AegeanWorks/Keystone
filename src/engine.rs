@@ -106,6 +106,8 @@ pub struct Engine<G: GameModule> {
     pub chromatic_runtime: crate::chromatic_aberration::ChromaticRuntime,
     /// Film grain state.
     pub grain_runtime: crate::film_grain::GrainRuntime,
+    /// Wind field state.
+    pub wind_runtime: crate::wind_field::WindRuntime,
     step: f64,
 }
 
@@ -136,6 +138,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let wind_runtime = crate::wind_field::WindRuntime::new(
+            crate::wind_field::WindSettings::new(64, 48, 1.5, 0.5)
+                .expect("default wind settings are valid"),
+        ).expect("default wind runtime is valid");
         let grain_runtime = crate::film_grain::GrainRuntime::new(
             crate::film_grain::GrainSettings::new(64, 48, 0.3, true, 7)
                 .expect("default grain settings are valid"),
@@ -304,7 +310,7 @@ impl<G: GameModule> Engine<G> {
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
-            atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime,
+            atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -481,6 +487,8 @@ impl<G: GameModule> Engine<G> {
     pub fn chromatic_report(&self) -> serde_json::Value { self.chromatic_runtime.report() }
 
     pub fn grain_report(&self) -> serde_json::Value { self.grain_runtime.report() }
+
+    pub fn wind_report(&self) -> serde_json::Value { self.wind_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
