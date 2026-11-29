@@ -1,34 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795915063.86215,
+    "completed_head": "0aaa5f6c49b8f2fdce77e3d803786ff50b8df349",
+    "completed_tree": "992f5837404ea15c977fd4ddac9abc7553a27b1a",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795922263.16656,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-asset-hot-reload-v1",
     "updated_at": 1795915063.16656
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first cluster culling GI shading benchmark and screenshot contracts; [2/3] implement clustered_lighting and wire wgpu G-buffer path; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic clustered culling with GI probe sampling gives scalable many-light deferred shading and a hardware screenshot proof",
-        "mitigation": "Write failing-first culling and shading contracts then verify hardware screenshot determinism and all gates",
-        "risks": "contract: new clustered_lighting module plus wgpu entry; dependency: gbuffer and lightmapping cores; concurrency: pure culling and shading; state: shading never mutates scene data",
-        "why": "Production engines shade many lights per cluster with baked GI; Keystone deferred path has one directional light"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "eb272f2068cc399c05d601fd0fd60fa0ba7e53ff7aafb73fde3f727215e14675",
-      "status": "in_progress",
-      "task_id": "keystone-clustered-lighting-v1",
-      "timestamp": 1795912290.17131,
-      "timestamp_str": "2026-11-29 03:31:30"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
@@ -300,6 +285,23 @@
       "status": "in_progress",
       "task_id": "keystone-asset-hot-reload-v1",
       "timestamp": 1795915063.16656,
+      "timestamp_str": "2026-11-29 04:17:43"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-asset-hot-reload-v1' completed successfully.",
+      "head": "0aaa5f6c49b8f2fdce77e3d803786ff50b8df349",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-asset-hot-reload-v1",
+      "timestamp": 1795915063.86215,
       "timestamp_str": "2026-11-29 04:17:43"
     }
   ],
