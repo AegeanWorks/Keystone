@@ -6421,6 +6421,131 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Detect subpixel edges in compute and blend an anti-aliased frame.
+    #[cfg(feature = "gpu")]
+    pub fn render_smaa(
+        &self, runtime: &crate::smaa::SmaaRuntime,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 { return Err(KeystoneError::invalid("SMAA render needs positive dimensions")); }
+        let settings = runtime.settings();
+        let count = (width * height) as usize;
+        let edge_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_smaa_edges"), contents: bytemuck_cast(runtime.edges()),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut smaa_params = vec![0u8; 16];
+        for (index, value) in [width as f32, height as f32, settings.threshold as f32,
+            settings.search as f32].iter().enumerate() {
+            smaa_params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let smaa_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_smaa_params"), contents: &smaa_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_smaa_edges"),
+            source: wgpu::ShaderSource::Wgsl(SMAA_EDGES_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_smaa_edges_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_smaa_edges_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_smaa_edges_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_smaa_edges_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: edge_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: smaa_uniform.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let blend_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_smaa_blend"),
+            source: wgpu::ShaderSource::Wgsl(SMAA_BLEND_SHADER.into()),
+        });
+        let blend_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_smaa_blend_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let blend_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_smaa_blend_pipeline_layout"),
+            bind_group_layouts: &[Some(&blend_layout)], ..Default::default()
+        });
+        let blend_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_smaa_blend_pipeline"), layout: Some(&blend_pipeline_layout),
+            vertex: wgpu::VertexState { module: &blend_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &blend_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let blend_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_smaa_blend_bind"), layout: &blend_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: edge_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: smaa_uniform.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_smaa_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_smaa_edges_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(count.div_ceil(64) as u32, 1, 1);
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_smaa_blend_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&blend_pipeline);
+            pass.set_bind_group(0, &blend_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -7758,6 +7883,8 @@ const IRRADIANCE_GENERATE_SHADER: &str = include_str!("../assets/shaders/irradia
 const IRRADIANCE_PRESENT_SHADER: &str = include_str!("../assets/shaders/irradiance_present.wgsl");
 const GRADING_LUT_SHADER: &str = include_str!("../assets/shaders/grading_lut.wgsl");
 const GRADING_APPLY_SHADER: &str = include_str!("../assets/shaders/grading_apply.wgsl");
+const SMAA_EDGES_SHADER: &str = include_str!("../assets/shaders/smaa_edges.wgsl");
+const SMAA_BLEND_SHADER: &str = include_str!("../assets/shaders/smaa_blend.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

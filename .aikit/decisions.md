@@ -3358,3 +3358,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Tone mapping existed but there was no color-grading subsystem with serialized lift/gamma/gain/saturation or a replayable multi-channel LUT.
 - **Decision**: Add a `color_grading` module with serializable grading settings and a fixed-step three-channel LUT replayable via JSON. Add `grading_lut.wgsl` to build the curve in compute, `grading_apply.wgsl` to apply it with saturation, and `WgpuDevice::render_color_grading`. Engine owns a runtime and exposes `grading_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, LUT replay and engine wiring; a hardware contract proves deterministic pixels that change with lift. Two module tests pin invalid lift and gamma. Snapshots are owned copies.
+
+### ADR-439: Add deterministic subpixel morphological anti-aliasing
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: FXAA and TAA existed but there was no SMAA subsystem with serialized threshold/search settings or replayable edge detection.
+- **Decision**: Add an `smaa` module with serializable threshold/search settings and a fixed-step luminance-contrast edge field replayable via JSON. Add `smaa_edges.wgsl` to detect edges in compute, `smaa_blend.wgsl` to blend the anti-aliased result, and `WgpuDevice::render_smaa`. Engine owns a runtime and exposes `smaa_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, edge replay and engine wiring; a hardware contract proves deterministic pixels that change with threshold. Two module tests pin invalid threshold and search. Snapshots are owned copies.

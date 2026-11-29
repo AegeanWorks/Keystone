@@ -170,6 +170,7 @@ renderer statistics.
   `light_cookie` projects replayable rotated attenuation patterns.
   `irradiance_volume` stores replayable ambient lighting samples in a grid.
   `color_grading` builds a replayable lift/gamma/gain LUT and applies it on the GPU.
+  `smaa` detects subpixel edges in compute and blends an anti-aliased frame.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

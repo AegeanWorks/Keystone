@@ -233,6 +233,7 @@ pub mod serialization;
 pub mod server;
 pub mod shader;
 pub mod shadow;
+pub mod smaa;
 pub mod skin;
 pub mod skinned_buffer;
 pub mod skins;
