@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795921590.31963,
-    "completed_head": "907291aec3ca90810c73b970aec60344d21df4cb",
-    "completed_tree": "856a6baf02a10a648c16a170fae5a56371294d5f",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795928789.66994,
+    "lease_until": 1795929283.58734,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-animation-retarget-v1",
-    "updated_at": 1795921589.66994
+    "status": "in_progress",
+    "task_id": "keystone-behavior-runtime-v1",
+    "updated_at": 1795922083.58734
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Frustum culling exists but there is no hierarchical-Z occlusion buffer with GPU compute visibility and engine render wiring",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-hiz-culling-v1",
-      "timestamp": 1795919289.20318,
-      "timestamp_str": "2026-11-29 05:28:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings serialization HiZ build replay and hardware occlusion screenshot contracts; [2/3] implement hiz_culling with compute visibility buffer and render wiring; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic HiZ mips with GPU-driven visibility reduce draw work and provide replayable cull decisions",
-        "mitigation": "Write failing-first contracts for serialization hierarchy replay and hardware occluder-dependent pixels, then run all gates",
-        "risks": "contract: new hiz_culling module, WGSL compute shader and wgpu method; dependency: existing storage-buffer and texture staging; concurrency: one invocation per object writing disjoint visibility slots; state: settings and cull results are owned serializable snapshots",
-        "why": "Occlusion culling is a core production renderer feature missing from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "d1a9afab9b55a30709b0be01801f50172a0a1586f857b5ef3c016077b89f980a",
-      "status": "in_progress",
-      "task_id": "keystone-hiz-culling-v1",
-      "timestamp": 1795919289.38323,
-      "timestamp_str": "2026-11-29 05:28:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] HiZ culling landed in 56a8867: serializable cull settings, min-reduced hierarchical-Z mips and deterministic CPU cull decisions, hiz_cull.wgsl compute visibility buffer and hiz_draw.wgsl instanced drawing, WgpuDevice::render_hiz_culled and Engine hiz_report wiring; 3 failing-first replay contracts plus a hardware occluder-dependent pixel proof; full suite 944 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-hiz-culling-v1",
-      "timestamp": 1795919767.90367,
-      "timestamp_str": "2026-11-29 05:36:07"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-animation-retarget-v1",
       "timestamp": 1795921590.31963,
       "timestamp_str": "2026-11-29 06:06:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Behavior trees evaluate pure facts but there is no stateful fixed-step runtime with serialized blackboard or editor graph editing in the widget layer",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-behavior-runtime-v1",
+      "timestamp": 1795921704.49879,
+      "timestamp_str": "2026-11-29 06:08:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first runtime replay editor widget and engine wiring contracts; [2/3] implement behavior_runtime wrapping existing trees and wire EditorSurface/Engine; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized behavior runtime state with widget-backed graph editing gives deterministic AI and inspectable editor authoring",
+        "mitigation": "Write failing-first contracts for replay undo/redo bounded widgets and engine tick, then run all gates",
+        "risks": "contract: new behavior_runtime module plus engine and surface fields; dependency: existing BehaviorTree, GuiWidget and pointer picking; concurrency: pure deterministic evaluation on the engine tick; state: editor history owns tree copies and runtime state never mutates scene sources",
+        "why": "Gameplay AI needs replayable fixed-step decisions and an editable graph in the editor"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ee722d0160b7f5a5757d106d4a6bce6cc13def52c5a71d0ea3d831ade1a8f3f4",
+      "status": "in_progress",
+      "task_id": "keystone-behavior-runtime-v1",
+      "timestamp": 1795921704.6432,
+      "timestamp_str": "2026-11-29 06:08:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Behavior runtime landed in f807101: stateful fixed-step BehaviorRuntime wrapping existing trees with serialized blackboard/status/actions, reversible BehaviorEditor laying nodes out as retained widgets, engine clock wiring and EditorSurface rebuild/pick methods; 5 failing-first replay/editor contracts plus hardware GUI rendering and 2 module tests; full suite 969 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-behavior-runtime-v1",
+      "timestamp": 1795922083.58734,
+      "timestamp_str": "2026-11-29 06:14:43"
     }
   ],
   "version": 1
