@@ -3008,3 +3008,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: `render_clustered_scene` culled lights on the CPU before compositing them over the G-buffer, so the cluster lists did not come from GPU work.
 - **Decision**: Add a WGSL `@compute @workgroup_size(64)` shader with storage buffers for lights, cluster bounds, atomic per-cluster counters and bounded light-index lists. Dispatch one invocation per cluster from `WgpuDevice::cull_clusters_gpu`, read the lists back, and use those GPU-produced lists in `render_clustered_scene`. Keep the CPU cull as the deterministic reference.
 - **Consequences**: Five failing-first contracts pin WGSL storage/atomic structure, GPU-CPU list equivalence, repeat-dispatch determinism, empty-light behaviour and light-count-dependent hardware pixels. Culling buffers are rebuilt and zeroed per dispatch; scene and probe data are never mutated.
+
+### ADR-389: Shade clustered deferred lighting entirely on the GPU
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: `render_clustered_scene` used GPU culling but still composited light energy on the CPU over a readback of the G-buffer result.
+- **Decision**: Extract the G-buffer geometry pass into a reusable helper and add a WGSL fullscreen fragment shader that reads the albedo, normal and depth textures plus the compute shader's light, count and index storage buffers directly. Baked GI is supplied as a per-tile storage buffer. Remove the CPU composite from `render_clustered_scene`.
+- **Consequences**: Two failing-first contracts pin shader bindings and hardware behaviour: depth-tested background stays black, light count changes lit pixels, and renders are deterministic. Existing clustered culling and screenshot contracts continue to pass. No scene or probe data is mutated.

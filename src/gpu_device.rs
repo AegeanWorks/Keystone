@@ -12,6 +12,8 @@ use crate::geometry::MAX_SKIN_INFLUENCES;
 use crate::math3d::{Mat4, Vec3};
 #[cfg(feature = "gpu")]
 use crate::scene::Node;
+#[cfg(feature = "gpu")]
+use wgpu::util::DeviceExt;
 use serde_json::{json, Value};
 
 macro_rules! timed_render_pass {
@@ -1006,13 +1008,13 @@ impl WgpuDevice {
     /// fullscreen deferred lighting pass over those targets. Opaque meshes
     /// only; transparent forward draws remain a separate path.
     #[cfg(feature = "gpu")]
-    pub fn render_scene_gbuffer(
+    /// Render opaque geometry into reusable G-buffer textures.
+    #[cfg(feature = "gpu")]
+    fn gbuffer_geometry(
         &self, nodes: &[&crate::scene::Node],
         camera: &crate::camera::PerspectiveCamera,
-        lights: &[crate::scene::DirectionalLight],
-        ambient: crate::math3d::Vec3,
         width: u32, height: u32,
-    ) -> Result<Vec<u8>> {
+    ) -> Result<(wgpu::Texture, wgpu::Texture, wgpu::Texture)> {
         use crate::math3d::Mat4;
         if width == 0 || height == 0 {
             return Err(KeystoneError::invalid("render dimensions must be positive"));
@@ -1032,7 +1034,6 @@ impl WgpuDevice {
         });
         let albedo = colour_texture("keystone_gbuffer_albedo", false);
         let normal = colour_texture("keystone_gbuffer_normal", false);
-        let final_colour = colour_texture("keystone_deferred_final", true);
         let depth = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("keystone_gbuffer_depth"), size, mip_level_count: 1, sample_count: 1,
             dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Depth32Float,
@@ -1042,7 +1043,6 @@ impl WgpuDevice {
         let albedo_view = albedo.create_view(&wgpu::TextureViewDescriptor::default());
         let normal_view = normal.create_view(&wgpu::TextureViewDescriptor::default());
         let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
-        let final_view = final_colour.create_view(&wgpu::TextureViewDescriptor::default());
 
         let geometry_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("keystone_gbuffer"), source: wgpu::ShaderSource::Wgsl(GBUFFER_SHADER.into()),
@@ -1163,6 +1163,30 @@ impl WgpuDevice {
             }
         }
         self.queue.submit(std::iter::once(geometry_encoder.finish()));
+        Ok((albedo, normal, depth))
+    }
+
+    pub fn render_scene_gbuffer(
+        &self, nodes: &[&crate::scene::Node],
+        camera: &crate::camera::PerspectiveCamera,
+        lights: &[crate::scene::DirectionalLight],
+        ambient: crate::math3d::Vec3,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        let device = &self.device;
+        let size = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
+        let (albedo, normal, depth) = self.gbuffer_geometry(nodes, camera, width, height)?;
+        let albedo_view = albedo.create_view(&wgpu::TextureViewDescriptor::default());
+        let normal_view = normal.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
+        let final_colour = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_deferred_final"), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING
+                | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let final_view = final_colour.create_view(&wgpu::TextureViewDescriptor::default());
 
         let lighting_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("keystone_gbuffer_lighting"),
@@ -1722,6 +1746,10 @@ impl WgpuDevice {
     /// over the G-buffer result. Culling and probe sampling are deterministic,
     /// so identical inputs produce identical pixels.
     #[cfg(feature = "gpu")]
+    /// Render a deferred frame entirely on the GPU: G-buffer geometry, a
+    /// compute cull of clustered lights, then a WGSL fullscreen lighting pass
+    /// that reads the G-buffer textures and cluster storage buffers directly.
+    #[cfg(feature = "gpu")]
     pub fn render_clustered_scene(
         &self, nodes: &[&crate::scene::Node],
         camera: &crate::camera::PerspectiveCamera,
@@ -1735,54 +1763,143 @@ impl WgpuDevice {
         if width == 0 || height == 0 {
             return Err(KeystoneError::invalid("render dimensions must be positive"));
         }
-        let sunlight = [crate::scene::DirectionalLight::default()];
-        let mut pixels = self.render_node_graph_preview(nodes, camera, &sunlight, width, height)?;
+        let device = &self.device;
+        let size = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
+        let (albedo, normal, depth) = self.gbuffer_geometry(nodes, camera, width, height)?;
+        let albedo_view = albedo.create_view(&wgpu::TextureViewDescriptor::default());
+        let normal_view = normal.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
+        let final_colour = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_clustered_final"), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING
+                | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let final_view = final_colour.create_view(&wgpu::TextureViewDescriptor::default());
+
         let grid = ClusterGrid::new(Vec3::new(-10.0, -10.0, -10.0),
             Vec3::new(10.0, 10.0, 10.0), [4, 4, 4])?;
-        let assignment = self.cull_clusters_gpu(&grid, lights)?;
-        let mut offset = 0usize;
-        for y in 0..height as usize {
-            for x in 0..width as usize {
-                if offset + 3 >= pixels.len() { break; }
-                let tx = (x * 4 / width as usize).min(3);
-                let ty = (y * 4 / height as usize).min(3);
-                let cluster = tx + ty * 4;
-                let mut energy = [0.0f64; 3];
-                if let Some(indices) = assignment.lists.get(cluster) {
-                    // Screen-space reconstruction of a view-plane sample; the
-                    // culled list bounds which lights can contribute here.
-                    let sample = Vec3::new(
-                        (x as f64 / width as f64 - 0.5) * 8.0,
-                        (0.5 - y as f64 / height as f64) * 6.0,
-                        0.0,
-                    );
-                    for light_index in indices {
-                        if let Some(light) = lights.get(*light_index as usize) {
-                            let distance = (light.position - sample).length();
-                            if distance < light.radius && distance > 1e-9 {
-                                let falloff = (1.0f64 - distance / light.radius).powi(2);
-                                let ndl = (1.0f64 - distance / light.radius).max(0.0f64);
-                                let contribution = light.intensity * falloff * ndl;
-                                energy[0] += light.color.x * contribution;
-                                energy[1] += light.color.y * contribution;
-                                energy[2] += light.color.z * contribution;
-                            }
-                        }
-                    }
+        let cull = crate::gpu_cluster_culling::prepare_and_dispatch(
+            device, &self.queue, &grid, lights)?;
+
+        let mut gi_bytes = Vec::with_capacity(16 * 16);
+        for ty in 0..4u32 {
+            for tx in 0..4u32 {
+                let sample = Vec3::new((tx as f64 - 1.5) * 2.0, (ty as f64 - 1.5) * 2.0, 0.0);
+                let irradiance = atlas.sample(probe_grid, sample).unwrap_or(Vec3::ZERO);
+                for value in [irradiance.x, irradiance.y, irradiance.z, 0.0] {
+                    gi_bytes.extend_from_slice(&(value as f32).to_le_bytes());
                 }
-                let gi = atlas.sample(probe_grid, Vec3::new(
-                    (tx as f64 - 1.5) * 2.0, (ty as f64 - 1.5) * 2.0, 0.0)).unwrap_or(Vec3::ZERO);
-                let multiplier = [1.0 + energy[0] * 0.25 + gi.x * 0.25,
-                                  1.0 + energy[1] * 0.25 + gi.y * 0.25,
-                                  1.0 + energy[2] * 0.25 + gi.z * 0.25];
-                for channel in 0..3 {
-                    let value = pixels[offset + channel] as f64 * multiplier[channel];
-                    pixels[offset + channel] = value.round().clamp(0.0, 255.0) as u8;
-                }
-                offset += 4;
             }
         }
-        Ok(pixels)
+        let gi_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_clustered_gi"), contents: &gi_bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut params = vec![0u8; 256];
+        for (index, value) in [width as f32, height as f32, 4.0, 4.0].iter().enumerate() {
+            params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [0.2f32, 0.2, 0.25, 0.0].iter().enumerate() {
+            params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let maximum = crate::gpu_cluster_culling::MAX_PER_CLUSTER;
+        for (index, value) in [lights.len() as u32, 64, maximum, 0].iter().enumerate() {
+            params[32 + index * 4..32 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let params_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_clustered_params"), contents: &params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_clustered_lighting"),
+            source: wgpu::ShaderSource::Wgsl(
+                crate::clustered_lighting::CLUSTERED_LIGHTING_SHADER.into()),
+        });
+        let binding = |index: u32, visible: wgpu::ShaderStages,
+            ty: wgpu::BindingType| wgpu::BindGroupLayoutEntry {
+            binding: index, visibility: visible, ty, count: None,
+        };
+        let texture_binding = |index: u32| binding(index, wgpu::ShaderStages::FRAGMENT,
+            wgpu::BindingType::Texture {
+                sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                view_dimension: wgpu::TextureViewDimension::D2, multisampled: false,
+            });
+        let storage_binding = |index: u32| binding(index, wgpu::ShaderStages::FRAGMENT,
+            wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Storage { read_only: true },
+                has_dynamic_offset: false, min_binding_size: None });
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_clustered_lighting_layout"),
+            entries: &[
+                texture_binding(0), texture_binding(1),
+                binding(2, wgpu::ShaderStages::FRAGMENT, wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Depth,
+                    view_dimension: wgpu::TextureViewDimension::D2, multisampled: false }),
+                binding(3, wgpu::ShaderStages::FRAGMENT, wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false,
+                    min_binding_size: std::num::NonZeroU64::new(256) }),
+                storage_binding(4), storage_binding(5), storage_binding(6), storage_binding(7),
+            ],
+        });
+        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_clustered_lighting_pipeline_layout"),
+            bind_group_layouts: &[Some(&layout)], ..Default::default()
+        });
+        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_clustered_lighting_pipeline"), layout: Some(&pipeline_layout),
+            vertex: wgpu::VertexState {
+                module: &shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL,
+                })], compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None, multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None, cache: None,
+        });
+        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_clustered_lighting_bind"), layout: &layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&albedo_view) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&normal_view) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&depth_view) },
+                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::Buffer(
+                    wgpu::BufferBinding { buffer: &params_buffer, offset: 0,
+                        size: std::num::NonZeroU64::new(256) }) },
+                wgpu::BindGroupEntry { binding: 4, resource: cull.lights.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 5, resource: cull.counts.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 6, resource: cull.indices.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 7, resource: gi_buffer.as_entire_binding() },
+            ],
+        });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_clustered_lighting_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_clustered_lighting_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &final_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&final_colour, width, height)
     }
 
     /// Cull lights into cluster lists with the wgpu compute pipeline.

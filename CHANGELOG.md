@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Replaced the CPU clustered-light composite with a WGSL deferred fragment pass that samples G-buffer textures and compute-culled storage buffers directly on the GPU.
 - Replaced CPU clustered culling with a real wgpu compute shader using storage buffers for light lists, verified against the CPU reference on hardware.
 - Added deterministic clustered many-light culling, GI probe sampling and clustered deferred compositing over the wgpu G-buffer path.
 - Added spatial world partitioning with dependency-aware streaming, per-frame budgets, engine runtime wiring and hardware throughput benchmarks.

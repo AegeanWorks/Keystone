@@ -4,8 +4,21 @@ use crate::clustered_lighting::{ClusterGrid, GpuClusterAssignment, PointLight, C
 use crate::error::{KeystoneError, Result};
 use wgpu::util::DeviceExt;
 
-const WORKGROUP_SIZE: u32 = 64;
-const MAX_PER_CLUSTER: u32 = 16;
+pub const WORKGROUP_SIZE: u32 = 64;
+pub const MAX_PER_CLUSTER: u32 = 16;
+
+/// Storage buffers produced by a dispatched cluster cull.
+pub struct ClusterCullBuffers {
+    pub lights: wgpu::Buffer,
+    pub bounds: wgpu::Buffer,
+    pub counts: wgpu::Buffer,
+    pub indices: wgpu::Buffer,
+    pub params: wgpu::Buffer,
+    pub clusters: usize,
+    pub dispatch_groups: u32,
+    pub count_bytes: usize,
+    pub index_bytes: usize,
+}
 
 fn push_f32(bytes: &mut Vec<u8>, value: f64) {
     bytes.extend_from_slice(&(value as f32).to_le_bytes());
@@ -20,11 +33,11 @@ fn read_u32(bytes: &[u8], index: usize) -> u32 {
     u32::from_le_bytes([bytes[start], bytes[start + 1], bytes[start + 2], bytes[start + 3]])
 }
 
-/// Dispatch one compute invocation per cluster and read back its light list.
-pub fn cull_lights(
+/// Build the storage buffers and dispatch one compute invocation per cluster.
+pub fn prepare_and_dispatch(
     device: &wgpu::Device, queue: &wgpu::Queue,
     grid: &ClusterGrid, lights: &[PointLight],
-) -> Result<GpuClusterAssignment> {
+) -> Result<ClusterCullBuffers> {
     let clusters = grid.cluster_count();
     if clusters == 0 { return Err(KeystoneError::invalid("cluster grid must have clusters")); }
 
@@ -58,21 +71,16 @@ pub fn cull_lights(
     let storage = |label: &'static str, contents: &[u8]| -> wgpu::Buffer {
         device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some(label), contents,
-            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
         })
     };
     let light_buffer = storage("cluster_lights", &light_bytes);
     let bounds_buffer = storage("cluster_bounds", &bounds_bytes);
     let count_bytes = vec![0u8; clusters * 4];
     let index_bytes = vec![0u8; clusters as usize * MAX_PER_CLUSTER as usize * 4];
-    let counts_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: Some("cluster_counts"), contents: &count_bytes,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
-    });
-    let indices_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: Some("cluster_indices"), contents: &index_bytes,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
-    });
+    let counts_buffer = storage("cluster_counts", &count_bytes);
+    let indices_buffer = storage("cluster_indices", &index_bytes);
     let params_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("cluster_params"), contents: &params_bytes,
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
@@ -95,7 +103,7 @@ pub fn cull_lights(
                 has_dynamic_offset: false, min_binding_size: None }, count: None },
             wgpu::BindGroupLayoutEntry { binding: 4, visibility: wgpu::ShaderStages::COMPUTE,
                 ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
-                has_dynamic_offset: false, min_binding_size: None }, count: None }
+                has_dynamic_offset: false, min_binding_size: None }, count: None },
         ],
     });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -136,7 +144,21 @@ pub fn cull_lights(
         pass.set_bind_group(0, &bind_group, &[]);
         pass.dispatch_workgroups(dispatch_groups, 1, 1);
     }
+    queue.submit(std::iter::once(encoder.finish()));
 
+    Ok(ClusterCullBuffers {
+        lights: light_buffer, bounds: bounds_buffer, counts: counts_buffer,
+        indices: indices_buffer, params: params_buffer, clusters, dispatch_groups,
+        count_bytes: count_bytes.len(), index_bytes: index_bytes.len(),
+    })
+}
+
+/// Dispatch a cull and read its cluster lists back to the host.
+pub fn cull_lights(
+    device: &wgpu::Device, queue: &wgpu::Queue,
+    grid: &ClusterGrid, lights: &[PointLight],
+) -> Result<GpuClusterAssignment> {
+    let buffers = prepare_and_dispatch(device, queue, grid, lights)?;
     let readback = |label: &'static str, size: u64| -> wgpu::Buffer {
         device.create_buffer(&wgpu::BufferDescriptor {
             label: Some(label), size,
@@ -144,10 +166,13 @@ pub fn cull_lights(
             mapped_at_creation: false,
         })
     };
-    let count_read = readback("cluster_counts_read", count_bytes.len() as u64);
-    let index_read = readback("cluster_indices_read", index_bytes.len() as u64);
-    encoder.copy_buffer_to_buffer(&counts_buffer, 0, &count_read, 0, count_bytes.len() as u64);
-    encoder.copy_buffer_to_buffer(&indices_buffer, 0, &index_read, 0, index_bytes.len() as u64);
+    let count_read = readback("cluster_counts_read", buffers.count_bytes as u64);
+    let index_read = readback("cluster_indices_read", buffers.index_bytes as u64);
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("cluster_cull_readback_encoder"),
+    });
+    encoder.copy_buffer_to_buffer(&buffers.counts, 0, &count_read, 0, buffers.count_bytes as u64);
+    encoder.copy_buffer_to_buffer(&buffers.indices, 0, &index_read, 0, buffers.index_bytes as u64);
     queue.submit(std::iter::once(encoder.finish()));
 
     let (count_sender, count_receiver) = std::sync::mpsc::channel();
@@ -175,13 +200,13 @@ pub fn cull_lights(
         }
     }
 
-    let mut lists = Vec::with_capacity(clusters);
+    let mut lists = Vec::with_capacity(buffers.clusters);
     {
         let counts = count_read.get_mapped_range(..)
             .map_err(|_| KeystoneError::invalid("GPU cluster count map failed"))?;
         let indices = index_read.get_mapped_range(..)
             .map_err(|_| KeystoneError::invalid("GPU cluster index map failed"))?;
-        for cluster in 0..clusters {
+        for cluster in 0..buffers.clusters {
             let count = (read_u32(&counts, cluster) as usize).min(MAX_PER_CLUSTER as usize);
             let mut list = Vec::with_capacity(count);
             for slot in 0..count {
@@ -193,7 +218,7 @@ pub fn cull_lights(
     count_read.unmap();
     index_read.unmap();
     Ok(GpuClusterAssignment {
-        lists, clusters, workgroup_size: WORKGROUP_SIZE, dispatch_groups,
-        max_per_cluster: MAX_PER_CLUSTER,
+        lists, clusters: buffers.clusters, workgroup_size: WORKGROUP_SIZE,
+        dispatch_groups: buffers.dispatch_groups, max_per_cluster: MAX_PER_CLUSTER,
     })
 }

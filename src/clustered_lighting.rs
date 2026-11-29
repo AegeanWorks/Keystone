@@ -220,6 +220,10 @@ impl GpuClusterAssignment {
     }
 }
 
+/// WGSL fullscreen pass over G-buffer textures and cluster storage buffers.
+pub const CLUSTERED_LIGHTING_SHADER: &str =
+    include_str!("../assets/shaders/clustered_lighting.wgsl");
+
 /// Measured clustered culling throughput.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ClusteredBenchmark {
