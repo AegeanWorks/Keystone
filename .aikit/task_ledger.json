@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795917537.00201,
-    "completed_head": "ba8954eca2ae2ce8fc38b749731cc6be2cedd2f0",
-    "completed_tree": "5ef3e7f67620330d3809aa9e39553e189ecebe5f",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795924736.11558,
+    "lease_until": 1795925346.4521,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-editor-workspace-v1",
-    "updated_at": 1795917536.11558
+    "status": "in_progress",
+    "task_id": "keystone-winit-event-routing-v1",
+    "updated_at": 1795918146.4521
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Rigid bodies, colliders and a sequential-impulse solver exist but the spatial-grid broadphase is unused by PhysicsSystem, which still scans all pairs",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-physics-broadphase-v1",
-      "timestamp": 1795915196.51487,
-      "timestamp_str": "2026-11-29 04:19:56"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first pair equivalence deterministic replay benchmark and engine report contracts; [2/3] integrate SpatialGrid into PhysicsSystem broadphase and expose engine physics report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Grid candidate pairs preserve solver results while giving deterministic scaling and a measured benchmark",
-        "mitigation": "Prove grid pairs equal brute-force pairs, then compare multi-step replay state and run all gates",
-        "risks": "contract: broadphase_pairs API plus engine report; dependency: existing SpatialGrid, AABB and PhysicsSystem; concurrency: sorted pairs on the fixed-step system; state: broadphase is rebuilt from ECS positions each step and never mutates bodies outside the solver",
-        "why": "A production fixed-step solver needs grid broadphase to scale beyond brute-force pair scans"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "23e9ff2e816e5be611f2f1d6a501da3ebe8c4e4cf4ceea336561a6972494cb1e",
-      "status": "in_progress",
-      "task_id": "keystone-physics-broadphase-v1",
-      "timestamp": 1795915196.66863,
-      "timestamp_str": "2026-11-29 04:19:56"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Physics broadphase landed in 7026eb2: PhysicsSystem now uses the deterministic SpatialGrid through broadphase_pairs with the same reach filter and entity-sorted order, a brute-force reference and broadphase benchmark verify equivalence, and Engine exposes physics_report step counters; 4 failing-first contracts including six-step replay determinism; full suite 895 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-physics-broadphase-v1",
-      "timestamp": 1795915508.93231,
-      "timestamp_str": "2026-11-29 04:25:08"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-editor-workspace-v1",
       "timestamp": 1795917537.00201,
       "timestamp_str": "2026-11-29 04:58:57"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "NativeWindow opens a winit window but has no event loop routing OS keyboard and pointer events into command dispatch or GUI picking",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-winit-event-routing-v1",
+      "timestamp": 1795917666.855,
+      "timestamp_str": "2026-11-29 05:01:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first key mapping pointer routing resize and winit type contracts; [2/3] implement winit_event_router and NativeWindow::run event loop; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "winit keyboard and pointer events feed the existing command dispatcher and GUI hit-testing with deterministic observable state",
+        "mitigation": "Write failing-first contracts for key combo mapping pointer hover and winit type mapping, then run all gates",
+        "risks": "contract: new router module plus EditorSurface routing methods and NativeWindow::run; dependency: winit 0.30 KeyCode/MouseButton and existing widget layer; concurrency: single event-loop thread mutating surface state; state: routing only records commands and hovered widgets, never mutates scenes",
+        "why": "Editor keybindings and widget picking must be driven by real OS events to be usable"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "bb9b411aa49487c2987a03b40b11a0875901d80ba83f4e3389fdb3196341212b",
+      "status": "in_progress",
+      "task_id": "keystone-winit-event-routing-v1",
+      "timestamp": 1795917666.99674,
+      "timestamp_str": "2026-11-29 05:01:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Winit event routing landed in 858323d: winit_event_router maps KeyCode modifiers and MouseButton into editor bindings, EditorSurface routes key pointer and resize events into command dispatch and widget picking, NativeWindow::run drives them from the real event loop; 5 default contracts plus a window-feature winit type contract; full suite 929 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-winit-event-routing-v1",
+      "timestamp": 1795918146.4521,
+      "timestamp_str": "2026-11-29 05:09:06"
     }
   ],
   "version": 1
