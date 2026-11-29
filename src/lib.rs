@@ -87,6 +87,8 @@ pub mod gl_backend;
 pub mod gpu_skinning;
 #[cfg(feature = "gpu")]
 pub mod gpu_device;
+#[cfg(feature = "gpu")]
+pub mod gpu_cluster_culling;
 #[cfg(feature = "audio")]
 pub mod audio_device;
 pub mod gltf;

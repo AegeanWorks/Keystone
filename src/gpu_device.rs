@@ -1739,7 +1739,7 @@ impl WgpuDevice {
         let mut pixels = self.render_node_graph_preview(nodes, camera, &sunlight, width, height)?;
         let grid = ClusterGrid::new(Vec3::new(-10.0, -10.0, -10.0),
             Vec3::new(10.0, 10.0, 10.0), [4, 4, 4])?;
-        let assignment = grid.cull(lights)?;
+        let assignment = self.cull_clusters_gpu(&grid, lights)?;
         let mut offset = 0usize;
         for y in 0..height as usize {
             for x in 0..width as usize {
@@ -1748,7 +1748,7 @@ impl WgpuDevice {
                 let ty = (y * 4 / height as usize).min(3);
                 let cluster = tx + ty * 4;
                 let mut energy = [0.0f64; 3];
-                if let Some(indices) = assignment.get(cluster) {
+                if let Some(indices) = assignment.lists.get(cluster) {
                     // Screen-space reconstruction of a view-plane sample; the
                     // culled list bounds which lights can contribute here.
                     let sample = Vec3::new(
@@ -1757,11 +1757,11 @@ impl WgpuDevice {
                         0.0,
                     );
                     for light_index in indices {
-                        if let Some(light) = lights.get(*light_index) {
+                        if let Some(light) = lights.get(*light_index as usize) {
                             let distance = (light.position - sample).length();
                             if distance < light.radius && distance > 1e-9 {
-                                let falloff = (1.0 - distance / light.radius).powi(2);
-                                let ndl = (1.0 - distance / light.radius).max(0.0);
+                                let falloff = (1.0f64 - distance / light.radius).powi(2);
+                                let ndl = (1.0f64 - distance / light.radius).max(0.0f64);
                                 let contribution = light.intensity * falloff * ndl;
                                 energy[0] += light.color.x * contribution;
                                 energy[1] += light.color.y * contribution;
@@ -1783,6 +1783,24 @@ impl WgpuDevice {
             }
         }
         Ok(pixels)
+    }
+
+    /// Cull lights into cluster lists with the wgpu compute pipeline.
+    #[cfg(feature = "gpu")]
+    pub fn cull_clusters_gpu(
+        &self, grid: &crate::clustered_lighting::ClusterGrid,
+        lights: &[crate::clustered_lighting::PointLight],
+    ) -> Result<crate::clustered_lighting::GpuClusterAssignment> {
+        crate::gpu_cluster_culling::cull_lights(&self.device, &self.queue, grid, lights)
+    }
+
+    /// Report the compute culling shape for the supplied grid and lights.
+    #[cfg(feature = "gpu")]
+    pub fn clustered_gpu_report(
+        &self, grid: &crate::clustered_lighting::ClusterGrid,
+        lights: &[crate::clustered_lighting::PointLight],
+    ) -> Result<serde_json::Value> {
+        Ok(self.cull_clusters_gpu(grid, lights)?.report())
     }
 
     /// Render a deferred viewport preview for the node-graph editor.

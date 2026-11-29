@@ -96,3 +96,4 @@ mod gui_widgets_parity;
 mod archetype_ecs_parity;
 mod world_streaming_parity;
 mod clustered_lighting_parity;
+mod gpu_cluster_culling_parity;

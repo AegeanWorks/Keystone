@@ -62,6 +62,8 @@ impl ClusterGrid {
         Some(cell[0] + cell[1] * self.tiles[0] + cell[2] * self.tiles[0] * self.tiles[1])
     }
 
+    pub fn cluster_count(&self) -> usize { self.tiles[0] * self.tiles[1] * self.tiles[2] }
+
     pub fn cluster_bounds(&self, index: usize) -> Option<(Vec3, Vec3)> {
         let total = self.tiles[0] * self.tiles[1] * self.tiles[2];
         if index >= total { return None; }
@@ -148,6 +150,74 @@ pub fn shade_point(
         (albedo[channel] as f64 * rgb[channel]).round().clamp(0.0, 255.0) as u8
     };
     [byte(0), byte(1), byte(2)]
+}
+
+/// WGSL compute shader that culls point lights into cluster lists.
+/// Each invocation handles one cluster and appends matching light indices
+/// into a bounded storage-buffer list using an atomic counter.
+pub const CLUSTER_CULL_SHADER: &str = r#"
+struct Light {
+    position: vec4<f32>,
+    color: vec4<f32>,
+};
+struct ClusterBounds {
+    minimum: vec4<f32>,
+    maximum: vec4<f32>,
+};
+struct Params {
+    light_count: u32,
+    cluster_count: u32,
+    max_per_cluster: u32,
+    padding: u32,
+};
+@group(0) @binding(0) var<storage, read> lights: array<Light>;
+@group(0) @binding(1) var<storage, read> bounds: array<ClusterBounds>;
+@group(0) @binding(2) var<storage, read_write> counts: array<atomic<u32>>;
+@group(0) @binding(3) var<storage, read_write> indices: array<u32>;
+@group(0) @binding(4) var<uniform> params: Params;
+
+fn sphere_hits_box(center: vec3<f32>, radius: f32, low: vec3<f32>, high: vec3<f32>) -> bool {
+    let nearest = clamp(center, low, high);
+    let delta = center - nearest;
+    return dot(delta, delta) <= radius * radius;
+}
+
+@compute @workgroup_size(64)
+fn cs_main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let cluster = id.x;
+    if (cluster >= params.cluster_count) { return; }
+    let low = bounds[cluster].minimum.xyz;
+    let high = bounds[cluster].maximum.xyz;
+    for (var index: u32 = 0u; index < params.light_count; index = index + 1u) {
+        let light = lights[index];
+        if (sphere_hits_box(light.position.xyz, light.position.w, low, high)) {
+            let slot = atomicAdd(&counts[cluster], 1u);
+            if (slot < params.max_per_cluster) {
+                indices[cluster * params.max_per_cluster + slot] = index;
+            }
+        }
+    }
+}
+"#;
+
+/// Per-cluster light lists produced by the wgpu compute dispatch.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GpuClusterAssignment {
+    pub lists: Vec<Vec<u32>>,
+    pub clusters: usize,
+    pub workgroup_size: u32,
+    pub dispatch_groups: u32,
+    pub max_per_cluster: u32,
+}
+
+impl GpuClusterAssignment {
+    pub fn report(&self) -> Value {
+        json!({
+            "backend": "wgpu-compute", "clusters": self.clusters,
+            "workgroup_size": self.workgroup_size, "dispatch_groups": self.dispatch_groups,
+            "max_per_cluster": self.max_per_cluster,
+        })
+    }
 }
 
 /// Measured clustered culling throughput.

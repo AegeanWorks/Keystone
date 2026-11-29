@@ -3001,3 +3001,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The deferred path shaded one directional light and sampled baked GI separately, with no scalable many-light culling.
 - **Decision**: Add a `clustered_lighting` module with bounded point lights, a world-space cluster grid, deterministic sphere/box culling, cluster-aware point shading with baked GI probe sampling and a measured culling benchmark. Add `WgpuDevice::render_clustered_scene` to composite clustered light energy over the existing wgpu G-buffer pass.
 - **Consequences**: Four failing-first contracts pin grid bounds, culling determinism, light/GI pixel response and benchmark shape; a hardware screenshot asserts deterministic pixels that change with light count. Shading is pure and never mutates scene or probe data.
+
+### ADR-388: Cull clustered lights on the GPU with a compute shader
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: `render_clustered_scene` culled lights on the CPU before compositing them over the G-buffer, so the cluster lists did not come from GPU work.
+- **Decision**: Add a WGSL `@compute @workgroup_size(64)` shader with storage buffers for lights, cluster bounds, atomic per-cluster counters and bounded light-index lists. Dispatch one invocation per cluster from `WgpuDevice::cull_clusters_gpu`, read the lists back, and use those GPU-produced lists in `render_clustered_scene`. Keep the CPU cull as the deterministic reference.
+- **Consequences**: Five failing-first contracts pin WGSL storage/atomic structure, GPU-CPU list equivalence, repeat-dispatch determinism, empty-light behaviour and light-count-dependent hardware pixels. Culling buffers are rebuilt and zeroed per dispatch; scene and probe data are never mutated.
