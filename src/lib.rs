@@ -128,6 +128,7 @@ pub mod indirect_draw;
 pub mod instance_stream;
 pub mod instancing;
 pub mod io;
+pub mod irradiance_volume;
 pub mod library_trash;
 pub mod lifecycle;
 pub mod light_cookie;

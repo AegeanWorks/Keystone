@@ -168,6 +168,7 @@ renderer statistics.
   `scatter_field` places deterministic vegetation and prop instances.
   `volumetric_cloud` generates replayable cloud density for sky rendering.
   `light_cookie` projects replayable rotated attenuation patterns.
+  `irradiance_volume` stores replayable ambient lighting samples in a grid.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

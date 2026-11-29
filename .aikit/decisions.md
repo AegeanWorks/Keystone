@@ -3344,3 +3344,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Lighting existed but there was no light-cookie subsystem with serialized scale/rotation or replayable attenuation.
 - **Decision**: Add a `light_cookie` module with serializable scale/rotation settings and a fixed-step rotated radial/grid attenuation field replayable via JSON. Add `cookie_generate.wgsl` to compute attenuation, `cookie_project.wgsl` to project it, and `WgpuDevice::render_light_cookie`. Engine owns a runtime and exposes `cookie_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, attenuation replay and engine wiring; a hardware contract proves deterministic pixels that change with rotation. Two module tests pin invalid rotation and scale. Snapshots are owned copies.
+
+### ADR-437: Add deterministic irradiance volume
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Lightmapping and reflection probes existed but there was no irradiance volume with serialized grid settings or replayable ambient samples.
+- **Decision**: Add an `irradiance_volume` module with serializable grid spacing/intensity and a fixed-step ambient sample grid replayable via JSON. Add `irradiance_generate.wgsl` to compute samples, `irradiance_present.wgsl` to visualize a slice, and `WgpuDevice::render_irradiance_volume`. Engine owns a runtime and exposes `irradiance_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, grid replay and engine wiring; a hardware contract proves deterministic pixels that change with intensity. Two module tests pin invalid phase and spacing. Snapshots are owned copies.

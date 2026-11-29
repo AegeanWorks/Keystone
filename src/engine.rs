@@ -114,6 +114,8 @@ pub struct Engine<G: GameModule> {
     pub cloud_runtime: crate::volumetric_cloud::CloudRuntime,
     /// Light-cookie state.
     pub cookie_runtime: crate::light_cookie::CookieRuntime,
+    /// Irradiance volume state.
+    pub irradiance_runtime: crate::irradiance_volume::IrradianceRuntime,
     step: f64,
 }
 
@@ -144,6 +146,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let irradiance_runtime = crate::irradiance_volume::IrradianceRuntime::new(
+            crate::irradiance_volume::VolumeSettings::new(8, 8, 0.5, 1.0)
+                .expect("default irradiance settings are valid"),
+        ).expect("default irradiance runtime is valid");
         let cookie_runtime = crate::light_cookie::CookieRuntime::new(
             crate::light_cookie::CookieSettings::new(64, 48, 2.0, 0.25)
                 .expect("default cookie settings are valid"),
@@ -329,7 +335,7 @@ impl<G: GameModule> Engine<G> {
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
-            scatter_runtime, cloud_runtime, cookie_runtime,
+            scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -514,6 +520,8 @@ impl<G: GameModule> Engine<G> {
     pub fn cloud_report(&self) -> serde_json::Value { self.cloud_runtime.report() }
 
     pub fn cookie_report(&self) -> serde_json::Value { self.cookie_runtime.report() }
+
+    pub fn irradiance_report(&self) -> serde_json::Value { self.irradiance_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
