@@ -1,59 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795914674.56735,
-    "completed_head": "5b5a4517328b0142967a47bfdea34a2842969733",
-    "completed_tree": "a309fa05cf866322f2ac53865dbafc89f9d22df4",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795921873.63935,
+    "lease_until": 1795922263.16656,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-anim-state-graph-v1",
-    "updated_at": 1795914673.63935
+    "status": "in_progress",
+    "task_id": "keystone-asset-hot-reload-v1",
+    "updated_at": 1795915063.16656
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] World streaming landed in 88cf4d7: deterministic grid partition of scene nodes, range queries by focus, dependency-aware cell admission under resident and byte budgets, per-frame reports, measured throughput benchmark, and engine runtime sync from the scene camera; 5 failing-first contracts plus hardware throughput 6481013 assets/sec; full suite 859 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-world-streaming-v1",
-      "timestamp": 1795912176.2085,
-      "timestamp_str": "2026-11-29 03:29:36"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-world-streaming-v1' completed successfully.",
-      "head": "23df24575fa37fc8f2b28707e2b5a753b65705a9",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-world-streaming-v1",
-      "timestamp": 1795912177.90506,
-      "timestamp_str": "2026-11-29 03:29:37"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Deferred lighting uses a single directional light and separate lightmap sampling with no clustered many-light culling",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-clustered-lighting-v1",
-      "timestamp": 1795912289.84292,
-      "timestamp_str": "2026-11-29 03:31:29"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Failing-first cluster culling GI shading benchmark and screenshot contracts; [2/3] implement clustered_lighting and wire wgpu G-buffer path; [3/3] ADR docs full suite and strict gates",
@@ -303,6 +260,47 @@
       "task_id": "keystone-anim-state-graph-v1",
       "timestamp": 1795914674.56735,
       "timestamp_str": "2026-11-29 04:11:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Content cooking exists but there is no deterministic content-hash change detection with dependency invalidation and asset-browser refresh",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-asset-hot-reload-v1",
+      "timestamp": 1795914765.32968,
+      "timestamp_str": "2026-11-29 04:12:45"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first hash change dependency invalidation browser refresh and wiring contracts; [2/3] implement asset_hot_reload using the existing BLAKE2b hash and AssetCard layout; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Content-hash scans with transitive dependency invalidation give reproducible reload decisions and a refreshed asset browser",
+        "mitigation": "Write failing-first contracts for change detection transitive invalidation browser cards and surface wiring, then run all gates",
+        "risks": "contract: new asset_hot_reload module plus EditorSurface and Engine fields; dependency: existing BLAKE2b hash and AssetCard layout; concurrency: sorted deterministic scans on the editor thread; state: reload events are derived from content maps and never mutate source assets",
+        "why": "Editors must detect asset changes deterministically and refresh dependent resources and the browser"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "17a7cad3afb4c3e321ad7bb11ef4549f4125c35422a668a575ca002a6326396c",
+      "status": "in_progress",
+      "task_id": "keystone-asset-hot-reload-v1",
+      "timestamp": 1795914765.5957,
+      "timestamp_str": "2026-11-29 04:12:45"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Asset hot reload landed in d937d39: content-hash scans over supplied asset bytes emit sorted added/modified/removed events and transitively invalidate declared dependents, refresh AssetCards into WidgetFrame from EditorSurface and expose a watcher on Engine; 6 failing-first contracts plus hardware browser overlay rendering; full suite 890 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-asset-hot-reload-v1",
+      "timestamp": 1795915063.16656,
+      "timestamp_str": "2026-11-29 04:17:43"
     }
   ],
   "version": 1
