@@ -1,125 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795962701.86873,
-    "completed_head": "c7baef8b7d8f6183eddadcbc8c27f172a4eb7c6c",
-    "completed_tree": "f22a4ab4f0a8c36d56159a439c5601ee96160e79",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1795969895.68143,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires deterministic reverse asset dependency graph"
+    },
+    "last_phase": "planning",
+    "lease_until": 1795970816.28921,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-subagent-review-hardening-v1",
-    "updated_at": 1795962695.68143
+    "status": "in_progress",
+    "task_id": "keystone-asset-references-v1",
+    "updated_at": 1795963616.28921
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-day-cycle-v1' completed successfully.",
-      "head": "efb4429911850715d0632ea901b7facb51e7ec36",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-day-cycle-v1",
-      "timestamp": 1795960090.5265,
-      "timestamp_str": "2026-11-29 16:48:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "AO and SSR exist but no screen-space global illumination for indirect diffuse bounce",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-screen-space-gi-v1",
-      "timestamp": 1795960143.97133,
-      "timestamp_str": "2026-11-29 16:49:03"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first GI contracts; [2/3] wire engine and GPU compose shaders; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized GI settings with deterministic sampling give replayable bounce and hardware-verified pixels",
-        "mitigation": "Run failing-first contracts, then all gates",
-        "risks": "contract: subagent module plus engine and GPU wiring; dependency: WGSL storage; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Indirect diffuse GI completes the screen-space lighting trio"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "7ed21bd6015859828d72944e81ff568302116160f7c4306b93247f33bec0e492",
-      "status": "in_progress",
-      "task_id": "keystone-screen-space-gi-v1",
-      "timestamp": 1795960144.37435,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Materials exist but no subsurface scattering for translucent transport",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-subsurface-scattering-v1",
-      "timestamp": 1795960144.51707,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-subsurface-scattering-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-screen-space-gi-v1",
-      "timestamp": 1795960144.51707,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first SSS contracts; [2/3] wire engine and GPU composite shaders; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized SSS settings with deterministic diffusion give replayable scattering and hardware-verified pixels",
-        "mitigation": "Run failing-first contracts, then all gates",
-        "risks": "contract: subagent module plus engine and GPU wiring; dependency: WGSL storage; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Subsurface transport is a production material feature absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "6a949520bae6a93e316abb7e481f83773bdcf6c27004c2617227a2bc38358eeb",
-      "status": "in_progress",
-      "task_id": "keystone-subsurface-scattering-v1",
-      "timestamp": 1795960144.85241,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Physics has rigid bodies but no deterministic Voronoi destruction fracturing",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-voronoi-destruction-v1",
-      "timestamp": 1795960144.98753,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-voronoi-destruction-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-subsurface-scattering-v1",
-      "timestamp": 1795960144.98753,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Subagent-authored failing-first destruction contracts; [2/3] wire engine and GPU shard visualization; [3/3] ADR docs full suite and strict gates",
@@ -292,6 +189,113 @@
       "task_id": "keystone-subagent-review-hardening-v1",
       "timestamp": 1795962701.86873,
       "timestamp_str": "2026-11-29 17:31:41"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing deterministic network link impairment simulation in the engine",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-net-sim-v1",
+      "timestamp": 1795963614.39754,
+      "timestamp_str": "2026-11-29 17:46:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires deterministic network link impairment simulation"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-net-sim-v1",
+      "timestamp": 1795963614.89991,
+      "timestamp_str": "2026-11-29 17:46:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing deterministic locale catalogs with fallback and plurals in the engine",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-localization-v1",
+      "timestamp": 1795963615.17363,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-localization-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-net-sim-v1",
+      "timestamp": 1795963615.17363,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires deterministic locale catalogs with fallback and plurals"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-localization-v1",
+      "timestamp": 1795963615.61151,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing deterministic reverse asset dependency graph in the engine",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-asset-references-v1",
+      "timestamp": 1795963615.95643,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-asset-references-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-localization-v1",
+      "timestamp": 1795963615.95643,
+      "timestamp_str": "2026-11-29 17:46:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires deterministic reverse asset dependency graph"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-asset-references-v1",
+      "timestamp": 1795963616.28921,
+      "timestamp_str": "2026-11-29 17:46:56"
     }
   ],
   "version": 1
