@@ -163,6 +163,7 @@ renderer statistics.
   `atmosphere` generates replayable sky luminance from scattering settings.
   `tone_mapping` builds a replayable filmic LUT and applies it on the GPU.
   `chromatic_aberration` generates replayable channel offsets for lens fringing.
+  `film_grain` generates replayable seeded noise and applies cinematic grain.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -199,6 +199,7 @@ in-tree.
 | `atmosphere` | rendering | Replayable analytic sky luminance with compute generation |
 | `tone_mapping` | rendering | Replayable filmic LUT with compute generation and GPU application |
 | `chromatic_aberration` | rendering | Replayable radial channel offsets with GPU application |
+| `film_grain` | rendering | Replayable seeded noise with compute generation and GPU application |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

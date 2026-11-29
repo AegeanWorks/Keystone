@@ -93,6 +93,7 @@ pub mod errors;
 pub mod evidence;
 pub mod export;
 pub mod fbx_binary;
+pub mod film_grain;
 pub mod font;
 pub mod frame_core;
 pub mod frame_graph;

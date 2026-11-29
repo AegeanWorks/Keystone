@@ -3309,3 +3309,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Post effects existed but there was no chromatic aberration subsystem with serialized strength/radial settings or replayable channel offsets.
 - **Decision**: Add a `chromatic_aberration` module with a fixed-step radial/linear offset field replayable via JSON. Add `chromatic_generate.wgsl` to compute offsets, `chromatic_apply.wgsl` to shift source channels, and `WgpuDevice::render_chromatic_aberration`. Engine owns a runtime and exposes `chromatic_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, offset replay and engine wiring; a hardware contract proves deterministic pixels that change with strength. Two module tests pin invalid strength and dimensions. Snapshots are owned copies.
+
+### ADR-432: Add deterministic film grain
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Post effects existed but there was no film-grain subsystem with a serialized seed or replayable noise field.
+- **Decision**: Add a `film_grain` module with serializable intensity/monochrome/seed settings and a fixed-step deterministic noise field replayable via JSON. Add `grain_generate.wgsl` to compute noise, `grain_apply.wgsl` to apply it, and `WgpuDevice::render_film_grain`. Engine owns a runtime and exposes `grain_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, noise replay and engine wiring; a hardware contract proves deterministic pixels that change with seed. Two module tests pin invalid dimensions and noise determinism. Snapshots are owned copies.

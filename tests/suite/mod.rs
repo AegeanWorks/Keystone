@@ -140,3 +140,4 @@ mod motion_blur_parity;
 mod atmosphere_parity;
 mod tone_mapping_parity;
 mod chromatic_aberration_parity;
+mod film_grain_parity;
