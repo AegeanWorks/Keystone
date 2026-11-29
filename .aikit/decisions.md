@@ -3162,3 +3162,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: No water subsystem existed with a wave spectrum, replayable height field or GPU-rendered surface.
 - **Decision**: Add an `ocean_surface` module with serializable spectrum settings and a fixed-step inverse radix-2 FFT synthesis of an evolving complex spectrum. Add `ocean_surface.wgsl` and `WgpuDevice::render_ocean`, which uploads R32Float heights and shades them with normal-derived fresnel/diffuse/specular PBR. Engine advances the runtime and exposes `ocean_report()`.
 - **Consequences**: Three default contracts pin settings round-trip, deterministic FFT replay and engine wiring; a hardware contract proves identical repeats and amplitude-dependent pixels. Two module tests pin the FFT kernel and invalid steps. Runtime snapshots are owned copies and never mutate settings.
+
+### ADR-411: Add a versioned save-game slot store
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Atomic JSON file IO existed but there was no save slot format with checksums, schema versions or forward migration.
+- **Decision**: Add a `save_game` module with BLAKE2b-128 checksummed slots, schema versioning, corruption detection on load, deterministic sorted slot ordering and in-place migration of legacy schema-1 payloads. Engine owns a store and exposes `save_report()`.
+- **Consequences**: Four failing-first contracts pin slot round-trip/corruption, migration, replay and engine wiring; two module tests pin blank labels and corrupt-slot rejection. Stores are owned snapshots and never write to disk unless exported through the existing atomic IO helpers.

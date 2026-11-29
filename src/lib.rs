@@ -192,6 +192,7 @@ pub mod runtime_lifecycle;
 pub mod root_motion_body;
 pub mod root_motion_presenter;
 pub mod samples;
+pub mod save_game;
 pub mod scene;
 pub mod scene_diff;
 pub mod scene_group_routes;
