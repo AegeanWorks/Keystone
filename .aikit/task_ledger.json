@@ -1,61 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1795978947.23347,
+    "completed_head": "835c72b6cf23f2a6e794cfaed0e4f99fb9e6d26d",
+    "completed_tree": "01792d2205d1451c25a7f5fd47cff6071040b0a9",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Serialized deterministic state with JSON replay",
-      "mitigation": "Run failing-first contracts then all gates",
-      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Production breadth requires view-binned impostor LOD"
-    },
-    "last_phase": "planning",
-    "lease_until": 1795984587.64962,
+    "last_phase": "verification",
+    "lease_until": 1795986146.07874,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
-    "task_id": "keystone-impostor-lod-v1",
-    "updated_at": 1795977387.64962
+    "status": "completed",
+    "task_id": "keystone-visual-regression-v1",
+    "updated_at": 1795978946.07874
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-formation-ai-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-motion-matching-v1",
-      "timestamp": 1795974989.99696,
-      "timestamp_str": "2026-11-29 20:56:29"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires formation AI"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-formation-ai-v1",
-      "timestamp": 1795974990.15054,
-      "timestamp_str": "2026-11-29 20:56:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing crafting recipes",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-crafting-v1",
-      "timestamp": 1795974990.46299,
-      "timestamp_str": "2026-11-29 20:56:30"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-crafting-v1' without --complete or --reset",
@@ -212,22 +170,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-mesh-simplify-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-visual-regression-v1",
+      "timestamp": 1795977387.15054,
+      "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing quadric mesh simplification",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-mesh-simplify-v1",
-      "timestamp": 1795977387.15054,
-      "timestamp_str": "2026-11-29 21:36:27"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-mesh-simplify-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-visual-regression-v1",
       "timestamp": 1795977387.15054,
       "timestamp_str": "2026-11-29 21:36:27"
     },
@@ -287,6 +245,45 @@
       "task_id": "keystone-impostor-lod-v1",
       "timestamp": 1795977387.64962,
       "timestamp_str": "2026-11-29 21:36:27"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] visual_regression landed in 835c72b: subagent-authored MAE/PSNR/SSIM golden-image gate with engine visual_regression_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1330 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-visual-regression-v1",
+      "timestamp": 1795978946.07874,
+      "timestamp_str": "2026-11-29 22:02:26"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-visual-regression-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-impostor-lod-v1",
+      "timestamp": 1795978946.07874,
+      "timestamp_str": "2026-11-29 22:02:26"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-visual-regression-v1' completed successfully.",
+      "head": "835c72b6cf23f2a6e794cfaed0e4f99fb9e6d26d",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-visual-regression-v1",
+      "timestamp": 1795978947.23347,
+      "timestamp_str": "2026-11-29 22:02:27"
     }
   ],
   "version": 1
