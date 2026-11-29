@@ -218,7 +218,7 @@ mod tests {
         assert!(SpatialSettings::new(f64::INFINITY, 8, 4).is_err());
         assert!(SpatialSettings::new(1.0, 0, 4).is_err());
         assert!(SpatialSettings::new(1.0, 8, 0).is_err());
-        assert_eq!(SpatialSettings::new(1.0, 8, 4).unwrap().report()["cell_size"], 1);
+        assert_eq!(SpatialSettings::new(1.0, 8, 4).unwrap().report()["cell_size"], 1.0);
     }
 
     #[test]
