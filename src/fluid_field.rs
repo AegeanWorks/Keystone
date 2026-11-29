@@ -143,8 +143,8 @@ impl FluidRuntime {
     /// Advance one fixed tick. Forces use the previous positions/velocities so
     /// the update order cannot change the result.
     pub fn step(&mut self, dt: f64) -> Result<Value> {
-        if !dt.is_finite() || dt <= 0.0 {
-            return Err(KeystoneError::invalid("fluid step needs a positive finite dt"));
+        if !dt.is_finite() || dt <= 0.0 || dt > 0.25 {
+            return Err(KeystoneError::invalid("fluid step dt must be in (0, 0.25]"));
         }
         let radius = self.settings.radius;
         let radius_sq = radius * radius;

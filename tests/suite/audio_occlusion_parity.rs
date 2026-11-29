@@ -87,6 +87,27 @@ fn blocking_and_clear_paths_are_deterministic() {
     );
 }
 
+
+#[test]
+fn smoothing_changes_gain_and_midrun_replay_holds() {
+    let make = |smoothing: f64| {
+        let mut runtime = OcclusionRuntime::new(OcclusionSettings::new(16, 0.2, smoothing).unwrap());
+        runtime.add_occluder(Occluder { id: 1, min_x: -1.0, min_y: -1.0, max_x: 1.0,
+            max_y: 1.0, attenuation: 0.5 }).unwrap();
+        runtime.trace([-2.0, 0.0], [2.0, 0.0]).unwrap();
+        runtime.trace([0.0, 3.0], [0.0, 5.0]).unwrap();
+        runtime
+    };
+    let instant = make(0.0);
+    let smoothed = make(1.0);
+    assert!((instant.samples()[1].gain - smoothed.samples()[1].gain).abs() > 1e-9,
+        "smoothing must affect the second gain");
+    let mut replay = OcclusionRuntime::from_json(&smoothed.to_json()).unwrap();
+    replay.trace([-2.0, 0.0], [2.0, 0.0]).unwrap();
+    let mut continued = smoothed;
+    continued.trace([-2.0, 0.0], [2.0, 0.0]).unwrap();
+    assert_eq!(replay.samples(), continued.samples());
+}
 struct TestGame;
 impl k::plugin::GameModule for TestGame {
     fn name(&self) -> &str { "occlusion-game" }

@@ -123,6 +123,30 @@ fn constraints_reduce_separation_and_preserve_order() {
     assert_ne!(stronger_gravity.report()["energy"], stepped.report()["energy"]);
 }
 
+
+#[test]
+fn joint_kind_and_stiffness_affect_constraint() {
+    let make = |joint: RagdollJointKind, stiffness: f64| {
+        let mut runtime = RagdollRuntime::new(RagdollSettings::new(0.2, 9.8, 1.0).unwrap());
+        runtime.add_bone(RagdollBone { id: 1, name: "root".into(), parent: None,
+            x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: 1.0,
+            joint: RagdollJointKind::Ball, stiffness: 1.0, damping: 0.0 }).unwrap();
+        runtime.add_bone(RagdollBone { id: 2, name: "child".into(), parent: Some(1),
+            x: 0.5, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: 1.0,
+            joint, stiffness, damping: 0.0 }).unwrap();
+        runtime.step(1.0 / 60.0).unwrap();
+        runtime.bones()[1].x
+    };
+    let ball = make(RagdollJointKind::Ball, 1.0);
+    let hinge = make(RagdollJointKind::Hinge, 1.0);
+    let soft = make(RagdollJointKind::Ball, 0.0);
+    assert!((ball - hinge).abs() > 1e-9, "ball and hinge must constrain differently");
+    assert!((ball - soft).abs() > 1e-9, "stiffness must affect the constraint");
+    let mut bad = RagdollRuntime::new(RagdollSettings::new(0.2, 9.8, 1.0).unwrap());
+    assert!(bad.add_bone(RagdollBone { id: 1, name: "root".into(), parent: None,
+        x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: 1.0,
+        joint: RagdollJointKind::Ball, stiffness: 1.0, damping: 2.0 }).is_err());
+}
 struct TestGame;
 
 impl k::plugin::GameModule for TestGame {

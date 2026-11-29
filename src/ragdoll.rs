@@ -61,8 +61,11 @@ impl RagdollBone {
         if !numbers.iter().all(|value| value.is_finite()) {
             return Err(KeystoneError::invalid("ragdoll bone fields must be finite"));
         }
-        if self.mass <= 0.0 {
-            return Err(KeystoneError::invalid("ragdoll bone mass must be positive"));
+        if self.mass <= 0.0 || self.mass < 1e-6 {
+            return Err(KeystoneError::invalid("ragdoll bone mass must be positive and non-tiny"));
+        }
+        if !(0.0..=1.0).contains(&self.damping) || !(0.0..=1.0).contains(&self.stiffness) {
+            return Err(KeystoneError::invalid("ragdoll damping and stiffness must be in [0,1]"));
         }
         if self.parent == Some(self.id) {
             return Err(KeystoneError::invalid("ragdoll bone cannot parent itself"));
@@ -237,12 +240,18 @@ impl RagdollRuntime {
                 let parent = &self.bones[parent_index];
                 (parent.x, parent.y, parent.z, parent.mass)
             };
-            let (error_x, error_y, error_z, weight) = {
+            let (error_x, error_y, error_z, weight, joint_factor, stiffness) = {
                 let child = &self.bones[index];
-                (child.x - px, child.y - py, child.z - pz, 1.0 / child.mass)
+                let joint_factor = match child.joint {
+                    RagdollJointKind::Ball => 1.0,
+                    RagdollJointKind::Hinge => 0.5,
+                };
+                (child.x - px, child.y - py, child.z - pz,
+                 1.0 / child.mass, joint_factor, child.stiffness)
             };
             let parent_weight = 1.0 / parent_mass;
-            let scale = beta * weight / (weight + parent_weight);
+            let scale = beta * weight / (weight + parent_weight)
+                * joint_factor * (0.5 + stiffness * 0.5);
             let cx = (-error_x * scale).clamp(-max_correction, max_correction);
             let cy = (-error_y * scale).clamp(-max_correction, max_correction);
             let cz = (-error_z * scale).clamp(-max_correction, max_correction);

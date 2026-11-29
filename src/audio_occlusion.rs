@@ -183,6 +183,10 @@ impl OcclusionRuntime {
         if blocked {
             gain = gain.max(self.settings.min_attenuation);
         }
+        let smoothing = self.settings.smoothing;
+        if let Some(previous) = self.samples.last() {
+            gain = previous.gain * smoothing + gain * (1.0 - smoothing);
+        }
         let sample = OcclusionSample { source, listener, gain, blocked };
         self.samples.push(sample.clone());
         Ok(sample)

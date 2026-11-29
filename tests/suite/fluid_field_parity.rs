@@ -28,6 +28,7 @@ fn fluid_replays() {
     assert!(first.particles().iter().all(|p| p.x.is_finite() && p.y.is_finite()
         && p.vx.is_finite() && p.vy.is_finite() && p.density.is_finite()));
     assert!(first.step(f64::NAN).is_err());
+    assert!(first.step(1.0).is_err());
 }
 
 #[test]

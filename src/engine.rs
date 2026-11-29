@@ -724,11 +724,19 @@ impl<G: GameModule> Engine<G> {
 
     pub fn subtitle_report(&self) -> serde_json::Value { self.subtitle_track.report() }
 
-    pub fn fluid_report(&self) -> serde_json::Value { self.fluid_runtime.settings().report() }
+    pub fn fluid_report(&self) -> serde_json::Value {
+        let mut report = self.fluid_runtime.report();
+        report["particle_count"] = self.fluid_runtime.settings().report()["particle_count"].clone();
+        report
+    }
 
     pub fn ragdoll_report(&self) -> serde_json::Value { self.ragdoll_runtime.report() }
 
-    pub fn audio_occlusion_report(&self) -> serde_json::Value { self.audio_occlusion.settings().report() }
+    pub fn audio_occlusion_report(&self) -> serde_json::Value {
+        let mut report = self.audio_occlusion.report();
+        report["max_occluders"] = self.audio_occlusion.settings().report()["max_occluders"].clone();
+        report
+    }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
