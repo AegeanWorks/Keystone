@@ -3064,3 +3064,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: `netcode` provided snapshots, deltas, prediction and lockstep primitives, but no single runtime advanced authority, predicted client inputs, reconciled and serialized its state for replay.
 - **Decision**: Add a `net_runtime` module with an authoritative `NetSimulation`, a `StepPredictor` shared by server and client, and `NetRuntime` pairing `PredictionClient` with authority. Each step predicts, advances authority, reconciles and counts divergence. Runtime state serializes to JSON and rebuilds the client from confirmed snapshots and pending input packets.
 - **Consequences**: Five failing-first contracts pin deterministic steps, zero-divergence reconciliation, serialized replay, snapshot-for-snapshot replay equality and invalid-input rejection. Two module tests pin input decoding and the predictor. No networking primitive was duplicated.
+
+### ADR-397: Add a serializable editor workspace layout and keybindings
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: `EditorSurface` held a fixed panel list and the GUI widget layer had no dock layout serialization or keyboard command dispatch.
+- **Decision**: Add an `editor_workspace` module with dockable `PanelDock` entries, a serializable `WorkspaceLayout` that renders bounded `GuiWidget` rectangles, normalized `CommandDispatcher` keybindings with a dispatch history, and an `EditorWorkspace` pairing both. Add `EditorPanel::from_str`, own the workspace in `EditorSurface`, and expose `rebuild_workspace_gui()` and `dispatch_key()`.
+- **Consequences**: Five failing-first contracts pin layout round-trip, bounded/pickable rects, command dispatch order, workspace wiring and surface integration; a hardware contract renders the layout through the wgpu overlay. Two module tests pin key normalization and the default panel count.

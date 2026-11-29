@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added serializable dockable editor layouts with keybinding command dispatch through the retained-mode widget layer.
 - Added an authoritative fixed-step networking runtime with prediction reconciliation and serialized replay verification.
 - Added serialized reflection probes, deterministic cubemap capture and IBL convolution wired into the WGSL PBR renderer.
 - Added variant-aware prefab/scene documents with multi-document undo/redo and asset-browser refresh.

@@ -125,6 +125,8 @@ renderer statistics.
   `reflection_probe` captures serialized cubemaps and convolves IBL for the
   WGSL PBR renderer. `net_runtime` advances authoritative fixed-step
   snapshots with client prediction, reconciliation and serialized replay.
+  `editor_workspace` adds serializable dock layouts and keybinding command
+  dispatch drawn through the editor widget layer.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

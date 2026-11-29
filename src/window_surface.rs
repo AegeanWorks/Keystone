@@ -52,6 +52,14 @@ impl EditorPanel {
     pub fn as_str(&self) -> &'static str {
         match self { Self::Scene => "scene", Self::Viewport => "viewport", Self::Inspector => "inspector", Self::Console => "console" }
     }
+
+    pub fn from_str(value: &str) -> Result<Self> {
+        match value {
+            "scene" => Ok(Self::Scene), "viewport" => Ok(Self::Viewport),
+            "inspector" => Ok(Self::Inspector), "console" => Ok(Self::Console),
+            other => Err(KeystoneError::invalid(format!("unknown editor panel: {other}"))),
+        }
+    }
 }
 
 /// Headless mirror of the editor surface state.
@@ -80,6 +88,9 @@ pub struct EditorSurface {
     pub asset_reload: crate::asset_hot_reload::HotReloadPipeline,
     /// Multi-document prefab/scene editing workspace.
     pub content_workspace: crate::editor_content_workflow::ContentDocumentWorkspace,
+    /// Dockable panel layout and keybinding command dispatch.
+    pub workspace: crate::editor_workspace::EditorWorkspace,
+    pub workspace_gui: crate::gui_widgets::GuiFrame,
 }
 
 impl Default for EditorSurface {
@@ -107,6 +118,9 @@ impl Default for EditorSurface {
             anim_gui: crate::gui_widgets::GuiFrame::default(),
             asset_reload: crate::asset_hot_reload::HotReloadPipeline::new(),
             content_workspace: crate::editor_content_workflow::ContentDocumentWorkspace::new(),
+            workspace: crate::editor_workspace::EditorWorkspace::new("default")
+                .expect("default workspace is valid"),
+            workspace_gui: crate::gui_widgets::GuiFrame::default(),
         }
     }
 }
@@ -274,6 +288,17 @@ impl EditorSurface {
         self.content_workspace.apply_to_browser(&mut self.widgets, width, height)
     }
 
+    /// Rebuild the dockable panel widgets from the current workspace layout.
+    pub fn rebuild_workspace_gui(&mut self, width: usize, height: usize) -> Result<()> {
+        self.workspace_gui = self.workspace.to_gui_frame(width as f64, height as f64)?;
+        Ok(())
+    }
+
+    /// Dispatch an editor command through the workspace keybindings.
+    pub fn dispatch_key(&mut self, key: &str) -> Result<String> {
+        self.workspace.dispatch_key(key)
+    }
+
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
     pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
 
@@ -318,6 +343,8 @@ impl EditorSurface {
             "anim_gui": self.anim_gui.report(),
             "asset_reload": self.asset_reload.report(),
             "content_workspace": self.content_workspace.report(),
+            "workspace": self.workspace.report(),
+            "workspace_gui": self.workspace_gui.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),
