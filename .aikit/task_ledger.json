@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795915509.62968,
-    "completed_head": "dc9e630abebecc50cbd9eec523055dd28fd33515",
-    "completed_tree": "36d09cc096f6ca498ae9c8fd442db4bf20d3ef7b",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795922708.93231,
+    "lease_until": 1795923148.70142,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-physics-broadphase-v1",
-    "updated_at": 1795915508.93231
+    "status": "in_progress",
+    "task_id": "keystone-editor-content-workflow-v1",
+    "updated_at": 1795915948.70142
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] GPU clustered culling landed in a9040dd: a WGSL @compute @workgroup_size(64) shader with storage buffers for lights, cluster bounds, atomic counters and bounded light-index lists, dispatched by WgpuDevice::cull_clusters_gpu and read back into render_clustered_scene, with the CPU cull retained as reference; 5 failing-first contracts including GPU-CPU list equivalence and light-count-dependent hardware pixels; full suite 865 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-gpu-cluster-culling-v1",
-      "timestamp": 1795913137.14891,
-      "timestamp_str": "2026-11-29 03:45:37"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-gpu-cluster-culling-v1' completed successfully.",
-      "head": "595fe7f7042642f621642d58e5cb078d05963bba",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-gpu-cluster-culling-v1",
-      "timestamp": 1795913137.7743,
-      "timestamp_str": "2026-11-29 03:45:37"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] GPU deferred lighting landed in b8b2f9a: reusable G-buffer geometry helper plus a WGSL fullscreen fragment pass that samples albedo, normal and depth textures together with the compute cull light/count/index storage buffers and per-tile GI; CPU composite removed from render_clustered_scene; 2 failing-first contracts and all prior clustered hardware contracts pass; full suite 866 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-gpu-deferred-lighting-v1",
-      "timestamp": 1795913602.07965,
-      "timestamp_str": "2026-11-29 03:53:22"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-physics-broadphase-v1",
       "timestamp": 1795915509.62968,
       "timestamp_str": "2026-11-29 04:25:09"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Prefab and scene serialization exist but there are no document variants or a multi-document undo/redo workspace with browser integration",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-editor-content-workflow-v1",
+      "timestamp": 1795915600.16125,
+      "timestamp_str": "2026-11-29 04:26:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first variant resolution workspace undo/redo persistence browser and surface wiring contracts; [2/3] implement editor_content_workflow and wire EditorSurface; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serializable prefab/scene documents with named variants and a multi-document history give reversible authoring and a browser that tracks open assets",
+        "mitigation": "Write failing-first contracts for variant resolve round-trip multi-document undo and browser refresh, then run all gates",
+        "risks": "contract: new editor_content_workflow module plus EditorSurface field; dependency: existing Prefab/Scene JSON and AssetCard layout; concurrency: deterministic path-based variant patches in sorted order; state: workspace snapshots are owned copies and never mutate source assets",
+        "why": "Production editor workflows need variant-aware documents and undo across multiple open documents"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "2f587b7d399f8ee4d8ca6cc749301b9f518221013e85e65f6de03079dd34e4cc",
+      "status": "in_progress",
+      "task_id": "keystone-editor-content-workflow-v1",
+      "timestamp": 1795915600.34622,
+      "timestamp_str": "2026-11-29 04:26:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Content workflow landed in e1d3e36: serializable prefab/scene documents with named path-based variants, a multi-document snapshot history for undo/redo across open documents, asset-browser card generation and EditorSurface refresh integration; 6 failing-first contracts plus hardware browser rendering; full suite 903 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-editor-content-workflow-v1",
+      "timestamp": 1795915948.70142,
+      "timestamp_str": "2026-11-29 04:32:28"
     }
   ],
   "version": 1
