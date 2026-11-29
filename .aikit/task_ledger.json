@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795921590.31963,
+    "completed_head": "907291aec3ca90810c73b970aec60344d21df4cb",
+    "completed_tree": "856a6baf02a10a648c16a170fae5a56371294d5f",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795928789.66994,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-animation-retarget-v1",
     "updated_at": 1795921589.66994
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-gpu-particles-v1' completed successfully.",
-      "head": "c6d368b200d888a38e3992f9dcfae353459ce75a",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-gpu-particles-v1",
-      "timestamp": 1795919189.13749,
-      "timestamp_str": "2026-11-29 05:26:29"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Frustum culling exists but there is no hierarchical-Z occlusion buffer with GPU compute visibility and engine render wiring",
@@ -300,6 +286,23 @@
       "task_id": "keystone-animation-retarget-v1",
       "timestamp": 1795921589.66994,
       "timestamp_str": "2026-11-29 06:06:29"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-animation-retarget-v1' completed successfully.",
+      "head": "907291aec3ca90810c73b970aec60344d21df4cb",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-animation-retarget-v1",
+      "timestamp": 1795921590.31963,
+      "timestamp_str": "2026-11-29 06:06:30"
     }
   ],
   "version": 1
