@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795942978.40183,
-    "completed_head": "9995e9c29cbd6d116209bb78f47adb688390b03a",
-    "completed_tree": "dfef848e6c0fcc6909520c203ad67374793ef922",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795950177.42565,
+    "lease_until": 1795950460.5307,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-light-cookie-v1",
-    "updated_at": 1795942977.42565
+    "status": "in_progress",
+    "task_id": "keystone-irradiance-volume-v1",
+    "updated_at": 1795943260.5307
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Post effects exist but there is no deterministic film grain subsystem with serialized seed and GPU noise application",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-film-grain-v1",
-      "timestamp": 1795941255.31323,
-      "timestamp_str": "2026-11-29 11:34:15"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement film_grain with compute noise and wgpu apply; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized seed/intensity with deterministic noise gives replayable grain and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware seed-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/apply shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Film grain is a common production cinematic effect absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "9506d6342f593fd53867a680aada90a171bd63b04ac8cc665c5a3c0ca5a75395",
-      "status": "in_progress",
-      "task_id": "keystone-film-grain-v1",
-      "timestamp": 1795941255.4518,
-      "timestamp_str": "2026-11-29 11:34:15"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Film grain landed in 2af3eae: serializable intensity/monochrome/seed settings with replayable deterministic noise field, grain_generate.wgsl compute noise, grain_apply.wgsl cinematic application and WgpuDevice::render_film_grain, engine grain_report wiring; 3 failing-first replay/engine contracts plus hardware seed-dependent pixels and 2 module tests; full suite 1103 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-film-grain-v1",
-      "timestamp": 1795941475.93094,
-      "timestamp_str": "2026-11-29 11:37:55"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-light-cookie-v1",
       "timestamp": 1795942978.40183,
       "timestamp_str": "2026-11-29 12:02:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Lightmapping and reflection probes exist but there is no irradiance volume with serialized grid settings and GPU slice visualization",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-irradiance-volume-v1",
+      "timestamp": 1795942998.58221,
+      "timestamp_str": "2026-11-29 12:03:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement irradiance_volume with compute samples and wgpu slice view; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized grid spacing/intensity with deterministic samples gives replayable ambient lighting and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware intensity-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per cell; state: snapshots are owned copies",
+        "why": "Irradiance volumes are a core production ambient lighting feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "44e6d78c63f6f9171c2c1608c65842ffc439102fc75ecea603aef5791ca149ee",
+      "status": "in_progress",
+      "task_id": "keystone-irradiance-volume-v1",
+      "timestamp": 1795942998.89987,
+      "timestamp_str": "2026-11-29 12:03:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Irradiance volume landed in 848e8e7: serializable grid spacing/intensity with replayable ambient samples, irradiance_generate.wgsl compute samples, irradiance_present.wgsl slice heatmap and WgpuDevice::render_irradiance_volume, engine irradiance_report wiring; 3 failing-first replay/engine contracts plus hardware intensity-dependent pixels and 2 module tests; full suite 1128 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-irradiance-volume-v1",
+      "timestamp": 1795943260.5307,
+      "timestamp_str": "2026-11-29 12:07:40"
     }
   ],
   "version": 1
