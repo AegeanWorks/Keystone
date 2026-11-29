@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795931518.31336,
-    "completed_head": "f2cda4cefe203bcbd1e524759ff392cf3e7de77a",
-    "completed_tree": "75187684eaee00b1b3969c445d8ac935fe7c2412",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795938717.3451,
+    "lease_until": 1795939461.64068,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-contact-shadows-v1",
-    "updated_at": 1795931517.3451
+    "status": "in_progress",
+    "task_id": "keystone-audio-reverb-v1",
+    "updated_at": 1795932261.64068
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "No hierarchical gameplay tag registry or serialized tag queries exist for abilities, AI and state filtering",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-gameplay-tags-v1",
-      "timestamp": 1795927182.41303,
-      "timestamp_str": "2026-11-29 07:39:42"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first hierarchy query and replay contracts; [2/3] implement gameplay_tags with serialized registry and queries; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A deterministic hierarchical registry with serialized queries gives replayable matching across gameplay systems",
-        "mitigation": "Write failing-first contracts for hierarchy queries serialization and engine wiring, then run all gates",
-        "risks": "contract: new gameplay_tags module plus engine field; dependency: existing BTreeMap ordering; concurrency: pure deterministic matching; state: registry snapshots are owned copies",
-        "why": "Tag-based filtering is a core production gameplay primitive used by abilities and AI"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "7fa18b830148f2b5c8ee12a6d2c3bec565f16c45d259e283b1ecadc8ce7b1cba",
-      "status": "in_progress",
-      "task_id": "keystone-gameplay-tags-v1",
-      "timestamp": 1795927183.32602,
-      "timestamp_str": "2026-11-29 07:39:43"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Gameplay tags landed in a4b6ade: sorted dotted-path registry with parent validation and child lookup, serialized parent-aware tag queries with exclusions, engine tag_report wiring; 3 failing-first contracts plus 2 module tests; full suite 1007 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-gameplay-tags-v1",
-      "timestamp": 1795927796.91252,
-      "timestamp_str": "2026-11-29 07:49:56"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-contact-shadows-v1",
       "timestamp": 1795931518.31336,
       "timestamp_str": "2026-11-29 08:51:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Spatial audio exists but there are no reverb zones with serialized settings, deterministic impulse responses or fixed-step convolution",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-audio-reverb-v1",
+      "timestamp": 1795931646.48926,
+      "timestamp_str": "2026-11-29 08:54:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first zone serialization impulse replay and engine contracts; [2/3] implement audio_reverb with deterministic convolution; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized zones with deterministic impulse responses give replayable spatial audio processing",
+        "mitigation": "Write failing-first contracts for zone round-trip IR replay and engine wiring, then run all gates",
+        "risks": "contract: new audio_reverb module plus engine field; dependency: existing AudioClip and Vec3; concurrency: pure deterministic DSP; state: runtime snapshots are owned copies",
+        "why": "Reverb zones are a core production audio feature missing from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "2b5154b6b10fd4d2a2a2984ff90733a1c5ed123225d97fab61521974eafa4054",
+      "status": "in_progress",
+      "task_id": "keystone-audio-reverb-v1",
+      "timestamp": 1795931646.69068,
+      "timestamp_str": "2026-11-29 08:54:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Audio reverb landed in 9d061b6: serialized reverb zones, seeded exponential impulse response, listener-distance gain, fixed-step state and deterministic convolution, engine reverb_report wiring; 4 failing-first replay/engine contracts plus 2 module tests; full suite 1033 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-audio-reverb-v1",
+      "timestamp": 1795932261.64068,
+      "timestamp_str": "2026-11-29 09:04:21"
     }
   ],
   "version": 1
