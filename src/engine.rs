@@ -142,6 +142,12 @@ pub struct Engine<G: GameModule> {
     pub localization: crate::localization::LocalizationRuntime,
     /// Reverse asset reference graph.
     pub asset_references: crate::asset_references::ReferenceRuntime,
+    /// Audio dynamics compressor.
+    pub audio_dynamics: crate::audio_dynamics::DynamicsRuntime,
+    /// Per-entity health runtime.
+    pub health: crate::health::HealthRuntime,
+    /// Fuzzy command palette.
+    pub command_palette: crate::command_palette::CommandPalette,
     step: f64,
 }
 
@@ -172,6 +178,18 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let audio_dynamics = crate::audio_dynamics::DynamicsRuntime::new(
+            crate::audio_dynamics::DynamicsSettings::new(-18.0, 4.0, 6.0, 16, 128, 6.0, 0.0)
+                .expect("default dynamics settings are valid"),
+        ).expect("default dynamics runtime is valid");
+        let health = crate::health::HealthRuntime::new(
+            crate::health::HealthSettings::new(100.0, 1.0)
+                .expect("default health settings are valid"),
+        );
+        let command_palette = crate::command_palette::CommandPalette::new(
+            crate::command_palette::PaletteSettings::new(8, 0, false)
+                .expect("default palette settings are valid"),
+        );
         let net_sim = crate::net_sim::LinkSimulator::new(
             crate::net_sim::LinkSettings::new(2, 1, 50, 1, 64, 0xC0FFEE)
                 .expect("default link settings are valid"),
@@ -416,7 +434,7 @@ impl<G: GameModule> Engine<G> {
             scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
             smaa_runtime, shaft_runtime, planar_runtime, auto_exposure_runtime,
             cloth_runtime, day_cycle_runtime, gi_runtime, sss_runtime, destruction_runtime,
-            net_sim, localization, asset_references,
+            net_sim, localization, asset_references, audio_dynamics, health, command_palette,
             step: 1.0 / 60.0,
         })
     }
@@ -629,6 +647,12 @@ impl<G: GameModule> Engine<G> {
     pub fn localization_report(&self) -> serde_json::Value { self.localization.settings().report() }
 
     pub fn asset_references_report(&self) -> serde_json::Value { self.asset_references.settings().report() }
+
+    pub fn audio_dynamics_report(&self) -> serde_json::Value { self.audio_dynamics.report() }
+
+    pub fn health_report(&self) -> serde_json::Value { self.health.settings().report() }
+
+    pub fn command_palette_report(&self) -> serde_json::Value { self.command_palette.settings().report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

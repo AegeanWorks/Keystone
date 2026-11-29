@@ -182,6 +182,9 @@ renderer statistics.
   `net_sim` injects deterministic latency, loss and reorder into network links.
   `localization` resolves locale catalogs with fallback, plurals and pseudo-locale.
   `asset_references` tracks reverse dependencies, orphans and safe deletes.
+  `audio_dynamics` applies replayable soft-knee compression and limiting.
+  `health` tracks replayable per-entity damage, shields and death.
+  `command_palette` ranks replayable fuzzy command searches.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

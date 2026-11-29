@@ -3442,3 +3442,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Assets tracked forward dependencies but had no reverse index, orphan detection or safe-delete planner.
 - **Decision**: Add an `asset_references` module (authored by a subagent) with serializable depth/roots settings, reverse dependency transpose, fixed-step dirty processing and on-demand orphan/delete plans replayable via JSON. Engine owns a runtime and exposes `asset_references_report()`. No GPU path is warranted for a pure graph.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins reverse-transpose and delete-plan behavior. Two module tests pin invalid depth and transpose correctness. Snapshots are owned copies.
+
+### ADR-451: Add deterministic audio dynamics
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Audio covered voices, spatialization and reverb but no compressor/limiter dynamics processing.
+- **Decision**: Add an `audio_dynamics` module (authored by a subagent) with serializable threshold/ratio/knee/attack/release/makeup/ceiling settings and a fixed-step soft-knee gain envelope replayable via JSON. Engine owns a runtime and exposes `audio_dynamics_report()`. No GPU path is warranted for scalar DSP.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins peak limiting and unity-ratio pass-through. Two module tests pin invalid ratio and pass-through. Snapshots are owned copies.
+
+### ADR-452: Add deterministic per-entity health
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Abilities owned a flat health attribute but there was no per-entity damage, shield, mitigation, death or regen runtime.
+- **Decision**: Add a `health` module (authored by a subagent) with serializable defaults, integer-keyed health components, deterministic damage ordering and JSON replay. Engine owns a runtime and exposes `health_report()`. No GPU path is warranted for scalar state.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins shield, death-once and order independence. Two module tests pin invalid settings and single death. Snapshots are owned copies.
+
+### ADR-453: Add deterministic fuzzy command palette
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Editor keybindings existed but there was no searchable, ranked command palette.
+- **Decision**: Add a `command_palette` module (authored by a subagent) with serializable result limits, deterministic subsequence scoring, bounded MRU history and JSON replay. Engine owns a palette and exposes `command_palette_report()`. Existing GUI widgets can render the rows without new shaders.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins ranking and execution determinism. Two module tests pin invalid limits and subsequence scoring. Snapshots are owned copies.

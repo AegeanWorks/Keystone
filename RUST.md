@@ -218,6 +218,9 @@ in-tree.
 | `net_sim` | network | Replayable link latency, loss and reorder simulation |
 | `localization` | content | Replayable locale catalogs with fallback, plurals and pseudo-locale |
 | `asset_references` | editor | Replayable reverse dependency graph with orphan and safe-delete plans |
+| `audio_dynamics` | audio | Replayable soft-knee compressor and limiter |
+| `health` | gameplay | Replayable per-entity damage, shield and death state |
+| `command_palette` | editor | Replayable fuzzy command search with bounded MRU |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
