@@ -3295,3 +3295,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Volumetric fog existed but there was no analytic sky/atmosphere subsystem with serialized scattering settings or replayable luminance.
 - **Decision**: Add an `atmosphere` module with serializable rayleigh/turbidity/sun settings and a fixed-step sky luminance field replayable via JSON. Add `atmosphere_generate.wgsl` to compute luminance, `atmosphere_present.wgsl` to display the sky, and `WgpuDevice::render_atmosphere`. Engine owns a runtime and exposes `atmosphere_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, sky replay and engine wiring; a hardware contract proves deterministic pixels that change with sun elevation. Two module tests pin invalid sun and turbidity. Snapshots are owned copies.
+
+### ADR-430: Add deterministic filmic tone mapping
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Post-processing existed but there was no tone-mapping subsystem with serialized exposure/curve/gamma settings or a replayable LUT.
+- **Decision**: Add a `tone_mapping` module with serializable Reinhard/filmic/ACES curve settings and a fixed-step, replayable LUT. Add `tone_lut.wgsl` to build the curve in compute, `tone_apply.wgsl` to apply it to an HDR frame, and `WgpuDevice::render_tone_mapping`. Engine owns a runtime and exposes `tone_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, LUT replay and engine wiring; a hardware contract proves deterministic pixels that change with exposure. Two module tests pin invalid exposure and curve names. Snapshots are owned copies.

@@ -138,3 +138,4 @@ mod depth_of_field_parity;
 mod ambient_occlusion_parity;
 mod motion_blur_parity;
 mod atmosphere_parity;
+mod tone_mapping_parity;

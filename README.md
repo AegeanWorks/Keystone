@@ -161,6 +161,7 @@ renderer statistics.
   `ambient_occlusion` computes depth-based occlusion and composites the lit result.
   `motion_blur` accumulates replayable camera velocity into a blurred frame.
   `atmosphere` generates replayable sky luminance from scattering settings.
+  `tone_mapping` builds a replayable filmic LUT and applies it on the GPU.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
