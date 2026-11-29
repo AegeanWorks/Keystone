@@ -1,77 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795933691.77382,
-    "completed_head": "0899aa6825dcf15573e0dc304bf0b3fc6b284e98",
-    "completed_tree": "6bbdc3e13b615832b1ac8ffd8a9c65deb96c3645",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795940890.46984,
+    "lease_until": 1795941997.07424,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-animation-compression-v1",
-    "updated_at": 1795933690.46984
+    "status": "in_progress",
+    "task_id": "keystone-texture-atlas-v1",
+    "updated_at": 1795934797.07424
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "No screen-space reflection subsystem with serialized settings or deterministic ray tracing and GPU compositing exists",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-ssr-v1",
-      "timestamp": 1795929698.93394,
-      "timestamp_str": "2026-11-29 08:21:38"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware SSR screenshot contracts; [2/3] implement screen_space_reflections with compute tracing and wgpu compositing; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized SSR settings with deterministic ray results give reproducible reflections and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for round-trip replay and hardware setting-dependent pixels, then run all gates",
-        "risks": "contract: new module, two WGSL shaders, wgpu method and engine field; dependency: storage buffer staging; concurrency: one compute invocation per pixel; state: runtime snapshots are owned copies",
-        "why": "SSR is a core production reflection feature missing from the renderer"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "3370e8e5759e1c02012f5320387a316782dac5f17651f4049f1156f9629e8654",
-      "status": "in_progress",
-      "task_id": "keystone-ssr-v1",
-      "timestamp": 1795929699.12092,
-      "timestamp_str": "2026-11-29 08:21:39"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] SSR landed in 4a1276c: serialized SSR settings with fixed-step analytic ray results and replayable state, ssr_trace.wgsl compute hits into storage buffer, ssr_composite.wgsl blending and WgpuDevice::render_ssr, engine clock wiring; 3 failing-first replay/engine contracts plus hardware intensity-dependent pixels and 2 module tests; full suite 1022 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-ssr-v1",
-      "timestamp": 1795930385.42807,
-      "timestamp_str": "2026-11-29 08:33:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-ssr-v1' completed successfully.",
-      "head": "27c8ffc248c33fbd4b5b97fde95cefb76c3fca6c",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-ssr-v1",
-      "timestamp": 1795930386.11365,
-      "timestamp_str": "2026-11-29 08:33:06"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "No screen-space contact shadow subsystem with serialized settings, compute occlusion or GPU compositing exists",
@@ -219,22 +158,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-texture-atlas-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-animation-compression-v1",
-      "timestamp": 1795933093.78966,
-      "timestamp_str": "2026-11-29 09:18:13"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "No deterministic shelf texture atlas packer with serialized layouts and collision-free placement exists",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-texture-atlas-v1",
+      "timestamp": 1795933093.78966,
+      "timestamp_str": "2026-11-29 09:18:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-texture-atlas-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-animation-compression-v1",
       "timestamp": 1795933093.78966,
       "timestamp_str": "2026-11-29 09:18:13"
     },
@@ -258,6 +197,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-animation-compression-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-texture-atlas-v1",
+      "timestamp": 1795933690.46984,
+      "timestamp_str": "2026-11-29 09:28:10"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] Animation compression landed in c5ea0b6: 1..=16 bit quantized position/rotation/scale keyframes with deterministic decompression and serialized CompressedClip documents, engine compression_report wiring; 3 failing-first contracts plus 2 module tests; full suite 1038 tests, 11/11 gates pass",
       "files_affected": [],
@@ -265,16 +214,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-animation-compression-v1",
-      "timestamp": 1795933690.46984,
-      "timestamp_str": "2026-11-29 09:28:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-animation-compression-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-texture-atlas-v1",
       "timestamp": 1795933690.46984,
       "timestamp_str": "2026-11-29 09:28:10"
     },
@@ -294,6 +233,58 @@
       "task_id": "keystone-animation-compression-v1",
       "timestamp": 1795933691.77382,
       "timestamp_str": "2026-11-29 09:28:11"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Resumed 'keystone-texture-atlas-v1' after a pause",
+      "files_affected": [],
+      "phase": "resumed",
+      "phase_num": 2,
+      "status": "in_progress",
+      "task_id": "keystone-texture-atlas-v1",
+      "timestamp": 1795933705.31657,
+      "timestamp_str": "2026-11-29 09:28:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "No deterministic shelf texture atlas packer with serialized layouts and collision-free placement exists",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-texture-atlas-v1",
+      "timestamp": 1795933705.51263,
+      "timestamp_str": "2026-11-29 09:28:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first packing determinism serialization and collision contracts; [2/3] implement texture_atlas packer; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A replayable packer gives stable coordinates and bounded atlas growth",
+        "mitigation": "Write failing-first contracts for collision-free deterministic packing and replay, then run all gates",
+        "risks": "contract: new texture_atlas module plus engine field; dependency: existing TextureData; concurrency: deterministic sorted insertion; state: layouts are owned copies",
+        "why": "Batched rendering needs deterministic atlas layouts for packed assets"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "58491b3e83d080f839f31517819a88be81d962d4e7549da606b912b0510bb763",
+      "status": "in_progress",
+      "task_id": "keystone-texture-atlas-v1",
+      "timestamp": 1795933705.66317,
+      "timestamp_str": "2026-11-29 09:28:25"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Texture atlas landed in be58ce7: padded shelf packing in stable insertion order, serializable AtlasRect/AtlasLayout snapshots, overflow validation and engine atlas_report; 3 failing-first contracts plus 2 module tests; full suite 1043 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-texture-atlas-v1",
+      "timestamp": 1795934797.07424,
+      "timestamp_str": "2026-11-29 09:46:37"
     }
   ],
   "version": 1
