@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic light cookies with compute attenuation and GPU projection.
 - Added deterministic volumetric clouds with compute density generation and GPU sky presentation.
 - Added deterministic procedural scatter with replayable placement and GPU instanced rendering.
 - Added deterministic wind fields with compute vector generation and GPU visualization.

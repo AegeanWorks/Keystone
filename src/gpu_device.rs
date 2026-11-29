@@ -6030,6 +6030,133 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Generate a light cookie in compute and project it onto a lit surface.
+    #[cfg(feature = "gpu")]
+    pub fn render_light_cookie(
+        &self, runtime: &crate::light_cookie::CookieRuntime,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 { return Err(KeystoneError::invalid("cookie render needs positive dimensions")); }
+        let settings = runtime.settings();
+        let count = (width * height) as usize;
+        let cookie_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_cookie_attenuation"), contents: bytemuck_cast(runtime.attenuation()),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut cookie_params = vec![0u8; 32];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            cookie_params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [settings.scale as f32, runtime.rotation() as f32, 0.0, 0.0].iter().enumerate() {
+            cookie_params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let cookie_uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_cookie_params"), contents: &cookie_params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_cookie_generate"),
+            source: wgpu::ShaderSource::Wgsl(COOKIE_GENERATE_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_cookie_generate_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_cookie_generate_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_cookie_generate_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_cookie_generate_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: cookie_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: cookie_uniform.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let project_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_cookie_project"),
+            source: wgpu::ShaderSource::Wgsl(COOKIE_PROJECT_SHADER.into()),
+        });
+        let project_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_cookie_project_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let project_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_cookie_project_pipeline_layout"),
+            bind_group_layouts: &[Some(&project_layout)], ..Default::default()
+        });
+        let project_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_cookie_project_pipeline"), layout: Some(&project_pipeline_layout),
+            vertex: wgpu::VertexState { module: &project_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &project_shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let project_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_cookie_project_bind"), layout: &project_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: cookie_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: cookie_uniform.as_entire_binding() },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_cookie_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_cookie_generate_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(count.div_ceil(64) as u32, 1, 1);
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_cookie_project_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&project_pipeline);
+            pass.set_bind_group(0, &project_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -7361,6 +7488,8 @@ const WIND_PRESENT_SHADER: &str = include_str!("../assets/shaders/wind_present.w
 const SCATTER_DRAW_SHADER: &str = include_str!("../assets/shaders/scatter_draw.wgsl");
 const CLOUD_GENERATE_SHADER: &str = include_str!("../assets/shaders/cloud_generate.wgsl");
 const CLOUD_PRESENT_SHADER: &str = include_str!("../assets/shaders/cloud_present.wgsl");
+const COOKIE_GENERATE_SHADER: &str = include_str!("../assets/shaders/cookie_generate.wgsl");
+const COOKIE_PROJECT_SHADER: &str = include_str!("../assets/shaders/cookie_project.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

@@ -144,3 +144,4 @@ mod film_grain_parity;
 mod wind_field_parity;
 mod scatter_field_parity;
 mod volumetric_cloud_parity;
+mod light_cookie_parity;

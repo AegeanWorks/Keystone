@@ -3337,3 +3337,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Volumetric fog and atmosphere existed but there was no cloud subsystem with serialized coverage/density or replayable density fields.
 - **Decision**: Add a `volumetric_cloud` module with serializable coverage/density settings and a fixed-step cloud density field replayable via JSON. Add `cloud_generate.wgsl` to compute density, `cloud_present.wgsl` to display a cloud-filled sky, and `WgpuDevice::render_volumetric_clouds`. Engine owns a runtime and exposes `cloud_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, density replay and engine wiring; a hardware contract proves deterministic pixels that change with cloud density. Two module tests pin invalid time and coverage. Snapshots are owned copies.
+
+### ADR-436: Add deterministic light cookies
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Lighting existed but there was no light-cookie subsystem with serialized scale/rotation or replayable attenuation.
+- **Decision**: Add a `light_cookie` module with serializable scale/rotation settings and a fixed-step rotated radial/grid attenuation field replayable via JSON. Add `cookie_generate.wgsl` to compute attenuation, `cookie_project.wgsl` to project it, and `WgpuDevice::render_light_cookie`. Engine owns a runtime and exposes `cookie_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, attenuation replay and engine wiring; a hardware contract proves deterministic pixels that change with rotation. Two module tests pin invalid rotation and scale. Snapshots are owned copies.

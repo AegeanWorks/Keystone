@@ -130,6 +130,7 @@ pub mod instancing;
 pub mod io;
 pub mod library_trash;
 pub mod lifecycle;
+pub mod light_cookie;
 pub mod lightmapping;
 pub mod loader;
 pub mod lod;
