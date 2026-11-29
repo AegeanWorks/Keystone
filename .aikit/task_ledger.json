@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795941236.1745,
-    "completed_head": "ca6fec4bfb792bb1add8ad7db40342c83414167c",
-    "completed_tree": "e2ba66928fcfed53f36195c8ac47785862276240",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795948435.50936,
+    "lease_until": 1795948675.93094,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-chromatic-aberration-v1",
-    "updated_at": 1795941235.50936
+    "status": "in_progress",
+    "task_id": "keystone-film-grain-v1",
+    "updated_at": 1795941475.93094
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Contact shadows exist but there is no screen-space ambient occlusion subsystem with serialized settings and GPU AO generation",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-ambient-occlusion-v1",
-      "timestamp": 1795939162.00236,
-      "timestamp_str": "2026-11-29 10:59:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement ambient_occlusion with compute AO field and wgpu composite; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized AO settings with deterministic depth/radius sampling give replayable occlusion and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware radius-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/composite shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Ambient occlusion is a core production rendering feature absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "d01454eb11a69870b9931ad2cb91b30b5cc669c7a6f10e78c6149e1dcae01e6f",
-      "status": "in_progress",
-      "task_id": "keystone-ambient-occlusion-v1",
-      "timestamp": 1795939162.19113,
-      "timestamp_str": "2026-11-29 10:59:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Ambient occlusion landed in 675ade6: serializable radius/intensity/bias settings with replayable depth-difference sampling, ao_generate.wgsl compute field, ao_composite.wgsl lit composite and WgpuDevice::render_ambient_occlusion, engine ao_report wiring; 3 failing-first replay/engine contracts plus hardware settings-dependent pixels and 2 module tests; full suite 1078 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-ambient-occlusion-v1",
-      "timestamp": 1795939805.49274,
-      "timestamp_str": "2026-11-29 11:10:05"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-chromatic-aberration-v1",
       "timestamp": 1795941236.1745,
       "timestamp_str": "2026-11-29 11:33:56"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Post effects exist but there is no deterministic film grain subsystem with serialized seed and GPU noise application",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-film-grain-v1",
+      "timestamp": 1795941255.31323,
+      "timestamp_str": "2026-11-29 11:34:15"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement film_grain with compute noise and wgpu apply; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized seed/intensity with deterministic noise gives replayable grain and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware seed-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/apply shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
+        "why": "Film grain is a common production cinematic effect absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "9506d6342f593fd53867a680aada90a171bd63b04ac8cc665c5a3c0ca5a75395",
+      "status": "in_progress",
+      "task_id": "keystone-film-grain-v1",
+      "timestamp": 1795941255.4518,
+      "timestamp_str": "2026-11-29 11:34:15"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Film grain landed in 2af3eae: serializable intensity/monochrome/seed settings with replayable deterministic noise field, grain_generate.wgsl compute noise, grain_apply.wgsl cinematic application and WgpuDevice::render_film_grain, engine grain_report wiring; 3 failing-first replay/engine contracts plus hardware seed-dependent pixels and 2 module tests; full suite 1103 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-film-grain-v1",
+      "timestamp": 1795941475.93094,
+      "timestamp_str": "2026-11-29 11:37:55"
     }
   ],
   "version": 1
