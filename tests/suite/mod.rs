@@ -156,3 +156,6 @@ mod day_cycle_parity;
 mod destruction_parity;
 mod screen_space_gi_parity;
 mod subsurface_scattering_parity;
+mod net_sim_parity;
+mod localization_parity;
+mod asset_references_parity;

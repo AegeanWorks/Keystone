@@ -179,6 +179,9 @@ renderer statistics.
   `screen_space_gi` accumulates replayable indirect diffuse bounce.
   `subsurface_scattering` holds replayable translucent diffusion.
   `destruction` partitions and simulates deterministic Voronoi shards.
+  `net_sim` injects deterministic latency, loss and reorder into network links.
+  `localization` resolves locale catalogs with fallback, plurals and pseudo-locale.
+  `asset_references` tracks reverse dependencies, orphans and safe deletes.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

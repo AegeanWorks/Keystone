@@ -136,6 +136,12 @@ pub struct Engine<G: GameModule> {
     pub sss_runtime: crate::subsurface_scattering::SubsurfaceRuntime,
     /// Voronoi destruction state.
     pub destruction_runtime: crate::destruction::DestructionRuntime,
+    /// Deterministic network link simulator.
+    pub net_sim: crate::net_sim::LinkSimulator,
+    /// Localization catalog runtime.
+    pub localization: crate::localization::LocalizationRuntime,
+    /// Reverse asset reference graph.
+    pub asset_references: crate::asset_references::ReferenceRuntime,
     step: f64,
 }
 
@@ -166,6 +172,18 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let net_sim = crate::net_sim::LinkSimulator::new(
+            crate::net_sim::LinkSettings::new(2, 1, 50, 1, 64, 0xC0FFEE)
+                .expect("default link settings are valid"),
+        );
+        let localization = crate::localization::LocalizationRuntime::new(
+            crate::localization::LocaleSettings::new("en", vec!["en".to_string()], vec![], false, 8)
+                .expect("default locale settings are valid"),
+        );
+        let asset_references = crate::asset_references::ReferenceRuntime::new(
+            crate::asset_references::ReferenceSettings::new(16, vec!["root".to_string()], true)
+                .expect("default reference settings are valid"),
+        );
         let gi_runtime = crate::screen_space_gi::ScreenSpaceGiRuntime::new(
             crate::screen_space_gi::GiSettings::new(64, 48, 0.25, 8, 0.8)
                 .expect("default GI settings are valid"),
@@ -398,6 +416,7 @@ impl<G: GameModule> Engine<G> {
             scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
             smaa_runtime, shaft_runtime, planar_runtime, auto_exposure_runtime,
             cloth_runtime, day_cycle_runtime, gi_runtime, sss_runtime, destruction_runtime,
+            net_sim, localization, asset_references,
             step: 1.0 / 60.0,
         })
     }
@@ -604,6 +623,12 @@ impl<G: GameModule> Engine<G> {
     pub fn sss_report(&self) -> serde_json::Value { self.sss_runtime.report() }
 
     pub fn destruction_report(&self) -> serde_json::Value { self.destruction_runtime.report() }
+
+    pub fn net_sim_report(&self) -> serde_json::Value { self.net_sim.report() }
+
+    pub fn localization_report(&self) -> serde_json::Value { self.localization.settings().report() }
+
+    pub fn asset_references_report(&self) -> serde_json::Value { self.asset_references.settings().report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

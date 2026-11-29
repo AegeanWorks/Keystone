@@ -3421,3 +3421,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Physics had rigid bodies but no deterministic Voronoi fracturing for destructible props.
 - **Decision**: Add a `destruction` module (authored by a subagent) with serializable plate/seed settings, seeded Voronoi half-plane clipping, fixed-step impulse integration and JSON replay. Add `destruction_visualize.wgsl` and `WgpuDevice::render_destruction`. Engine owns a runtime and exposes `destruction_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a hardware contract proves deterministic impulse-dependent pixels. Two module tests pin invalid restitution and area partition completeness. Snapshots are owned copies.
+
+### ADR-448: Add deterministic network link simulation
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Netcode had reliable transport and prediction but no deterministic in-process latency/loss/jitter/reorder harness.
+- **Decision**: Add a `net_sim` module (authored by a subagent) with serializable link settings and an LCG-scheduled packet simulator replayable via JSON. Engine owns a simulator and exposes `net_sim_report()`. No GPU path is warranted for integer scheduling.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins deterministic loss/reorder behavior. Two module tests pin invalid settings and LCG determinism. Snapshots are owned copies.
+
+### ADR-449: Add deterministic localization catalogs
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: UI and content cooking had no localization, fallback chains, plurals or QA pseudo-locale support.
+- **Decision**: Add a `localization` module (authored by a subagent) with serializable locale settings, entry catalogs and a fixed-step FIFO lookup queue replayable via JSON. Engine owns a runtime and exposes `localization_report()`. Rendering reuses existing font/UI paths.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins fallback/plural determinism. Two module tests pin invalid locales and pseudo purity. Snapshots are owned copies.
+
+### ADR-450: Add deterministic asset reference graph
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Assets tracked forward dependencies but had no reverse index, orphan detection or safe-delete planner.
+- **Decision**: Add an `asset_references` module (authored by a subagent) with serializable depth/roots settings, reverse dependency transpose, fixed-step dirty processing and on-demand orphan/delete plans replayable via JSON. Engine owns a runtime and exposes `asset_references_report()`. No GPU path is warranted for a pure graph.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins reverse-transpose and delete-plan behavior. Two module tests pin invalid depth and transpose correctness. Snapshots are owned copies.

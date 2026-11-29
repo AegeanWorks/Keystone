@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored network link simulation, localization catalogs and asset reference graph.
 - Hardened subagent-authored subsystems from peer review: cloth velocity replay, destruction finite-state and area partition, exposure finiteness, GI intensity isolation.
 - Added subagent-authored screen-space GI, subsurface scattering and Voronoi destruction.
 - Added deterministic auto exposure, Verlet cloth and day/weather cycle from subagent-authored modules.
