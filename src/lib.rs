@@ -260,6 +260,7 @@ pub mod version;
 pub mod web;
 pub mod motion_blur;
 pub mod motion_vectors;
+pub mod volumetric_cloud;
 pub mod volumetric_fog;
 pub mod world_streaming;
 pub mod visual_script;

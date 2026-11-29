@@ -110,6 +110,8 @@ pub struct Engine<G: GameModule> {
     pub wind_runtime: crate::wind_field::WindRuntime,
     /// Procedural scatter state.
     pub scatter_runtime: crate::scatter_field::ScatterRuntime,
+    /// Volumetric cloud state.
+    pub cloud_runtime: crate::volumetric_cloud::CloudRuntime,
     step: f64,
 }
 
@@ -140,6 +142,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let cloud_runtime = crate::volumetric_cloud::CloudRuntime::new(
+            crate::volumetric_cloud::CloudSettings::new(64, 48, 0.6, 1.2)
+                .expect("default cloud settings are valid"),
+        ).expect("default cloud runtime is valid");
         let scatter_runtime = crate::scatter_field::ScatterRuntime::new(
             crate::scatter_field::ScatterSettings::new(8.0, 8.0, 0.5, 17)
                 .expect("default scatter settings are valid"),
@@ -317,7 +323,7 @@ impl<G: GameModule> Engine<G> {
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
-            scatter_runtime,
+            scatter_runtime, cloud_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -498,6 +504,8 @@ impl<G: GameModule> Engine<G> {
     pub fn wind_report(&self) -> serde_json::Value { self.wind_runtime.report() }
 
     pub fn scatter_report(&self) -> serde_json::Value { self.scatter_runtime.report() }
+
+    pub fn cloud_report(&self) -> serde_json::Value { self.cloud_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

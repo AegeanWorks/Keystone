@@ -3330,3 +3330,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Level content existed but there was no deterministic scatter subsystem for replayable vegetation/prop placement.
 - **Decision**: Add a `scatter_field` module with serializable bounds/density/seed settings and fixed-step jittered grid placement replayable via JSON. Add `scatter_draw.wgsl` for instanced quad rendering and `WgpuDevice::render_scatter_field`. Engine owns a runtime and exposes `scatter_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, placement replay and engine wiring; a hardware contract proves deterministic pixels that change with seed. Two module tests pin invalid density and bounded placement. Snapshots are owned copies.
+
+### ADR-435: Add deterministic volumetric clouds
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Volumetric fog and atmosphere existed but there was no cloud subsystem with serialized coverage/density or replayable density fields.
+- **Decision**: Add a `volumetric_cloud` module with serializable coverage/density settings and a fixed-step cloud density field replayable via JSON. Add `cloud_generate.wgsl` to compute density, `cloud_present.wgsl` to display a cloud-filled sky, and `WgpuDevice::render_volumetric_clouds`. Engine owns a runtime and exposes `cloud_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, density replay and engine wiring; a hardware contract proves deterministic pixels that change with cloud density. Two module tests pin invalid time and coverage. Snapshots are owned copies.

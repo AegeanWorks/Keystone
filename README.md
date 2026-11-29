@@ -166,6 +166,7 @@ renderer statistics.
   `film_grain` generates replayable seeded noise and applies cinematic grain.
   `wind_field` generates replayable time-evolving wind vectors for vegetation.
   `scatter_field` places deterministic vegetation and prop instances.
+  `volumetric_cloud` generates replayable cloud density for sky rendering.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
