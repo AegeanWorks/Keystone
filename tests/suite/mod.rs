@@ -136,3 +136,4 @@ mod temporal_aa_parity;
 mod motion_vectors_parity;
 mod depth_of_field_parity;
 mod ambient_occlusion_parity;
+mod motion_blur_parity;

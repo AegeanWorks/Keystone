@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic camera motion blur with compute velocity accumulation and GPU presentation.
 - Added deterministic screen-space ambient occlusion with compute generation and GPU compositing.
 - Added deterministic depth of field with compute circle-of-confusion and GPU bokeh presentation.
 - Added deterministic motion-vector generation with compute output and GPU visualization.

@@ -159,6 +159,7 @@ renderer statistics.
   `motion_vectors` generates screen-space velocity fields for reprojection.
   `depth_of_field` computes circle-of-confusion and presents defocused frames.
   `ambient_occlusion` computes depth-based occlusion and composites the lit result.
+  `motion_blur` accumulates replayable camera velocity into a blurred frame.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

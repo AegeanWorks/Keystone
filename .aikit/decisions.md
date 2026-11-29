@@ -3281,3 +3281,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Contact shadows existed but there was no screen-space ambient occlusion subsystem with serialized settings or a replayable occlusion field.
 - **Decision**: Add an `ambient_occlusion` module with serializable settings, fixed-step depth-difference sampling and JSON replay. Add `ao_generate.wgsl` to compute occlusion in compute, `ao_composite.wgsl` to composite the lit result, and `WgpuDevice::render_ambient_occlusion`. Engine owns a runtime and exposes `ao_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, occlusion replay and engine wiring; a hardware contract proves deterministic pixels that change with AO settings. Two module tests pin invalid depth and radius. Snapshots are owned copies.
+
+### ADR-428: Add deterministic camera motion blur
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Motion vectors existed but there was no motion blur subsystem with serialized shutter settings or replayable velocity accumulation.
+- **Decision**: Add a `motion_blur` module with serializable shutter/intensity settings and a fixed-step camera velocity field replayable via JSON. Add `blur_accumulate.wgsl` to integrate a procedurally lit sample along each velocity, `blur_present.wgsl` to display it, and `WgpuDevice::render_motion_blur`. Engine owns a runtime and exposes `blur_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, velocity replay and engine wiring; a hardware contract proves deterministic pixels that change with camera motion. Two module tests pin invalid cameras and shutter ranges. Snapshots are owned copies.
