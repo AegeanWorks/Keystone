@@ -150,3 +150,6 @@ mod color_grading_parity;
 mod smaa_parity;
 mod light_shaft_parity;
 mod planar_reflection_parity;
+mod auto_exposure_parity;
+mod cloth_parity;
+mod day_cycle_parity;

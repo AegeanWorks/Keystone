@@ -173,6 +173,9 @@ renderer statistics.
   `smaa` detects subpixel edges in compute and blends an anti-aliased frame.
   `light_shaft` accumulates replayable screen-space god rays from a sun position.
   `planar_reflection` projects replayable reflections from a serialized plane.
+  `auto_exposure` adapts EV from a replayable luminance histogram.
+  `cloth` simulates deterministic Verlet cloth with pinned vertices.
+  `day_cycle` directs time-of-day sun and weather weights.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

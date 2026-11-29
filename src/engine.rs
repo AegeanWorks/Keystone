@@ -124,6 +124,12 @@ pub struct Engine<G: GameModule> {
     pub shaft_runtime: crate::light_shaft::ShaftRuntime,
     /// Planar reflection state.
     pub planar_runtime: crate::planar_reflection::PlanarRuntime,
+    /// Auto-exposure state.
+    pub auto_exposure_runtime: crate::auto_exposure::AutoExposureRuntime,
+    /// Verlet cloth state.
+    pub cloth_runtime: crate::cloth::ClothRuntime,
+    /// Time-of-day and weather state.
+    pub day_cycle_runtime: crate::day_cycle::DayCycleRuntime,
     step: f64,
 }
 
@@ -154,6 +160,18 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let cloth_runtime = crate::cloth::ClothRuntime::new(
+            crate::cloth::ClothSettings::new(16, 12, 0.25, 0.98, 9.81, 3)
+                .expect("default cloth settings are valid"),
+        ).expect("default cloth runtime is valid");
+        let day_cycle_runtime = crate::day_cycle::DayCycleRuntime::new(
+            crate::day_cycle::DayCycleSettings::new(120.0, 0.25, 0.75, 5.0, 1.2, 40.0)
+                .expect("default day-cycle settings are valid"),
+        ).expect("default day-cycle runtime is valid");
+        let auto_exposure_runtime = crate::auto_exposure::AutoExposureRuntime::new(
+            crate::auto_exposure::ExposureSettings::new(64, 48, 64, -4.0, 4.0, 0.25)
+                .expect("default auto-exposure settings are valid"),
+        ).expect("default auto-exposure runtime is valid");
         let planar_runtime = crate::planar_reflection::PlanarRuntime::new(
             crate::planar_reflection::PlanarSettings::new(64, 48, 0.5, 0.8)
                 .expect("default planar settings are valid"),
@@ -360,7 +378,8 @@ impl<G: GameModule> Engine<G> {
             reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime, blur_runtime,
             atmosphere_runtime, tone_runtime, chromatic_runtime, grain_runtime, wind_runtime,
             scatter_runtime, cloud_runtime, cookie_runtime, irradiance_runtime, grading_runtime,
-            smaa_runtime, shaft_runtime, planar_runtime,
+            smaa_runtime, shaft_runtime, planar_runtime, auto_exposure_runtime,
+            cloth_runtime, day_cycle_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -555,6 +574,12 @@ impl<G: GameModule> Engine<G> {
     pub fn shaft_report(&self) -> serde_json::Value { self.shaft_runtime.report() }
 
     pub fn planar_report(&self) -> serde_json::Value { self.planar_runtime.report() }
+
+    pub fn auto_exposure_report(&self) -> serde_json::Value { self.auto_exposure_runtime.report() }
+
+    pub fn cloth_report(&self) -> serde_json::Value { self.cloth_runtime.report() }
+
+    pub fn day_cycle_report(&self) -> serde_json::Value { self.day_cycle_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

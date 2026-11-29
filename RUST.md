@@ -209,6 +209,9 @@ in-tree.
 | `smaa` | rendering | Replayable subpixel edge field with compute detection and GPU blend |
 | `light_shaft` | rendering | Replayable radial shaft accumulation with GPU presentation |
 | `planar_reflection` | rendering | Replayable UV offsets with compute generation and GPU projection |
+| `auto_exposure` | rendering | Replayable luminance histogram with temporal EV adaptation |
+| `cloth` | physics | Deterministic Verlet cloth with constraint passes and GPU visualization |
+| `day_cycle` | world | Replayable time-of-day sun and weather director |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

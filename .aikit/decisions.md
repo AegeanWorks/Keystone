@@ -3379,3 +3379,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Screen-space reflections existed but there was no planar reflection subsystem with serialized plane/roughness or replayable UV offsets.
 - **Decision**: Add a `planar_reflection` module with serializable plane/roughness settings and a fixed-step reflection offset field replayable via JSON. Add `planar_offsets.wgsl` to compute offsets, `planar_project.wgsl` to project the reflection, and `WgpuDevice::render_planar_reflection`. Engine owns a runtime and exposes `planar_report()`.
 - **Consequences**: Three failing-first contracts pin settings round-trip, offset replay and engine wiring; a hardware contract proves deterministic pixels that change with plane height. Two module tests pin invalid plane and roughness. Snapshots are owned copies.
+
+### ADR-442: Add deterministic auto exposure
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Tone mapping had a static exposure scalar but no histogram-based eye adaptation.
+- **Decision**: Add an `auto_exposure` module (authored by a subagent) with serializable histogram settings and a fixed-step temporal EV adaptation replayable via JSON. Add `exposure_field.wgsl` to generate luminance in compute, `exposure_apply.wgsl` to apply adapted EV, and `WgpuDevice::render_auto_exposure`. Engine owns a runtime and exposes `auto_exposure_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, adaptation replay and engine wiring; a hardware contract proves deterministic pixels that change with time. Two module tests pin invalid time and adaptation. Snapshots are owned copies.
+
+### ADR-443: Add deterministic Verlet cloth
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Physics and animation existed but there was no deterministic Verlet cloth simulation for deformable meshes.
+- **Decision**: Add a `cloth` module (authored by a subagent) with serializable grid/damping settings and fixed-step Verlet integration with constraint passes, replayable via JSON. Add `cloth_strain.wgsl` and `cloth_present.wgsl` with `WgpuDevice::render_cloth` for GPU visualization. Engine owns a runtime and exposes `cloth_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, simulation replay and engine wiring; a hardware contract proves deterministic pixels that change with wind. Two module tests pin invalid damping and pinned top row. Snapshots are owned copies.
+
+### ADR-444: Add deterministic day/weather cycle
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Atmosphere, clouds, fog and wind existed but had no serialized time-of-day and weather director.
+- **Decision**: Add a `day_cycle` module (authored by a subagent) with serializable cycle settings and a pure sampled sun/daylight/wind/cloud/fog field replayable via JSON. Engine owns a runtime and exposes `day_cycle_report()`. No GPU path is warranted because the subsystem is a CPU-side director.
+- **Consequences**: Three failing-first contracts pin settings round-trip, cycle replay and engine wiring; a fourth CPU-only contract verifies two-cycle bounds and replay. Two module tests pin invalid windows and noon/midnight daylight. Snapshots are owned copies.
