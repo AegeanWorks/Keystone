@@ -3029,3 +3029,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: `AnimationStateMachine` could evaluate transitions and blend spaces but there was no serializable editor-facing controller graph or fixed-step driver advanced by the engine loop.
 - **Decision**: Add an `anim_state_graph` module that wraps existing clips, states and transitions in a serializable controller graph with editor positions, a fixed-step `AnimStateRuntime` that advances the machine and records trace/pose reports, and a reversible `AnimStateEditor` that draws states and transitions through the shared visual-script widget kinds. Own the runtime in `Engine` and the editor in `EditorSurface`.
 - **Consequences**: Six failing-first contracts pin JSON round-trip, machine construction, deterministic replay, parameter-driven transitions, editor undo/widget picking and engine tick wiring; a hardware contract draws the controller graph through the wgpu overlay. Runtime evaluation never mutates graph sources.
+
+### ADR-392: Add deterministic asset hot reload
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Asset cooking and priority streaming existed but there was no deterministic content-hash watcher that invalidated dependent assets or refreshed the editor asset browser.
+- **Decision**: Add an `asset_hot_reload` module using the existing BLAKE2b-128 hash to compare supplied asset content maps, emit sorted added/modified/removed events and transitively invalidate assets whose declared dependencies changed. Rebuild `AssetCard`s through the existing asset-browser layout and push them into `WidgetFrame` from `EditorSurface`. Expose the watcher on `Engine`.
+- **Consequences**: Six failing-first contracts pin change detection, transitive invalidation, removals, browser cards and editor/engine wiring; a hardware contract draws the refreshed browser through the wgpu overlay. Scans are pure over supplied content maps and never mutate source assets.

@@ -7,6 +7,7 @@
 use crate::error::{KeystoneError, Result};
 pub use crate::editor_interaction::PointerButton;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 
 /// Window geometry and title.
 #[derive(Debug, Clone, PartialEq)]
@@ -75,6 +76,8 @@ pub struct EditorSurface {
     /// Editable animation controller graph shown through the same widget layer.
     pub anim_editor: crate::anim_state_graph::AnimStateEditor,
     pub anim_gui: crate::gui_widgets::GuiFrame,
+    /// Content-hash watcher driving the asset-browser cards.
+    pub asset_reload: crate::asset_hot_reload::HotReloadPipeline,
 }
 
 impl Default for EditorSurface {
@@ -100,6 +103,7 @@ impl Default for EditorSurface {
             anim_editor: crate::anim_state_graph::AnimStateEditor::new(
                 crate::anim_state_graph::AnimControllerGraph::new()),
             anim_gui: crate::gui_widgets::GuiFrame::default(),
+            asset_reload: crate::asset_hot_reload::HotReloadPipeline::new(),
         }
     }
 }
@@ -250,6 +254,18 @@ impl EditorSurface {
         crate::gui_widgets::pick_gui_widget(&self.anim_gui, x, y)
     }
 
+    /// Scan supplied asset contents and return deterministic reload decisions.
+    pub fn scan_assets(
+        &mut self, contents: &BTreeMap<String, Vec<u8>>,
+    ) -> Result<crate::asset_hot_reload::ReloadTick> {
+        self.asset_reload.scan(contents)
+    }
+
+    /// Refresh asset-browser cards from the latest reload scan.
+    pub fn refresh_asset_browser(&mut self, width: usize, height: usize) -> Result<()> {
+        self.asset_reload.apply_to_browser(&mut self.widgets, width, height)
+    }
+
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
     pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
 
@@ -292,6 +308,7 @@ impl EditorSurface {
             "script_gui": self.script_gui.report(),
             "anim_editor": self.anim_editor.report(),
             "anim_gui": self.anim_gui.report(),
+            "asset_reload": self.asset_reload.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),

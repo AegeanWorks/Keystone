@@ -40,6 +40,8 @@ pub struct Engine<G: GameModule> {
     pub script_runtime: crate::visual_script::ScriptRuntime,
     /// Fixed-step animation state-machine controller.
     pub anim_runtime: crate::anim_state_graph::AnimStateRuntime,
+    /// Content-hash asset reload watcher exposed to the editor.
+    pub hot_reload: crate::asset_hot_reload::HotReloadPipeline,
     step: f64,
 }
 
@@ -57,6 +59,7 @@ impl<G: GameModule> Engine<G> {
         let anim_runtime = crate::anim_state_graph::AnimStateRuntime::new(
             crate::anim_state_graph::AnimControllerGraph::new(), 1.0 / 60.0)
             .expect("default animation controller is valid");
+        let hot_reload = crate::asset_hot_reload::HotReloadPipeline::new();
 
         let mut archetypes = crate::archetype_ecs::ArchetypeWorld::new();
         let _ = archetypes.register("position", 3);
@@ -85,7 +88,7 @@ impl<G: GameModule> Engine<G> {
             world, schedule,
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
-            editor, archetypes, world_streamer, script_runtime, anim_runtime,
+            editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             step: 1.0 / 60.0,
         })
     }
@@ -189,6 +192,8 @@ impl<G: GameModule> Engine<G> {
     pub fn visual_script_report(&self) -> serde_json::Value { self.script_runtime.report() }
 
     pub fn anim_state_report(&self) -> serde_json::Value { self.anim_runtime.report() }
+
+    pub fn hot_reload_report(&self) -> serde_json::Value { self.hot_reload.report() }
 
     /// Advance `count` fixed ticks, returning how many actually ran.
     pub fn run(&mut self, count: usize) -> Result<usize> {

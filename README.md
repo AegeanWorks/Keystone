@@ -117,6 +117,8 @@ renderer statistics.
   a deterministic fixed-step interpreter and editor graph widgets.
   `anim_state_graph` wraps animation controllers in serializable state
   graphs with fixed-step evaluation and editor graph widgets.
+  `asset_hot_reload` watches content hashes, invalidates dependencies and
+  refreshes editor asset-browser cards.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
