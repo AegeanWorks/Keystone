@@ -172,6 +172,7 @@ in-tree.
 | `indirect_draw` | rendering | GPU-compacted draw args, indirect storage buffers and wgpu draw_indirect |
 | `terrain_clipmap` | rendering/streaming | Serialized clipmap settings, compute tile LODs and height-field rendering |
 | `character_motor` | physics/runtime | Capsule ground detection, jump timing, step handling and serialized fixed-step state |
+| `animation_retarget` | animation | Serialized skeleton bone mappings and fixed-step target pose evaluation |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

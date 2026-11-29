@@ -48,6 +48,10 @@ pub struct Engine<G: GameModule> {
     pub clipmap_settings: crate::terrain_clipmap::ClipmapSettings,
     /// Fixed-step character motor state.
     pub character_motor: crate::character_motor::CharacterMotor,
+    /// Serializable skeleton mapping profile for animation retargeting.
+    pub retarget_profile: crate::animation_retarget::RetargetProfile,
+    /// Fixed-step retarget runtime advanced with the engine clock.
+    pub retarget_runtime: crate::animation_retarget::RetargetRuntime,
     step: f64,
 }
 
@@ -67,6 +71,17 @@ impl<G: GameModule> Engine<G> {
             .expect("default animation controller is valid");
         let hot_reload = crate::asset_hot_reload::HotReloadPipeline::new();
         let character_motor = crate::character_motor::CharacterMotor::default();
+        let retarget_profile = crate::animation_retarget::RetargetProfile::new(
+            "default",
+            vec![crate::animation_retarget::BoneMapping::new(
+                "hips", "hips", 1.0, crate::math3d::Quat::IDENTITY,
+            ).expect("default bone mapping is valid")],
+        ).expect("default retarget profile is valid");
+        let retarget_runtime = crate::animation_retarget::RetargetRuntime::new(
+            retarget_profile.clone(),
+            crate::animation::AnimationClip::empty("default-retarget")
+                .expect("default clip is valid"),
+        ).expect("default retarget runtime is valid");
         let clipmap_settings = crate::terrain_clipmap::ClipmapSettings::new(
             4, 3, 8, 1.5, 7).expect("default clipmap settings are valid");
         let hiz_culler = crate::hiz_culling::HizCuller::new(
@@ -101,7 +116,8 @@ impl<G: GameModule> Engine<G> {
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
-            hiz_culler, clipmap_settings, character_motor,
+            hiz_culler, clipmap_settings, character_motor, retarget_profile,
+            retarget_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -183,6 +199,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.world_streamer.update(self.scene.camera.position, &policy);
         let _ = self.script_runtime.step();
         let _ = self.anim_runtime.step();
+        let _ = self.retarget_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -213,6 +230,8 @@ impl<G: GameModule> Engine<G> {
     pub fn clipmap_report(&self) -> serde_json::Value { self.clipmap_settings.report() }
 
     pub fn character_report(&self) -> serde_json::Value { self.character_motor.report() }
+
+    pub fn retarget_report(&self) -> serde_json::Value { self.retarget_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

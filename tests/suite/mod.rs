@@ -113,3 +113,4 @@ mod hiz_culling_parity;
 mod indirect_draw_parity;
 mod terrain_clipmap_parity;
 mod character_motor_parity;
+mod animation_retarget_parity;

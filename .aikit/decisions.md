@@ -3120,3 +3120,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The existing AABB character controller handled sweeping, slopes and steps but had no capsule collider, jump timing, serialized tuning or engine runtime state.
 - **Decision**: Add a `character_motor` module wrapping that controller with a capsule collider, serializable tuning and state, coyote-time and jump-buffer handling, and capsule bottom-sphere ground detection. Ground surfaces below the capsule feet are excluded from horizontal sweep colliders. Engine owns a default motor and exposes `character_report()`.
 - **Consequences**: Four failing-first contracts pin tuning/collider round-trip, jump/ground replay, low-step traversal versus tall-step blocking and engine wiring; two module tests pin defaults and invalid steps. Motor snapshots are owned copies and never mutate scenes.
+
+### ADR-405: Add deterministic animation retargeting
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Animation clips and state graphs existed but there were no serializable skeleton mappings or fixed-step target pose evaluation.
+- **Decision**: Add an `animation_retarget` module with serializable `BoneMapping` and `RetargetProfile` plus a `RetargetRuntime` that samples an existing source clip each fixed step and maps translated/rotated/scaled poses onto target bone names. Engine owns the profile and runtime, advances the runtime with its fixed clock and exposes `retarget_report()`.
+- **Consequences**: Three failing-first contracts pin profile round-trip, deterministic scaled pose replay and engine tick wiring; one module test covers defaults. Empty source clips are guarded so engine ticks remain safe. Snapshots are owned copies and never mutate source clips.

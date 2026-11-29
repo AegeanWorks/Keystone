@@ -10,6 +10,7 @@ pub mod _version;
 pub mod agents;
 pub mod analysis;
 pub mod animation;
+pub mod animation_retarget;
 pub mod asset_hot_reload;
 pub mod anim_state_graph;
 pub mod animation_decision;

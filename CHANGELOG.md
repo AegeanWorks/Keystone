@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic animation retargeting with serialized skeleton mappings and fixed-step target pose evaluation.
 - Added a deterministic fixed-step character motor with capsule collider, jump timing, serialized tuning and engine wiring.
 - Added GPU-driven terrain clipmap streaming with serialized settings, compute tile-LOD selection and wgpu rendering.
 - Added GPU-generated indirect draw arguments from HiZ visibility with wgpu draw_indirect rendering.
