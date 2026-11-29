@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795911666.10944,
-    "completed_head": "98f475944deb91238b5c6ab0fb9a99683268681b",
-    "completed_tree": "0146a17bf8a017f51b461b632feebcab4d04e6ee",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795918865.28759,
+    "lease_until": 1795919376.2085,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-archetype-ecs-v1",
-    "updated_at": 1795911665.28759
+    "status": "in_progress",
+    "task_id": "keystone-world-streaming-v1",
+    "updated_at": 1795912176.2085
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Platform launchers are scripts and HTML rather than native compiled executables",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-native-binary-v1",
-      "timestamp": 1795909157.73365,
-      "timestamp_str": "2026-11-29 02:39:17"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first PE ELF structure verification and execution contracts; [2/3] implement native_binary and wire content_build platform packages; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Deterministic PE and ELF launcher binaries give platform packages real executables with digests and host launch verification",
-        "mitigation": "Write failing-first structural and execution contracts and verify all gates",
-        "risks": "contract: new native_binary module and package integration; dependency: std only no external linker; concurrency: pure byte emission; state: binaries written only to explicit directories",
-        "why": "A shipped engine needs a real native executable launcher with verifiable bytes and an actual launch proof"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "034c3cd13c1a22ff203f44e77bc2377a9650f3c0e146e67f2d6c5ebd0bdec02b",
-      "status": "in_progress",
-      "task_id": "keystone-native-binary-v1",
-      "timestamp": 1795909157.97854,
-      "timestamp_str": "2026-11-29 02:39:17"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Native binaries landed in 25670be: deterministic x86-64 PE32+ and ELF64 launcher emission with fixed headers and exit-0 stubs, digest/header verification, native payloads embedded in Windows and Linux packages with manifest digests, and write_and_probe host execution; 6 failing-first contracts including real Windows PE launch with exit code 0; full suite 831 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-native-binary-v1",
-      "timestamp": 1795909437.38229,
-      "timestamp_str": "2026-11-29 02:43:57"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-archetype-ecs-v1",
       "timestamp": 1795911666.10944,
       "timestamp_str": "2026-11-29 03:21:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Priority streaming exists but there is no spatial world partition or dependency-aware cell streaming with throughput benchmark",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-world-streaming-v1",
+      "timestamp": 1795911775.57029,
+      "timestamp_str": "2026-11-29 03:22:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first partition dependency budget benchmark and engine wiring contracts; [2/3] implement world_streaming and wire runtime; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A deterministic world streamer admits cells by focus and dependencies under budget with a hardware throughput benchmark",
+        "mitigation": "Write failing-first contracts with disjoint cell coverage then verify all gates",
+        "risks": "contract: new world_streaming module plus engine field; dependency: existing priority_stream and scene types; concurrency: BTree ordered cells; state: streaming never mutates scene sources",
+        "why": "Large scenes need spatial partitioning and dependency-aware streaming with measured throughput"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "c0ee59d54cf76e232c7f81ec4ff4a293d7e9a3a70787d449c39430124c146157",
+      "status": "in_progress",
+      "task_id": "keystone-world-streaming-v1",
+      "timestamp": 1795911775.72154,
+      "timestamp_str": "2026-11-29 03:22:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] World streaming landed in 88cf4d7: deterministic grid partition of scene nodes, range queries by focus, dependency-aware cell admission under resident and byte budgets, per-frame reports, measured throughput benchmark, and engine runtime sync from the scene camera; 5 failing-first contracts plus hardware throughput 6481013 assets/sec; full suite 859 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-world-streaming-v1",
+      "timestamp": 1795912176.2085,
+      "timestamp_str": "2026-11-29 03:29:36"
     }
   ],
   "version": 1
