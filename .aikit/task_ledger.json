@@ -1,134 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795968740.50254,
-    "completed_head": "740fea4985f410b0ce3dd6b6a5d3e8f254c5af5a",
-    "completed_tree": "8d39d732663a5fb3505bf614d64db1b0948501b2",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1795975935.29411,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires subtitle caption scheduler"
+    },
+    "last_phase": "planning",
+    "lease_until": 1795976228.44248,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-screen-space-refraction-v1",
-    "updated_at": 1795968735.29411
+    "status": "in_progress",
+    "task_id": "keystone-subtitle-track-v1",
+    "updated_at": 1795969028.44248
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-audio-dynamics-v1' completed successfully.",
-      "head": "35ccc7092151048573d05521fd602bb499d36ff7",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-audio-dynamics-v1",
-      "timestamp": 1795967319.07147,
-      "timestamp_str": "2026-11-29 18:48:39"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] health landed in 35ccc70: subagent-authored per-entity damage, shield, mitigation, death and regen runtime with engine health_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1220 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-health-v1",
-      "timestamp": 1795967333.77621,
-      "timestamp_str": "2026-11-29 18:48:53"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-health-v1' completed successfully.",
-      "head": "3f97283b1792fbaa99daaae148ecd582d9166021",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-health-v1",
-      "timestamp": 1795967338.67993,
-      "timestamp_str": "2026-11-29 18:48:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] command_palette landed in 35ccc70: subagent-authored fuzzy subsequence scoring with bounded MRU and engine command_palette_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1220 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-command-palette-v1",
-      "timestamp": 1795967348.96881,
-      "timestamp_str": "2026-11-29 18:49:08"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-command-palette-v1' completed successfully.",
-      "head": "05238ee8e4b1084d5b827418f7983c0e08ee28b5",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-command-palette-v1",
-      "timestamp": 1795967357.07379,
-      "timestamp_str": "2026-11-29 18:49:17"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing temporal upscaling in the renderer",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-temporal-upscale-v1",
-      "timestamp": 1795967520.60318,
-      "timestamp_str": "2026-11-29 18:52:00"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production rendering breadth requires temporal upscaling"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-temporal-upscale-v1",
-      "timestamp": 1795967521.35113,
-      "timestamp_str": "2026-11-29 18:52:01"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing rectangular area lights in the renderer",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-area-light-v1",
-      "timestamp": 1795967521.80563,
-      "timestamp_str": "2026-11-29 18:52:01"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-area-light-v1' without --complete or --reset",
@@ -292,6 +180,113 @@
       "task_id": "keystone-screen-space-refraction-v1",
       "timestamp": 1795968740.50254,
       "timestamp_str": "2026-11-29 19:12:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing transactional inventory",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-inventory-v1",
+      "timestamp": 1795969027.18142,
+      "timestamp_str": "2026-11-29 19:17:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires transactional inventory"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-inventory-v1",
+      "timestamp": 1795969027.49032,
+      "timestamp_str": "2026-11-29 19:17:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing biquad audio filter",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-audio-filter-v1",
+      "timestamp": 1795969027.70744,
+      "timestamp_str": "2026-11-29 19:17:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-audio-filter-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-inventory-v1",
+      "timestamp": 1795969027.70744,
+      "timestamp_str": "2026-11-29 19:17:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires biquad audio filter"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-audio-filter-v1",
+      "timestamp": 1795969028.08049,
+      "timestamp_str": "2026-11-29 19:17:08"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing subtitle caption scheduler",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-subtitle-track-v1",
+      "timestamp": 1795969028.26353,
+      "timestamp_str": "2026-11-29 19:17:08"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-subtitle-track-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-audio-filter-v1",
+      "timestamp": 1795969028.26353,
+      "timestamp_str": "2026-11-29 19:17:08"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires subtitle caption scheduler"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-subtitle-track-v1",
+      "timestamp": 1795969028.44248,
+      "timestamp_str": "2026-11-29 19:17:08"
     }
   ],
   "version": 1
