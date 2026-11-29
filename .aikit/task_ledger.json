@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795986699.2504,
-    "completed_head": "be485135b0d460b01d38bbba53eca0be9383e54e",
-    "completed_tree": "c6ef104bb9efa51dede234f02932213c8af70a42",
+    "completed_at": 1795986700.65577,
+    "completed_head": "22484a356d31a15cedb1cec8aac62377eec4d405",
+    "completed_tree": "ce91aa107c657ca137a2d5ebccfdfe55622b7def",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795993899.05308,
+    "lease_until": 1795993900.38054,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-cooldown-manager-v1",
-    "updated_at": 1795986699.05308
+    "task_id": "keystone-curve-evaluator-v1",
+    "updated_at": 1795986700.38054
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-faction-reputation-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-fog-of-war-v1",
-      "timestamp": 1795985581.9466,
-      "timestamp_str": "2026-11-29 23:53:01"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] faction_reputation landed in 5d7c161: subagent-authored faction standing tiers with engine faction_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1402 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-faction-reputation-v1",
-      "timestamp": 1795985581.9466,
-      "timestamp_str": "2026-11-29 23:53:01"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-curve-evaluator-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-cooldown-manager-v1",
-      "timestamp": 1795985647.12508,
-      "timestamp_str": "2026-11-29 23:54:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing curve evaluator",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-curve-evaluator-v1",
+      "timestamp": 1795985647.12508,
+      "timestamp_str": "2026-11-29 23:54:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-curve-evaluator-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-cooldown-manager-v1",
       "timestamp": 1795985647.12508,
       "timestamp_str": "2026-11-29 23:54:07"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-procedural-noise-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-curve-evaluator-v1",
+      "timestamp": 1795986693.57014,
+      "timestamp_str": "2026-11-30 00:11:33"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] procedural_noise landed in bb8d136: subagent-authored fractal noise field with engine noise_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1420 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-procedural-noise-v1",
-      "timestamp": 1795986693.57014,
-      "timestamp_str": "2026-11-30 00:11:33"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-procedural-noise-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-curve-evaluator-v1",
       "timestamp": 1795986693.57014,
       "timestamp_str": "2026-11-30 00:11:33"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-cooldown-manager-v1",
       "timestamp": 1795986699.2504,
       "timestamp_str": "2026-11-30 00:11:39"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] curve_evaluator landed in bb8d136: subagent-authored interpolation curve sampler with engine curve_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1420 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-curve-evaluator-v1",
+      "timestamp": 1795986700.38054,
+      "timestamp_str": "2026-11-30 00:11:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-curve-evaluator-v1' completed successfully.",
+      "head": "22484a356d31a15cedb1cec8aac62377eec4d405",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-curve-evaluator-v1",
+      "timestamp": 1795986700.65577,
+      "timestamp_str": "2026-11-30 00:11:40"
     }
   ],
   "version": 1
