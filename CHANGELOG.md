@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic reflection probe streaming with priority ranking and serialized settings.
 - Added GPU-driven particle force fields with serialized attract/repel/vortex acceleration.
 - Added GPU-driven mesh cluster LOD with compute selection and hardware-verified rendering.
 - Added deterministic texture atlas packing with serialized collision-free layouts.

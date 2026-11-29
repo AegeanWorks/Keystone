@@ -154,6 +154,7 @@ renderer statistics.
   `texture_atlas` packs assets into deterministic serialized layouts.
   `mesh_cluster_lod` selects per-cluster LOD levels on the GPU.
   `particle_force_fields` accelerates particles from serialized force zones.
+  `reflection_streaming` admits probes by camera priority into a bounded cache.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

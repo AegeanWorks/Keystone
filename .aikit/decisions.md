@@ -3246,3 +3246,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: GPU particle integration existed but had no serialized spatial force fields or compute acceleration.
 - **Decision**: Add a `particle_force_fields` module with serializable attract/repel/vortex fields, deterministic acceleration and fixed-step state. Add `particle_forces.wgsl` to accelerate particles in compute, `particle_force_draw.wgsl` to draw them, and `WgpuDevice::render_particle_forces`. Engine owns a default runtime and exposes `force_field_report()`.
 - **Consequences**: Three failing-first contracts pin field round-trip, force replay and engine wiring; a hardware contract proves deterministic pixels that change with fields. Two module tests pin invalid steps and radius validation. Snapshots are owned copies.
+
+### ADR-423: Add deterministic reflection probe streaming
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Reflection probes existed but had no bounded priority streaming or serialized settings.
+- **Decision**: Add a `reflection_streaming` module with serializable settings/sources, camera-distance priority ranking, bounded resident sets and eviction reports, replayable via JSON. Engine owns a default stream and exposes `reflection_stream_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, priority replay and engine wiring; two module tests pin invalid steps and duplicate ids. Snapshots are owned copies and never mutate probe sources.
