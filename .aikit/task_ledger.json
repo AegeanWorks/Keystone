@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795928839.76511,
-    "completed_head": "4daa20cd2e0ed459d85054f7354956f703c51ad9",
-    "completed_tree": "34f2306f0dbfceed1c847bd06c6c349a228100a6",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795936039.01277,
+    "lease_until": 1795936827.79702,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-volumetric-fog-v1",
-    "updated_at": 1795928839.01277
+    "status": "in_progress",
+    "task_id": "keystone-event-bus-v1",
+    "updated_at": 1795929627.79702
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "There is no ocean surface subsystem with serialized wave spectrum or fixed-step FFT evaluation",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-ocean-surface-v1",
-      "timestamp": 1795923678.24513,
-      "timestamp_str": "2026-11-29 06:41:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first spectrum replay and hardware ocean screenshot contracts; [2/3] implement ocean_surface with deterministic inverse FFT and wgpu PBR rendering; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized wave settings with replayable FFT height fields give reproducible ocean animation and hardware-verified PBR shading",
-        "mitigation": "Write failing-first contracts for round-trip replay and hardware amplitude-dependent pixels, then run all gates",
-        "risks": "contract: new ocean_surface module, WGSL shader, wgpu method and engine field; dependency: deterministic complex math and existing texture staging; concurrency: pure fixed-step FFT on the engine tick; state: runtime snapshots are owned copies and never mutate settings",
-        "why": "Large water surfaces need deterministic spectrum synthesis and GPU rendering"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "941cda792689660f9215ca7861d84aac6c1548120b84ecd7129703be8b955f65",
-      "status": "in_progress",
-      "task_id": "keystone-ocean-surface-v1",
-      "timestamp": 1795923678.37048,
-      "timestamp_str": "2026-11-29 06:41:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Ocean surface landed in c9539cc: serializable wave spectrum settings, fixed-step inverse radix-2 FFT height synthesis with replayable state, ocean_surface.wgsl PBR fresnel/diffuse/specular shading, WgpuDevice::render_ocean and engine clock wiring; 3 failing-first replay/engine contracts plus hardware amplitude-dependent pixels and 2 module tests; full suite 991 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-ocean-surface-v1",
-      "timestamp": 1795924072.22362,
-      "timestamp_str": "2026-11-29 06:47:52"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-volumetric-fog-v1",
       "timestamp": 1795928839.76511,
       "timestamp_str": "2026-11-29 08:07:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Abilities AI and UI have no shared deterministic event bus with serialized subscriptions and replayable delivery",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-event-bus-v1",
+      "timestamp": 1795928882.87062,
+      "timestamp_str": "2026-11-29 08:08:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first subscription replay and engine contracts; [2/3] implement event_bus with serialized subscriptions and fixed-step delivery; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A deterministic bus with serialized subscriptions gives reproducible cross-system messaging",
+        "mitigation": "Write failing-first contracts for subscription replay and engine wiring, then run all gates",
+        "risks": "contract: new event_bus module plus engine field; dependency: existing JSON values; concurrency: sorted deterministic delivery; state: snapshots are owned copies",
+        "why": "Gameplay systems need ordered, replayable event delivery"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "02c0b62e1198ad720ec5312c07946d7d5ff7952e83b2bd73384932bdd97560b1",
+      "status": "in_progress",
+      "task_id": "keystone-event-bus-v1",
+      "timestamp": 1795928883.01151,
+      "timestamp_str": "2026-11-29 08:08:03"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Event bus landed in 2430d11: sorted deterministic subscriptions, fixed-step event log with ordered subscriber lists, replay-safe JSON and tick draining, engine event_report wiring; 3 failing-first contracts plus 2 module tests; full suite 1017 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-event-bus-v1",
+      "timestamp": 1795929627.79702,
+      "timestamp_str": "2026-11-29 08:20:27"
     }
   ],
   "version": 1
