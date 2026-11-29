@@ -3225,3 +3225,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Animation clips stored uncompressed f64 keyframes with no quantized serialized format or replayable decompression.
 - **Decision**: Add an `animation_compression` module with configurable 1..=16 bit quantization of position/rotation/scale keyframes, deterministic dequantization into existing `Track` values and serializable `CompressedClip` documents. Engine owns default compression settings and exposes `compression_report()`.
 - **Consequences**: Three failing-first contracts pin compressed-clip round-trip/decompression, quantization bounds and engine wiring; two module tests pin quantization round-trip and invalid bit depths. Snapshots are owned copies and never mutate source clips.
+
+### ADR-420: Add deterministic texture atlas packing
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Texture data existed but there was no deterministic shelf packer producing serialized, collision-free atlas layouts.
+- **Decision**: Add a `texture_atlas` module with padded shelf packing in stable insertion order, serializable `AtlasRect`/`AtlasLayout` snapshots, overflow validation and an engine-owned default packer with `atlas_report()`.
+- **Consequences**: Three failing-first contracts pin deterministic placement, collision freedom, serialization/overflow and engine wiring; two module tests pin duplicate ids and reporting. Layouts are owned copies and never mutate texture sources.
