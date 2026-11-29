@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795943261.42278,
-    "completed_head": "e95a24a236f820e09d2b67893ab8c12a2b3db8ea",
-    "completed_tree": "32aa298064f2d574aca4cbcdead89932cf105558",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795950460.5307,
+    "lease_until": 1795960340.00405,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-irradiance-volume-v1",
-    "updated_at": 1795943260.5307
+    "status": "in_progress",
+    "task_id": "keystone-color-grading-v1",
+    "updated_at": 1795953140.00405
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Vegetation and particle systems exist but there is no deterministic wind field with serialized settings and GPU generation",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-wind-field-v1",
-      "timestamp": 1795941518.7005,
-      "timestamp_str": "2026-11-29 11:38:38"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement wind_field with compute vectors and wgpu visualization; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized strength/frequency with deterministic time evolution gives replayable wind and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware time-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Wind fields drive vegetation and particle motion in production scenes"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "8e56606beb9e62da67532c1f73d048f0326674471499e2caac18000d4af539b2",
-      "status": "in_progress",
-      "task_id": "keystone-wind-field-v1",
-      "timestamp": 1795941518.86974,
-      "timestamp_str": "2026-11-29 11:38:38"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Wind field landed in c60a683: serializable strength/frequency settings with replayable time-evolving vector field, wind_generate.wgsl compute vectors, wind_present.wgsl visualization and WgpuDevice::render_wind_field, engine wind_report wiring; 3 failing-first replay/engine contracts plus hardware time-dependent pixels and 2 module tests; full suite 1108 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-wind-field-v1",
-      "timestamp": 1795942043.44181,
-      "timestamp_str": "2026-11-29 11:47:23"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-irradiance-volume-v1",
       "timestamp": 1795943261.42278,
       "timestamp_str": "2026-11-29 12:07:41"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Tone mapping exists but there is no color grading subsystem with serialized lift/gamma/gain/saturation and a replayable LUT",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-color-grading-v1",
+      "timestamp": 1795952577.90421,
+      "timestamp_str": "2026-11-29 14:42:57"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement color_grading with compute LUT and wgpu application; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized lift/gamma/gain/saturation with deterministic LUT gives replayable grading and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware lift-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/apply shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per LUT bin/pixel; state: snapshots are owned copies",
+        "why": "Color grading is a core production look-development feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "bcac9410d8833ad2b911f791cc5e6b8dde041ef45bdc002cbdf700a26f101d8a",
+      "status": "in_progress",
+      "task_id": "keystone-color-grading-v1",
+      "timestamp": 1795952578.35744,
+      "timestamp_str": "2026-11-29 14:42:58"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Color grading landed in f2c67e2: serializable lift/gamma/gain/saturation settings with replayable three-channel LUT, grading_lut.wgsl compute curve build, grading_apply.wgsl saturation application and WgpuDevice::render_color_grading, engine grading_report wiring; 3 failing-first replay/engine contracts plus hardware lift-dependent pixels and 2 module tests; full suite 1133 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-color-grading-v1",
+      "timestamp": 1795953140.00405,
+      "timestamp_str": "2026-11-29 14:52:20"
     }
   ],
   "version": 1
