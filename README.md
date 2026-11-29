@@ -158,6 +158,7 @@ renderer statistics.
   `temporal_aa` resolves replayable frame history in a compute pass.
   `motion_vectors` generates screen-space velocity fields for reprojection.
   `depth_of_field` computes circle-of-confusion and presents defocused frames.
+  `ambient_occlusion` computes depth-based occlusion and composites the lit result.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

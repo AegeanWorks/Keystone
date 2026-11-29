@@ -94,6 +94,8 @@ pub struct Engine<G: GameModule> {
     pub motion_field: crate::motion_vectors::MotionFieldRuntime,
     /// Depth-of-field state.
     pub dof_runtime: crate::depth_of_field::DofRuntime,
+    /// Ambient-occlusion state.
+    pub ao_runtime: crate::ambient_occlusion::AoRuntime,
     step: f64,
 }
 
@@ -124,6 +126,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let ao_runtime = crate::ambient_occlusion::AoRuntime::new(
+            crate::ambient_occlusion::AoSettings::new(64, 48, 2.0, 0.6, 0.25)
+                .expect("default AO settings are valid"),
+        ).expect("default AO runtime is valid");
         let dof_runtime = crate::depth_of_field::DofRuntime::new(
             crate::depth_of_field::DofSettings::new(64, 48, 0.4, 0.08, 1.5)
                 .expect("default DoF settings are valid"),
@@ -266,7 +272,7 @@ impl<G: GameModule> Engine<G> {
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
-            reflection_stream, taa_runtime, motion_field, dof_runtime,
+            reflection_stream, taa_runtime, motion_field, dof_runtime, ao_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -431,6 +437,8 @@ impl<G: GameModule> Engine<G> {
     pub fn motion_vector_report(&self) -> serde_json::Value { self.motion_field.report() }
 
     pub fn dof_report(&self) -> serde_json::Value { self.dof_runtime.report() }
+
+    pub fn ao_report(&self) -> serde_json::Value { self.ao_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

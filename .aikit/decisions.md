@@ -3274,3 +3274,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Post-processing existed but there was no depth-of-field subsystem with serialized focus settings or a replayable circle-of-confusion field.
 - **Decision**: Add a `depth_of_field` module with serializable settings, a fixed-step CoC field derived from scene depth and JSON replay. Add `dof_coc.wgsl` to compute CoC in compute, `dof_bokeh.wgsl` to present the defocused image, and `WgpuDevice::render_depth_of_field`. Engine owns a runtime and exposes `dof_report()`.
 - **Consequences**: Three default contracts pin settings round-trip, CoC replay and engine wiring; a hardware contract proves deterministic pixels that change with focus distance. Two module tests pin invalid depth and focus. Snapshots are owned copies.
+
+### ADR-427: Add deterministic screen-space ambient occlusion
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Contact shadows existed but there was no screen-space ambient occlusion subsystem with serialized settings or a replayable occlusion field.
+- **Decision**: Add an `ambient_occlusion` module with serializable settings, fixed-step depth-difference sampling and JSON replay. Add `ao_generate.wgsl` to compute occlusion in compute, `ao_composite.wgsl` to composite the lit result, and `WgpuDevice::render_ambient_occlusion`. Engine owns a runtime and exposes `ao_report()`.
+- **Consequences**: Three failing-first contracts pin settings round-trip, occlusion replay and engine wiring; a hardware contract proves deterministic pixels that change with AO settings. Two module tests pin invalid depth and radius. Snapshots are owned copies.

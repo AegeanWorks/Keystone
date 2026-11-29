@@ -9,6 +9,7 @@ pub mod __main__;
 pub mod _version;
 pub mod agents;
 pub mod analysis;
+pub mod ambient_occlusion;
 pub mod animation;
 pub mod animation_retarget;
 pub mod animation_compression;
