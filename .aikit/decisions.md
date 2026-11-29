@@ -3022,3 +3022,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The editor had scene-authoring node graphs but no executable, serializable gameplay graph or fixed-step interpreter.
 - **Decision**: Add a `visual_script` module with serializable graphs (input/const/arithmetic/compare/branch/delay/output nodes), a deterministic topological fixed-step interpreter with cycle validation and blackboard state, and a reversible editor that converts the graph into retained-mode `GuiWidget`s. Extend `GuiKind` with script node/link kinds, own the editor in `EditorSurface`, and advance the interpreter once per engine tick.
 - **Consequences**: Seven failing-first contracts pin JSON round-trip, deterministic replay, cycle rejection, branch/delay semantics, reversible edits, widget hit-testing and engine tick wiring; a hardware contract draws the script graph through the existing wgpu GUI overlay. Runtime state never mutates graph sources.
+
+### ADR-391: Add a deterministic animation state-graph runtime
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: `AnimationStateMachine` could evaluate transitions and blend spaces but there was no serializable editor-facing controller graph or fixed-step driver advanced by the engine loop.
+- **Decision**: Add an `anim_state_graph` module that wraps existing clips, states and transitions in a serializable controller graph with editor positions, a fixed-step `AnimStateRuntime` that advances the machine and records trace/pose reports, and a reversible `AnimStateEditor` that draws states and transitions through the shared visual-script widget kinds. Own the runtime in `Engine` and the editor in `EditorSurface`.
+- **Consequences**: Six failing-first contracts pin JSON round-trip, machine construction, deterministic replay, parameter-driven transitions, editor undo/widget picking and engine tick wiring; a hardware contract draws the controller graph through the wgpu overlay. Runtime evaluation never mutates graph sources.

@@ -99,3 +99,4 @@ mod clustered_lighting_parity;
 mod gpu_cluster_culling_parity;
 mod gpu_deferred_lighting_parity;
 mod visual_script_parity;
+mod anim_state_graph_parity;

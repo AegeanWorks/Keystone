@@ -72,6 +72,9 @@ pub struct EditorSurface {
     /// Editable visual-script graph shown as widgets on the editor surface.
     pub script_editor: crate::visual_script::VisualScriptEditor,
     pub script_gui: crate::gui_widgets::GuiFrame,
+    /// Editable animation controller graph shown through the same widget layer.
+    pub anim_editor: crate::anim_state_graph::AnimStateEditor,
+    pub anim_gui: crate::gui_widgets::GuiFrame,
 }
 
 impl Default for EditorSurface {
@@ -94,6 +97,9 @@ impl Default for EditorSurface {
             script_editor: crate::visual_script::VisualScriptEditor::new(
                 crate::visual_script::ScriptGraph::new()),
             script_gui: crate::gui_widgets::GuiFrame::default(),
+            anim_editor: crate::anim_state_graph::AnimStateEditor::new(
+                crate::anim_state_graph::AnimControllerGraph::new()),
+            anim_gui: crate::gui_widgets::GuiFrame::default(),
         }
     }
 }
@@ -228,9 +234,20 @@ impl EditorSurface {
         crate::gui_widgets::pick_gui_widget(&self.gui, x, y)
     }
 
+    /// Rebuild the animation controller graph widgets for the editor overlay.
+    pub fn rebuild_anim_gui(&mut self, width: usize, height: usize) -> Result<()> {
+        self.anim_gui = self.anim_editor.to_gui_frame(width as f64, height as f64)?;
+        Ok(())
+    }
+
     /// Hit-test a visual-script node or link widget.
     pub fn pick_script_gui(&self, x: f64, y: f64) -> Option<usize> {
         crate::gui_widgets::pick_gui_widget(&self.script_gui, x, y)
+    }
+
+    /// Hit-test an animation state or transition widget.
+    pub fn pick_anim_gui(&self, x: f64, y: f64) -> Option<usize> {
+        crate::gui_widgets::pick_gui_widget(&self.anim_gui, x, y)
     }
 
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
@@ -273,6 +290,8 @@ impl EditorSurface {
             "gui": self.gui.report(),
             "script_editor": self.script_editor.report(),
             "script_gui": self.script_gui.report(),
+            "anim_editor": self.anim_editor.report(),
+            "anim_gui": self.anim_gui.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),

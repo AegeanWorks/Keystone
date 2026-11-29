@@ -38,6 +38,8 @@ pub struct Engine<G: GameModule> {
     pub world_streamer: crate::world_streaming::WorldStreamer,
     /// Deterministic visual-script interpreter advanced once per fixed tick.
     pub script_runtime: crate::visual_script::ScriptRuntime,
+    /// Fixed-step animation state-machine controller.
+    pub anim_runtime: crate::anim_state_graph::AnimStateRuntime,
     step: f64,
 }
 
@@ -52,6 +54,9 @@ impl<G: GameModule> Engine<G> {
         let world_streamer = crate::world_streaming::WorldStreamer::new(partition);
         let script_runtime = crate::visual_script::ScriptRuntime::new(
             crate::visual_script::ScriptGraph::new());
+        let anim_runtime = crate::anim_state_graph::AnimStateRuntime::new(
+            crate::anim_state_graph::AnimControllerGraph::new(), 1.0 / 60.0)
+            .expect("default animation controller is valid");
 
         let mut archetypes = crate::archetype_ecs::ArchetypeWorld::new();
         let _ = archetypes.register("position", 3);
@@ -80,7 +85,7 @@ impl<G: GameModule> Engine<G> {
             world, schedule,
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
-            editor, archetypes, world_streamer, script_runtime,
+            editor, archetypes, world_streamer, script_runtime, anim_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -161,6 +166,7 @@ impl<G: GameModule> Engine<G> {
         let policy = crate::world_streaming::WorldStreamPolicy::new(8, 1_000_000);
         let _ = self.world_streamer.update(self.scene.camera.position, &policy);
         let _ = self.script_runtime.step();
+        let _ = self.anim_runtime.step();
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -181,6 +187,8 @@ impl<G: GameModule> Engine<G> {
     pub fn world_stream_report(&self) -> serde_json::Value { self.world_streamer.report() }
 
     pub fn visual_script_report(&self) -> serde_json::Value { self.script_runtime.report() }
+
+    pub fn anim_state_report(&self) -> serde_json::Value { self.anim_runtime.report() }
 
     /// Advance `count` fixed ticks, returning how many actually ran.
     pub fn run(&mut self, count: usize) -> Result<usize> {

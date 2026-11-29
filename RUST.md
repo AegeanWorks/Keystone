@@ -158,6 +158,7 @@ in-tree.
 | `gpu_cluster_culling` | rendering | WGSL compute dispatch with storage buffers for per-cluster light lists |
 | `assets/shaders/clustered_lighting.wgsl` | rendering | Fullscreen deferred fragment pass over G-buffer textures and cluster storage buffers |
 | `visual_script` | editor/runtime | Serializable graphs, fixed-step interpreter and reversible widget-backed graph editing |
+| `anim_state_graph` | editor/runtime | Serializable animation controllers, fixed-step state evaluation and widget-backed graph editing |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
