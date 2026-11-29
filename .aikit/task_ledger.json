@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795918696.24226,
-    "completed_head": "27ce88e68bc8bc6964b77d916160f042f41211d0",
-    "completed_tree": "bb1cc4a594833690c49e6bdee1415c77d0e910f7",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795925895.5002,
+    "lease_until": 1795926388.02291,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-virtual-texture-v1",
-    "updated_at": 1795918695.5002
+    "status": "in_progress",
+    "task_id": "keystone-gpu-particles-v1",
+    "updated_at": 1795919188.02291
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Lightmapping has baked irradiance probes but no reflection-probe cubemap capture or IBL convolution feeding the WGSL PBR path",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-reflection-ibl-v1",
-      "timestamp": 1795916049.23584,
-      "timestamp_str": "2026-11-29 04:34:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first probe serialization capture convolution and hardware IBL screenshot contracts; [2/3] implement reflection_probe and wire a WGSL PBR IBL path; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized cubemap probes with deterministic convolution give reproducible reflections in the WGSL PBR renderer",
-        "mitigation": "Write failing-first contracts for probe round-trip convolution determinism and hardware light-dependent pixel differences, then run all gates",
-        "risks": "contract: new reflection_probe module, WGSL IBL shader and wgpu cubemap path; dependency: existing AABB ray tests and PBR uniform packing; concurrency: pure deterministic capture/convolution on the render thread; state: probe data is owned snapshots and never mutates scene sources",
-        "why": "Production PBR needs captured reflection probes and roughness-dependent IBL rather than ambient only"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "f6562ae4dc7bd0de9886d03dc5e3830700c688724bf28b5709576ae59884be03",
-      "status": "in_progress",
-      "task_id": "keystone-reflection-ibl-v1",
-      "timestamp": 1795916049.40498,
-      "timestamp_str": "2026-11-29 04:34:09"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Reflection IBL landed in 3e82063: serializable reflection probes and six-face cubemaps, deterministic analytic capture with AABB occlusion, roughness convolution, pbr_ibl.wgsl and WgpuDevice::render_scene_pbr_ibl uploading the cubemap as a wgpu cube texture; 3 failing-first contracts plus a hardware screenshot proving light-dependent pixels; full suite 908 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-reflection-ibl-v1",
-      "timestamp": 1795916657.42457,
-      "timestamp_str": "2026-11-29 04:44:17"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-virtual-texture-v1",
       "timestamp": 1795918696.24226,
       "timestamp_str": "2026-11-29 05:18:16"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "CPU particle emitters and fixed-step systems exist but there is no GPU compute particle simulation with serialized emitters and a hardware screenshot proof",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-gpu-particles-v1",
+      "timestamp": 1795918794.98609,
+      "timestamp_str": "2026-11-29 05:19:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first emitter serialization fixed-step replay and hardware compute screenshot contracts; [2/3] implement gpu_particles with WGSL compute and render shaders; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized emitters and fixed-step compute integration give deterministic particle state and hardware-verified rendering",
+        "mitigation": "Write failing-first contracts for emitter round-trip replay and hardware pixel differences, then run all gates",
+        "risks": "contract: new gpu_particles module plus two WGSL shaders and wgpu method; dependency: existing compute staging from clustered culling; concurrency: one dispatch over disjoint particle slots with atomic-free writes; state: emitter snapshots are owned copies and never mutate scene data",
+        "why": "Production VFX needs GPU-driven particle integration with replayable emitter state"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "c491156d12b6e236f678975019a99fe65b21a4f22210bd34d430d728792eca84",
+      "status": "in_progress",
+      "task_id": "keystone-gpu-particles-v1",
+      "timestamp": 1795918795.15699,
+      "timestamp_str": "2026-11-29 05:19:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] GPU compute particles landed in c9a1ad0: serializable emitters with splitmix-seeded spawning, fixed-step CPU mirror, particles_compute.wgsl and particles_render.wgsl, and WgpuDevice::simulate_and_render_particles uploading storage-buffer slots, dispatching integration and drawing live quads; 2 failing-first replay contracts plus a hardware determinism and seed-dependence proof; full suite 939 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-gpu-particles-v1",
+      "timestamp": 1795919188.02291,
+      "timestamp_str": "2026-11-29 05:26:28"
     }
   ],
   "version": 1
