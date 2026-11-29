@@ -3015,3 +3015,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: `render_clustered_scene` used GPU culling but still composited light energy on the CPU over a readback of the G-buffer result.
 - **Decision**: Extract the G-buffer geometry pass into a reusable helper and add a WGSL fullscreen fragment shader that reads the albedo, normal and depth textures plus the compute shader's light, count and index storage buffers directly. Baked GI is supplied as a per-tile storage buffer. Remove the CPU composite from `render_clustered_scene`.
 - **Consequences**: Two failing-first contracts pin shader bindings and hardware behaviour: depth-tested background stays black, light count changes lit pixels, and renders are deterministic. Existing clustered culling and screenshot contracts continue to pass. No scene or probe data is mutated.
+
+### ADR-390: Add a deterministic visual-scripting runtime
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The editor had scene-authoring node graphs but no executable, serializable gameplay graph or fixed-step interpreter.
+- **Decision**: Add a `visual_script` module with serializable graphs (input/const/arithmetic/compare/branch/delay/output nodes), a deterministic topological fixed-step interpreter with cycle validation and blackboard state, and a reversible editor that converts the graph into retained-mode `GuiWidget`s. Extend `GuiKind` with script node/link kinds, own the editor in `EditorSurface`, and advance the interpreter once per engine tick.
+- **Consequences**: Seven failing-first contracts pin JSON round-trip, deterministic replay, cycle rejection, branch/delay semantics, reversible edits, widget hit-testing and engine tick wiring; a hardware contract draws the script graph through the existing wgpu GUI overlay. Runtime state never mutates graph sources.

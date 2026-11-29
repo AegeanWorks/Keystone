@@ -112,7 +112,9 @@ renderer statistics.
   partitions scenes into spatial cells and streams dependencies under budget
   with measured throughput. `clustered_lighting` culls many point lights into
   world-space clusters and samples baked GI probes in the deferred renderer.
-  Cluster light lists are produced by a wgpu compute shader with storage\n  buffers and are checked against the deterministic CPU reference; a WGSL\n  deferred fragment pass samples the G-buffer textures and those buffers\n  directly on the GPU.
+  Cluster light lists are produced by a wgpu compute shader with storage\n  buffers and are checked against the deterministic CPU reference; a WGSL\n  deferred fragment pass samples the G-buffer textures and those buffers
+  directly on the GPU. `visual_script` adds serializable gameplay graphs,
+  a deterministic fixed-step interpreter and editor graph widgets.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

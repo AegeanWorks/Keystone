@@ -98,3 +98,4 @@ mod world_streaming_parity;
 mod clustered_lighting_parity;
 mod gpu_cluster_culling_parity;
 mod gpu_deferred_lighting_parity;
+mod visual_script_parity;

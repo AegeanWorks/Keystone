@@ -6,12 +6,13 @@ use crate::error::{KeystoneError, Result};
 use serde_json::{json, Value};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GuiKind { Panel, Field, Card, Track, Playhead }
+pub enum GuiKind { Panel, Field, Card, Track, Playhead, ScriptNode, ScriptLink }
 
 impl GuiKind {
     pub fn as_str(&self) -> &'static str {
         match self { Self::Panel => "panel", Self::Field => "field", Self::Card => "card",
-            Self::Track => "track", Self::Playhead => "playhead" }
+            Self::Track => "track", Self::Playhead => "playhead",
+            Self::ScriptNode => "script-node", Self::ScriptLink => "script-link" }
     }
 }
 

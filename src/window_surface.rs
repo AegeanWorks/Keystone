@@ -69,6 +69,9 @@ pub struct EditorSurface {
     pub property_rows: Vec<crate::node_graph_editor::PropertyRow>,
     pub interaction: crate::editor_interaction::EditorInteraction,
     pub gui: crate::gui_widgets::GuiFrame,
+    /// Editable visual-script graph shown as widgets on the editor surface.
+    pub script_editor: crate::visual_script::VisualScriptEditor,
+    pub script_gui: crate::gui_widgets::GuiFrame,
 }
 
 impl Default for EditorSurface {
@@ -88,6 +91,9 @@ impl Default for EditorSurface {
             interaction: crate::editor_interaction::EditorInteraction::new(
                 crate::node_graph_editor::NodeGraph::new()),
             gui: crate::gui_widgets::GuiFrame::default(),
+            script_editor: crate::visual_script::VisualScriptEditor::new(
+                crate::visual_script::ScriptGraph::new()),
+            script_gui: crate::gui_widgets::GuiFrame::default(),
         }
     }
 }
@@ -211,9 +217,20 @@ impl EditorSurface {
         Ok(())
     }
 
+    /// Rebuild the visual-script graph widgets for the editor overlay.
+    pub fn rebuild_script_gui(&mut self, width: usize, height: usize) -> Result<()> {
+        self.script_gui = self.script_editor.to_gui_frame(width as f64, height as f64)?;
+        Ok(())
+    }
+
     /// Hit-test the drawn GUI widgets under a pointer position.
     pub fn pick_gui(&self, x: f64, y: f64) -> Option<usize> {
         crate::gui_widgets::pick_gui_widget(&self.gui, x, y)
+    }
+
+    /// Hit-test a visual-script node or link widget.
+    pub fn pick_script_gui(&self, x: f64, y: f64) -> Option<usize> {
+        crate::gui_widgets::pick_gui_widget(&self.script_gui, x, y)
     }
 
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
@@ -254,6 +271,8 @@ impl EditorSurface {
             "graph": self.graph.report(),
             "interaction": self.interaction.report(),
             "gui": self.gui.report(),
+            "script_editor": self.script_editor.report(),
+            "script_gui": self.script_gui.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),
