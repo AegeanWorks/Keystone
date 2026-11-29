@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795919768.57837,
+    "completed_head": "7fced205e974d49dd15b9f4497a1358e64e33455",
+    "completed_tree": "44b2e439a9313d5d17cb534ccec2499b85b9cbc2",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795926967.90367,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-hiz-culling-v1",
     "updated_at": 1795919767.90367
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-net-runtime-v1' completed successfully.",
-      "head": "456defe3f33f6e28e1b3c33a90bd885b9590e7d2",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-net-runtime-v1",
-      "timestamp": 1795917063.17505,
-      "timestamp_str": "2026-11-29 04:51:03"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "EditorSurface has a fixed panel list and no serialized dock layout or keybinding command dispatch",
@@ -300,6 +286,23 @@
       "task_id": "keystone-hiz-culling-v1",
       "timestamp": 1795919767.90367,
       "timestamp_str": "2026-11-29 05:36:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-hiz-culling-v1' completed successfully.",
+      "head": "7fced205e974d49dd15b9f4497a1358e64e33455",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-hiz-culling-v1",
+      "timestamp": 1795919768.57837,
+      "timestamp_str": "2026-11-29 05:36:08"
     }
   ],
   "version": 1
