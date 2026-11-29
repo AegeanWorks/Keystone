@@ -123,3 +123,4 @@ mod save_game_parity;
 mod decal_system_parity;
 mod gameplay_tags_parity;
 mod volumetric_fog_parity;
+mod event_bus_parity;

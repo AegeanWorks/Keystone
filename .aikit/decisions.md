@@ -3190,3 +3190,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: No volumetric atmosphere subsystem with serialized settings, density integration or GPU compositing existed.
 - **Decision**: Add a `volumetric_fog` module with serializable settings and a fixed-step analytic density integral mirrored in replayable state. Add `fog_integrate.wgsl` to integrate density in compute into a storage buffer, `fog_composite.wgsl` to composite the field, and `WgpuDevice::render_volumetric_fog`. Engine advances the runtime and exposes `fog_report()`.
 - **Consequences**: Three default contracts pin settings round-trip/density replay and engine wiring; a hardware contract proves deterministic pixels and density dependence. Two module tests pin invalid steps and range validation. Runtime snapshots are owned copies.
+
+### ADR-415: Add a deterministic gameplay event bus
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Abilities, AI and UI had no shared ordered event delivery with serialized subscriptions or replayable logs.
+- **Decision**: Add an `event_bus` module with sorted deterministic subscriptions, fixed-step event logging, ordered subscriber lists, replay-safe JSON serialization and tick-based draining. Engine owns a bus and exposes `event_report()`.
+- **Consequences**: Three failing-first contracts pin delivery order, replay and engine wiring; two module tests pin unsubscribed events and duplicate subscriptions. Bus snapshots are owned copies.

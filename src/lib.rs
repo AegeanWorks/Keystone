@@ -82,6 +82,7 @@ pub mod ecs;
 pub mod edge_state_cores;
 pub mod engine;
 pub mod error;
+pub mod event_bus;
 pub mod errors;
 pub mod evidence;
 pub mod export;

@@ -70,6 +70,8 @@ pub struct Engine<G: GameModule> {
     pub tag_registry: crate::gameplay_tags::GameplayTagRegistry,
     /// Fixed-step volumetric fog state.
     pub fog_runtime: crate::volumetric_fog::FogRuntime,
+    /// Deterministic gameplay event bus.
+    pub event_bus: crate::event_bus::EventBus,
     step: f64,
 }
 
@@ -99,6 +101,7 @@ impl<G: GameModule> Engine<G> {
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
+        let event_bus = crate::event_bus::EventBus::new();
         let fog_runtime = crate::volumetric_fog::FogRuntime::new(
             crate::volumetric_fog::FogSettings::new(
                 64, 48, 0.25, 0.4, 0.15, 8,
@@ -183,7 +186,7 @@ impl<G: GameModule> Engine<G> {
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
-            fog_runtime,
+            fog_runtime, event_bus,
             step: 1.0 / 60.0,
         })
     }
@@ -321,6 +324,8 @@ impl<G: GameModule> Engine<G> {
     pub fn tag_report(&self) -> serde_json::Value { self.tag_registry.report() }
 
     pub fn fog_report(&self) -> serde_json::Value { self.fog_runtime.report() }
+
+    pub fn event_report(&self) -> serde_json::Value { self.event_bus.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

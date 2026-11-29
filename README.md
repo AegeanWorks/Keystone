@@ -146,6 +146,7 @@ renderer statistics.
   `decal_system` projects fading decals through a WGSL overlay.
   `gameplay_tags` provides hierarchical tags and serialized matching queries.
   `volumetric_fog` integrates density in compute and composites it on the GPU.
+  `event_bus` delivers ordered gameplay events to serialized subscribers.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
