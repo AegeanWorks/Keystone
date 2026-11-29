@@ -1,59 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795915063.86215,
-    "completed_head": "0aaa5f6c49b8f2fdce77e3d803786ff50b8df349",
-    "completed_tree": "992f5837404ea15c977fd4ddac9abc7553a27b1a",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795922263.16656,
+    "lease_until": 1795922708.93231,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-asset-hot-reload-v1",
-    "updated_at": 1795915063.16656
+    "status": "in_progress",
+    "task_id": "keystone-physics-broadphase-v1",
+    "updated_at": 1795915508.93231
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Clustered lighting landed in 96a8b0b: bounded point lights, world-space cluster grid with sphere/box culling, cluster-aware point shading with baked GI probe sampling, a measured culling benchmark, and WgpuDevice::render_clustered_scene compositing clustered light energy over the wgpu G-buffer pass; 4 failing-first contracts plus a hardware screenshot that changes with light count; full suite 864 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-clustered-lighting-v1",
-      "timestamp": 1795912698.12293,
-      "timestamp_str": "2026-11-29 03:38:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-clustered-lighting-v1' completed successfully.",
-      "head": "b00a1f177ccf3b6c1e91d23eb9173963c82ae194",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-clustered-lighting-v1",
-      "timestamp": 1795912698.75328,
-      "timestamp_str": "2026-11-29 03:38:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Clustered light culling currently runs on the CPU; production engines cull lights in a compute shader writing storage buffers",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-gpu-cluster-culling-v1",
-      "timestamp": 1795912760.03574,
-      "timestamp_str": "2026-11-29 03:39:20"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Failing-first WGSL compute, GPU-CPU equivalence, determinism and screenshot contracts; [2/3] add compute pipeline with storage buffers and wire render_clustered_scene; [3/3] ADR docs full suite and strict gates",
@@ -303,6 +260,47 @@
       "task_id": "keystone-asset-hot-reload-v1",
       "timestamp": 1795915063.86215,
       "timestamp_str": "2026-11-29 04:17:43"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Rigid bodies, colliders and a sequential-impulse solver exist but the spatial-grid broadphase is unused by PhysicsSystem, which still scans all pairs",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-physics-broadphase-v1",
+      "timestamp": 1795915196.51487,
+      "timestamp_str": "2026-11-29 04:19:56"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first pair equivalence deterministic replay benchmark and engine report contracts; [2/3] integrate SpatialGrid into PhysicsSystem broadphase and expose engine physics report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Grid candidate pairs preserve solver results while giving deterministic scaling and a measured benchmark",
+        "mitigation": "Prove grid pairs equal brute-force pairs, then compare multi-step replay state and run all gates",
+        "risks": "contract: broadphase_pairs API plus engine report; dependency: existing SpatialGrid, AABB and PhysicsSystem; concurrency: sorted pairs on the fixed-step system; state: broadphase is rebuilt from ECS positions each step and never mutates bodies outside the solver",
+        "why": "A production fixed-step solver needs grid broadphase to scale beyond brute-force pair scans"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "23e9ff2e816e5be611f2f1d6a501da3ebe8c4e4cf4ceea336561a6972494cb1e",
+      "status": "in_progress",
+      "task_id": "keystone-physics-broadphase-v1",
+      "timestamp": 1795915196.66863,
+      "timestamp_str": "2026-11-29 04:19:56"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Physics broadphase landed in 7026eb2: PhysicsSystem now uses the deterministic SpatialGrid through broadphase_pairs with the same reach filter and entity-sorted order, a brute-force reference and broadphase benchmark verify equivalence, and Engine exposes physics_report step counters; 4 failing-first contracts including six-step replay determinism; full suite 895 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-physics-broadphase-v1",
+      "timestamp": 1795915508.93231,
+      "timestamp_str": "2026-11-29 04:25:08"
     }
   ],
   "version": 1
