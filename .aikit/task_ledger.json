@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795943261.42278,
+    "completed_head": "e95a24a236f820e09d2b67893ab8c12a2b3db8ea",
+    "completed_tree": "32aa298064f2d574aca4cbcdead89932cf105558",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795950460.5307,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-irradiance-volume-v1",
     "updated_at": 1795943260.5307
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-film-grain-v1' completed successfully.",
-      "head": "20d7ae19dd24a3848ab0958f8415b881f5797661",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-film-grain-v1",
-      "timestamp": 1795941476.68611,
-      "timestamp_str": "2026-11-29 11:37:56"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Vegetation and particle systems exist but there is no deterministic wind field with serialized settings and GPU generation",
@@ -300,6 +286,23 @@
       "task_id": "keystone-irradiance-volume-v1",
       "timestamp": 1795943260.5307,
       "timestamp_str": "2026-11-29 12:07:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-irradiance-volume-v1' completed successfully.",
+      "head": "e95a24a236f820e09d2b67893ab8c12a2b3db8ea",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-irradiance-volume-v1",
+      "timestamp": 1795943261.42278,
+      "timestamp_str": "2026-11-29 12:07:41"
     }
   ],
   "version": 1
