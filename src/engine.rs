@@ -78,6 +78,8 @@ pub struct Engine<G: GameModule> {
     pub contact_shadow_runtime: crate::screen_space_contact_shadows::ContactShadowRuntime,
     /// Deterministic audio reverb state.
     pub reverb_runtime: crate::audio_reverb::ReverbRuntime,
+    /// Animation keyframe compression settings.
+    pub compression: crate::animation_compression::CompressionSettings,
     step: f64,
 }
 
@@ -108,6 +110,8 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let compression = crate::animation_compression::CompressionSettings::new(12)
+            .expect("default compression settings are valid");
         let reverb_runtime = crate::audio_reverb::ReverbRuntime::new(
             8000,
             vec![crate::audio_reverb::ReverbZone::new(
@@ -209,7 +213,7 @@ impl<G: GameModule> Engine<G> {
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
-            reverb_runtime,
+            reverb_runtime, compression,
             step: 1.0 / 60.0,
         })
     }
@@ -358,6 +362,8 @@ impl<G: GameModule> Engine<G> {
     pub fn contact_shadow_report(&self) -> serde_json::Value { self.contact_shadow_runtime.report() }
 
     pub fn reverb_report(&self) -> serde_json::Value { self.reverb_runtime.report() }
+
+    pub fn compression_report(&self) -> serde_json::Value { json!({"bits": self.compression.bits}) }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

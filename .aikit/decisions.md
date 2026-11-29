@@ -3218,3 +3218,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Spatial audio existed but there were no reverb zones with serialized settings, deterministic impulse responses or replayable convolution.
 - **Decision**: Add an `audio_reverb` module with serializable zones, a seeded exponential impulse response, listener-distance zone gain, fixed-step state and deterministic convolution. Engine advances the runtime and exposes `reverb_report()`.
 - **Consequences**: Four failing-first contracts pin zone round-trip, impulse/convolution replay, listener gain and engine wiring; two module tests pin invalid steps and non-finite input. Runtime snapshots are owned copies.
+
+### ADR-419: Add deterministic animation compression
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Animation clips stored uncompressed f64 keyframes with no quantized serialized format or replayable decompression.
+- **Decision**: Add an `animation_compression` module with configurable 1..=16 bit quantization of position/rotation/scale keyframes, deterministic dequantization into existing `Track` values and serializable `CompressedClip` documents. Engine owns default compression settings and exposes `compression_report()`.
+- **Consequences**: Three failing-first contracts pin compressed-clip round-trip/decompression, quantization bounds and engine wiring; two module tests pin quantization round-trip and invalid bit depths. Snapshots are owned copies and never mutate source clips.

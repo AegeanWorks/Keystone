@@ -150,6 +150,7 @@ renderer statistics.
   `screen_space_reflections` traces replayable reflections on the GPU.
   `screen_space_contact_shadows` adds GPU-computed grounding occlusion.
   `audio_reverb` convolves deterministic zone impulse responses.
+  `animation_compression` quantizes keyframes into replayable serialized clips.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
