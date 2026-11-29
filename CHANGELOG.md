@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added GPU-driven hierarchical-Z occlusion culling with serializable settings, compute visibility buffers and engine wiring.
 - Added GPU compute particle simulation with serialized emitters, fixed-step integration and hardware-rendered particles.
 - Added deterministic virtual-texture feedback page tables, serialized page-cache state and wgpu virtual-texture sampling.
 - Routed real winit keyboard, pointer and resize events into editor keybinding dispatch and GUI widget picking.

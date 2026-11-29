@@ -3092,3 +3092,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: The CPU particle system produced deterministic emitters and fixed-step state but had no compute-driven integration or hardware rendering proof.
 - **Decision**: Add a `gpu_particles` module with serializable emitters, splitmix-seeded deterministic spawning and a fixed-step CPU mirror of GPU state. Add `particles_compute.wgsl` and `particles_render.wgsl` plus `WgpuDevice::simulate_and_render_particles`, which uploads particle slots to a storage buffer, dispatches one integration invocation per slot, reads back live state and draws quads from the same buffer.
 - **Consequences**: Two failing-first contracts pin emitter/world replay and seed-dependent state; a hardware contract proves byte-identical repeats, non-black pixels and seed-dependent differences. Emitter snapshots are owned copies and never mutate scene data.
+
+### ADR-401: Add GPU-driven hierarchical-Z occlusion culling
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Frustum culling existed but there was no hierarchical-Z depth buffer or GPU compute visibility pass for occlusion culling.
+- **Decision**: Add an `hiz_culling` module with serializable cull settings, min-reduced HiZ mip levels, projected object bounds and deterministic CPU cull decisions. Add `hiz_cull.wgsl` and `hiz_draw.wgsl` plus `WgpuDevice::render_hiz_culled`, which uploads an HiZ level as an R32Float texture, writes visibility through a compute pass and draws only visible objects. Expose the culler on `Engine` with `hiz_report()`.
+- **Consequences**: Three default contracts pin settings/result round-trip, hierarchy replay and engine wiring; a hardware contract proves identical repeats and occluder-dependent pixels. Decisions are pure over owned snapshots and never mutate scene data.

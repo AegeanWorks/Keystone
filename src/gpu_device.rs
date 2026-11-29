@@ -2470,6 +2470,228 @@ impl WgpuDevice {
         Ok((self.read_texture_rgba(&target.color, width, height)?, live))
     }
 
+    /// Run GPU HiZ occlusion tests and draw only visible objects.
+    #[cfg(feature = "gpu")]
+    pub fn render_hiz_culled(
+        &self, settings: &crate::hiz_culling::CullSettings,
+        objects: &[crate::hiz_culling::HiZObject],
+        hiz: &crate::hiz_culling::HiZBuffer,
+        width: u32, height: u32,
+    ) -> Result<(Vec<u8>, Vec<bool>)> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 || objects.is_empty() {
+            return Err(KeystoneError::invalid("HiZ render needs dimensions and objects"));
+        }
+        let size = objects.iter().map(|object| object.rect[2].max(object.rect[3]))
+            .fold(1.0f64, f64::max);
+        let level = (size.log2().floor().max(0.0) as usize).min(hiz.mip_count() - 1);
+        let (level_width, level_height) = hiz.level_size(level);
+        let mut object_bytes = Vec::with_capacity(objects.len() * 32);
+        for object in objects {
+            for value in [object.rect[0] as f32, object.rect[1] as f32,
+                object.rect[2] as f32, object.rect[3] as f32] {
+                object_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            for value in [object.depth as f32, object.id as f32, 0.0, 0.0] {
+                object_bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        let object_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_hiz_objects"), contents: &object_bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let zeros = vec![0u8; objects.len() * 4];
+        let visibility_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_hiz_visibility"), contents: &zeros,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
+        });
+        let mut params = vec![0u8; 32];
+        for (index, value) in [width as f32, height as f32, 0.0, 0.0].iter().enumerate() {
+            params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [level_width as f32, level_height as f32,
+            objects.len() as f32, settings.bias as f32].iter().enumerate() {
+            params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let params_buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_hiz_params"), contents: &params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let mut hiz_bytes = Vec::with_capacity(level_width * level_height * 4);
+        for value in &hiz.levels[level] { hiz_bytes.extend_from_slice(&value.to_le_bytes()); }
+        let depth_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_hiz_depth"),
+            size: wgpu::Extent3d { width: level_width as u32, height: level_height as u32,
+                depth_or_array_layers: 1 },
+            mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::R32Float,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo { texture: &depth_texture, mip_level: 0,
+                origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+            &hiz_bytes,
+            wgpu::TexelCopyBufferLayout { offset: 0,
+                bytes_per_row: Some(level_width as u32 * 4),
+                rows_per_image: Some(level_height as u32) },
+            wgpu::Extent3d { width: level_width as u32, height: level_height as u32,
+                depth_or_array_layers: 1 },
+        );
+        let depth_view = depth_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let compute_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_hiz_cull"),
+            source: wgpu::ShaderSource::Wgsl(HIZ_CULL_SHADER.into()),
+        });
+        let compute_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_hiz_cull_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 3, visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: false },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None },
+            ],
+        });
+        let compute_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_hiz_cull_pipeline_layout"),
+            bind_group_layouts: &[Some(&compute_layout)], ..Default::default()
+        });
+        let compute_pipeline = self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("keystone_hiz_cull_pipeline"), layout: Some(&compute_pipeline_layout),
+            module: &compute_shader, entry_point: Some("cs_main"),
+            compilation_options: Default::default(), cache: None,
+        });
+        let compute_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_hiz_cull_bind"), layout: &compute_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: object_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: visibility_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: params_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 3, resource: wgpu::BindingResource::TextureView(&depth_view) },
+            ],
+        });
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_hiz_cull_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("keystone_hiz_cull_pass"), ..Default::default()
+            });
+            pass.set_pipeline(&compute_pipeline);
+            pass.set_bind_group(0, &compute_bind, &[]);
+            pass.dispatch_workgroups(objects.len().div_ceil(64) as u32, 1, 1);
+        }
+        let readback = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("keystone_hiz_visibility_readback"), size: zeros.len() as u64,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        encoder.copy_buffer_to_buffer(&visibility_buffer, 0, &readback, 0, zeros.len() as u64);
+        self.queue.submit(std::iter::once(encoder.finish()));
+        let (sender, receiver) = std::sync::mpsc::channel();
+        readback.slice(..).map_async(wgpu::MapMode::Read, move |result| { let _ = sender.send(result); });
+        loop {
+            self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None })
+                .map_err(|error| KeystoneError::invalid(format!("GPU HiZ poll failed: {error}")))?;
+            if let Ok(result) = receiver.try_recv() {
+                result.map_err(|_| KeystoneError::invalid("GPU HiZ readback failed"))?;
+                break;
+            }
+        }
+        let mut visibility = Vec::with_capacity(objects.len());
+        {
+            let view = readback.get_mapped_range(..)
+                .map_err(|_| KeystoneError::invalid("GPU HiZ map failed"))?;
+            for index in 0..objects.len() {
+                let start = index * 4;
+                let word = u32::from_le_bytes([view[start], view[start + 1],
+                    view[start + 2], view[start + 3]]);
+                visibility.push(word != 0);
+            }
+        }
+        readback.unmap();
+
+        let target = self.shared_target(width, height);
+        let draw_shader = self.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_hiz_draw"),
+            source: wgpu::ShaderSource::Wgsl(HIZ_DRAW_SHADER.into()),
+        });
+        let draw_layout = self.device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_hiz_draw_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let draw_pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_hiz_draw_pipeline_layout"),
+            bind_group_layouts: &[Some(&draw_layout)], ..Default::default()
+        });
+        let draw_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_hiz_draw_pipeline"), layout: Some(&draw_pipeline_layout),
+            vertex: wgpu::VertexState { module: &draw_shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &draw_shader,
+                entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let draw_bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_hiz_draw_bind"), layout: &draw_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: object_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: visibility_buffer.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 2, resource: params_buffer.as_entire_binding() },
+            ],
+        });
+        let mut draw_encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_hiz_draw_encoder"),
+        });
+        {
+            let mut pass = draw_encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_hiz_draw_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&draw_pipeline);
+            pass.set_bind_group(0, &draw_bind, &[]);
+            pass.draw(0..6, 0..objects.len() as u32);
+        }
+        self.queue.submit(std::iter::once(draw_encoder.finish()));
+        Ok((self.read_texture_rgba(&target.color, width, height)?, visibility))
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -3756,6 +3978,8 @@ const PBR_IBL_SHADER: &str = include_str!("../assets/shaders/pbr_ibl.wgsl");
 const VIRTUAL_TEXTURE_SHADER: &str = include_str!("../assets/shaders/virtual_texture.wgsl");
 const PARTICLES_COMPUTE_SHADER: &str = include_str!("../assets/shaders/particles_compute.wgsl");
 const PARTICLES_RENDER_SHADER: &str = include_str!("../assets/shaders/particles_render.wgsl");
+const HIZ_CULL_SHADER: &str = include_str!("../assets/shaders/hiz_cull.wgsl");
+const HIZ_DRAW_SHADER: &str = include_str!("../assets/shaders/hiz_draw.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

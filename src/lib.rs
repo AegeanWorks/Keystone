@@ -103,6 +103,7 @@ pub mod gui_widgets;
 pub mod gbuffer;
 pub mod gpu_passes;
 pub mod hash;
+pub mod hiz_culling;
 pub mod headless;
 pub mod history;
 pub mod history_core;

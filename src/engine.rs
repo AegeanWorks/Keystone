@@ -42,6 +42,8 @@ pub struct Engine<G: GameModule> {
     pub anim_runtime: crate::anim_state_graph::AnimStateRuntime,
     /// Content-hash asset reload watcher exposed to the editor.
     pub hot_reload: crate::asset_hot_reload::HotReloadPipeline,
+    /// Deterministic HiZ occlusion culler used by render setup.
+    pub hiz_culler: crate::hiz_culling::HizCuller,
     step: f64,
 }
 
@@ -60,6 +62,9 @@ impl<G: GameModule> Engine<G> {
             crate::anim_state_graph::AnimControllerGraph::new(), 1.0 / 60.0)
             .expect("default animation controller is valid");
         let hot_reload = crate::asset_hot_reload::HotReloadPipeline::new();
+        let hiz_culler = crate::hiz_culling::HizCuller::new(
+            crate::hiz_culling::CullSettings::new(1280, 720, 0.01)
+                .expect("default cull settings are valid"));
 
         let mut archetypes = crate::archetype_ecs::ArchetypeWorld::new();
         let _ = archetypes.register("position", 3);
@@ -89,6 +94,7 @@ impl<G: GameModule> Engine<G> {
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
+            hiz_culler,
             step: 1.0 / 60.0,
         })
     }
@@ -194,6 +200,8 @@ impl<G: GameModule> Engine<G> {
     pub fn anim_state_report(&self) -> serde_json::Value { self.anim_runtime.report() }
 
     pub fn hot_reload_report(&self) -> serde_json::Value { self.hot_reload.report() }
+
+    pub fn hiz_report(&self) -> serde_json::Value { self.hiz_culler.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
