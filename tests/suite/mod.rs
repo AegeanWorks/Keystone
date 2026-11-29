@@ -174,3 +174,6 @@ mod audio_occlusion_parity;
 mod waveform_synth_parity;
 mod equipment_parity;
 mod spawn_director_parity;
+mod motion_matching_parity;
+mod formation_ai_parity;
+mod crafting_parity;

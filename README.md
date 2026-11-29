@@ -197,6 +197,9 @@ renderer statistics.
   `waveform_synth` generates replayable saw/triangle/wavetable samples.
   `equipment` manages replayable character equip slots.
   `spawn_director` schedules replayable rule-based prefab spawns.
+  `motion_matching` ranks animation poses by deterministic feature distance.
+  `formation_ai` assigns replayable leader-relative group slots.
+  `crafting` processes replayable recipe queues with atomic consumption.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -172,6 +172,12 @@ pub struct Engine<G: GameModule> {
     pub equipment: crate::equipment::EquipmentRuntime,
     /// Spawn director.
     pub spawn_director: crate::spawn_director::SpawnRuntime,
+    /// Motion matching database.
+    pub motion_match: crate::motion_matching::MotionMatchRuntime,
+    /// Formation slot assignments.
+    pub formation: crate::formation_ai::FormationRuntime,
+    /// Crafting queue.
+    pub crafting: crate::crafting::CraftRuntime,
     step: f64,
 }
 
@@ -230,6 +236,18 @@ impl<G: GameModule> Engine<G> {
         let spawn_director = crate::spawn_director::SpawnRuntime::new(
             crate::spawn_director::SpawnSettings::new(0xC0FFEE, 4, 32)
                 .expect("default spawn settings are valid"),
+        );
+        let motion_match = crate::motion_matching::MotionMatchRuntime::new(
+            crate::motion_matching::MotionMatchSettings::new(64, 4, vec![1.0, 1.0, 1.0])
+                .expect("default motion-match settings are valid"),
+        );
+        let formation = crate::formation_ai::FormationRuntime::new(
+            crate::formation_ai::FormationSettings::new(8, 8, 1.0, 0.0)
+                .expect("default formation settings are valid"),
+        );
+        let crafting = crate::crafting::CraftRuntime::new(
+            crate::crafting::CraftSettings::new(8, 8)
+                .expect("default crafting settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -516,6 +534,7 @@ impl<G: GameModule> Engine<G> {
             upscale_runtime, area_light_runtime, refraction_runtime,
             inventory, audio_filter, subtitle_track, fluid_runtime, ragdoll_runtime,
             audio_occlusion, waveform_synth, equipment, spawn_director,
+            motion_match, formation, crafting,
             step: 1.0 / 60.0,
         })
     }
@@ -766,6 +785,20 @@ impl<G: GameModule> Engine<G> {
     pub fn equipment_report(&self) -> serde_json::Value { self.equipment.report() }
 
     pub fn spawn_report(&self) -> serde_json::Value { self.spawn_director.report() }
+
+    pub fn motion_match_report(&self) -> serde_json::Value { self.motion_match.report() }
+
+    pub fn formation_report(&self) -> serde_json::Value {
+        let mut report = self.formation.report();
+        report["slot_capacity"] = self.formation.settings().report()["slot_capacity"].clone();
+        report
+    }
+
+    pub fn crafting_report(&self) -> serde_json::Value {
+        let mut report = self.crafting.report();
+        report["queue_capacity"] = self.crafting.settings().report()["queue_capacity"].clone();
+        report
+    }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

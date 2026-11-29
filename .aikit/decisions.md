@@ -3547,3 +3547,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Prefab libraries existed but there was no deterministic rule-driven spawn scheduling.
 - **Decision**: Add a `spawn_director` module (authored by a subagent) with serializable seed/rules, LCG rolls, bounded event capacity and JSON replay. Engine owns a director and exposes `spawn_report()`. No GPU path is warranted for integer scheduling.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins seed determinism and capacity bounds. Two module tests pin invalid capacity and LCG determinism. Snapshots are owned copies.
+
+### ADR-466: Add deterministic motion matching
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Animation state graphs existed but there was no feature-vector pose search.
+- **Decision**: Add a `motion_matching` module (authored by a subagent) with serializable sample limits/weights, deterministic weighted distance ranking and JSON replay. Engine owns a database and exposes `motion_match_report()`. No GPU path is warranted for small-vector distance.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins weighting and stable tie-breaks. Two module tests pin invalid limits and id tie-break. Snapshots are owned copies.
+
+### ADR-467: Add deterministic formation AI
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Steering handled single agents but no group slot assignment relative to a leader existed.
+- **Decision**: Add a `formation_ai` module (authored by a subagent) with serializable slot/spacing/hysteresis settings, greedy id-ordered assignment and JSON replay. Engine owns a formation and exposes `formation_report()`. No GPU path is warranted for slot bookkeeping.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins heading rotation and insertion-order independence. Two module tests pin invalid capacity and rotation determinism. Snapshots are owned copies.
+
+### ADR-468: Add deterministic crafting
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Inventory and equipment existed but there was no recipe queue with atomic consumption.
+- **Decision**: Add a `crafting` module (authored by a subagent) with serializable recipes/stock, FIFO job processing and JSON replay. Engine owns a crafting queue and exposes `crafting_report()`. No GPU path is warranted for discrete bookkeeping.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins atomic failure and FIFO order. Two module tests pin invalid capacity and recipe counts. Snapshots are owned copies.
