@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795920645.77564,
-    "completed_head": "f14f14d0ddd36a81d69b002c9cb1568f604b6cb4",
-    "completed_tree": "a007738560e5993c05323d67c6079ba127839a59",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795927845.16408,
+    "lease_until": 1795928303.78524,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-terrain-clipmap-v1",
-    "updated_at": 1795920645.16408
+    "status": "in_progress",
+    "task_id": "keystone-character-motor-v1",
+    "updated_at": 1795921103.78524
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Streaming exists for assets and world cells but there is no virtual-texture feedback page table with serialized cache state or GPU sampling",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-virtual-texture-v1",
-      "timestamp": 1795918243.61458,
-      "timestamp_str": "2026-11-29 05:10:43"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first feedback page-table replay serialization sampling and hardware contracts; [2/3] implement virtual_texture with deterministic page cache and wgpu sampling shader; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized page tables with reproducible LRU decisions and a wgpu virtual-texture sampler give bounded memory and replayable rendering",
-        "mitigation": "Write failing-first contracts for feedback replay evictions byte sampling and hardware pixel differences, then run all gates",
-        "risks": "contract: new virtual_texture module, WGSL sampler and wgpu method; dependency: existing TextureData and storage-buffer staging; concurrency: deterministic sorted cache updates on the render thread; state: cache snapshots are owned copies and never mutate source textures",
-        "why": "Production large-texture rendering needs feedback-driven virtual texturing with deterministic cache behavior"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "5ddf6979545ac313ac99dd6807224263e60139c8c1483225e029e783c6b3e21d",
-      "status": "in_progress",
-      "task_id": "keystone-virtual-texture-v1",
-      "timestamp": 1795918243.75126,
-      "timestamp_str": "2026-11-29 05:10:43"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Virtual texture streaming landed in 9a13f19: derivative feedback page selection, bounded deterministic LRU page cache with JSON state, physical atlas builder and byte-exact CPU sampling, plus virtual_texture.wgsl and WgpuDevice::render_virtual_texture sampling through a storage-buffer page table; 4 failing-first contracts and a hardware page-table-dependent pixel proof; full suite 935 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-virtual-texture-v1",
-      "timestamp": 1795918695.5002,
-      "timestamp_str": "2026-11-29 05:18:15"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-terrain-clipmap-v1",
       "timestamp": 1795920645.77564,
       "timestamp_str": "2026-11-29 05:50:45"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "An AABB character controller exists with step and ground handling but no capsule collider, jump state, serialized tuning or engine runtime wiring",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-character-motor-v1",
+      "timestamp": 1795920740.78301,
+      "timestamp_str": "2026-11-29 05:52:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first tuning serialization jump/step ground and replay contracts; [2/3] implement character_motor wrapping the existing controller; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized fixed-step motor state gives deterministic movement with jump and step handling in the engine runtime",
+        "mitigation": "Write failing-first contracts for tuning round-trip jump/step/ground and replay, then run all gates",
+        "risks": "contract: new character_motor module plus engine field; dependency: existing CharacterController and physics AABB helpers; concurrency: pure fixed-step updates on the engine tick; state: motor snapshots are owned serializable copies and never mutate scenes",
+        "why": "A production character motor needs capsule collision, coyote-time jumps and replayable tuning"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "232ed07d27e3dcb12639f875700c7e0455235bc35335cf298b8254b9e8cf1d8c",
+      "status": "in_progress",
+      "task_id": "keystone-character-motor-v1",
+      "timestamp": 1795920740.91137,
+      "timestamp_str": "2026-11-29 05:52:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Character motor landed in 7cf3c7b: capsule collider with bottom-sphere ground probe, serialized tuning and state, coyote-time jump buffering, low-step traversal while tall steps block, wrapping the existing AABB controller, and Engine character_report wiring; 4 failing-first replay contracts plus 2 module tests; full suite 958 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-character-motor-v1",
+      "timestamp": 1795921103.78524,
+      "timestamp_str": "2026-11-29 05:58:23"
     }
   ],
   "version": 1
