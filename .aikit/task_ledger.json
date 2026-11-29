@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795953456.06242,
-    "completed_head": "f721884b19d9a50f62b57c8e8c5cc510408106a8",
-    "completed_tree": "85fef6e9026324030c4427077ddd21c9f34cbaa9",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795960654.99694,
+    "lease_until": 1795961367.51124,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-smaa-v1",
-    "updated_at": 1795953454.99694
+    "status": "in_progress",
+    "task_id": "keystone-light-shaft-v1",
+    "updated_at": 1795954167.51124
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Volumetric fog and atmosphere exist but there is no volumetric cloud subsystem with serialized coverage/density and GPU density generation",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-volumetric-clouds-v1",
-      "timestamp": 1795942459.04227,
-      "timestamp_str": "2026-11-29 11:54:19"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement volumetric_cloud with compute density and wgpu presentation; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized coverage/density with deterministic noise gives replayable clouds and hardware-verified pixels",
-        "mitigation": "Write failing-first contracts for replay and hardware density-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
-        "why": "Volumetric clouds are a production sky feature absent from the engine"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "86e636beea4133e06c64ee405304a28e20cc9e8584cb9f9ec58b3c10bbf3ae58",
-      "status": "in_progress",
-      "task_id": "keystone-volumetric-clouds-v1",
-      "timestamp": 1795942459.2504,
-      "timestamp_str": "2026-11-29 11:54:19"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Volumetric clouds landed in c687bfb: serializable coverage/density settings with replayable time-evolving density field, cloud_generate.wgsl compute density, cloud_present.wgsl sky presentation and WgpuDevice::render_volumetric_clouds, engine cloud_report wiring; 3 failing-first replay/engine contracts plus hardware density-dependent pixels and 2 module tests; full suite 1118 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-volumetric-clouds-v1",
-      "timestamp": 1795942704.6966,
-      "timestamp_str": "2026-11-29 11:58:24"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-smaa-v1",
       "timestamp": 1795953456.06242,
       "timestamp_str": "2026-11-29 14:57:36"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Volumetric fog and clouds exist but there is no screen-space light shaft subsystem with serialized density/decay and GPU radial accumulation",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-light-shaft-v1",
+      "timestamp": 1795953536.79394,
+      "timestamp_str": "2026-11-29 14:58:56"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement light_shaft with compute radial accumulation and wgpu present; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized density/decay with deterministic radial accumulation gives replayable shafts and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware density-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/present shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
+        "why": "God rays are a production volumetric lighting feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "1992bd4a5a90427293c42cf3e03030c91e1fc478b2111a5bdb20907fd7157cb8",
+      "status": "in_progress",
+      "task_id": "keystone-light-shaft-v1",
+      "timestamp": 1795953537.0133,
+      "timestamp_str": "2026-11-29 14:58:57"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Light shafts landed in 71de6e8: serializable density/decay settings with replayable radial occlusion accumulation from a sun position, shaft_accumulate.wgsl compute integration, shaft_present.wgsl display and WgpuDevice::render_light_shaft, engine shaft_report wiring; 3 failing-first replay/engine contracts plus hardware density-dependent pixels and 2 module tests; full suite 1143 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-light-shaft-v1",
+      "timestamp": 1795954167.51124,
+      "timestamp_str": "2026-11-29 15:09:27"
     }
   ],
   "version": 1
