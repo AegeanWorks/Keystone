@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795916658.64948,
-    "completed_head": "75ac255165ae4da3f03caa0a60bc1c20fe19b588",
-    "completed_tree": "2d11883406a930e0ca6977fb9f82cb110c1b8b5c",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795923857.42457,
+    "lease_until": 1795924262.16553,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-reflection-ibl-v1",
-    "updated_at": 1795916657.42457
+    "status": "in_progress",
+    "task_id": "keystone-net-runtime-v1",
+    "updated_at": 1795917062.16553
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Animation state machines and blend spaces exist but there is no fixed-step controller runtime with an editable state graph drawn through the widget layer",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-anim-state-graph-v1",
-      "timestamp": 1795914230.94784,
-      "timestamp_str": "2026-11-29 04:03:50"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first serialization fixed-step replay transition editor widget and engine tick contracts; [2/3] implement anim_state_graph reusing AnimationStateMachine and wiring EditorSurface; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A serializable state graph with fixed-step blending gives reproducible poses and editor graph editing through the existing GUI overlay",
-        "mitigation": "Write failing-first contracts for round-trip replay transitions editor undo and engine tick, then run all gates",
-        "risks": "contract: new anim_state_graph module plus engine and surface wiring; dependency: existing AnimationStateMachine, AnimationClip and GuiKind; concurrency: pure deterministic stepping on the engine tick; state: editor history owns graph copies and runtime state never mutates graph sources",
-        "why": "Production animation needs deterministic fixed-step state evaluation and an editable controller graph in the editor"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "070d244882bb8a2992d2915a0cbda77b27cb4f2a0dfbf550e103f90346282f94",
-      "status": "in_progress",
-      "task_id": "keystone-anim-state-graph-v1",
-      "timestamp": 1795914231.1633,
-      "timestamp_str": "2026-11-29 04:03:51"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Animation state graph landed in f39092c: serializable controllers wrapping existing clips/states/transitions with editor positions, a fixed-step AnimStateRuntime driving the existing state machine with trace and pose reports, reversible state/transition editing through the shared visual-script widget kinds, Engine tick wiring and EditorSurface ownership; 6 failing-first contracts plus hardware overlay rendering; full suite 882 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-anim-state-graph-v1",
-      "timestamp": 1795914673.63935,
-      "timestamp_str": "2026-11-29 04:11:13"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-reflection-ibl-v1",
       "timestamp": 1795916658.64948,
       "timestamp_str": "2026-11-29 04:44:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Netcode has snapshots deltas prediction and lockstep primitives but no authoritative fixed-step runtime with serialized state and replay verification",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-net-runtime-v1",
+      "timestamp": 1795916791.84674,
+      "timestamp_str": "2026-11-29 04:46:31"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first authoritative step prediction reconciliation serialization and replay contracts; [2/3] implement net_runtime using existing Snapshot and PredictionClient; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized authoritative snapshots with replay-verified prediction give reproducible multiplayer state and provable reconciliation",
+        "mitigation": "Write failing-first contracts for replay equality prediction divergence and serialization round-trip, then run all gates",
+        "risks": "contract: new net_runtime module reusing existing Snapshot and PredictionClient; dependency: netcode packet encoding and Predictor trait; concurrency: deterministic single-threaded stepping with bounded input history; state: restored runtimes rebuild client prediction from serialized snapshots and pending packets",
+        "why": "A production netcode layer needs a deterministic authoritative loop with measured client prediction divergence"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "32d184e42cdf9a73c7e94d638590ba654fdad82df5c081a2d0f668e94e993f20",
+      "status": "in_progress",
+      "task_id": "keystone-net-runtime-v1",
+      "timestamp": 1795916791.98859,
+      "timestamp_str": "2026-11-29 04:46:31"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Networking runtime landed in bd1eb08: authoritative NetSimulation fixed-step snapshots, shared StepPredictor, NetRuntime pairing PredictionClient with authority and counting reconciliation divergence, JSON serialization rebuilding client state from confirmed snapshots and pending packets; 5 failing-first replay contracts plus 2 module tests; full suite 915 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-net-runtime-v1",
+      "timestamp": 1795917062.16553,
+      "timestamp_str": "2026-11-29 04:51:02"
     }
   ],
   "version": 1
