@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795980096.48427,
-    "completed_head": "5630fa2641aeb486f002b8309f7cf8f8d084ca82",
-    "completed_tree": "20a141606d721366d6f365b3c6b3dfccec22c7ad",
+    "completed_at": 1795980104.40267,
+    "completed_head": "a7f2ee376e7f27cf7c467a27edef1ee36211467e",
+    "completed_tree": "d2df225d57ed3324b7105f53101acbf251dfac0c",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795987294.08159,
+    "lease_until": 1795987300.77545,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-build-profiles-v1",
-    "updated_at": 1795980094.08159
+    "task_id": "keystone-animation-montage-v1",
+    "updated_at": 1795980100.77545
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-visual-regression-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-impostor-lod-v1",
-      "timestamp": 1795978946.07874,
-      "timestamp_str": "2026-11-29 22:02:26"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] visual_regression landed in 835c72b: subagent-authored MAE/PSNR/SSIM golden-image gate with engine visual_regression_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1330 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-visual-regression-v1",
-      "timestamp": 1795978946.07874,
-      "timestamp_str": "2026-11-29 22:02:26"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-animation-montage-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-build-profiles-v1",
-      "timestamp": 1795979080.39259,
-      "timestamp_str": "2026-11-29 22:04:40"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing animation montage composite",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-animation-montage-v1",
+      "timestamp": 1795979080.39259,
+      "timestamp_str": "2026-11-29 22:04:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-animation-montage-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-build-profiles-v1",
       "timestamp": 1795979080.39259,
       "timestamp_str": "2026-11-29 22:04:40"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-path-tracing-cache-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-animation-montage-v1",
+      "timestamp": 1795980078.9417,
+      "timestamp_str": "2026-11-29 22:21:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] path_tracing_cache landed in 660a6f8: subagent-authored fixed-seed radiance cache with engine path_trace_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1348 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-path-tracing-cache-v1",
-      "timestamp": 1795980078.9417,
-      "timestamp_str": "2026-11-29 22:21:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-path-tracing-cache-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-animation-montage-v1",
       "timestamp": 1795980078.9417,
       "timestamp_str": "2026-11-29 22:21:18"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-build-profiles-v1",
       "timestamp": 1795980096.48427,
       "timestamp_str": "2026-11-29 22:21:36"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] animation_montage landed in 660a6f8: subagent-authored composite sections with notify firing and engine montage_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1348 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-animation-montage-v1",
+      "timestamp": 1795980100.77545,
+      "timestamp_str": "2026-11-29 22:21:40"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-animation-montage-v1' completed successfully.",
+      "head": "a7f2ee376e7f27cf7c467a27edef1ee36211467e",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-animation-montage-v1",
+      "timestamp": 1795980104.40267,
+      "timestamp_str": "2026-11-29 22:21:44"
     }
   ],
   "version": 1
