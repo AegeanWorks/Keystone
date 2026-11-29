@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795984434.43363,
-    "completed_head": "06d20f2e840691e3837fe301e62c1c9902e393a8",
-    "completed_tree": "5844400451535cde3ae2d9c41815427f2b1aab4b",
+    "completed_at": 1795984440.60103,
+    "completed_head": "3e9793e4913d5d2d73bfeb6b9558236d60ba4ec5",
+    "completed_tree": "7b0489f46d3f80612b8bc4f96fc8d278c5cc46fb",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795991633.08049,
+    "lease_until": 1795991637.42921,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-quest-log-v1",
-    "updated_at": 1795984433.08049
+    "task_id": "keystone-dialogue-tree-v1",
+    "updated_at": 1795984437.42921
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-loot-tables-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-progression-v1",
-      "timestamp": 1795982842.2582,
-      "timestamp_str": "2026-11-29 23:07:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] loot_tables landed in 7728de3: subagent-authored weighted drops with pity and engine loot_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1366 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-loot-tables-v1",
-      "timestamp": 1795982842.2582,
-      "timestamp_str": "2026-11-29 23:07:22"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-dialogue-tree-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-quest-log-v1",
-      "timestamp": 1795983063.67237,
-      "timestamp_str": "2026-11-29 23:11:03"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing dialogue tree",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-dialogue-tree-v1",
+      "timestamp": 1795983063.67237,
+      "timestamp_str": "2026-11-29 23:11:03"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-dialogue-tree-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-quest-log-v1",
       "timestamp": 1795983063.67237,
       "timestamp_str": "2026-11-29 23:11:03"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-achievement-tracker-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-dialogue-tree-v1",
+      "timestamp": 1795984424.72987,
+      "timestamp_str": "2026-11-29 23:33:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] achievement_tracker landed in c0872b5: subagent-authored one-shot achievement unlocks with engine achievements_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1384 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-achievement-tracker-v1",
-      "timestamp": 1795984424.72987,
-      "timestamp_str": "2026-11-29 23:33:44"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-achievement-tracker-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-dialogue-tree-v1",
       "timestamp": 1795984424.72987,
       "timestamp_str": "2026-11-29 23:33:44"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-quest-log-v1",
       "timestamp": 1795984434.43363,
       "timestamp_str": "2026-11-29 23:33:54"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] dialogue_tree landed in c0872b5: subagent-authored branching dialogue with bounded history and engine dialogue_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1384 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-dialogue-tree-v1",
+      "timestamp": 1795984437.42921,
+      "timestamp_str": "2026-11-29 23:33:57"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-dialogue-tree-v1' completed successfully.",
+      "head": "3e9793e4913d5d2d73bfeb6b9558236d60ba4ec5",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-dialogue-tree-v1",
+      "timestamp": 1795984440.60103,
+      "timestamp_str": "2026-11-29 23:34:00"
     }
   ],
   "version": 1
