@@ -180,3 +180,6 @@ mod crafting_parity;
 mod visual_regression_parity;
 mod mesh_simplify_parity;
 mod impostor_lod_parity;
+mod path_tracing_cache_parity;
+mod build_profiles_parity;
+mod animation_montage_parity;

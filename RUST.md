@@ -239,6 +239,9 @@ in-tree.
 | `visual_regression` | testing | Replayable MAE/PSNR/SSIM golden-image gates |
 | `mesh_simplify` | geometry | Replayable QEM edge collapses with canonical tie-breaks |
 | `impostor_lod` | rendering | Replayable azimuth-binned billboard LOD selection |
+| `path_tracing_cache` | rendering | Replayable fixed-seed radiance cache |
+| `build_profiles` | tooling | Replayable build profile and import preset registry |
+| `animation_montage` | animation | Replayable composite sections with notify firing |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

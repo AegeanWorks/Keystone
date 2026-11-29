@@ -203,6 +203,9 @@ renderer statistics.
   `visual_regression` gates frames with replayable MAE/PSNR/SSIM metrics.
   `mesh_simplify` reduces triangle counts with deterministic edge collapses.
   `impostor_lod` selects replayable view-binned billboard LOD levels.
+  `path_tracing_cache` stores replayable fixed-seed radiance samples.
+  `build_profiles` registers replayable build profiles and import presets.
+  `animation_montage` composites sections and fires notifies deterministically.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -184,6 +184,12 @@ pub struct Engine<G: GameModule> {
     pub simplify: crate::mesh_simplify::SimplifyRuntime,
     /// View-binned impostor selection.
     pub impostor_runtime: crate::impostor_lod::ImpostorRuntime,
+    /// Path tracing radiance cache.
+    pub path_trace_runtime: crate::path_tracing_cache::TraceRuntime,
+    /// Build profile registry.
+    pub build_profiles: crate::build_profiles::ProfileRuntime,
+    /// Animation montage composite.
+    pub montage: crate::animation_montage::MontageRuntime,
     step: f64,
 }
 
@@ -269,6 +275,18 @@ impl<G: GameModule> Engine<G> {
         let impostor_runtime = crate::impostor_lod::ImpostorRuntime::new(
             crate::impostor_lod::ImpostorSettings::new(8, 48, 60.0, 96.0, 2.0, 0.1, 16)
                 .expect("default impostor settings are valid"),
+        );
+        let path_trace_runtime = crate::path_tracing_cache::TraceRuntime::new(
+            crate::path_tracing_cache::TraceSettings::new(32, 24, 4, 0xC0FFEE, 3)
+                .expect("default path trace settings are valid"),
+        ).expect("default path trace runtime is valid");
+        let build_profiles = crate::build_profiles::ProfileRuntime::new(
+            crate::build_profiles::ProfileSettings::new(8, 8)
+                .expect("default profile settings are valid"),
+        );
+        let montage = crate::animation_montage::MontageRuntime::new(
+            crate::animation_montage::MontageSettings::new(8, 16, 0.1)
+                .expect("default montage settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -556,6 +574,7 @@ impl<G: GameModule> Engine<G> {
             inventory, audio_filter, subtitle_track, fluid_runtime, ragdoll_runtime,
             audio_occlusion, waveform_synth, equipment, spawn_director,
             motion_match, formation, crafting, visual_regression, simplify, impostor_runtime,
+            path_trace_runtime, build_profiles, montage,
             step: 1.0 / 60.0,
         })
     }
@@ -826,6 +845,16 @@ impl<G: GameModule> Engine<G> {
     pub fn simplify_report(&self) -> serde_json::Value { self.simplify.report() }
 
     pub fn impostor_report(&self) -> serde_json::Value { self.impostor_runtime.report() }
+
+    pub fn path_trace_report(&self) -> serde_json::Value { self.path_trace_runtime.report() }
+
+    pub fn build_profiles_report(&self) -> serde_json::Value { self.build_profiles.settings().report() }
+
+    pub fn montage_report(&self) -> serde_json::Value {
+        let mut report = self.montage.report();
+        report["max_sections"] = self.montage.settings().report()["max_sections"].clone();
+        report
+    }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

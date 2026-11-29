@@ -3589,3 +3589,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Sprites and cluster LOD existed but no azimuth-binned impostor selection with hysteresis.
 - **Decision**: Add an `impostor_lod` module (authored by a subagent) with serializable screen-space thresholds, azimuth binning, hysteresis state and billboard-corner helper, replayable via JSON. Engine owns a runtime and exposes `impostor_report()`. CPU selection is authoritative; rendering reuses existing sprite paths.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins bin mapping and hysteresis stability. Two module tests pin invalid bins and camera-facing corners. Snapshots are owned copies.
+
+### ADR-472: Add deterministic path tracing radiance cache
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Lightmapping and GI baked offline but there was no fixed-seed radiance cache for repeated trace passes.
+- **Decision**: Add a `path_tracing_cache` module (authored by a subagent) with serializable sample/bounce settings and an LCG-jittered deterministic radiance field replayable via JSON. Engine owns a cache and exposes `path_trace_report()`. CPU-only for the first wave.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins seed sensitivity. Two module tests pin invalid samples and LCG determinism. Snapshots are owned copies.
+
+### ADR-473: Add deterministic build profiles and import presets
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Engine build carried one hard-coded profile descriptor; there was no named profile/preset registry.
+- **Decision**: Add a `build_profiles` module (authored by a subagent) with serializable build profiles and import presets, deterministic registration/selection and JSON replay. Engine owns a registry and exposes `build_profiles_report()`. No GPU path is warranted for configuration records.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins canonical registration and atomic selection. Two module tests pin invalid capacity and unknown names. Snapshots are owned copies.
+
+### ADR-474: Add deterministic animation montage composite
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Animation clips had notifies but no composite sections/slots with deterministic advance and fired-notify tracking.
+- **Decision**: Add an `animation_montage` module (authored by a subagent) with serializable sections, notifies and blend settings, fixed-step playback and JSON replay. Engine owns a montage and exposes `montage_report()`. Existing animation controllers consume the chosen pose; no new shader.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins notify order and replay. Two module tests pin invalid capacity and single-fire notifies. Snapshots are owned copies.

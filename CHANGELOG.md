@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored path tracing cache, build profiles and animation montage.
 - Added subagent-authored perceptual image metrics, quadric mesh simplification and impostor LOD.
 - Added subagent-authored motion matching, formation AI and crafting.
 - Added subagent-authored waveform synthesis, equipment slots and spawn director.
