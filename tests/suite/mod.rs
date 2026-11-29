@@ -92,3 +92,4 @@ mod graph_interaction_parity;
 mod native_binary_parity;
 mod engine_executable_parity;
 mod cross_engine_parity;
+mod gui_widgets_parity;

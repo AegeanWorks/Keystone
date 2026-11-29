@@ -105,7 +105,8 @@ renderer statistics.
   verification and real host launch probes. `engine_build` packages the
   fully linked cargo release engine binary with a digest manifest and launch test.
   Cross-target builds produce both Windows PE and Linux ELF engine binaries
-  with host-appropriate launch verification. See `GPU_PARITY.md` for the mapping from
+  with host-appropriate launch verification. `gui_widgets` draws inspector,
+  timeline and asset-browser panels in the editor overlay with picking. See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
   amplitude envelopes and endpoint-preserving linear resampling for

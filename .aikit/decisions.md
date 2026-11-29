@@ -2973,3 +2973,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Engine packaging produced only the host binary, but shipped builds need both Windows PE and Linux ELF engine executables.
 - **Decision**: Add `CrossTarget` (windows-gnu and linux-musl triples), `CrossBuild`, `build_cross`, `verify_cross`, `launch_cross` and `build_cross_matrix` to `engine_build`. Linux builds use the self-contained musl target with rust-lld and static CRT. `content_pipeline::package_cross_engine` writes per-target manifests and copies both linked binaries.
 - **Consequences**: Five failing-first contracts verify both real linked binaries, their magic/digests, host-appropriate launch (host target executes; foreign target reports not launchable) and pipeline manifests. Cross builds are target-specific; host launch never attempts a foreign executable.
+
+### ADR-384: Draw retained-mode editor GUI widgets
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Editor widget state existed as descriptors but the winit/wgpu surface drew only gizmos and a scene preview, with no visible inspector, timeline tracks or asset cards.
+- **Decision**: Add a `gui_widgets` module that lays out inspector fields, asset cards, timeline tracks and a playhead into bounded screen rectangles, converts them to coloured quads through the gizmo mesh path, and hit-tests the topmost widget. Extend `EditorSurface` with a retained GUI frame and add `WgpuDevice::render_editor_gui` for the overlay.
+- **Consequences**: Three failing-first layout/picking contracts plus a real GPU screenshot contract verify deterministic bounds, mesh geometry, picking and non-black pixels. The GUI is a visual view of editor state and never mutates scene data.

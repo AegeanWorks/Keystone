@@ -68,6 +68,7 @@ pub struct EditorSurface {
     pub graph: crate::node_graph_editor::NodeGraph,
     pub property_rows: Vec<crate::node_graph_editor::PropertyRow>,
     pub interaction: crate::editor_interaction::EditorInteraction,
+    pub gui: crate::gui_widgets::GuiFrame,
 }
 
 impl Default for EditorSurface {
@@ -86,6 +87,7 @@ impl Default for EditorSurface {
             property_rows: Vec::new(),
             interaction: crate::editor_interaction::EditorInteraction::new(
                 crate::node_graph_editor::NodeGraph::new()),
+            gui: crate::gui_widgets::GuiFrame::default(),
         }
     }
 }
@@ -203,6 +205,17 @@ impl EditorSurface {
         crate::node_graph_editor::resolve_drop(&self.graph, asset, point, radius)
     }
 
+    /// Rebuild the retained-mode GUI from the current widget descriptors.
+    pub fn rebuild_gui(&mut self, width: usize, height: usize) -> Result<()> {
+        self.gui = crate::gui_widgets::build_gui_frame(&self.widgets, width, height)?;
+        Ok(())
+    }
+
+    /// Hit-test the drawn GUI widgets under a pointer position.
+    pub fn pick_gui(&self, x: f64, y: f64) -> Option<usize> {
+        crate::gui_widgets::pick_gui_widget(&self.gui, x, y)
+    }
+
     pub fn widgets_report(&self) -> Value { self.widgets.report() }
     pub fn widget_frame(&self) -> crate::editor_widgets::WidgetFrame { self.widgets.clone() }
 
@@ -240,6 +253,7 @@ impl EditorSurface {
             "widgets": self.widgets.report(),
             "graph": self.graph.report(),
             "interaction": self.interaction.report(),
+            "gui": self.gui.report(),
             "properties": self.property_rows.iter().map(|row| json!({
                 "label": row.label, "value": row.value, "rect": row.rect,
             })).collect::<Vec<_>>(),

@@ -1710,6 +1710,14 @@ impl WgpuDevice {
         self.read_texture_rgba(&target, width, height)
     }
 
+    /// Render the retained-mode editor GUI overlay.
+    #[cfg(feature = "gpu")]
+    pub fn render_editor_gui(
+        &self, frame: &crate::gui_widgets::GuiFrame, width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        self.render_editor_gizmos(&frame.mesh(), width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(

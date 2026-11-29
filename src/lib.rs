@@ -90,6 +90,7 @@ pub mod audio_device;
 pub mod gltf;
 pub mod gltf_import;
 pub mod gpu;
+pub mod gui_widgets;
 pub mod gbuffer;
 pub mod gpu_passes;
 pub mod hash;
