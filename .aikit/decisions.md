@@ -4,7 +4,7 @@ Why this project is built the way it is, oldest first. One entry per decision th
 contract, a dependency, a data format or the architecture; IDs are consecutive and never reused.
 
 <!-- Entry format:
-### ADR-NNN: <decision in one line>
+## ADR-NNN: <decision in one line>
 - **Date**: YYYY-MM-DD
 - **Status**: Accepted
 - **Context**: <what forced the decision>
