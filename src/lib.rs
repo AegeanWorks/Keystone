@@ -222,6 +222,7 @@ pub mod steering;
 pub mod stream_state;
 pub mod testing;
 pub mod terrain_clipmap;
+pub mod terrain_splat;
 pub mod texture;
 pub mod virtual_texture;
 pub mod virtual_shadow;

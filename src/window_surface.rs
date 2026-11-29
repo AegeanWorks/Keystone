@@ -101,6 +101,8 @@ pub struct EditorSurface {
     /// Editable ability definition graph.
     pub ability_editor: crate::gameplay_abilities::AbilityEditor,
     pub ability_gui: crate::gui_widgets::GuiFrame,
+    /// Editable terrain splat layer document.
+    pub splat_editor: crate::terrain_splat::SplatEditor,
 }
 
 impl Default for EditorSurface {
@@ -141,6 +143,15 @@ impl Default for EditorSurface {
                     "strike", "Strike", 1.0, 0.0, vec![]).unwrap(),
             ]).expect("default ability editor is valid"),
             ability_gui: crate::gui_widgets::GuiFrame::default(),
+            splat_editor: crate::terrain_splat::SplatEditor::new(
+                crate::terrain_splat::SplatDocument::new(
+                    "default", 8,
+                    vec![crate::terrain_splat::SplatLayer::new(
+                        "grass", "Grass", crate::math3d::Vec3::new(0.2, 0.5, 0.15),
+                        0.8, 0.0, 0.0, 0.0,
+                    ).expect("default splat layer is valid")],
+                ).expect("default splat document is valid"),
+            ).expect("default splat editor is valid"),
         }
     }
 }
@@ -341,6 +352,12 @@ impl EditorSurface {
         crate::gui_widgets::pick_gui_widget(&self.ability_gui, x, y)
     }
 
+    /// Refresh asset-browser cards from the splat layer document.
+    pub fn refresh_splat_browser(&mut self, width: usize, height: usize) -> Result<()> {
+        self.widgets.cards = self.splat_editor.refresh_browser(width, height)?;
+        Ok(())
+    }
+
     /// Route an OS key with modifier state into command dispatch.
     pub fn route_key(
         &mut self, key: &str, ctrl: bool, alt: bool, shift: bool,
@@ -432,6 +449,7 @@ impl EditorSurface {
             "behavior_gui": self.behavior_gui.report(),
             "ability_editor": self.ability_editor.report(),
             "ability_gui": self.ability_gui.report(),
+            "splat_editor": self.splat_editor.report(),
             "last_command": self.last_command,
             "hovered_widget": self.hovered_widget,
             "properties": self.property_rows.iter().map(|row| json!({

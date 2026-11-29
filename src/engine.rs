@@ -58,6 +58,8 @@ pub struct Engine<G: GameModule> {
     pub ability_runtime: crate::gameplay_abilities::AbilityRuntime,
     /// Virtual shadow atlas assignment state.
     pub virtual_shadow: crate::virtual_shadow::VirtualShadowRuntime,
+    /// Terrain material splat runtime.
+    pub splat_runtime: crate::terrain_splat::SplatRuntime,
     step: f64,
 }
 
@@ -86,6 +88,15 @@ impl<G: GameModule> Engine<G> {
         let behavior_tree = crate::behavior_tree::BehaviorTree::new(
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
+        let splat_runtime = crate::terrain_splat::SplatRuntime::new(
+            crate::terrain_splat::SplatDocument::new(
+                "default", 8,
+                vec![crate::terrain_splat::SplatLayer::new(
+                    "grass", "Grass", crate::math3d::Vec3::new(0.2, 0.5, 0.15),
+                    0.8, 0.0, 0.0, 0.0,
+                ).expect("default splat layer is valid")],
+            ).expect("default splat document is valid"),
+        ).expect("default splat runtime is valid");
         let virtual_shadow = crate::virtual_shadow::VirtualShadowRuntime::new(
             crate::virtual_shadow::VirtualShadowSettings::new(128, 32, 4, 0.001)
                 .expect("default virtual shadow settings are valid"),
@@ -141,6 +152,7 @@ impl<G: GameModule> Engine<G> {
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
+            splat_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -225,6 +237,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.retarget_runtime.step(self.step);
         let _ = self.behavior_runtime.step(self.step);
         let _ = self.ability_runtime.step(self.step);
+        let _ = self.splat_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -263,6 +276,8 @@ impl<G: GameModule> Engine<G> {
     pub fn ability_report(&self) -> serde_json::Value { self.ability_runtime.report() }
 
     pub fn virtual_shadow_report(&self) -> serde_json::Value { self.virtual_shadow.report() }
+
+    pub fn splat_report(&self) -> serde_json::Value { self.splat_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

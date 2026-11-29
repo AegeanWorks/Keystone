@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic terrain material splatting with serialized layers, fixed-step masks, GPU blending and asset-browser editing.
 - Added GPU-driven virtual shadow maps with compute light culling, atlas depth rendering and serialized settings.
 - Added deterministic gameplay abilities with cooldowns, resources, timed effects and widget-backed editor graphs.
 - Added a stateful fixed-step behavior-tree runtime with serialized blackboard and widget-backed editor graph editing.

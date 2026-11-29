@@ -176,6 +176,7 @@ in-tree.
 | `behavior_runtime` | AI/editor | Stateful fixed-step behavior evaluation and widget-backed graph editing |
 | `gameplay_abilities` | gameplay/editor | Serialized abilities, cooldown/resource state, timed effects and graph editing |
 | `virtual_shadow` | rendering | Serialized virtual shadow settings, compute light culling and atlas depth rendering |
+| `terrain_splat` | rendering/editor | Serialized splat layers, fixed-step mask evaluation and GPU material blending |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

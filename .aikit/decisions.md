@@ -3148,3 +3148,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Directional shadow maps existed but there was no virtual atlas with compute light culling or replayable page assignments.
 - **Decision**: Add a `virtual_shadow` module with serializable settings, bounded lights and deterministic caster-to-light page assignments. Add `vsm_cull.wgsl` to count casters per light into a storage buffer, `vsm_depth.wgsl` to rasterize casters into an R32Float atlas, and `vsm_apply.wgsl` to sample the atlas and shade the frame. Add `WgpuDevice::render_virtual_shadows` and engine `virtual_shadow_report()`.
 - **Consequences**: Two default contracts pin settings/assignment replay and engine wiring; a hardware contract proves deterministic caster counts and caster-dependent shadowed pixels. One module test pins light-count validation. Snapshots are owned copies and never mutate scene data.
+
+### ADR-409: Add deterministic terrain material splatting
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Terrain clipmaps and PBR texturing existed but there was no layered material splat document, fixed-step mask evaluation or GPU blending path.
+- **Decision**: Add a `terrain_splat` module with serializable layers/documents, deterministic height/slope weight masks evaluated per fixed step, a blended CPU sample API, and a reversible editor that refreshes asset-browser cards. Add `terrain_splat.wgsl` and `WgpuDevice::render_terrain_splat`, which uploads the mask and layer parameters and blends them into a shaded fullscreen image. Engine advances the runtime; `EditorSurface` exposes `refresh_splat_browser()`.
+- **Consequences**: Five default contracts pin document round-trip, mask replay/blending, editor undo/browser, surface wiring and engine report; a hardware contract proves deterministic pixels and layer-color dependence. Two module tests pin invalid steps and editor reporting. Snapshots are owned copies and never mutate layer documents.
