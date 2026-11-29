@@ -154,6 +154,12 @@ pub struct Engine<G: GameModule> {
     pub area_light_runtime: crate::area_light::AreaLightRuntime,
     /// Screen-space refraction state.
     pub refraction_runtime: crate::screen_space_refraction::RefractionRuntime,
+    /// Transactional item inventory.
+    pub inventory: crate::inventory::InventoryRuntime,
+    /// Biquad audio filter.
+    pub audio_filter: crate::audio_filter::FilterRuntime,
+    /// Subtitle caption scheduler.
+    pub subtitle_track: crate::subtitle_track::SubtitleRuntime,
     step: f64,
 }
 
@@ -196,6 +202,19 @@ impl<G: GameModule> Engine<G> {
             crate::screen_space_refraction::RefractionSettings::new(64, 48, 16, 1.33, 0.5, 0.1)
                 .expect("default refraction settings are valid"),
         ).expect("default refraction runtime is valid");
+        let inventory = crate::inventory::InventoryRuntime::new(
+            crate::inventory::InventorySettings::new(8, 16, 100.0)
+                .expect("default inventory settings are valid"),
+        );
+        let audio_filter = crate::audio_filter::FilterRuntime::new(
+            crate::audio_filter::FilterSettings::new(
+                crate::audio_filter::FilterKind::LowPass, 8000.0, 0.7071, 22050,
+            ).expect("default audio filter settings are valid"),
+        ).expect("default audio filter runtime is valid");
+        let subtitle_track = crate::subtitle_track::SubtitleRuntime::new(
+            crate::subtitle_track::SubtitleSettings::new("en", 2, 0.25)
+                .expect("default subtitle settings are valid"),
+        );
         let audio_dynamics = crate::audio_dynamics::DynamicsRuntime::new(
             crate::audio_dynamics::DynamicsSettings::new(-18.0, 4.0, 6.0, 16, 128, 6.0, 0.0)
                 .expect("default dynamics settings are valid"),
@@ -454,6 +473,7 @@ impl<G: GameModule> Engine<G> {
             cloth_runtime, day_cycle_runtime, gi_runtime, sss_runtime, destruction_runtime,
             net_sim, localization, asset_references, audio_dynamics, health, command_palette,
             upscale_runtime, area_light_runtime, refraction_runtime,
+            inventory, audio_filter, subtitle_track,
             step: 1.0 / 60.0,
         })
     }
@@ -678,6 +698,12 @@ impl<G: GameModule> Engine<G> {
     pub fn area_light_report(&self) -> serde_json::Value { self.area_light_runtime.report() }
 
     pub fn refraction_report(&self) -> serde_json::Value { self.refraction_runtime.report() }
+
+    pub fn inventory_report(&self) -> serde_json::Value { self.inventory.report() }
+
+    pub fn audio_filter_report(&self) -> serde_json::Value { self.audio_filter.report() }
+
+    pub fn subtitle_report(&self) -> serde_json::Value { self.subtitle_track.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

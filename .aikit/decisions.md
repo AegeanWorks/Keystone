@@ -3484,3 +3484,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: SSR handled reflections but no Snell/Beer-Lambert refraction transport existed.
 - **Decision**: Add a `screen_space_refraction` module (authored by a subagent) with serializable IOR/thickness/dispersion, deterministic ray-marched offsets and absorption replayable via JSON. Engine owns a runtime and exposes `refraction_report()`. GPU compositing is deferred to a later wave.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins IOR-dependent offsets and absence of NaN. Two module tests pin invalid IOR and bounded offsets. Snapshots are owned copies.
+
+### ADR-457: Add deterministic inventory
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Save games stored opaque payloads but there was no reusable item container with stack/capacity/weight rules.
+- **Decision**: Add an `inventory` module (authored by a subagent) with serializable slots/stack/weight settings, transactional add/remove/move operations and JSON replay. Engine owns an inventory and exposes `inventory_report()`. No GPU path is warranted for discrete bookkeeping.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins transactional stacking and capacity. Two module tests pin invalid settings and all-or-nothing adds. Snapshots are owned copies.
+
+### ADR-458: Add deterministic biquad audio filter
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Audio covered voices, spatialization and reverb but not frequency-selective filtering.
+- **Decision**: Add an `audio_filter` module (authored by a subagent) with serializable low/high/band-pass settings, RBJ coefficients and a replayable sample recurrence. Engine owns a filter and exposes `audio_filter_report()`. No GPU path is warranted for a sequential recurrence.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins chunk/whole equivalence and high-pass attenuation. Two module tests pin invalid cutoff and DC pass. Snapshots are owned copies.
+
+### ADR-459: Add deterministic subtitle scheduling
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Localization resolved strings but nothing scheduled timed captions for HUD rendering.
+- **Decision**: Add a `subtitle_track` module (authored by a subagent) with serializable locale/line/margin settings, timed caption active sets and JSON replay. Engine owns a track and exposes `subtitle_report()`. Text reuses the existing font/UI paths; no new shader.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins active boundaries and priority ordering. Two module tests pin invalid line counts and boundary behavior. Snapshots are owned copies.

@@ -165,3 +165,6 @@ mod command_palette_parity;
 mod temporal_upscale_parity;
 mod area_light_parity;
 mod screen_space_refraction_parity;
+mod inventory_parity;
+mod audio_filter_parity;
+mod subtitle_track_parity;

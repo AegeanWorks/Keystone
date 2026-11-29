@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored inventory, biquad audio filter and subtitle scheduler.
 - Added subagent-authored temporal upscale, rectangular area lights and screen-space refraction (CPU-first).
 - Added subagent-authored audio dynamics, per-entity health and fuzzy command palette.
 - Added subagent-authored network link simulation, localization catalogs and asset reference graph.

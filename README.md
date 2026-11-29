@@ -188,6 +188,9 @@ renderer statistics.
   `temporal_upscale` reconstructs replayable higher-resolution frames.
   `area_light` evaluates replayable rectangular emitter irradiance.
   `screen_space_refraction` traces replayable refraction offsets and absorption.
+  `inventory` holds transactional, replayable item stacks.
+  `audio_filter` applies replayable biquad low/high/band-pass filtering.
+  `subtitle_track` schedules replayable timed captions.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
