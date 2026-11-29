@@ -3134,3 +3134,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Behavior trees already evaluated pure facts deterministically but had no stateful fixed-step runtime, serialized blackboard or editor graph editing through the widget layer.
 - **Decision**: Add a `behavior_runtime` module with a stateful `BehaviorRuntime` wrapping the existing tree, a JSON-serializable blackboard and recorded status/actions, and a reversible `BehaviorEditor` that lays tree nodes out as retained widgets. Engine advances the runtime on its fixed clock; `EditorSurface` owns the editor with `rebuild_behavior_gui()` and `pick_behavior_gui()`.
 - **Consequences**: Five default contracts pin runtime replay, tree JSON compatibility, editor undo/redo, widget picking and engine wiring; a hardware contract renders the graph through the wgpu overlay. Two module tests pin defaults and node validation. Editor history owns tree copies and runtime evaluation never mutates source trees.
+
+### ADR-407: Add a deterministic gameplay ability and effect system
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: No ability definitions, cooldown/resource state or fixed-step effect execution existed in the engine.
+- **Decision**: Add a `gameplay_abilities` module with serializable ability definitions, effect specs (damage/heal/buff/debuff), a fixed-step `AbilityRuntime` tracking cooldowns, mana/health/power attributes and timed effects, and a reversible `AbilityEditor` laying definitions/effects out as retained widgets. Engine advances the runtime on its clock; `EditorSurface` exposes `rebuild_ability_gui()` and `pick_ability_gui()`.
+- **Consequences**: Five default contracts pin definition round-trip, cast/cooldown/effect replay, editor undo/redo and engine wiring; a hardware contract renders the graph through the wgpu overlay. Two module tests pin effect-kind parsing and editor validation. Runtime snapshots are owned copies and never mutate definitions.

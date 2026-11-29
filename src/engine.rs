@@ -54,6 +54,8 @@ pub struct Engine<G: GameModule> {
     pub retarget_runtime: crate::animation_retarget::RetargetRuntime,
     /// Fixed-step gameplay behavior runtime.
     pub behavior_runtime: crate::behavior_runtime::BehaviorRuntime,
+    /// Fixed-step gameplay ability state.
+    pub ability_runtime: crate::gameplay_abilities::AbilityRuntime,
     step: f64,
 }
 
@@ -82,6 +84,13 @@ impl<G: GameModule> Engine<G> {
         let behavior_tree = crate::behavior_tree::BehaviorTree::new(
             crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
+        let ability_runtime = crate::gameplay_abilities::AbilityRuntime::new(vec![
+            crate::gameplay_abilities::AbilityDefinition::new(
+                "strike", "Strike", 1.0, 0.0, vec![crate::gameplay_abilities::EffectSpec::new(
+                    crate::gameplay_abilities::EffectKind::Damage, 5.0, 0.0,
+                ).expect("default effect is valid")],
+            ).expect("default ability is valid"),
+        ]).expect("default ability runtime is valid");
         let retarget_runtime = crate::animation_retarget::RetargetRuntime::new(
             retarget_profile.clone(),
             crate::animation::AnimationClip::empty("default-retarget")
@@ -122,7 +131,7 @@ impl<G: GameModule> Engine<G> {
             debug_draw: crate::debug_draw::DebugDraw::new(),
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
-            retarget_runtime, behavior_runtime,
+            retarget_runtime, behavior_runtime, ability_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -206,6 +215,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.anim_runtime.step();
         let _ = self.retarget_runtime.step(self.step);
         let _ = self.behavior_runtime.step(self.step);
+        let _ = self.ability_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -240,6 +250,8 @@ impl<G: GameModule> Engine<G> {
     pub fn retarget_report(&self) -> serde_json::Value { self.retarget_runtime.report() }
 
     pub fn behavior_report(&self) -> serde_json::Value { self.behavior_runtime.report() }
+
+    pub fn ability_report(&self) -> serde_json::Value { self.ability_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

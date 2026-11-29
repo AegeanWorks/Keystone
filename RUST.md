@@ -174,6 +174,7 @@ in-tree.
 | `character_motor` | physics/runtime | Capsule ground detection, jump timing, step handling and serialized fixed-step state |
 | `animation_retarget` | animation | Serialized skeleton bone mappings and fixed-step target pose evaluation |
 | `behavior_runtime` | AI/editor | Stateful fixed-step behavior evaluation and widget-backed graph editing |
+| `gameplay_abilities` | gameplay/editor | Serialized abilities, cooldown/resource state, timed effects and graph editing |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

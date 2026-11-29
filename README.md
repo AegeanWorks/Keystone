@@ -138,6 +138,7 @@ renderer statistics.
   `animation_retarget` maps serialized skeleton bones and evaluates target
   poses on the engine's fixed clock. `behavior_runtime` advances serialized
   behavior trees and blackboards and edits graphs in the widget layer.
+  `gameplay_abilities` adds cooldown/resource-driven effects and ability graphs.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -98,6 +98,9 @@ pub struct EditorSurface {
     /// Editable gameplay behavior graph.
     pub behavior_editor: crate::behavior_runtime::BehaviorEditor,
     pub behavior_gui: crate::gui_widgets::GuiFrame,
+    /// Editable ability definition graph.
+    pub ability_editor: crate::gameplay_abilities::AbilityEditor,
+    pub ability_gui: crate::gui_widgets::GuiFrame,
 }
 
 impl Default for EditorSurface {
@@ -133,6 +136,11 @@ impl Default for EditorSurface {
                 crate::behavior_tree::BehaviorTree::new(
                     crate::behavior_tree::BehaviorNode::Action("idle".to_string()))),
             behavior_gui: crate::gui_widgets::GuiFrame::default(),
+            ability_editor: crate::gameplay_abilities::AbilityEditor::new(vec![
+                crate::gameplay_abilities::AbilityDefinition::new(
+                    "strike", "Strike", 1.0, 0.0, vec![]).unwrap(),
+            ]).expect("default ability editor is valid"),
+            ability_gui: crate::gui_widgets::GuiFrame::default(),
         }
     }
 }
@@ -322,6 +330,17 @@ impl EditorSurface {
         crate::gui_widgets::pick_gui_widget(&self.behavior_gui, x, y)
     }
 
+    /// Rebuild the ability graph widgets from the editor state.
+    pub fn rebuild_ability_gui(&mut self, width: usize, height: usize) -> Result<()> {
+        self.ability_gui = self.ability_editor.to_gui_frame(width as f64, height as f64)?;
+        Ok(())
+    }
+
+    /// Hit-test an ability graph widget.
+    pub fn pick_ability_gui(&self, x: f64, y: f64) -> Option<usize> {
+        crate::gui_widgets::pick_gui_widget(&self.ability_gui, x, y)
+    }
+
     /// Route an OS key with modifier state into command dispatch.
     pub fn route_key(
         &mut self, key: &str, ctrl: bool, alt: bool, shift: bool,
@@ -411,6 +430,8 @@ impl EditorSurface {
             "workspace_gui": self.workspace_gui.report(),
             "behavior_editor": self.behavior_editor.report(),
             "behavior_gui": self.behavior_gui.report(),
+            "ability_editor": self.ability_editor.report(),
+            "ability_gui": self.ability_gui.report(),
             "last_command": self.last_command,
             "hovered_widget": self.hovered_widget,
             "properties": self.property_rows.iter().map(|row| json!({
