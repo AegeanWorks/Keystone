@@ -1,47 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795982852.07055,
-    "completed_head": "326a9ea4b062704fa3b7851c27700b8473164d21",
-    "completed_tree": "94a9f6ad22637c11bd89ffa20ffdf5251f7d3c05",
+    "completed_at": 1795982878.28317,
+    "completed_head": "c98f8d4c8455139eb35f377e052c158828d9a332",
+    "completed_tree": "c46ce5e3a0f7e8dac47f4ad495fdca57723afe84",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795990042.2582,
+    "lease_until": 1795990073.19758,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-loot-tables-v1",
-    "updated_at": 1795982842.2582
+    "task_id": "keystone-status-effects-v1",
+    "updated_at": 1795982873.19758
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-animation-montage-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-build-profiles-v1",
-      "timestamp": 1795979080.39259,
-      "timestamp_str": "2026-11-29 22:04:40"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires animation montage composite"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-animation-montage-v1",
-      "timestamp": 1795979080.65961,
-      "timestamp_str": "2026-11-29 22:04:40"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-path-tracing-cache-v1' without --complete or --reset",
@@ -170,22 +142,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-status-effects-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-loot-tables-v1",
-      "timestamp": 1795980910.40337,
-      "timestamp_str": "2026-11-29 22:35:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing status effects",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-status-effects-v1",
+      "timestamp": 1795980910.40337,
+      "timestamp_str": "2026-11-29 22:35:10"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-status-effects-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-loot-tables-v1",
       "timestamp": 1795980910.40337,
       "timestamp_str": "2026-11-29 22:35:10"
     },
@@ -209,22 +181,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-progression-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-status-effects-v1",
+      "timestamp": 1795980911.34064,
+      "timestamp_str": "2026-11-29 22:35:11"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing XP progression",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-progression-v1",
-      "timestamp": 1795980911.34064,
-      "timestamp_str": "2026-11-29 22:35:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-progression-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-status-effects-v1",
       "timestamp": 1795980911.34064,
       "timestamp_str": "2026-11-29 22:35:11"
     },
@@ -284,6 +256,35 @@
       "task_id": "keystone-loot-tables-v1",
       "timestamp": 1795982852.07055,
       "timestamp_str": "2026-11-29 23:07:32"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] status_effects landed in 7728de3: subagent-authored timed buffs/debuffs with stack policies and engine status_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1366 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-status-effects-v1",
+      "timestamp": 1795982873.19758,
+      "timestamp_str": "2026-11-29 23:07:53"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-status-effects-v1' completed successfully.",
+      "head": "c98f8d4c8455139eb35f377e052c158828d9a332",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-status-effects-v1",
+      "timestamp": 1795982878.28317,
+      "timestamp_str": "2026-11-29 23:07:58"
     }
   ],
   "version": 1
