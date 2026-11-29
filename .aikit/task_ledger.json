@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795927797.67957,
-    "completed_head": "6fff128911341daa9aeb41477ca8b20d75e3ba62",
-    "completed_tree": "0c9e4c62f1a82bfbee4d3c89df22f231ce5bcb59",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795934996.91252,
+    "lease_until": 1795936039.01277,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-gameplay-tags-v1",
-    "updated_at": 1795927796.91252
+    "status": "in_progress",
+    "task_id": "keystone-volumetric-fog-v1",
+    "updated_at": 1795928839.01277
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Terrain clipmaps and PBR texturing exist but there is no deterministic material splatting runtime with serialized layer documents or editor browser wiring",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-terrain-splat-v1",
-      "timestamp": 1795923065.46695,
-      "timestamp_str": "2026-11-29 06:31:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first document replay browser and hardware splat screenshot contracts; [2/3] implement terrain_splat with fixed-step mask evaluation and WGSL PBR integration; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized layer documents with fixed-step mask evaluation give replayable terrain materials and asset-browser visibility",
-        "mitigation": "Write failing-first contracts for round-trip replay browser cards and hardware color differences, then run all gates",
-        "risks": "contract: new terrain_splat module, WGSL shader, wgpu method and surface/engine fields; dependency: existing terrain_height and PBR staging; concurrency: deterministic sorted mask evaluation on the engine tick; state: runtime snapshots are owned copies and never mutate layer documents",
-        "why": "Terrain authoring needs layered material splats with deterministic weights and GPU shading"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "bee5ece661fd8d5295995d82964d910e8832fff2fa1cd8967cddd8eee0355997",
-      "status": "in_progress",
-      "task_id": "keystone-terrain-splat-v1",
-      "timestamp": 1795923065.62484,
-      "timestamp_str": "2026-11-29 06:31:05"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Terrain splatting landed in dc0c1e6: serialized splat layers/documents, fixed-step height/slope mask evaluation with replayable state, reversible editor refreshing asset-browser cards, terrain_splat.wgsl PBR blending and WgpuDevice::render_terrain_splat, engine clock wiring and EditorSurface splat browser; 5 failing-first replay/editor contracts plus hardware color-dependent pixels and 2 module tests; full suite 986 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-terrain-splat-v1",
-      "timestamp": 1795923593.87477,
-      "timestamp_str": "2026-11-29 06:39:53"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-gameplay-tags-v1",
       "timestamp": 1795927797.67957,
       "timestamp_str": "2026-11-29 07:49:57"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "No volumetric fog subsystem with serialized settings, compute density integration or GPU compositing exists",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-volumetric-fog-v1",
+      "timestamp": 1795927879.18717,
+      "timestamp_str": "2026-11-29 07:51:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware fog screenshot contracts; [2/3] implement volumetric_fog with compute density integration and wgpu compositing; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized fog settings with deterministic integration give reproducible atmosphere and hardware-verified compositing",
+        "mitigation": "Write failing-first contracts for round-trip replay and hardware density-dependent pixels, then run all gates",
+        "risks": "contract: new volumetric_fog module, two WGSL shaders, wgpu method and engine field; dependency: existing storage buffer staging; concurrency: one compute invocation per pixel writing disjoint slots; state: runtime snapshots are owned copies",
+        "why": "Volumetric atmosphere is a core production rendering feature missing from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "7d260f208f77cfef98a688542db6d8cb00e4e2954eb14430f78e8b6b1845caa9",
+      "status": "in_progress",
+      "task_id": "keystone-volumetric-fog-v1",
+      "timestamp": 1795927879.35432,
+      "timestamp_str": "2026-11-29 07:51:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Volumetric fog landed in ab85b43: serialized fog settings with fixed-step analytic density integration and replayable state, fog_integrate.wgsl compute accumulation into a storage buffer, fog_composite.wgsl blending and WgpuDevice::render_volumetric_fog, engine clock wiring; 3 failing-first replay/engine contracts plus hardware density-dependent pixels and 2 module tests; full suite 1012 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-volumetric-fog-v1",
+      "timestamp": 1795928839.01277,
+      "timestamp_str": "2026-11-29 08:07:19"
     }
   ],
   "version": 1
