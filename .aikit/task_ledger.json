@@ -1,33 +1,19 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1795941476.68611,
+    "completed_head": "20d7ae19dd24a3848ab0958f8415b881f5797661",
+    "completed_tree": "d0731c2a6424e92b8c8380b589af9c6e8d50ac46",
     "continuations": [],
     "last_phase": "verification",
     "lease_until": 1795948675.93094,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-film-grain-v1",
     "updated_at": 1795941475.93094
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-ambient-occlusion-v1' completed successfully.",
-      "head": "2740e1d61573637109f6ea0d12a8bcb004fb0570",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-ambient-occlusion-v1",
-      "timestamp": 1795939806.23377,
-      "timestamp_str": "2026-11-29 11:10:06"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Motion vectors exist but there is no motion blur subsystem with serialized shutter settings and GPU accumulation",
@@ -300,6 +286,23 @@
       "task_id": "keystone-film-grain-v1",
       "timestamp": 1795941475.93094,
       "timestamp_str": "2026-11-29 11:37:55"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-film-grain-v1' completed successfully.",
+      "head": "20d7ae19dd24a3848ab0958f8415b881f5797661",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-film-grain-v1",
+      "timestamp": 1795941476.68611,
+      "timestamp_str": "2026-11-29 11:37:56"
     }
   ],
   "version": 1
