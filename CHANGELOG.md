@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Integrated the deterministic spatial-grid broadphase into fixed-step physics with pair-equivalence verification, a benchmark and an engine physics report.
 - Added deterministic content-hash hot reload with transitive dependency invalidation and asset-browser refresh.
 - Added a deterministic animation state-graph runtime with serializable controllers, fixed-step blending/evaluation and editor graph widgets.
 - Added a deterministic visual-scripting runtime with serializable graphs, a fixed-step interpreter, reversible editor graph editing and wgpu GUI overlay rendering.

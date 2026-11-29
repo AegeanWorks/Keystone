@@ -195,6 +195,13 @@ impl<G: GameModule> Engine<G> {
 
     pub fn hot_reload_report(&self) -> serde_json::Value { self.hot_reload.report() }
 
+    /// Physics step/contact counters from the fixed-step ECS system.
+    pub fn physics_report(&self) -> serde_json::Value {
+        self.world.resource::<crate::physics_world::PhysicsReport>()
+            .map(|report| report.to_json())
+            .unwrap_or_else(|| serde_json::json!({}))
+    }
+
     /// Advance `count` fixed ticks, returning how many actually ran.
     pub fn run(&mut self, count: usize) -> Result<usize> {
         let mut ran = 0;

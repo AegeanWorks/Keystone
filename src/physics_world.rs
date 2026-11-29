@@ -5,7 +5,9 @@
 //! normal response at deterministic contact points. All iteration is in stable
 //! entity order, so replay hashes stay identical across processes.
 
+use crate::broadphase::SpatialGrid;
 use crate::ecs::{CommandBuffer, Entity, Position, System, Velocity, World};
+use crate::physics::AABB;
 use crate::error::{KeystoneError, Result};
 use crate::math3d::{Quat, Vec3};
 use serde_json::{json, Value};
@@ -34,7 +36,7 @@ impl Collider {
         Ok(Self::Box { half })
     }
 
-    fn bounding_radius(&self) -> f64 {
+    pub fn bounding_radius(&self) -> f64 {
         match self {
             Self::Sphere { radius } => *radius,
             Self::Box { half } => half.length(),
@@ -320,27 +322,39 @@ fn contact_pair(a: Entity, b: Entity) -> (Entity, Entity) {
 const MAX_CONTACT_CACHE: usize = 64;
 
 /// Broadphase pair: two entities whose bounding spheres overlap.
-fn overlapping_pairs(world: &World) -> Vec<(Entity, Entity)> {
+/// Deterministic candidate pairs from the spatial-grid broadphase.
+///
+/// The grid narrows candidates by bounding AABBs; the same bounding-sphere
+/// reach test as the previous brute-force scan keeps solver contacts stable.
+pub fn broadphase_pairs(world: &World) -> Vec<(Entity, Entity)> {
     let bodies = world.query::<PhysicsBody>();
-    // One pass to index positions, then O(1) lookups in the pair loop. The old
-    // `positions.iter().find()` inside the inner loop made this O(n^3).
-    let positions: std::collections::HashMap<Entity, Vec3> = world.query::<Position>()
-        .into_iter()
-        .map(|(entity, position)| (entity, position.0))
-        .collect();
-    let mut pairs = Vec::new();
-    for index in 0..bodies.len() {
-        let (a, body_a) = bodies[index];
-        let Some(&pos_a) = positions.get(&a) else { continue; };
-        for (b, body_b) in bodies.iter().skip(index + 1) {
-            let Some(&pos_b) = positions.get(b) else { continue; };
-            let reach = body_a.collider.bounding_radius() + body_b.collider.bounding_radius();
-            if (pos_b - pos_a).length_squared() <= reach * reach {
-                pairs.push((a, *b));
-            }
-        }
+    if bodies.len() < 2 { return Vec::new(); }
+    let positions: BTreeMap<Entity, Vec3> = world.query::<Position>()
+        .into_iter().map(|(entity, position)| (entity, position.0)).collect();
+    let largest = bodies.iter().map(|(_, body)| body.collider.bounding_radius())
+        .fold(0.0_f64, f64::max);
+    let cell_size = (largest * 2.0).max(0.5);
+    let Ok(mut grid) = SpatialGrid::new(cell_size) else { return Vec::new(); };
+    for (entity, body) in bodies.iter() {
+        let Some(position) = positions.get(entity) else { continue; };
+        let radius = body.collider.bounding_radius();
+        let Ok(bounds) = AABB::new(*position, Vec3::new(radius, radius, radius)) else { continue; };
+        if grid.insert(*entity, bounds).is_err() { continue; }
     }
+    let mut pairs = Vec::new();
+    for (a, b) in grid.pairs() {
+        let (Some(body_a), Some(body_b)) =
+            (world.get::<PhysicsBody>(a), world.get::<PhysicsBody>(b)) else { continue; };
+        let (Some(pos_a), Some(pos_b)) = (positions.get(&a), positions.get(&b)) else { continue; };
+        let reach = body_a.collider.bounding_radius() + body_b.collider.bounding_radius();
+        if (*pos_b - *pos_a).length_squared() <= reach * reach { pairs.push((a, b)); }
+    }
+    pairs.sort_by_key(|(a, b)| (a.0, b.0));
     pairs
+}
+
+fn overlapping_pairs(world: &World) -> Vec<(Entity, Entity)> {
+    broadphase_pairs(world)
 }
 
 fn box_axes(orientation: Quat) -> Option<[Vec3; 3]> {

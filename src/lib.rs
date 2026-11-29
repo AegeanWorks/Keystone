@@ -143,6 +143,7 @@ pub mod persistence;
 pub mod platform_launch;
 pub mod pbr;
 pub mod physics;
+pub mod physics_runtime;
 pub mod physics_world;
 pub mod picking;
 pub mod play_mode_routes;

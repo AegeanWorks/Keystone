@@ -3036,3 +3036,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Asset cooking and priority streaming existed but there was no deterministic content-hash watcher that invalidated dependent assets or refreshed the editor asset browser.
 - **Decision**: Add an `asset_hot_reload` module using the existing BLAKE2b-128 hash to compare supplied asset content maps, emit sorted added/modified/removed events and transitively invalidate assets whose declared dependencies changed. Rebuild `AssetCard`s through the existing asset-browser layout and push them into `WidgetFrame` from `EditorSurface`. Expose the watcher on `Engine`.
 - **Consequences**: Six failing-first contracts pin change detection, transitive invalidation, removals, browser cards and editor/engine wiring; a hardware contract draws the refreshed browser through the wgpu overlay. Scans are pure over supplied content maps and never mutate source assets.
+
+### ADR-393: Integrate the spatial grid into fixed-step physics
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Colliders, rigid bodies, a fixed-step integrator and a sequential-impulse solver already existed in `physics_world`, but `overlapping_pairs` scanned every body pair while the deterministic `SpatialGrid` broadphase was unused by the solver.
+- **Decision**: Replace the brute-force pair scan with `broadphase_pairs`, which builds a spatial grid from ECS positions, narrows candidates by AABB overlap and applies the identical bounding-sphere reach test, returning pairs sorted by entity id. Expose the helper publicly, add a brute-force reference and a measured `benchmark_broadphase`, and surface `PhysicsReport` through `Engine::physics_report()`.
+- **Consequences**: Four failing-first contracts pin grid/brute-force equivalence, six-step replay determinism, benchmark shape and engine physics counters. Existing physics tests and the 895-test suite remain green; the solver sees the same pairs in the same order.

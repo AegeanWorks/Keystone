@@ -101,3 +101,4 @@ mod gpu_deferred_lighting_parity;
 mod visual_script_parity;
 mod anim_state_graph_parity;
 mod asset_hot_reload_parity;
+mod physics_broadphase_parity;

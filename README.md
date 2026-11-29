@@ -118,7 +118,8 @@ renderer statistics.
   `anim_state_graph` wraps animation controllers in serializable state
   graphs with fixed-step evaluation and editor graph widgets.
   `asset_hot_reload` watches content hashes, invalidates dependencies and
-  refreshes editor asset-browser cards.
+  refreshes editor asset-browser cards. The fixed-step physics system now
+  uses the deterministic spatial-grid broadphase with a measured benchmark.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
