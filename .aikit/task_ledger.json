@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795920185.62278,
-    "completed_head": "8eb02388b030bb7c757fdb8a903b590db4416a17",
-    "completed_tree": "05369a382e67c31dc29ef2070b3ad5b5d35af305",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795927385.02988,
+    "lease_until": 1795927845.16408,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-indirect-draw-v1",
-    "updated_at": 1795920185.02988
+    "status": "in_progress",
+    "task_id": "keystone-terrain-clipmap-v1",
+    "updated_at": 1795920645.16408
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "NativeWindow opens a winit window but has no event loop routing OS keyboard and pointer events into command dispatch or GUI picking",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-winit-event-routing-v1",
-      "timestamp": 1795917666.855,
-      "timestamp_str": "2026-11-29 05:01:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first key mapping pointer routing resize and winit type contracts; [2/3] implement winit_event_router and NativeWindow::run event loop; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "winit keyboard and pointer events feed the existing command dispatcher and GUI hit-testing with deterministic observable state",
-        "mitigation": "Write failing-first contracts for key combo mapping pointer hover and winit type mapping, then run all gates",
-        "risks": "contract: new router module plus EditorSurface routing methods and NativeWindow::run; dependency: winit 0.30 KeyCode/MouseButton and existing widget layer; concurrency: single event-loop thread mutating surface state; state: routing only records commands and hovered widgets, never mutates scenes",
-        "why": "Editor keybindings and widget picking must be driven by real OS events to be usable"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "bb9b411aa49487c2987a03b40b11a0875901d80ba83f4e3389fdb3196341212b",
-      "status": "in_progress",
-      "task_id": "keystone-winit-event-routing-v1",
-      "timestamp": 1795917666.99674,
-      "timestamp_str": "2026-11-29 05:01:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Winit event routing landed in 858323d: winit_event_router maps KeyCode modifiers and MouseButton into editor bindings, EditorSurface routes key pointer and resize events into command dispatch and widget picking, NativeWindow::run drives them from the real event loop; 5 default contracts plus a window-feature winit type contract; full suite 929 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-winit-event-routing-v1",
-      "timestamp": 1795918146.4521,
-      "timestamp_str": "2026-11-29 05:09:06"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-indirect-draw-v1",
       "timestamp": 1795920185.62278,
       "timestamp_str": "2026-11-29 05:43:05"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "There is a generic LOD module but no terrain clipmap streaming with camera-driven tile LOD selection or GPU rendering",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-terrain-clipmap-v1",
+      "timestamp": 1795920274.1455,
+      "timestamp_str": "2026-11-29 05:44:34"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings serialization LOD replay and hardware clipmap screenshot contracts; [2/3] implement terrain_clipmap with compute LOD selection and wgpu rendering; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized clipmap settings with deterministic LOD replay give reproducible terrain tiles and hardware-verified rendering",
+        "mitigation": "Write failing-first contracts for settings round-trip LOD replay and hardware camera-dependent pixels, then run all gates",
+        "risks": "contract: new terrain_clipmap module, WGSL compute and render shaders and wgpu method; dependency: existing math and uniform/storage staging; concurrency: one compute invocation per tile writing disjoint LOD slots; state: settings and frames are owned serializable snapshots",
+        "why": "Large terrain rendering needs camera-driven clipmap LOD selection executed on the GPU"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "132573932675fdf450742a5fdae0a620a9b5d2087a173eb18210b4cefafbb112",
+      "status": "in_progress",
+      "task_id": "keystone-terrain-clipmap-v1",
+      "timestamp": 1795920274.28046,
+      "timestamp_str": "2026-11-29 05:44:34"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Terrain clipmap landed in a82759a: serializable clipmap settings and frames with analytic height field, deterministic camera-distance LOD selection, clipmap_lod.wgsl compute LOD selection, clipmap_render.wgsl height-displaced tile drawing, WgpuDevice::render_clipmap and engine clipmap_report; 3 failing-first replay contracts plus a hardware camera-dependent LOD/pixel proof; full suite 952 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-terrain-clipmap-v1",
+      "timestamp": 1795920645.16408,
+      "timestamp_str": "2026-11-29 05:50:45"
     }
   ],
   "version": 1
