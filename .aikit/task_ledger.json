@@ -1,60 +1,16 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1795939121.64506,
-    "completed_head": "2dcffad4bfd6b674f3f7b0a1723a967dc6f11c5a",
-    "completed_tree": "25fcd8731267718407a37db510ddbc8747105f66",
+    "active_phase": 4,
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795946320.91006,
+    "lease_until": 1795947005.49274,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-depth-of-field-v1",
-    "updated_at": 1795939120.91006
+    "status": "in_progress",
+    "task_id": "keystone-ambient-occlusion-v1",
+    "updated_at": 1795939805.49274
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "GPU particle simulation exists but has no serialized force fields or compute acceleration",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-particle-force-fields-v1",
-      "timestamp": 1795935838.03305,
-      "timestamp_str": "2026-11-29 10:03:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first field replay and hardware force-dependent screenshot contracts; [2/3] implement particle_force_fields with compute acceleration and rendering; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized fields with deterministic GPU acceleration give replayable particle motion",
-        "mitigation": "Write failing-first contracts for replay and hardware field-dependent pixels, then run all gates",
-        "risks": "contract: new module, WGSL compute and render shaders, wgpu method, engine field; dependency: storage staging; concurrency: one invocation per particle; state: snapshots are owned copies",
-        "why": "Particles need spatial force fields for production VFX"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "763cadd801b134a8c812d4fa3635d9d0b606e3587339947c251b938d770cc01a",
-      "status": "in_progress",
-      "task_id": "keystone-particle-force-fields-v1",
-      "timestamp": 1795935838.20096,
-      "timestamp_str": "2026-11-29 10:03:58"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Particle force fields landed in 50fc009: serialized attract/repel/vortex zones with deterministic acceleration and fixed-step state, particle_forces.wgsl compute acceleration into particle storage, particle_force_draw.wgsl rendering and WgpuDevice::render_particle_forces, engine force_field_report wiring; 3 failing-first replay/engine contracts plus hardware field-dependent pixels and 2 module tests; full suite 1053 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-particle-force-fields-v1",
-      "timestamp": 1795936480.97093,
-      "timestamp_str": "2026-11-29 10:14:40"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -303,6 +259,47 @@
       "task_id": "keystone-depth-of-field-v1",
       "timestamp": 1795939121.64506,
       "timestamp_str": "2026-11-29 10:58:41"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Contact shadows exist but there is no screen-space ambient occlusion subsystem with serialized settings and GPU AO generation",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-ambient-occlusion-v1",
+      "timestamp": 1795939162.00236,
+      "timestamp_str": "2026-11-29 10:59:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first settings replay and hardware screenshot contracts; [2/3] implement ambient_occlusion with compute AO field and wgpu composite; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized AO settings with deterministic depth/radius sampling give replayable occlusion and hardware-verified pixels",
+        "mitigation": "Write failing-first contracts for replay and hardware radius-dependent pixels, then run all gates",
+        "risks": "contract: new module, WGSL compute/composite shaders, wgpu method, engine field; dependency: storage buffers; concurrency: one invocation per texel; state: snapshots are owned copies",
+        "why": "Ambient occlusion is a core production rendering feature absent from the engine"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "d01454eb11a69870b9931ad2cb91b30b5cc669c7a6f10e78c6149e1dcae01e6f",
+      "status": "in_progress",
+      "task_id": "keystone-ambient-occlusion-v1",
+      "timestamp": 1795939162.19113,
+      "timestamp_str": "2026-11-29 10:59:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Ambient occlusion landed in 675ade6: serializable radius/intensity/bias settings with replayable depth-difference sampling, ao_generate.wgsl compute field, ao_composite.wgsl lit composite and WgpuDevice::render_ambient_occlusion, engine ao_report wiring; 3 failing-first replay/engine contracts plus hardware settings-dependent pixels and 2 module tests; full suite 1078 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-ambient-occlusion-v1",
+      "timestamp": 1795939805.49274,
+      "timestamp_str": "2026-11-29 11:10:05"
     }
   ],
   "version": 1
