@@ -3113,3 +3113,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: A generic LOD module existed but there was no terrain clipmap with camera-driven tile LOD selection, serialized settings or GPU rendering.
 - **Decision**: Add a `terrain_clipmap` module with serializable settings/frames, an analytic height field, deterministic camera-distance LOD selection and full clipmap frame construction. Add `clipmap_lod.wgsl` to select LODs in compute, `clipmap_render.wgsl` to draw height-displaced tiles, and `WgpuDevice::render_clipmap`. Engine owns default clipmap settings and exposes `clipmap_report()`.
 - **Consequences**: Three default contracts pin settings/frame round-trip, camera-dependent LOD replay and engine wiring; a hardware contract proves identical repeats and camera-dependent LODs and pixels. Settings and frames are owned serializable snapshots.
+
+### ADR-404: Add a deterministic fixed-step character motor
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: The existing AABB character controller handled sweeping, slopes and steps but had no capsule collider, jump timing, serialized tuning or engine runtime state.
+- **Decision**: Add a `character_motor` module wrapping that controller with a capsule collider, serializable tuning and state, coyote-time and jump-buffer handling, and capsule bottom-sphere ground detection. Ground surfaces below the capsule feet are excluded from horizontal sweep colliders. Engine owns a default motor and exposes `character_report()`.
+- **Consequences**: Four failing-first contracts pin tuning/collider round-trip, jump/ground replay, low-step traversal versus tall-step blocking and engine wiring; two module tests pin defaults and invalid steps. Motor snapshots are owned copies and never mutate scenes.

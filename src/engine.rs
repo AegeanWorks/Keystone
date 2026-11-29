@@ -46,6 +46,8 @@ pub struct Engine<G: GameModule> {
     pub hiz_culler: crate::hiz_culling::HizCuller,
     /// Serializable terrain clipmap settings for render setup.
     pub clipmap_settings: crate::terrain_clipmap::ClipmapSettings,
+    /// Fixed-step character motor state.
+    pub character_motor: crate::character_motor::CharacterMotor,
     step: f64,
 }
 
@@ -64,6 +66,7 @@ impl<G: GameModule> Engine<G> {
             crate::anim_state_graph::AnimControllerGraph::new(), 1.0 / 60.0)
             .expect("default animation controller is valid");
         let hot_reload = crate::asset_hot_reload::HotReloadPipeline::new();
+        let character_motor = crate::character_motor::CharacterMotor::default();
         let clipmap_settings = crate::terrain_clipmap::ClipmapSettings::new(
             4, 3, 8, 1.5, 7).expect("default clipmap settings are valid");
         let hiz_culler = crate::hiz_culling::HizCuller::new(
@@ -98,7 +101,7 @@ impl<G: GameModule> Engine<G> {
             frame_graph: crate::frame_graph::FrameGraph::new(),
             debug_draw: crate::debug_draw::DebugDraw::new(),
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
-            hiz_culler, clipmap_settings,
+            hiz_culler, clipmap_settings, character_motor,
             step: 1.0 / 60.0,
         })
     }
@@ -208,6 +211,8 @@ impl<G: GameModule> Engine<G> {
     pub fn hiz_report(&self) -> serde_json::Value { self.hiz_culler.report() }
 
     pub fn clipmap_report(&self) -> serde_json::Value { self.clipmap_settings.report() }
+
+    pub fn character_report(&self) -> serde_json::Value { self.character_motor.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

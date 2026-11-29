@@ -48,6 +48,7 @@ pub mod camera_shake;
 pub mod camera_shaker;
 pub mod canvas;
 pub mod character;
+pub mod character_motor;
 pub mod cli;
 pub mod clock;
 pub mod component_codec;

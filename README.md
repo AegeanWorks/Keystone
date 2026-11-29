@@ -134,6 +134,7 @@ renderer statistics.
   hierarchical-Z occlusion tests with GPU compute visibility buffers and
   GPU-generated indirect draw commands. `terrain_clipmap` selects tile LODs
   in compute from camera position and renders the height field.
+  `character_motor` adds fixed-step capsule movement, jumps and step handling.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
