@@ -155,6 +155,7 @@ pub mod obj_loader;
 pub mod ocean_surface;
 pub mod overlay;
 pub mod particles;
+pub mod particle_force_fields;
 pub mod pathfinding;
 pub mod persistence;
 pub mod platform_launch;

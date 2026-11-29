@@ -3239,3 +3239,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: LOD groups selected whole-mesh levels on the CPU; there was no per-cluster GPU selection with replayable state.
 - **Decision**: Add a `mesh_cluster_lod` module with serializable clusters/groups and a fixed-step distance-based selection runtime mirrored in replayable state. Add `cluster_lod.wgsl` to compute levels in a storage buffer, `cluster_draw.wgsl` to draw tiles colored by level, and `WgpuDevice::render_mesh_clusters`. Engine owns a default runtime and exposes `mesh_cluster_report()`.
 - **Consequences**: Three failing-first contracts pin group serialization, selection replay and engine wiring; a hardware contract proves deterministic pixels that change with camera position. Two module tests pin invalid steps and empty groups. Snapshots are owned copies.
+
+### ADR-422: Add GPU-driven particle force fields
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: GPU particle integration existed but had no serialized spatial force fields or compute acceleration.
+- **Decision**: Add a `particle_force_fields` module with serializable attract/repel/vortex fields, deterministic acceleration and fixed-step state. Add `particle_forces.wgsl` to accelerate particles in compute, `particle_force_draw.wgsl` to draw them, and `WgpuDevice::render_particle_forces`. Engine owns a default runtime and exposes `force_field_report()`.
+- **Consequences**: Three failing-first contracts pin field round-trip, force replay and engine wiring; a hardware contract proves deterministic pixels that change with fields. Two module tests pin invalid steps and radius validation. Snapshots are owned copies.

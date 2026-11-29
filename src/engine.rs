@@ -84,6 +84,8 @@ pub struct Engine<G: GameModule> {
     pub atlas: crate::texture_atlas::AtlasPacker,
     /// GPU-driven mesh cluster LOD state.
     pub mesh_cluster_runtime: crate::mesh_cluster_lod::MeshClusterRuntime,
+    /// Particle force field state.
+    pub force_fields: crate::particle_force_fields::ForceFieldRuntime,
     step: f64,
 }
 
@@ -114,6 +116,12 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let force_fields = crate::particle_force_fields::ForceFieldRuntime::new(vec![
+            crate::particle_force_fields::ParticleForceField::new(
+                0, crate::math3d::Vec3::ZERO, 4.0, 1.0,
+                crate::particle_force_fields::ForceKind::Attract,
+            ).expect("default force field is valid"),
+        ]).expect("default force runtime is valid");
         let mesh_cluster_runtime = crate::mesh_cluster_lod::MeshClusterRuntime::new(vec![
             crate::mesh_cluster_lod::MeshCluster::new(
                 0, crate::math3d::Vec3::ZERO, 1.0, 128, 0.01,
@@ -230,7 +238,7 @@ impl<G: GameModule> Engine<G> {
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
-            reverb_runtime, compression, atlas, mesh_cluster_runtime,
+            reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
             step: 1.0 / 60.0,
         })
     }
@@ -385,6 +393,8 @@ impl<G: GameModule> Engine<G> {
     pub fn atlas_report(&self) -> serde_json::Value { self.atlas.report() }
 
     pub fn mesh_cluster_report(&self) -> serde_json::Value { self.mesh_cluster_runtime.report() }
+
+    pub fn force_field_report(&self) -> serde_json::Value { self.force_fields.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

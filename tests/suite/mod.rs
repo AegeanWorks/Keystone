@@ -130,3 +130,4 @@ mod audio_reverb_parity;
 mod animation_compression_parity;
 mod texture_atlas_parity;
 mod mesh_cluster_lod_parity;
+mod particle_force_fields_parity;

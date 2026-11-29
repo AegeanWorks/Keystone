@@ -189,6 +189,7 @@ in-tree.
 | `animation_compression` | animation | Quantized keyframes with deterministic decompression and serialization |
 | `texture_atlas` | content | Deterministic shelf packing with serialized collision-free layouts |
 | `mesh_cluster_lod` | rendering | Serialized mesh clusters, GPU compute LOD selection and rendering |
+| `particle_force_fields` | rendering | Serialized attract/repel/vortex fields with GPU particle acceleration |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
