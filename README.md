@@ -136,7 +136,8 @@ renderer statistics.
   in compute from camera position and renders the height field.
   `character_motor` adds fixed-step capsule movement, jumps and step handling.
   `animation_retarget` maps serialized skeleton bones and evaluates target
-  poses on the engine's fixed clock.
+  poses on the engine's fixed clock. `behavior_runtime` advances serialized
+  behavior trees and blackboards and edits graphs in the widget layer.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

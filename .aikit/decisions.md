@@ -3127,3 +3127,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Animation clips and state graphs existed but there were no serializable skeleton mappings or fixed-step target pose evaluation.
 - **Decision**: Add an `animation_retarget` module with serializable `BoneMapping` and `RetargetProfile` plus a `RetargetRuntime` that samples an existing source clip each fixed step and maps translated/rotated/scaled poses onto target bone names. Engine owns the profile and runtime, advances the runtime with its fixed clock and exposes `retarget_report()`.
 - **Consequences**: Three failing-first contracts pin profile round-trip, deterministic scaled pose replay and engine tick wiring; one module test covers defaults. Empty source clips are guarded so engine ticks remain safe. Snapshots are owned copies and never mutate source clips.
+
+### ADR-406: Add a fixed-step behavior-tree AI runtime
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Behavior trees already evaluated pure facts deterministically but had no stateful fixed-step runtime, serialized blackboard or editor graph editing through the widget layer.
+- **Decision**: Add a `behavior_runtime` module with a stateful `BehaviorRuntime` wrapping the existing tree, a JSON-serializable blackboard and recorded status/actions, and a reversible `BehaviorEditor` that lays tree nodes out as retained widgets. Engine advances the runtime on its fixed clock; `EditorSurface` owns the editor with `rebuild_behavior_gui()` and `pick_behavior_gui()`.
+- **Consequences**: Five default contracts pin runtime replay, tree JSON compatibility, editor undo/redo, widget picking and engine wiring; a hardware contract renders the graph through the wgpu overlay. Two module tests pin defaults and node validation. Editor history owns tree copies and runtime evaluation never mutates source trees.

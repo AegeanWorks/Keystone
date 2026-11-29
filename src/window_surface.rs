@@ -95,6 +95,9 @@ pub struct EditorSurface {
     pub last_command: String,
     /// Topmost widget under the most recently routed pointer position.
     pub hovered_widget: Option<usize>,
+    /// Editable gameplay behavior graph.
+    pub behavior_editor: crate::behavior_runtime::BehaviorEditor,
+    pub behavior_gui: crate::gui_widgets::GuiFrame,
 }
 
 impl Default for EditorSurface {
@@ -126,6 +129,10 @@ impl Default for EditorSurface {
                 .expect("default workspace is valid"),
             workspace_gui: crate::gui_widgets::GuiFrame::default(),
             last_command: String::new(), hovered_widget: None,
+            behavior_editor: crate::behavior_runtime::BehaviorEditor::new(
+                crate::behavior_tree::BehaviorTree::new(
+                    crate::behavior_tree::BehaviorNode::Action("idle".to_string()))),
+            behavior_gui: crate::gui_widgets::GuiFrame::default(),
         }
     }
 }
@@ -304,6 +311,17 @@ impl EditorSurface {
         self.workspace.dispatch_key(key)
     }
 
+    /// Rebuild the behavior graph widgets from the editor state.
+    pub fn rebuild_behavior_gui(&mut self, width: usize, height: usize) -> Result<()> {
+        self.behavior_gui = self.behavior_editor.to_gui_frame(width as f64, height as f64)?;
+        Ok(())
+    }
+
+    /// Hit-test a behavior graph widget.
+    pub fn pick_behavior_gui(&self, x: f64, y: f64) -> Option<usize> {
+        crate::gui_widgets::pick_gui_widget(&self.behavior_gui, x, y)
+    }
+
     /// Route an OS key with modifier state into command dispatch.
     pub fn route_key(
         &mut self, key: &str, ctrl: bool, alt: bool, shift: bool,
@@ -391,6 +409,8 @@ impl EditorSurface {
             "content_workspace": self.content_workspace.report(),
             "workspace": self.workspace.report(),
             "workspace_gui": self.workspace_gui.report(),
+            "behavior_editor": self.behavior_editor.report(),
+            "behavior_gui": self.behavior_gui.report(),
             "last_command": self.last_command,
             "hovered_widget": self.hovered_widget,
             "properties": self.property_rows.iter().map(|row| json!({

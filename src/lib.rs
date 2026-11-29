@@ -35,6 +35,7 @@ pub mod audio_voice;
 pub mod batch;
 pub mod benchmark;
 pub mod behavior_tree;
+pub mod behavior_runtime;
 pub mod bloom;
 pub mod bloom_fbo;
 pub mod broadphase;

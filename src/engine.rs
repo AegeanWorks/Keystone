@@ -52,6 +52,8 @@ pub struct Engine<G: GameModule> {
     pub retarget_profile: crate::animation_retarget::RetargetProfile,
     /// Fixed-step retarget runtime advanced with the engine clock.
     pub retarget_runtime: crate::animation_retarget::RetargetRuntime,
+    /// Fixed-step gameplay behavior runtime.
+    pub behavior_runtime: crate::behavior_runtime::BehaviorRuntime,
     step: f64,
 }
 
@@ -77,6 +79,9 @@ impl<G: GameModule> Engine<G> {
                 "hips", "hips", 1.0, crate::math3d::Quat::IDENTITY,
             ).expect("default bone mapping is valid")],
         ).expect("default retarget profile is valid");
+        let behavior_tree = crate::behavior_tree::BehaviorTree::new(
+            crate::behavior_tree::BehaviorNode::Action("idle".to_string()));
+        let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let retarget_runtime = crate::animation_retarget::RetargetRuntime::new(
             retarget_profile.clone(),
             crate::animation::AnimationClip::empty("default-retarget")
@@ -117,7 +122,7 @@ impl<G: GameModule> Engine<G> {
             debug_draw: crate::debug_draw::DebugDraw::new(),
             editor, archetypes, world_streamer, script_runtime, anim_runtime, hot_reload,
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
-            retarget_runtime,
+            retarget_runtime, behavior_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -200,6 +205,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.script_runtime.step();
         let _ = self.anim_runtime.step();
         let _ = self.retarget_runtime.step(self.step);
+        let _ = self.behavior_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -232,6 +238,8 @@ impl<G: GameModule> Engine<G> {
     pub fn character_report(&self) -> serde_json::Value { self.character_motor.report() }
 
     pub fn retarget_report(&self) -> serde_json::Value { self.retarget_runtime.report() }
+
+    pub fn behavior_report(&self) -> serde_json::Value { self.behavior_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {
