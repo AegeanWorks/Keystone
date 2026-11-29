@@ -1,61 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1795984427.31208,
+    "completed_head": "c0872b5e3cb252d3d0ad814f772ed308f096a216",
+    "completed_tree": "5622656d6179ecc0c856e760c6e1d87c03d825a5",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Serialized deterministic state with JSON replay",
-      "mitigation": "Run failing-first contracts then all gates",
-      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Production breadth requires dialogue tree"
-    },
-    "last_phase": "planning",
-    "lease_until": 1795990264.4998,
+    "last_phase": "verification",
+    "lease_until": 1795991624.72987,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
-    "task_id": "keystone-dialogue-tree-v1",
-    "updated_at": 1795983064.4998
+    "status": "completed",
+    "task_id": "keystone-achievement-tracker-v1",
+    "updated_at": 1795984424.72987
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-status-effects-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-loot-tables-v1",
-      "timestamp": 1795980910.40337,
-      "timestamp_str": "2026-11-29 22:35:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires status effects"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-status-effects-v1",
-      "timestamp": 1795980910.89065,
-      "timestamp_str": "2026-11-29 22:35:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing XP progression",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-progression-v1",
-      "timestamp": 1795980911.34064,
-      "timestamp_str": "2026-11-29 22:35:11"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-progression-v1' without --complete or --reset",
@@ -212,22 +170,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-quest-log-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-achievement-tracker-v1",
+      "timestamp": 1795983060.94152,
+      "timestamp_str": "2026-11-29 23:11:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing quest log",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-quest-log-v1",
-      "timestamp": 1795983060.94152,
-      "timestamp_str": "2026-11-29 23:11:00"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-quest-log-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-achievement-tracker-v1",
       "timestamp": 1795983060.94152,
       "timestamp_str": "2026-11-29 23:11:00"
     },
@@ -287,6 +245,45 @@
       "task_id": "keystone-dialogue-tree-v1",
       "timestamp": 1795983064.4998,
       "timestamp_str": "2026-11-29 23:11:04"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] achievement_tracker landed in c0872b5: subagent-authored one-shot achievement unlocks with engine achievements_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1384 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-achievement-tracker-v1",
+      "timestamp": 1795984424.72987,
+      "timestamp_str": "2026-11-29 23:33:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-achievement-tracker-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-dialogue-tree-v1",
+      "timestamp": 1795984424.72987,
+      "timestamp_str": "2026-11-29 23:33:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-achievement-tracker-v1' completed successfully.",
+      "head": "c0872b5e3cb252d3d0ad814f772ed308f096a216",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-achievement-tracker-v1",
+      "timestamp": 1795984427.31208,
+      "timestamp_str": "2026-11-29 23:33:47"
     }
   ],
   "version": 1
