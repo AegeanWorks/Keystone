@@ -3057,3 +3057,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Baked irradiance probes supplied diffuse GI only; the WGSL PBR renderer had no captured reflection cubemaps or roughness-dependent image-based lighting.
 - **Decision**: Add a `reflection_probe` module with serializable probes and six-face RGBA cubemaps, deterministic analytic environment capture with AABB occlusion, and roughness convolution. Add `pbr_ibl.wgsl` and `WgpuDevice::render_scene_pbr_ibl`, which uploads the cubemap as a wgpu cube texture and samples it for diffuse and specular IBL inside the Cook-Torrance PBR shader.
 - **Consequences**: Three failing-first contracts pin probe/cubemap round-trip, capture determinism and roughness-dependent convolution; a hardware contract proves identical repeated renders and different pixels for bright versus dark probes. The full GPU-feature suite passes (one flaky timing outlier passed on retry).
+
+### ADR-396: Add an authoritative fixed-step networking runtime
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: `netcode` provided snapshots, deltas, prediction and lockstep primitives, but no single runtime advanced authority, predicted client inputs, reconciled and serialized its state for replay.
+- **Decision**: Add a `net_runtime` module with an authoritative `NetSimulation`, a `StepPredictor` shared by server and client, and `NetRuntime` pairing `PredictionClient` with authority. Each step predicts, advances authority, reconciles and counts divergence. Runtime state serializes to JSON and rebuilds the client from confirmed snapshots and pending input packets.
+- **Consequences**: Five failing-first contracts pin deterministic steps, zero-divergence reconciliation, serialized replay, snapshot-for-snapshot replay equality and invalid-input rejection. Two module tests pin input decoding and the predictor. No networking primitive was duplicated.

@@ -123,7 +123,8 @@ renderer statistics.
   `editor_content_workflow` adds variant-aware prefab/scene documents and a
   multi-document undo/redo workspace wired to the asset browser.
   `reflection_probe` captures serialized cubemaps and convolves IBL for the
-  WGSL PBR renderer.
+  WGSL PBR renderer. `net_runtime` advances authoritative fixed-step
+  snapshots with client prediction, reconciliation and serialized replay.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

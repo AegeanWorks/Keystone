@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added an authoritative fixed-step networking runtime with prediction reconciliation and serialized replay verification.
 - Added serialized reflection probes, deterministic cubemap capture and IBL convolution wired into the WGSL PBR renderer.
 - Added variant-aware prefab/scene documents with multi-document undo/redo and asset-browser refresh.
 - Integrated the deterministic spatial-grid broadphase into fixed-step physics with pair-equivalence verification, a benchmark and an engine physics report.

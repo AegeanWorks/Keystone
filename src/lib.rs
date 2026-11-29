@@ -134,6 +134,7 @@ pub mod perception;
 pub mod navigation_core;
 pub mod navigation_routes;
 pub mod netcode;
+pub mod net_runtime;
 pub mod node_authoring_routes;
 pub mod node_edit_routes;
 pub mod obj_loader;
