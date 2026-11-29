@@ -197,6 +197,7 @@ pub mod root_motion_presenter;
 pub mod samples;
 pub mod save_game;
 pub mod scene;
+pub mod screen_space_reflections;
 pub mod scene_diff;
 pub mod scene_group_routes;
 pub mod shader_asset;

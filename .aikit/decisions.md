@@ -3197,3 +3197,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Abilities, AI and UI had no shared ordered event delivery with serialized subscriptions or replayable logs.
 - **Decision**: Add an `event_bus` module with sorted deterministic subscriptions, fixed-step event logging, ordered subscriber lists, replay-safe JSON serialization and tick-based draining. Engine owns a bus and exposes `event_report()`.
 - **Consequences**: Three failing-first contracts pin delivery order, replay and engine wiring; two module tests pin unsubscribed events and duplicate subscriptions. Bus snapshots are owned copies.
+
+### ADR-416: Add deterministic screen-space reflections
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Reflection probes existed but there was no screen-space reflection pass with serialized settings or deterministic ray results.
+- **Decision**: Add a `screen_space_reflections` module with serializable settings and fixed-step analytic ray results mirrored in replayable state. Add `ssr_trace.wgsl` to compute reflection hits into a storage buffer, `ssr_composite.wgsl` to blend them, and `WgpuDevice::render_ssr`. Engine advances the runtime and exposes `ssr_report()`.
+- **Consequences**: Three default contracts pin settings round-trip/ray replay and engine wiring; a hardware contract proves deterministic pixels and intensity dependence. Two module tests pin invalid steps and cutoff ranges. Runtime snapshots are owned copies.

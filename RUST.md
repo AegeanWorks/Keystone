@@ -183,6 +183,7 @@ in-tree.
 | `gameplay_tags` | gameplay | Hierarchical tag registry and serialized parent-aware queries |
 | `volumetric_fog` | rendering | Serialized fog settings, compute density integration and GPU compositing |
 | `event_bus` | gameplay | Deterministic subscriptions, ordered delivery and replayable event logs |
+| `screen_space_reflections` | rendering | Serialized SSR settings, compute ray results and GPU compositing |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

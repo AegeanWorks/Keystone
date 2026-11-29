@@ -72,6 +72,8 @@ pub struct Engine<G: GameModule> {
     pub fog_runtime: crate::volumetric_fog::FogRuntime,
     /// Deterministic gameplay event bus.
     pub event_bus: crate::event_bus::EventBus,
+    /// Fixed-step screen-space reflection state.
+    pub ssr_runtime: crate::screen_space_reflections::SSRRuntime,
     step: f64,
 }
 
@@ -102,6 +104,11 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let ssr_runtime = crate::screen_space_reflections::SSRRuntime::new(
+            crate::screen_space_reflections::SSRSettings::new(
+                64, 48, 16, 0.35, 0.6, 0.8,
+            ).expect("default SSR settings are valid"),
+        ).expect("default SSR runtime is valid");
         let fog_runtime = crate::volumetric_fog::FogRuntime::new(
             crate::volumetric_fog::FogSettings::new(
                 64, 48, 0.25, 0.4, 0.15, 8,
@@ -186,7 +193,7 @@ impl<G: GameModule> Engine<G> {
             hiz_culler, clipmap_settings, character_motor, retarget_profile,
             retarget_runtime, behavior_runtime, ability_runtime, virtual_shadow,
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
-            fog_runtime, event_bus,
+            fog_runtime, event_bus, ssr_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -274,6 +281,7 @@ impl<G: GameModule> Engine<G> {
         let _ = self.splat_runtime.step(self.step);
         let _ = self.ocean_runtime.step(self.step);
         let _ = self.fog_runtime.step(self.step);
+        let _ = self.ssr_runtime.step(self.step);
         self.game.update(self.step, &action)?;
         self.apply_lifecycle(decision.state);
         Ok(action)
@@ -326,6 +334,8 @@ impl<G: GameModule> Engine<G> {
     pub fn fog_report(&self) -> serde_json::Value { self.fog_runtime.report() }
 
     pub fn event_report(&self) -> serde_json::Value { self.event_bus.report() }
+
+    pub fn ssr_report(&self) -> serde_json::Value { self.ssr_runtime.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

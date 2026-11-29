@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic screen-space reflections with compute ray tracing and wgpu compositing.
 - Added a deterministic gameplay event bus with serialized subscriptions and replayable delivery.
 - Added deterministic volumetric fog with compute density integration and wgpu compositing.
 - Added hierarchical gameplay tags with serialized queries and parent-aware matching.
