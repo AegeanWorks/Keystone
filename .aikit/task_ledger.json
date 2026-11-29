@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795994286.31576,
-    "completed_head": "903846c6bfcdbfbe7dbaa8ec2605f7b860b8aa82",
-    "completed_tree": "fed88f6ef5ddca60c422a9512902f4eb9225d644",
+    "completed_at": 1795994291.81555,
+    "completed_head": "2465ee1ed38cfe88328371200b11c0d2c50ce03a",
+    "completed_tree": "979e54714e9fd3a1384ead19c5c13919a5ab35b9",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796001485.01413,
+    "lease_until": 1796001490.29413,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-spatial-hash-v1",
-    "updated_at": 1795994285.01413
+    "task_id": "keystone-frame-budget-v1",
+    "updated_at": 1795994290.29413
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-name-generator-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-audio-ducking-v1",
-      "timestamp": 1795991412.20726,
-      "timestamp_str": "2026-11-30 01:30:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] name_generator landed in 9ac68d1: subagent-authored seeded procedural names with engine name_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1442 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-name-generator-v1",
-      "timestamp": 1795991412.20726,
-      "timestamp_str": "2026-11-30 01:30:12"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-frame-budget-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-spatial-hash-v1",
-      "timestamp": 1795991527.32325,
-      "timestamp_str": "2026-11-30 01:32:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing frame budget tracker",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-frame-budget-v1",
+      "timestamp": 1795991527.32325,
+      "timestamp_str": "2026-11-30 01:32:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-frame-budget-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-spatial-hash-v1",
       "timestamp": 1795991527.32325,
       "timestamp_str": "2026-11-30 01:32:07"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-tween-engine-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-frame-budget-v1",
+      "timestamp": 1795994276.20189,
+      "timestamp_str": "2026-11-30 02:17:56"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] tween_engine landed in e960ca7: subagent-authored eased tween runtime with engine tween_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1460 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-tween-engine-v1",
-      "timestamp": 1795994276.20189,
-      "timestamp_str": "2026-11-30 02:17:56"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-tween-engine-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-frame-budget-v1",
       "timestamp": 1795994276.20189,
       "timestamp_str": "2026-11-30 02:17:56"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-spatial-hash-v1",
       "timestamp": 1795994286.31576,
       "timestamp_str": "2026-11-30 02:18:06"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] frame_budget landed in e960ca7: subagent-authored per-tick frame budget with engine budget_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1460 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-frame-budget-v1",
+      "timestamp": 1795994290.29413,
+      "timestamp_str": "2026-11-30 02:18:10"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-frame-budget-v1' completed successfully.",
+      "head": "2465ee1ed38cfe88328371200b11c0d2c50ce03a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-frame-budget-v1",
+      "timestamp": 1795994291.81555,
+      "timestamp_str": "2026-11-30 02:18:11"
     }
   ],
   "version": 1
