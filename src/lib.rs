@@ -215,6 +215,7 @@ pub mod steering;
 pub mod stream_state;
 pub mod testing;
 pub mod texture;
+pub mod virtual_texture;
 pub mod texture_authoring;
 pub mod texture_buffer;
 pub mod textures;

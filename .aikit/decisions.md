@@ -3078,3 +3078,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: `NativeWindow` could open a winit window and expose manual pointer helpers, but there was no event loop translating OS keyboard and pointer events into keybinding dispatch or GUI picking.
 - **Decision**: Add a `winit_event_router` module mapping winit `KeyCode`, modifier state and `MouseButton` into canonical binding keys and pointer buttons. Add `EditorSurface::route_key`, `route_pointer` and `route_resize`, and implement `NativeWindow::run` to drive them from `WindowEvent::KeyboardInput`, `ModifiersChanged`, `CursorMoved`, `MouseInput`, `Resized`, `CloseRequested` and `RedrawRequested`.
 - **Consequences**: Five default contracts pin key/pointer/resize routing and surface state; one window-feature contract checks real winit key and mouse types. The event loop records the last command, hovered widget and resize state, and never mutates scene data.
+
+### ADR-399: Add deterministic virtual-texture streaming and GPU sampling
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Asset and world streaming existed but there was no virtual-texture feedback page table, serialized cache state or GPU-side virtual sampling.
+- **Decision**: Add a `virtual_texture` module with screen-space derivative feedback, mip/page selection, a bounded deterministic LRU page cache with JSON state, a physical atlas builder and CPU virtual sampling. Add `virtual_texture.wgsl` and `WgpuDevice::render_virtual_texture`, which uploads a page-table storage buffer and samples the atlas through it in a fullscreen pass.
+- **Consequences**: Four default contracts pin feedback deduplication, mip selection, LRU replay and byte-exact virtual sampling; a hardware contract proves deterministic pixels and page-table-dependent differences. Cache snapshots are owned copies and never mutate source textures.

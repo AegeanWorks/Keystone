@@ -2127,6 +2127,150 @@ impl WgpuDevice {
         self.read_texture_rgba(&target.color, width, height)
     }
 
+    /// Sample a virtual texture through its feedback page table on the GPU.
+    #[cfg(feature = "gpu")]
+    pub fn render_virtual_texture(
+        &self, texture: &crate::virtual_texture::VirtualTexture,
+        cache: &crate::virtual_texture::PageCache,
+        atlas: &crate::virtual_texture::VirtualTextureAtlas,
+        width: u32, height: u32,
+    ) -> Result<Vec<u8>> {
+        use wgpu::util::DeviceExt;
+        if width == 0 || height == 0 {
+            return Err(KeystoneError::invalid("render dimensions must be positive"));
+        }
+        let device = &self.device;
+        let (grid_x, grid_y) = texture.pages_per_axis(0);
+        let mut table = Vec::with_capacity((grid_x * grid_y * 4) as usize);
+        for y in 0..grid_y {
+            for x in 0..grid_x {
+                let key = crate::virtual_texture::PageKey { mip: 0, x, y };
+                let slot = cache.slot(&key).unwrap_or(0);
+                for value in [slot, x, y, 0] { table.extend_from_slice(&value.to_le_bytes()); }
+            }
+        }
+        let page_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_virtual_page_table"), contents: &table,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        });
+        let size = wgpu::Extent3d { width: atlas.texture.width as u32,
+            height: atlas.texture.height as u32, depth_or_array_layers: 1 };
+        let atlas_texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("keystone_virtual_atlas"), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2, format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST
+                | wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo { texture: &atlas_texture, mip_level: 0,
+                origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+            &atlas.texture.rgba,
+            wgpu::TexelCopyBufferLayout { offset: 0,
+                bytes_per_row: Some(size.width * 4), rows_per_image: Some(size.height) },
+            size,
+        );
+        let atlas_view = atlas_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("keystone_virtual_sampler"),
+            mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear,
+            mipmap_filter: wgpu::MipmapFilterMode::Linear,
+            address_mode_u: wgpu::AddressMode::ClampToEdge,
+            address_mode_v: wgpu::AddressMode::ClampToEdge,
+            address_mode_w: wgpu::AddressMode::ClampToEdge,
+            ..Default::default()
+        });
+        let mut params = vec![0u8; 64];
+        for (index, value) in [width as f32, height as f32,
+            texture.width as f32, texture.height as f32].iter().enumerate() {
+            params[index * 4..index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [atlas.texture.width as f32, atlas.texture.height as f32,
+            atlas.slots_x as f32, atlas.slots_y as f32].iter().enumerate() {
+            params[16 + index * 4..16 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        for (index, value) in [atlas.page_size as f32, grid_x as f32, grid_y as f32, 0.0]
+            .iter().enumerate() {
+            params[32 + index * 4..32 + index * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let params_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("keystone_virtual_params"), contents: &params,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("keystone_virtual_texture"),
+            source: wgpu::ShaderSource::Wgsl(VIRTUAL_TEXTURE_SHADER.into()),
+        });
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("keystone_virtual_layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false, min_binding_size: std::num::NonZeroU64::new(64) },
+                    count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
+                wgpu::BindGroupLayoutEntry { binding: 3, visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: true },
+                        has_dynamic_offset: false, min_binding_size: None }, count: None },
+            ],
+        });
+        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("keystone_virtual_pipeline_layout"),
+            bind_group_layouts: &[Some(&layout)], ..Default::default()
+        });
+        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("keystone_virtual_pipeline"), layout: Some(&pipeline_layout),
+            vertex: wgpu::VertexState { module: &shader, entry_point: Some("vs_main"),
+                buffers: &[], compilation_options: Default::default() },
+            fragment: Some(wgpu::FragmentState { module: &shader, entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: wgpu::TextureFormat::Rgba8Unorm, blend: None,
+                    write_mask: wgpu::ColorWrites::ALL })],
+                compilation_options: Default::default() }),
+            primitive: wgpu::PrimitiveState::default(), depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
+        });
+        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("keystone_virtual_bind"), layout: &layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::Buffer(
+                    wgpu::BufferBinding { buffer: &params_buffer, offset: 0,
+                        size: std::num::NonZeroU64::new(64) }) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&atlas_view) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&sampler) },
+                wgpu::BindGroupEntry { binding: 3, resource: page_buffer.as_entire_binding() },
+            ],
+        });
+        let target = self.shared_target(width, height);
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("keystone_virtual_encoder"),
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("keystone_virtual_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &target.color_view, depth_slice: None, resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None, occlusion_query_set: None, multiview_mask: None,
+            });
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.read_texture_rgba(&target.color, width, height)
+    }
+
     /// Render a deferred viewport preview for the node-graph editor.
     #[cfg(feature = "gpu")]
     pub fn render_node_graph_preview(
@@ -3410,6 +3554,7 @@ fn bytemuck_cast<T: Copy>(values: &[T]) -> &[u8] {
 #[cfg(feature = "gpu")]
 const PBR_SHADER: &str = include_str!("../assets/shaders/pbr.wgsl");
 const PBR_IBL_SHADER: &str = include_str!("../assets/shaders/pbr_ibl.wgsl");
+const VIRTUAL_TEXTURE_SHADER: &str = include_str!("../assets/shaders/virtual_texture.wgsl");
 #[cfg(feature = "gpu")]
 const GBUFFER_SHADER: &str = include_str!("../assets/shaders/gbuffer.wgsl");
 #[cfg(feature = "gpu")]

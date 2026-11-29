@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added deterministic virtual-texture feedback page tables, serialized page-cache state and wgpu virtual-texture sampling.
 - Routed real winit keyboard, pointer and resize events into editor keybinding dispatch and GUI widget picking.
 - Added serializable dockable editor layouts with keybinding command dispatch through the retained-mode widget layer.
 - Added an authoritative fixed-step networking runtime with prediction reconciliation and serialized replay verification.

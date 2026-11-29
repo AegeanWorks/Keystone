@@ -128,6 +128,8 @@ renderer statistics.
   `editor_workspace` adds serializable dock layouts and keybinding command
   dispatch drawn through the editor widget layer. With the `window` feature,
   winit OS events route into that dispatch and GUI picking.
+  `virtual_texture` streams feedback-driven page tables and samples them
+  through a wgpu atlas.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
