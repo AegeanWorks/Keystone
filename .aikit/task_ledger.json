@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1795961207.66816,
-    "completed_head": "a9836d9b5fc2ec01e0a8690622d9f21c6394cb23",
-    "completed_tree": "a6ab3c947ab4b3a9f17a69c6ba8d26b3cab45db5",
+    "completed_at": 1795961208.98962,
+    "completed_head": "59adad2da8628b9544c5c02497777d79a0ec410a",
+    "completed_tree": "e9237aaeca6351b0083b680012c0e414b3f0f268",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1795968407.44979,
+    "lease_until": 1795968408.72897,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-subsurface-scattering-v1",
-    "updated_at": 1795961207.44979
+    "task_id": "keystone-voronoi-destruction-v1",
+    "updated_at": 1795961208.72897
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-auto-exposure-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-day-cycle-v1",
-      "timestamp": 1795960086.81323,
-      "timestamp_str": "2026-11-29 16:48:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Auto exposure landed in 8333962: subagent-authored serializable histogram settings with temporal EV adaptation, exposure_field.wgsl compute luminance, exposure_apply.wgsl GPU adaptation and WgpuDevice::render_auto_exposure, engine auto_exposure_report wiring; 3 failing-first replay/engine contracts plus hardware time-dependent pixels and 2 module tests; full suite 1164 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-auto-exposure-v1",
-      "timestamp": 1795960086.81323,
-      "timestamp_str": "2026-11-29 16:48:06"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-voronoi-destruction-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-subsurface-scattering-v1",
-      "timestamp": 1795960144.98753,
-      "timestamp_str": "2026-11-29 16:49:04"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Physics has rigid bodies but no deterministic Voronoi destruction fracturing",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-voronoi-destruction-v1",
+      "timestamp": 1795960144.98753,
+      "timestamp_str": "2026-11-29 16:49:04"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-voronoi-destruction-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-subsurface-scattering-v1",
       "timestamp": 1795960144.98753,
       "timestamp_str": "2026-11-29 16:49:04"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-screen-space-gi-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-voronoi-destruction-v1",
+      "timestamp": 1795961205.98243,
+      "timestamp_str": "2026-11-29 17:06:45"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] GI landed in 8333962-style integration commit: subagent-authored serializable radius/samples/intensity with replayable indirect field, gi_visualize.wgsl and WgpuDevice::render_screen_space_gi, engine gi_report; 3 failing-first replay/engine contracts plus hardware setting-dependent pixels and 2 module tests; full suite 1179 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-screen-space-gi-v1",
-      "timestamp": 1795961205.98243,
-      "timestamp_str": "2026-11-29 17:06:45"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-screen-space-gi-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-voronoi-destruction-v1",
       "timestamp": 1795961205.98243,
       "timestamp_str": "2026-11-29 17:06:45"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-subsurface-scattering-v1",
       "timestamp": 1795961207.66816,
       "timestamp_str": "2026-11-29 17:06:47"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Destruction landed in 8333962-style integration commit: subagent-authored Voronoi half-plane partition with replayable impulse integration, destruction_visualize.wgsl and WgpuDevice::render_destruction, engine destruction_report; 3 failing-first replay/engine contracts plus hardware setting-dependent pixels and 2 module tests; full suite 1179 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-voronoi-destruction-v1",
+      "timestamp": 1795961208.72897,
+      "timestamp_str": "2026-11-29 17:06:48"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-voronoi-destruction-v1' completed successfully.",
+      "head": "59adad2da8628b9544c5c02497777d79a0ec410a",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-voronoi-destruction-v1",
+      "timestamp": 1795961208.98962,
+      "timestamp_str": "2026-11-29 17:06:48"
     }
   ],
   "version": 1
