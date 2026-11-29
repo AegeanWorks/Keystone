@@ -192,6 +192,7 @@ in-tree.
 | `particle_force_fields` | rendering | Serialized attract/repel/vortex fields with GPU particle acceleration |
 | `reflection_streaming` | rendering | Priority-ranked bounded probe cache with serialized settings |
 | `temporal_aa` | rendering | Deterministic temporal history with compute resolve and GPU presentation |
+| `motion_vectors` | rendering | Serialized screen-space velocity fields with compute generation |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

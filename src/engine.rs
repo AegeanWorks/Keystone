@@ -90,6 +90,8 @@ pub struct Engine<G: GameModule> {
     pub reflection_stream: crate::reflection_streaming::ReflectionStreamRuntime,
     /// Temporal anti-aliasing state.
     pub taa_runtime: crate::temporal_aa::TaaRuntime,
+    /// Screen-space motion vector field.
+    pub motion_field: crate::motion_vectors::MotionFieldRuntime,
     step: f64,
 }
 
@@ -120,6 +122,10 @@ impl<G: GameModule> Engine<G> {
         let behavior_runtime = crate::behavior_runtime::BehaviorRuntime::new(behavior_tree);
         let save_store = crate::save_game::SaveStore::new();
         let event_bus = crate::event_bus::EventBus::new();
+        let motion_field = crate::motion_vectors::MotionFieldRuntime::new(
+            crate::motion_vectors::MotionVectorSettings::new(64, 48, 0.5, 1.0)
+                .expect("default motion settings are valid"),
+        ).expect("default motion field is valid");
         let taa_runtime = crate::temporal_aa::TaaRuntime::new(
             crate::temporal_aa::TaaSettings::new(64, 48, 0.9, 1.0, true)
                 .expect("default TAA settings are valid"),
@@ -254,7 +260,7 @@ impl<G: GameModule> Engine<G> {
             splat_runtime, ocean_runtime, save_store, decal_runtime, tag_registry,
             fog_runtime, event_bus, ssr_runtime, contact_shadow_runtime,
             reverb_runtime, compression, atlas, mesh_cluster_runtime, force_fields,
-            reflection_stream, taa_runtime,
+            reflection_stream, taa_runtime, motion_field,
             step: 1.0 / 60.0,
         })
     }
@@ -415,6 +421,8 @@ impl<G: GameModule> Engine<G> {
     pub fn reflection_stream_report(&self) -> serde_json::Value { self.reflection_stream.report() }
 
     pub fn taa_report(&self) -> serde_json::Value { self.taa_runtime.report() }
+
+    pub fn motion_vector_report(&self) -> serde_json::Value { self.motion_field.report() }
 
     /// Physics step/contact counters from the fixed-step ECS system.
     pub fn physics_report(&self) -> serde_json::Value {

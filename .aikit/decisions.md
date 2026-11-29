@@ -3260,3 +3260,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: FXAA existed but there was no temporal accumulation with serialized settings or replayable history.
 - **Decision**: Add a `temporal_aa` module with serializable settings and a fixed-step exponential history accumulator that is replayable via JSON. Add `taa_resolve.wgsl` to blend history in compute, `taa_present.wgsl` to display it, and `WgpuDevice::render_temporal_aa`. Engine owns a runtime and exposes `taa_report()`.
 - **Consequences**: Three default contracts pin settings round-trip, history replay and engine wiring; a hardware contract proves deterministic pixels that change with history. Two module tests pin invalid frames and blend ranges. Snapshots are owned copies.
+
+### ADR-425: Add deterministic screen-space motion vectors
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Temporal AA existed but had no serialized per-pixel velocity field for reprojection.
+- **Decision**: Add a `motion_vectors` module with serializable generation settings and a fixed-step camera-parallax field replayable via JSON. Add `motion_generate.wgsl` to compute vectors into a storage buffer, `motion_present.wgsl` to visualize them, and `WgpuDevice::render_motion_vectors`. Engine owns a runtime and exposes `motion_vector_report()`.
+- **Consequences**: Three default contracts pin settings round-trip, field replay and engine wiring; a hardware contract proves deterministic pixels that change with camera motion. Two module tests pin invalid cameras and dimensions. Snapshots are owned copies.
