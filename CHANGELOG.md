@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored patrol paths, resource nodes and visibility budget.
 - Added subagent-authored event scheduler, loadout presets and hit feedback.
 - Added subagent-authored tween engine, spatial hash and frame budget tracker.
 - Added subagent-authored procedural names, hitstop and sidechain ducking.

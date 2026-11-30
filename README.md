@@ -227,6 +227,9 @@ renderer statistics.
   `event_scheduler` fires replayable delayed events in tick order.
   `loadout` stores replayable named item presets.
   `hit_feedback` classifies hits with replayable damage multipliers.
+  `patrol_path` advances replayable waypoint patrols with waits.
+  `resource_node` tracks replayable harvestable nodes with regeneration.
+  `visibility_budget` ranks replayable gameplay visibility candidates.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

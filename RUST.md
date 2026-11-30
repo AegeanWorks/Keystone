@@ -263,6 +263,9 @@ in-tree.
 | `event_scheduler` | gameplay | Replayable delayed event clock with cancellation |
 | `loadout` | gameplay | Replayable named item presets |
 | `hit_feedback` | gameplay | Replayable hit classification with multipliers |
+| `patrol_path` | AI | Replayable waypoint patrol with waits |
+| `resource_node` | gameplay | Replayable harvest nodes with regeneration |
+| `visibility_budget` | rendering | Replayable candidate budget with hysteresis |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

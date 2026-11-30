@@ -204,3 +204,6 @@ mod frame_budget_parity;
 mod event_scheduler_parity;
 mod loadout_parity;
 mod hit_feedback_parity;
+mod patrol_path_parity;
+mod resource_node_parity;
+mod visibility_budget_parity;

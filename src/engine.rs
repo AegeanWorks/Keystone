@@ -232,6 +232,12 @@ pub struct Engine<G: GameModule> {
     pub loadout: crate::loadout::LoadoutRuntime,
     /// Hit feedback tracker.
     pub feedback: crate::hit_feedback::FeedbackRuntime,
+    /// Patrol path runtime.
+    pub patrol: crate::patrol_path::PatrolRuntime,
+    /// Harvestable resource nodes.
+    pub nodes: crate::resource_node::NodeRuntime,
+    /// Visibility budget scheduler.
+    pub visibility: crate::visibility_budget::VisibilityRuntime,
     step: f64,
 }
 
@@ -415,6 +421,18 @@ impl<G: GameModule> Engine<G> {
         let feedback = crate::hit_feedback::FeedbackRuntime::new(
             crate::hit_feedback::FeedbackSettings::new(64, 2.0, 0.25)
                 .expect("default feedback settings are valid"),
+        );
+        let patrol = crate::patrol_path::PatrolRuntime::new(
+            crate::patrol_path::PatrolSettings::new(16, 8, 1.0)
+                .expect("default patrol settings are valid"),
+        );
+        let nodes = crate::resource_node::NodeRuntime::new(
+            crate::resource_node::NodeSettings::new(32, 64)
+                .expect("default node settings are valid"),
+        );
+        let visibility = crate::visibility_budget::VisibilityRuntime::new(
+            crate::visibility_budget::VisibilitySettings::new(8, 64, 0.2)
+                .expect("default visibility settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -705,7 +723,7 @@ impl<G: GameModule> Engine<G> {
             path_trace_runtime, build_profiles, montage, loot, status, progression,
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
-            tweens, spatial, budget, scheduler, loadout, feedback,
+            tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
             step: 1.0 / 60.0,
         })
     }
@@ -988,6 +1006,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn patrol_report(&self) -> serde_json::Value {
+        let mut report = self.patrol.report();
+        report["max_paths"] = self.patrol.settings().report()["max_paths"].clone();
+        report
+    }
+
+    pub fn nodes_report(&self) -> serde_json::Value { self.nodes.settings().report() }
+
+    pub fn visibility_report(&self) -> serde_json::Value { self.visibility.settings().report() }
 
     pub fn scheduler_report(&self) -> serde_json::Value { self.scheduler.settings().report() }
 

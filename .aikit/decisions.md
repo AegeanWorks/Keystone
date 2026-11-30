@@ -3757,3 +3757,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Health tracked damage but no game-feel hit classification with deterministic multipliers and totals.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins multiplier ordering and replay. Two module tests pin invalid multipliers and miss behavior. Snapshots are owned copies.
 
+### ADR-496: Add deterministic patrol path progress
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `patrol_path` module (authored by a subagent) with serializable waypoints, fixed-step traversal, wait states and wrap replayable via JSON. Engine exposes `patrol_report()`. CPU-only.
+- **Context**: Navigation handled routing but no reusable waypoint patrol progress with waits existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins wrap/wait stability. Two module tests pin invalid speed and wrapping. Snapshots are owned copies.
+
+### ADR-497: Add deterministic resource nodes
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `resource_node` module (authored by a subagent) with serializable capacity/regen, bounded harvest events and JSON replay. Engine exposes `nodes_report()`. CPU-only.
+- **Context**: Inventory tracked gathered items but no harvestable world nodes with regeneration existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins bounded regen. Two module tests pin invalid capacity and bounded harvest. Snapshots are owned copies.
+
+### ADR-498: Add deterministic visibility budget
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `visibility_budget` module (authored by a subagent) with serializable candidate budget, hysteresis ranking and bounded selection replayable via JSON. Engine exposes `visibility_report()`. CPU-only.
+- **Context**: HiZ culling tested visibility but no gameplay-facing budget scheduler with hysteresis existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins hysteresis retention. Two module tests pin invalid budget and bounded selection. Snapshots are owned copies.
+
