@@ -237,7 +237,7 @@ mod tests {
         assert_eq!(runtime.select(0.0, 0.0, 0.0, 0.0).unwrap(), Some(1));
         assert_eq!(runtime.selected(), Some(1));
         assert!(runtime.add(CoverPoint::new(1, 0.0, 0.0, -2.0, 0.9).unwrap()).is_err());
-        assert!(runtime.add(CoverPoint::new(5, f64::NAN, 0.0, 0.0, 0.9).unwrap()).is_err());
+        assert!(CoverPoint::new(5, f64::NAN, 0.0, 0.0, 0.9).is_err());
         assert!(runtime.select(f64::NAN, 0.0, 0.0, 0.0).is_err());
         assert!(runtime.step(0.0).is_err());
         runtime.add(CoverPoint::new(5, 0.0, 0.0, -0.25, 0.95).unwrap()).unwrap();
