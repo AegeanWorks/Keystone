@@ -204,14 +204,15 @@ impl PlaylistRuntime {
         let id = track.map(|queued| queued.id).unwrap_or(0);
         let name = track.map(|queued| queued.name.clone()).unwrap_or_default();
         self.events.push(PlayEvent { tick: self.tick, track: id, name, kind: kind.to_string() });
+        if self.events.len() > 64 { self.events.remove(0); }
     }
 
     /// Advance playback by dt, finishing every track whose duration elapsed.
     pub fn step(&mut self, dt: f64) -> Result<Value> {
-        if !dt.is_finite() || dt <= 0.0 {
-            return Err(KeystoneError::invalid("playlist step must be positive and finite"));
+        if !dt.is_finite() || dt <= 0.0 || dt > 3600.0 {
+            return Err(KeystoneError::invalid("playlist step must be in (0, 3600]"));
         }
-        if self.tracks.is_empty() {
+        if self.tracks.is_empty() || self.index >= self.tracks.len() {
             // An empty queue has nothing to finish but still advances the
             // logical clock, so callers can tick safely before adding tracks.
             self.tick += 1;
@@ -226,10 +227,10 @@ impl PlaylistRuntime {
                     if self.index + 1 < self.tracks.len() {
                         self.index += 1;
                     } else {
-                        // Stop at the last track: no further advancement.
+                        // Terminal state: index == len is the stopped sentinel.
+                        self.index = self.tracks.len();
                         self.elapsed = 0.0;
-                        self.tick += 1;
-                        return Ok(self.report());
+                        break;
                     }
                 }
                 PlayMode::Loop => {
@@ -246,7 +247,7 @@ impl PlaylistRuntime {
                     self.index = next;
                 }
             }
-            self.elapsed -= duration;
+                self.elapsed = (self.elapsed - duration).max(0.0).min(3600.0);
         }
         self.tick += 1;
         Ok(self.report())
@@ -298,14 +299,14 @@ impl PlaylistRuntime {
             .ok_or_else(|| KeystoneError::invalid("playlist state needs an index"))?;
         let index = usize::try_from(index)
             .map_err(|_| KeystoneError::invalid("playlist index is too large"))?;
-        if !runtime.tracks.is_empty() && index >= runtime.tracks.len() {
+        if index > runtime.tracks.len() {
             return Err(KeystoneError::invalid("playlist index is out of range"));
         }
         runtime.index = index;
         let elapsed = value.get("elapsed").and_then(Value::as_f64)
             .ok_or_else(|| KeystoneError::invalid("playlist state needs elapsed"))?;
-        if !elapsed.is_finite() || elapsed < 0.0 {
-            return Err(KeystoneError::invalid("playlist elapsed must be finite and non-negative"));
+        if !elapsed.is_finite() || elapsed < 0.0 || elapsed > 3600.0 {
+            return Err(KeystoneError::invalid("playlist elapsed must be in [0, 3600]"));
         }
         runtime.elapsed = elapsed;
         if let Some(entries) = value.get("events").and_then(Value::as_array) {

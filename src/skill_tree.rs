@@ -291,7 +291,20 @@ impl SkillRuntime {
             if rank > node.max_rank as u64 {
                 return Err(KeystoneError::invalid(format!("ranked skill {id} exceeds max_rank")));
             }
+            if runtime.ranks.contains_key(&id) {
+                return Err(KeystoneError::invalid(format!("duplicate skill rank for {id}")));
+            }
             runtime.ranks.insert(id, rank as u32);
+        }
+        for (&id, &rank) in runtime.ranks.clone().iter() {
+            if let Some(parent) = runtime.nodes[&id].parent {
+                let parent_max = runtime.nodes[&parent].max_rank as u64;
+                if runtime.ranks.get(&parent).copied().unwrap_or(0) as u64 != parent_max {
+                    return Err(KeystoneError::invalid(format!(
+                        "ranked skill {id} has an unranked parent {parent}")));
+                }
+            }
+            if rank == 0 { return Err(KeystoneError::invalid("zero rank in snapshot")); }
         }
 
         let points = value.get("points").and_then(Value::as_u64)
@@ -300,6 +313,12 @@ impl SkillRuntime {
             return Err(KeystoneError::invalid("skill points exceed max_points"));
         }
         runtime.points = points as u32;
+        let spent: u64 = runtime.ranks.iter()
+            .map(|(&id, &rank)| runtime.nodes[&id].cost as u64 * rank as u64)
+            .sum();
+        if spent + runtime.points as u64 != runtime.settings.max_points as u64 {
+            return Err(KeystoneError::invalid("skill snapshot violates the point invariant"));
+        }
         runtime.tick = value.get("tick").and_then(Value::as_u64)
             .ok_or_else(|| KeystoneError::invalid("skill snapshot needs a tick"))?;
         Ok(runtime)

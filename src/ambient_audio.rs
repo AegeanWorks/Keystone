@@ -218,6 +218,9 @@ impl AmbientRuntime {
     }
 
     pub fn from_json(value: &Value) -> Result<Self> {
+        let schema = value.get("schema").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("ambient state needs a schema"))?;
+        if schema != 1 { return Err(KeystoneError::invalid("unsupported ambient schema")); }
         let settings = AmbientSettings::from_json(
             value.get("settings")
                 .ok_or_else(|| KeystoneError::invalid("ambient runtime needs settings"))?,
@@ -231,7 +234,8 @@ impl AmbientRuntime {
         if let Some(mix) = value.get("mix") {
             runtime.mix = AmbientMix::from_json(mix)?;
         }
-        runtime.tick = value.get("tick").and_then(Value::as_u64).unwrap_or(0);
+        runtime.tick = value.get("tick").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("ambient state needs a tick"))?;
         Ok(runtime)
     }
 

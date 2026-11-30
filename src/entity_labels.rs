@@ -173,6 +173,7 @@ impl LabelRuntime {
             key,
             kind: "set".to_string(),
         });
+        if self.events.len() > 256 { self.events.remove(0); }
         Ok(())
     }
 
@@ -198,6 +199,7 @@ impl LabelRuntime {
             key: key.to_string(),
             kind: "removed".to_string(),
         });
+        if self.events.len() > 256 { self.events.remove(0); }
         Ok(true)
     }
 

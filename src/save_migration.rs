@@ -108,7 +108,7 @@ impl MigrationRuntime {
 
     /// Register a forward step and keep the table sorted by `(from, to)`.
     pub fn add_step(&mut self, step: MigrationStep) -> Result<()> {
-        if step.from >= step.to {
+        if step.from >= step.to || step.to > self.settings.current_version {
             return Err(KeystoneError::invalid("migration step must move forward"));
         }
         if step.rule.trim().is_empty() {

@@ -190,13 +190,34 @@ impl BookmarkRuntime {
             if entries.len() > runtime.settings.max_bookmarks {
                 return Err(KeystoneError::invalid("bookmark history exceeds capacity"));
             }
-            for entry in entries { runtime.bookmarks.push(Bookmark::from_json(entry)?); }
+            let mut seen = std::collections::BTreeSet::new();
+            let mut previous: Option<(u64, u32)> = None;
+            for entry in entries {
+                let bookmark = Bookmark::from_json(entry)?;
+                if bookmark.label.trim().is_empty()
+                    || bookmark.label.chars().count() > runtime.settings.max_label_len
+                    || bookmark.digest.trim().is_empty() {
+                    return Err(KeystoneError::invalid("bookmark has an invalid label or digest"));
+                }
+                if !seen.insert(bookmark.id) {
+                    return Err(KeystoneError::invalid("bookmark ids must be unique"));
+                }
+                let key = (bookmark.tick, bookmark.id);
+                if previous.is_some_and(|prior| key < prior) {
+                    return Err(KeystoneError::invalid("bookmarks must be ordered by (tick, id)"));
+                }
+                previous = Some(key);
+                runtime.bookmarks.push(bookmark);
+            }
         }
         runtime.tick = value.get("tick").and_then(Value::as_u64)
             .ok_or_else(|| KeystoneError::invalid("bookmark state needs a tick"))?;
         runtime.next_id = value.get("next_id").and_then(Value::as_u64)
             .and_then(|raw| u32::try_from(raw).ok())
             .ok_or_else(|| KeystoneError::invalid("bookmark state needs a valid next_id"))?;
+        if runtime.bookmarks.iter().any(|mark| mark.tick > runtime.tick || mark.id >= runtime.next_id) {
+            return Err(KeystoneError::invalid("bookmark snapshot has inconsistent ids or ticks"));
+        }
         Ok(runtime)
     }
 }

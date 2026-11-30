@@ -121,7 +121,7 @@ impl SurfaceSettings {
         if max_regions == 0 {
             return Err(KeystoneError::invalid("surface capacity must be positive"));
         }
-        if !step_gain.is_finite() || step_gain < 0.0 {
+        if !step_gain.is_finite() || step_gain < 0.0 || step_gain > 1.0e12 {
             return Err(KeystoneError::invalid(
                 "surface step gain must be finite and non-negative"));
         }
@@ -211,7 +211,7 @@ impl SurfaceRuntime {
                 && y >= region.min_y && y <= region.max_y)
             .map(|region| region.kind)
             .unwrap_or(SurfaceKind::Stone);
-        let gain = self.settings.step_gain * surface_multiplier(kind);
+        let gain = (self.settings.step_gain * surface_multiplier(kind)).min(1.0e18);
         let footstep = Footstep { tick: self.tick, kind, gain };
         if self.steps.len() >= MAX_STEPS {
             self.steps.remove(0);
