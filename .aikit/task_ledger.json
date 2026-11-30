@@ -191,23 +191,6 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-loadout-v1' completed successfully.",
-      "head": "ea16e26d7bda7fd7345c4dc1a80c06df1a0db998",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796014728.93652,
-      "timestamp_str": "2026-11-30 07:58:48"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] hit_feedback landed in ea16e26: subagent-authored hit classification with engine feedback_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1478 tests, 11/11 gates pass",
       "files_affected": [],
@@ -217,23 +200,6 @@
       "task_id": "keystone-hit-feedback-v1",
       "timestamp": 1796014731.65783,
       "timestamp_str": "2026-11-30 07:58:51"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-hit-feedback-v1' completed successfully.",
-      "head": "ea16e26d7bda7fd7345c4dc1a80c06df1a0db998",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796014743.24243,
-      "timestamp_str": "2026-11-30 07:59:03"
     },
     {
       "agent": "opencode:hy4-flash-free",
