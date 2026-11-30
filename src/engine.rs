@@ -262,6 +262,12 @@ pub struct Engine<G: GameModule> {
     pub lock: crate::camera_target_lock::LockRuntime,
     /// Crafting station queue.
     pub station: crate::crafting_station::StationRuntime,
+    /// Particle emitter shape sampler.
+    pub emitter: crate::particle_emitter_shapes::EmitterRuntime,
+    /// Replay speed keys.
+    pub replay_speed: crate::replay_speed::SpeedRuntime,
+    /// Terrain erosion field.
+    pub erosion_runtime: crate::terrain_erosion::ErosionRuntime,
     step: f64,
 }
 
@@ -506,6 +512,20 @@ impl<G: GameModule> Engine<G> {
             crate::crafting_station::StationSettings::new(16, 2.0, 64)
                 .expect("default station settings are valid"),
         );
+        let emitter = crate::particle_emitter_shapes::EmitterRuntime::new(
+            crate::particle_emitter_shapes::EmitterSettings::new(
+                crate::particle_emitter_shapes::EmitterShape::Circle,
+                7, 2.0, 4.0, 4.0, 64,
+            ).expect("default emitter settings are valid"),
+        ).expect("default emitter runtime is valid");
+        let replay_speed = crate::replay_speed::SpeedRuntime::new(
+            crate::replay_speed::SpeedSettings::new(0.25, 4.0, 32)
+                .expect("default replay speed settings are valid"),
+        );
+        let erosion_runtime = crate::terrain_erosion::ErosionRuntime::new(
+            crate::terrain_erosion::ErosionSettings::new(16, 16, 4, 0.2, 0.05)
+                .expect("default erosion settings are valid"),
+        ).expect("default erosion runtime is valid");
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -797,7 +817,8 @@ impl<G: GameModule> Engine<G> {
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
             lag, ambient, surfaces, playlist, migration, settings_registry,
-            skills, labels, bookmarks, blackboard, lock, station,
+            skills, labels, bookmarks, blackboard, lock, station, emitter, replay_speed,
+            erosion_runtime,
             step: 1.0 / 60.0,
         })
     }
@@ -1080,6 +1101,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn emitter_report(&self) -> serde_json::Value { self.emitter.report() }
+
+    pub fn replay_speed_report(&self) -> serde_json::Value { self.replay_speed.settings().report() }
+
+    pub fn erosion_report(&self) -> serde_json::Value {
+        let mut report = self.erosion_runtime.report();
+        report["width"] = self.erosion_runtime.settings().report()["width"].clone();
+        report
+    }
 
     pub fn blackboard_report(&self) -> serde_json::Value {
         let mut report = self.blackboard.report();

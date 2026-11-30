@@ -219,3 +219,6 @@ mod replay_bookmarks_parity;
 mod ai_blackboard_parity;
 mod camera_target_lock_parity;
 mod crafting_station_parity;
+mod particle_emitter_shapes_parity;
+mod replay_speed_parity;
+mod terrain_erosion_parity;

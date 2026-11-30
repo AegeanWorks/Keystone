@@ -3862,3 +3862,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Crafting recipes existed but no timed station queue with deterministic completion order.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins FIFO output bounds. Two module tests pin invalid speed and completion. Snapshots are owned copies.
 
+### ADR-511: Add deterministic particle emitter shapes
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `particle_emitter_shapes` module (authored by a subagent) with serializable LCG-driven shape sampling (point/circle/box/ring/sphere), bounded FIFO sample cache and JSON replay. Engine exposes `emitter_report()`. CPU-only.
+- **Context**: Particle systems existed but no deterministic, replayable shape sampler with a seeded generator.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins shape distinctness. Two module tests pin invalid dimensions and emit determinism. Snapshots are owned copies.
+
+### ADR-512: Add deterministic replay speed control
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `replay_speed` module (authored by a subagent) with serializable tick-stamped speed keys, clamped current speed and accumulated position, replayable via JSON. Engine exposes `replay_speed_report()`. CPU-only.
+- **Context**: Replay storage and bookmarks existed but no deterministic playback-speed timeline with seeks.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins speed-key position changes. Two module tests pin invalid ranges and speed keys. Snapshots are owned copies.
+
+### ADR-513: Add deterministic terrain erosion
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `terrain_erosion` module (authored by a subagent) with serializable Jacobi erosion passes over a bounded heightmap, strength/capacity clamping and JSON replay. Engine exposes `erosion_report()`. CPU-only.
+- **Context**: Terrain clipmaps existed but no deterministic replayable erosion field.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins bounded heights and strength sensitivity. Two module tests pin invalid dimensions and determinism. Snapshots are owned copies.
+
