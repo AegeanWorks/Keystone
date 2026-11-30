@@ -1,48 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796024134.41221,
-    "completed_head": "411b121f149fe245f9dc17d47463cef19e49b4f4",
-    "completed_tree": "73bfd596c5d26a85f2905ca431b5163d3e262e69",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796031334.0318,
+    "impact_assessment": {
+      "benefits": "Finite bounded state and validated restore",
+      "mitigation": "Add failing-first tests then rerun all gates",
+      "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Peer review may surface validated-input liveness, bounds and restore-invariant gaps"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796031384.47429,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-terrain-erosion-v1",
-    "updated_at": 1796024134.0318
+    "status": "in_progress",
+    "task_id": "keystone-wave36-review-hardening-v1",
+    "updated_at": 1796024184.47429
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-ai-blackboard-v1' completed successfully.",
-      "head": "ad6525f7588bb30010a2a542ed21be77b5085c75",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-ai-blackboard-v1",
-      "timestamp": 1796021118.05511,
-      "timestamp_str": "2026-11-30 09:45:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] camera_target_lock landed in ad6525f: subagent-authored deterministic state with JSON replay and engine lock_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1568 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-camera-target-lock-v1",
-      "timestamp": 1796021119.18612,
-      "timestamp_str": "2026-11-30 09:45:19"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -292,6 +266,35 @@
       "task_id": "keystone-terrain-erosion-v1",
       "timestamp": 1796024134.41221,
       "timestamp_str": "2026-11-30 10:35:34"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Peer review of waves 34-35 subsystems",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-wave36-review-hardening-v1",
+      "timestamp": 1796024183.77644,
+      "timestamp_str": "2026-11-30 10:36:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Finite bounded state and validated restore",
+        "mitigation": "Add failing-first tests then rerun all gates",
+        "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Peer review may surface validated-input liveness, bounds and restore-invariant gaps"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "1b4f9cefb58e2f994a64d74a679a58c982cb9b4736488c20b1304052fcfd63d9",
+      "status": "in_progress",
+      "task_id": "keystone-wave36-review-hardening-v1",
+      "timestamp": 1796024184.47429,
+      "timestamp_str": "2026-11-30 10:36:24"
     }
   ],
   "version": 1
