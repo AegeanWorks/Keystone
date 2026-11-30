@@ -1,48 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796021118.05511,
-    "completed_head": "ad6525f7588bb30010a2a542ed21be77b5085c75",
-    "completed_tree": "c05ee0d2c2c5267ae000faa89d5ba141ebcf2c69",
+    "completed_at": 1796021119.52346,
+    "completed_head": "8ec6572b1dc3aed81cbbab5d3d65f142063bc6cb",
+    "completed_tree": "e616b02ac3d198b2bc3ae4ff30067e6ab522826e",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796028317.60553,
+    "lease_until": 1796028319.18612,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-ai-blackboard-v1",
-    "updated_at": 1796021117.60553
+    "task_id": "keystone-camera-target-lock-v1",
+    "updated_at": 1796021119.18612
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-skill-tree-v1' completed successfully.",
-      "head": "c44793104943ec6b6f2ab8da132a101db16581aa",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-skill-tree-v1",
-      "timestamp": 1796019427.06108,
-      "timestamp_str": "2026-11-30 09:17:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Entity labels landed in c447931: serializable metadata with bounded events and sorted queries, engine labels_report; 3 replay contracts plus query ordering and 2 module tests; full suite 1550 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-entity-labels-v1",
-      "timestamp": 1796019439.28792,
-      "timestamp_str": "2026-11-30 09:17:19"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -178,22 +149,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-camera-target-lock-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-ai-blackboard-v1",
-      "timestamp": 1796020290.39529,
-      "timestamp_str": "2026-11-30 09:31:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing camera target lock",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-camera-target-lock-v1",
+      "timestamp": 1796020290.39529,
+      "timestamp_str": "2026-11-30 09:31:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-camera-target-lock-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-ai-blackboard-v1",
       "timestamp": 1796020290.39529,
       "timestamp_str": "2026-11-30 09:31:30"
     },
@@ -217,22 +188,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-crafting-station-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-camera-target-lock-v1",
+      "timestamp": 1796020290.83271,
+      "timestamp_str": "2026-11-30 09:31:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing crafting station queue",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-crafting-station-v1",
-      "timestamp": 1796020290.83271,
-      "timestamp_str": "2026-11-30 09:31:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-crafting-station-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-camera-target-lock-v1",
       "timestamp": 1796020290.83271,
       "timestamp_str": "2026-11-30 09:31:30"
     },
@@ -292,6 +263,35 @@
       "task_id": "keystone-ai-blackboard-v1",
       "timestamp": 1796021118.05511,
       "timestamp_str": "2026-11-30 09:45:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] camera_target_lock landed in ad6525f: subagent-authored deterministic state with JSON replay and engine lock_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1568 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-camera-target-lock-v1",
+      "timestamp": 1796021119.18612,
+      "timestamp_str": "2026-11-30 09:45:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-camera-target-lock-v1' completed successfully.",
+      "head": "8ec6572b1dc3aed81cbbab5d3d65f142063bc6cb",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-camera-target-lock-v1",
+      "timestamp": 1796021119.52346,
+      "timestamp_str": "2026-11-30 09:45:19"
     }
   ],
   "version": 1
