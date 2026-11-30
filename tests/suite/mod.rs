@@ -210,3 +210,6 @@ mod visibility_budget_parity;
 mod lag_compensation_parity;
 mod ambient_audio_parity;
 mod footstep_surfaces_parity;
+mod audio_playlist_parity;
+mod save_migration_parity;
+mod settings_registry_parity;

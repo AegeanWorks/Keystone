@@ -269,6 +269,9 @@ in-tree.
 | `lag_compensation` | network | Replayable rewind snapshot history |
 | `ambient_audio` | audio | Replayable ambient zone blending |
 | `footstep_surfaces` | audio | Replayable footstep material classification |
+| `audio_playlist` | audio | Replayable music scheduling with seeded shuffle |
+| `save_migration` | persistence | Replayable save version migration plans |
+| `settings_registry` | tooling | Replayable settings with bounded change history |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

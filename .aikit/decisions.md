@@ -3799,3 +3799,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Audio had no way to classify a footstep position into a material surface.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins region selection and multiplier stability. Two module tests pin invalid gain and distinct multipliers. Snapshots are owned copies.
 
+### ADR-502: Add deterministic audio playlist
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add an `audio_playlist` module (authored by a subagent) with serializable tracks, sequential/loop/shuffle modes and bounded play events replayable via JSON. Engine exposes `playlist_report()`. CPU-only.
+- **Context**: Audio voices existed but no deterministic music playlist scheduler with seeded shuffle.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins mode divergence. Two module tests pin invalid capacity and loop wrapping. Snapshots are owned copies.
+
+### ADR-503: Add deterministic save migration planner
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `save_migration` module (authored by a subagent) with serializable version steps and deterministic plan generation replayable via JSON. Engine exposes `migration_report()`. CPU-only.
+- **Context**: Save slots persisted payloads but no explicit migration planner with ordered steps.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins multi-step order and invalid versions. Two module tests pin invalid versions and plan determinism. Snapshots are owned copies.
+
+### ADR-504: Add deterministic settings registry
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `settings_registry` module (authored by a subagent) with serializable key/value/category records, bounded change history and JSON replay. Engine exposes `settings_report()`. CPU-only.
+- **Context**: Project configuration had no replayable in-memory registry with change history.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins FIFO history. Two module tests pin invalid capacity and old-value recording. Snapshots are owned copies.
+

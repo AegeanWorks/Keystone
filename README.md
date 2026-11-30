@@ -233,6 +233,9 @@ renderer statistics.
   `lag_compensation` stores replayable network rewind snapshots.
   `ambient_audio` blends replayable ambient zone volumes.
   `footstep_surfaces` classifies replayable footstep materials.
+  `audio_playlist` schedules replayable music with seeded shuffle.
+  `save_migration` plans replayable version migrations.
+  `settings_registry` stores replayable project settings with history.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

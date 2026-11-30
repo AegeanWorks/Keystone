@@ -244,6 +244,12 @@ pub struct Engine<G: GameModule> {
     pub ambient: crate::ambient_audio::AmbientRuntime,
     /// Footstep surface regions.
     pub surfaces: crate::footstep_surfaces::SurfaceRuntime,
+    /// Audio playlist scheduler.
+    pub playlist: crate::audio_playlist::PlaylistRuntime,
+    /// Save migration planner.
+    pub migration: crate::save_migration::MigrationRuntime,
+    /// Project settings registry.
+    pub settings_registry: crate::settings_registry::RegistryRuntime,
     step: f64,
 }
 
@@ -451,6 +457,18 @@ impl<G: GameModule> Engine<G> {
         let surfaces = crate::footstep_surfaces::SurfaceRuntime::new(
             crate::footstep_surfaces::SurfaceSettings::new(16, 1.0)
                 .expect("default surface settings are valid"),
+        );
+        let playlist = crate::audio_playlist::PlaylistRuntime::new(
+            crate::audio_playlist::PlaylistSettings::new(8, crate::audio_playlist::PlayMode::Loop, 7)
+                .expect("default playlist settings are valid"),
+        );
+        let migration = crate::save_migration::MigrationRuntime::new(
+            crate::save_migration::MigrationSettings::new(5, 1, 16)
+                .expect("default migration settings are valid"),
+        );
+        let settings_registry = crate::settings_registry::RegistryRuntime::new(
+            crate::settings_registry::RegistrySettings::new(64, 32)
+                .expect("default registry settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -742,7 +760,7 @@ impl<G: GameModule> Engine<G> {
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
-            lag, ambient, surfaces,
+            lag, ambient, surfaces, playlist, migration, settings_registry,
             step: 1.0 / 60.0,
         })
     }
@@ -1025,6 +1043,12 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn playlist_report(&self) -> serde_json::Value { self.playlist.settings().report() }
+
+    pub fn migration_report(&self) -> serde_json::Value { self.migration.settings().report() }
+
+    pub fn settings_report(&self) -> serde_json::Value { self.settings_registry.settings().report() }
 
     pub fn lag_report(&self) -> serde_json::Value { self.lag.settings().report() }
 
