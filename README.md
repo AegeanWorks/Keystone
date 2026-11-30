@@ -236,6 +236,9 @@ renderer statistics.
   `audio_playlist` schedules replayable music with seeded shuffle.
   `save_migration` plans replayable version migrations.
   `settings_registry` stores replayable project settings with history.
+  `skill_tree` spends points through replayable prerequisites.
+  `entity_labels` indexes replayable entity metadata.
+  `replay_bookmarks` marks deterministic replay ticks.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

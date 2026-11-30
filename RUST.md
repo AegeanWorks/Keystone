@@ -272,6 +272,9 @@ in-tree.
 | `audio_playlist` | audio | Replayable music scheduling with seeded shuffle |
 | `save_migration` | persistence | Replayable save version migration plans |
 | `settings_registry` | tooling | Replayable settings with bounded change history |
+| `skill_tree` | gameplay | Replayable skill prerequisites and refunds |
+| `entity_labels` | gameplay | Replayable entity metadata with sorted queries |
+| `replay_bookmarks` | replay | Replayable tick-stamped bookmarks |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

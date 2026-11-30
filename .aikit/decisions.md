@@ -3820,3 +3820,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Project configuration had no replayable in-memory registry with change history.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins FIFO history. Two module tests pin invalid capacity and old-value recording. Snapshots are owned copies.
 
+### ADR-505: Add deterministic skill tree
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `skill_tree` module (authored by a subagent) with serializable nodes, parent-gated spend/refund and JSON replay. Engine exposes `skills_report()`. CPU-only.
+- **Context**: Progression tracks XP but no replayable skill tree with prerequisites and refunds existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins parent gating/refund. Two module tests pin invalid capacity and parent requirements. Snapshots are owned copies.
+
+### ADR-506: Add deterministic entity labels
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add an `entity_labels` module (authored by a subagent) with serializable key/value labels, bounded change events and sorted queries replayable via JSON. Engine exposes `labels_report()`. CPU-only.
+- **Context**: Gameplay tags classified entities but no generic named metadata registry with history existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins query ordering. Two module tests pin invalid capacity and sorted query. Snapshots are owned copies.
+
+### ADR-507: Add deterministic replay bookmarks
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `replay_bookmarks` module (authored by a subagent) with serializable tick-stamped labels, ordered insertion, jump queries and JSON replay. Engine exposes `bookmarks_report()`. CPU-only.
+- **Context**: Replay storage existed but no deterministic bookmark index with stable ids and labels.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins mark order and jump. Two module tests pin invalid capacity and ordering. Snapshots are owned copies.
+

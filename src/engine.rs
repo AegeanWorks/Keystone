@@ -250,6 +250,12 @@ pub struct Engine<G: GameModule> {
     pub migration: crate::save_migration::MigrationRuntime,
     /// Project settings registry.
     pub settings_registry: crate::settings_registry::RegistryRuntime,
+    /// Skill tree progression.
+    pub skills: crate::skill_tree::SkillRuntime,
+    /// Entity label registry.
+    pub labels: crate::entity_labels::LabelRuntime,
+    /// Replay bookmarks.
+    pub bookmarks: crate::replay_bookmarks::BookmarkRuntime,
     step: f64,
 }
 
@@ -469,6 +475,18 @@ impl<G: GameModule> Engine<G> {
         let settings_registry = crate::settings_registry::RegistryRuntime::new(
             crate::settings_registry::RegistrySettings::new(64, 32)
                 .expect("default registry settings are valid"),
+        );
+        let skills = crate::skill_tree::SkillRuntime::new(
+            crate::skill_tree::SkillSettings::new(16, 20)
+                .expect("default skill settings are valid"),
+        );
+        let labels = crate::entity_labels::LabelRuntime::new(
+            crate::entity_labels::LabelSettings::new(64, 128)
+                .expect("default label settings are valid"),
+        );
+        let bookmarks = crate::replay_bookmarks::BookmarkRuntime::new(
+            crate::replay_bookmarks::BookmarkSettings::new(32, 64)
+                .expect("default bookmark settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -761,6 +779,7 @@ impl<G: GameModule> Engine<G> {
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
             lag, ambient, surfaces, playlist, migration, settings_registry,
+            skills, labels, bookmarks,
             step: 1.0 / 60.0,
         })
     }
@@ -1043,6 +1062,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn skills_report(&self) -> serde_json::Value {
+        let mut report = self.skills.report();
+        report["max_nodes"] = self.skills.settings().report()["max_nodes"].clone();
+        report
+    }
+
+    pub fn labels_report(&self) -> serde_json::Value { self.labels.settings().report() }
+
+    pub fn bookmarks_report(&self) -> serde_json::Value { self.bookmarks.settings().report() }
 
     pub fn playlist_report(&self) -> serde_json::Value { self.playlist.settings().report() }
 

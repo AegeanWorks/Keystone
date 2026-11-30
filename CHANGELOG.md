@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored skill tree, entity labels and replay bookmarks.
 - Added subagent-authored audio playlists, save migration planning and settings registry.
 - Added subagent-authored lag compensation, ambient audio zones and footstep surfaces.
 - Added subagent-authored patrol paths, resource nodes and visibility budget.

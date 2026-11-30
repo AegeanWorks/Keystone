@@ -213,3 +213,6 @@ mod footstep_surfaces_parity;
 mod audio_playlist_parity;
 mod save_migration_parity;
 mod settings_registry_parity;
+mod skill_tree_parity;
+mod entity_labels_parity;
+mod replay_bookmarks_parity;
