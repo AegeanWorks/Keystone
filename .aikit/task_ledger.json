@@ -1,134 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796021120.88508,
-    "completed_head": "89bfa1ba0ee5212f209669e2b34c8c1ce8d5cf06",
-    "completed_tree": "f13d4c7a7c0be4d4bc907f838e5748a6a4cb20b6",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796028320.63735,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires terrain erosion"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796028383.76355,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-crafting-station-v1",
-    "updated_at": 1796021120.63735
+    "status": "in_progress",
+    "task_id": "keystone-terrain-erosion-v1",
+    "updated_at": 1796021183.76355
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-replay-bookmarks-v1' completed successfully.",
-      "head": "c2db00e7afbff39ec84b9bbe1fe04ad7b22c0064",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-replay-bookmarks-v1",
-      "timestamp": 1796019453.37563,
-      "timestamp_str": "2026-11-30 09:17:33"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Wave 33 review found playlist liveness/crash vectors, weak restore validation and unbounded events",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-wave33-review-hardening-v1",
-      "timestamp": 1796020127.96272,
-      "timestamp_str": "2026-11-30 09:28:47"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Finite bounded playback and validated restore",
-        "mitigation": "Add failing-first tests then rerun all gates",
-        "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Peer review surfaced validated-input liveness and restore crash vectors"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "1b4f9cefb58e2f994a64d74a679a58c982cb9b4736488c20b1304052fcfd63d9",
-      "status": "in_progress",
-      "task_id": "keystone-wave33-review-hardening-v1",
-      "timestamp": 1796020128.22825,
-      "timestamp_str": "2026-11-30 09:28:48"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Wave 33 hardening landed in 30620f8: bounded playlist steps/events and terminal sentinel, validated skill/bookmark/ambient snapshots, bounded migration steps, surface gain clamp; all 28 targeted contracts pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-wave33-review-hardening-v1",
-      "timestamp": 1796020128.41426,
-      "timestamp_str": "2026-11-30 09:28:48"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-wave33-review-hardening-v1' completed successfully.",
-      "head": "30620f812f16da0c64809ce3690dccf31a147667",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-wave33-review-hardening-v1",
-      "timestamp": 1796020128.61864,
-      "timestamp_str": "2026-11-30 09:28:48"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing AI blackboard",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-ai-blackboard-v1",
-      "timestamp": 1796020289.80137,
-      "timestamp_str": "2026-11-30 09:31:29"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires AI blackboard"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-ai-blackboard-v1",
-      "timestamp": 1796020290.21067,
-      "timestamp_str": "2026-11-30 09:31:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing camera target lock",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-camera-target-lock-v1",
-      "timestamp": 1796020290.39529,
-      "timestamp_str": "2026-11-30 09:31:30"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-camera-target-lock-v1' without --complete or --reset",
@@ -292,6 +180,113 @@
       "task_id": "keystone-crafting-station-v1",
       "timestamp": 1796021120.88508,
       "timestamp_str": "2026-11-30 09:45:20"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing particle emitter shapes",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-particle-emitter-shapes-v1",
+      "timestamp": 1796021182.59972,
+      "timestamp_str": "2026-11-30 09:46:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires particle emitter shapes"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-particle-emitter-shapes-v1",
+      "timestamp": 1796021182.82827,
+      "timestamp_str": "2026-11-30 09:46:22"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing replay speed control",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796021183.07214,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-replay-speed-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-particle-emitter-shapes-v1",
+      "timestamp": 1796021183.07214,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires replay speed control"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796021183.35519,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing terrain erosion",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-terrain-erosion-v1",
+      "timestamp": 1796021183.5403,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-terrain-erosion-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796021183.5403,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires terrain erosion"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-terrain-erosion-v1",
+      "timestamp": 1796021183.76355,
+      "timestamp_str": "2026-11-30 09:46:23"
     }
   ],
   "version": 1
