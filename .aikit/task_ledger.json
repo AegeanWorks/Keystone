@@ -1,134 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796017695.56731,
-    "completed_head": "135294a0badaedac06617055e754bd081f5fa118",
-    "completed_tree": "2eecd110321bafb045143219ea5e6206b48b6df1",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796024894.51359,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires settings registry"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796024954.68713,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-footstep-surfaces-v1",
-    "updated_at": 1796017694.51359
+    "status": "in_progress",
+    "task_id": "keystone-settings-registry-v1",
+    "updated_at": 1796017754.68713
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-patrol-path-v1' completed successfully.",
-      "head": "aa0c98ae93dd8097c305ace4aa3924aaf8d2ec98",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-patrol-path-v1",
-      "timestamp": 1796017099.75408,
-      "timestamp_str": "2026-11-30 08:38:19"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Resource nodes landed in aa0c98a: serializable capacity and regen with bounded harvest events and JSON replay, engine nodes_report; 3 replay contracts plus a bounded regen test and 2 module tests; full suite 1496 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-resource-node-v1",
-      "timestamp": 1796017110.7035,
-      "timestamp_str": "2026-11-30 08:38:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-resource-node-v1' completed successfully.",
-      "head": "7db3898a69b2a9c43c377bd5c63ee0d708bda85a",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-resource-node-v1",
-      "timestamp": 1796017110.86427,
-      "timestamp_str": "2026-11-30 08:38:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Visibility budget landed in aa0c98a: serializable candidate budget with hysteresis ranking and JSON replay, engine visibility_report; 3 replay contracts plus a hysteresis test and 2 module tests; full suite 1496 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-visibility-budget-v1",
-      "timestamp": 1796017122.39576,
-      "timestamp_str": "2026-11-30 08:38:42"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-visibility-budget-v1' completed successfully.",
-      "head": "3239097dd837c0191222e143d93c2d7e4f70435b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-visibility-budget-v1",
-      "timestamp": 1796017122.64456,
-      "timestamp_str": "2026-11-30 08:38:42"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing lag compensation history",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-lag-compensation-v1",
-      "timestamp": 1796017183.87236,
-      "timestamp_str": "2026-11-30 08:39:43"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires lag compensation history"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-lag-compensation-v1",
-      "timestamp": 1796017184.0156,
-      "timestamp_str": "2026-11-30 08:39:44"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing ambient audio zones",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-ambient-audio-v1",
-      "timestamp": 1796017184.2033,
-      "timestamp_str": "2026-11-30 08:39:44"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-ambient-audio-v1' without --complete or --reset",
@@ -292,6 +180,113 @@
       "task_id": "keystone-footstep-surfaces-v1",
       "timestamp": 1796017695.56731,
       "timestamp_str": "2026-11-30 08:48:15"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing audio playlist scheduler",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-audio-playlist-v1",
+      "timestamp": 1796017753.77016,
+      "timestamp_str": "2026-11-30 08:49:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires audio playlist scheduler"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-audio-playlist-v1",
+      "timestamp": 1796017754.09247,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing save migration planner",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-save-migration-v1",
+      "timestamp": 1796017754.22811,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-save-migration-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-audio-playlist-v1",
+      "timestamp": 1796017754.22811,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires save migration planner"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-save-migration-v1",
+      "timestamp": 1796017754.35189,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing settings registry",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-settings-registry-v1",
+      "timestamp": 1796017754.48383,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-settings-registry-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-save-migration-v1",
+      "timestamp": 1796017754.48383,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires settings registry"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-settings-registry-v1",
+      "timestamp": 1796017754.68713,
+      "timestamp_str": "2026-11-30 08:49:14"
     }
   ],
   "version": 1
