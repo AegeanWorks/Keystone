@@ -1,47 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796026748.98073,
-    "completed_head": "b1d8518920aadbfe2790895f8baa489c093c14b0",
-    "completed_tree": "8809c653f51941c013eac125bc003608d361002e",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796033948.69991,
+    "impact_assessment": {
+      "benefits": "Finite bounded state and validated restore",
+      "mitigation": "Add failing-first tests then rerun all gates",
+      "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Peer review may surface validated-input bounds and restore-invariant gaps"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796033985.10819,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-inventory-weight-v1",
-    "updated_at": 1796026748.69991
+    "status": "in_progress",
+    "task_id": "keystone-wave38-review-hardening-v1",
+    "updated_at": 1796026785.10819
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-terrain-erosion-v1' completed successfully.",
-      "head": "411b121f149fe245f9dc17d47463cef19e49b4f4",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-terrain-erosion-v1",
-      "timestamp": 1796024134.41221,
-      "timestamp_str": "2026-11-30 10:35:34"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Peer review of waves 34-35 subsystems",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-wave36-review-hardening-v1",
-      "timestamp": 1796024183.77644,
-      "timestamp_str": "2026-11-30 10:36:23"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
@@ -292,6 +267,35 @@
       "task_id": "keystone-inventory-weight-v1",
       "timestamp": 1796026748.98073,
       "timestamp_str": "2026-11-30 11:19:08"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Peer review of wave 37 subsystems",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-wave38-review-hardening-v1",
+      "timestamp": 1796026784.93309,
+      "timestamp_str": "2026-11-30 11:19:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Finite bounded state and validated restore",
+        "mitigation": "Add failing-first tests then rerun all gates",
+        "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Peer review may surface validated-input bounds and restore-invariant gaps"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "1b4f9cefb58e2f994a64d74a679a58c982cb9b4736488c20b1304052fcfd63d9",
+      "status": "in_progress",
+      "task_id": "keystone-wave38-review-hardening-v1",
+      "timestamp": 1796026785.10819,
+      "timestamp_str": "2026-11-30 11:19:45"
     }
   ],
   "version": 1
