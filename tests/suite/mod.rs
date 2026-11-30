@@ -201,3 +201,6 @@ mod audio_ducking_parity;
 mod tween_engine_parity;
 mod spatial_hash_parity;
 mod frame_budget_parity;
+mod event_scheduler_parity;
+mod loadout_parity;
+mod hit_feedback_parity;

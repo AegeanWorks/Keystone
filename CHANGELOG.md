@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored event scheduler, loadout presets and hit feedback.
 - Added subagent-authored tween engine, spatial hash and frame budget tracker.
 - Added subagent-authored procedural names, hitstop and sidechain ducking.
 - Hardened wave 23 modules from peer review: bounded noise frequency, bounded curve keys, mid-run replay tests and validated cooldown snapshots.

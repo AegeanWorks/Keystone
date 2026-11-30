@@ -224,6 +224,9 @@ renderer statistics.
   `tween_engine` evaluates replayable eased value transitions.
   `spatial_hash` indexes replayable 2D gameplay queries.
   `frame_budget` tracks replayable per-tick frame costs.
+  `event_scheduler` fires replayable delayed events in tick order.
+  `loadout` stores replayable named item presets.
+  `hit_feedback` classifies hits with replayable damage multipliers.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -3736,3 +3736,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Profiling existed but no deterministic per-tick frame-budget accounting with replayable samples.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins over-budget counting and replay. Two module tests pin invalid budget and expensive-stage flags. Snapshots are owned copies.
 
+### ADR-493: Add deterministic event scheduler
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add an `event_scheduler` module (authored by a subagent) with serializable capacities, tick-ordered firing, cancellation and bounded history replayable via JSON. Engine exposes `scheduler_report()`. CPU-only.
+- **Context**: The event bus dispatched immediately but there was no deterministic delayed-event clock.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins ordering and cancellation. Two module tests pin invalid capacity and tick ordering. Snapshots are owned copies.
+
+### ADR-494: Add deterministic loadout presets
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `loadout` module (authored by a subagent) with serializable item slots, canonical ordering, apply/clear state and JSON replay. Engine exposes `loadout_report()`. CPU-only.
+- **Context**: Equipment tracked equipped items but no reusable named loadout presets existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins slot ordering and active clearing. Two module tests pin invalid capacity and unknown loadouts. Snapshots are owned copies.
+
+### ADR-495: Add deterministic hit feedback
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `hit_feedback` module (authored by a subagent) with serializable crit/block multipliers, bounded event history and per-target totals replayable via JSON. Engine exposes `feedback_report()`. CPU-only.
+- **Context**: Health tracked damage but no game-feel hit classification with deterministic multipliers and totals.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins multiplier ordering and replay. Two module tests pin invalid multipliers and miss behavior. Snapshots are owned copies.
+

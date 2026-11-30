@@ -226,6 +226,12 @@ pub struct Engine<G: GameModule> {
     pub spatial: crate::spatial_hash::SpatialRuntime,
     /// Frame budget tracker.
     pub budget: crate::frame_budget::BudgetRuntime,
+    /// Scheduled event clock.
+    pub scheduler: crate::event_scheduler::SchedulerRuntime,
+    /// Loadout presets.
+    pub loadout: crate::loadout::LoadoutRuntime,
+    /// Hit feedback tracker.
+    pub feedback: crate::hit_feedback::FeedbackRuntime,
     step: f64,
 }
 
@@ -397,6 +403,18 @@ impl<G: GameModule> Engine<G> {
         let budget = crate::frame_budget::BudgetRuntime::new(
             crate::frame_budget::BudgetSettings::new(16_000, 64, 0.8)
                 .expect("default budget settings are valid"),
+        );
+        let scheduler = crate::event_scheduler::SchedulerRuntime::new(
+            crate::event_scheduler::SchedulerSettings::new(64, 128)
+                .expect("default scheduler settings are valid"),
+        );
+        let loadout = crate::loadout::LoadoutRuntime::new(
+            crate::loadout::LoadoutSettings::new(32, 16)
+                .expect("default loadout settings are valid"),
+        );
+        let feedback = crate::hit_feedback::FeedbackRuntime::new(
+            crate::hit_feedback::FeedbackSettings::new(64, 2.0, 0.25)
+                .expect("default feedback settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -687,7 +705,7 @@ impl<G: GameModule> Engine<G> {
             path_trace_runtime, build_profiles, montage, loot, status, progression,
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
-            tweens, spatial, budget,
+            tweens, spatial, budget, scheduler, loadout, feedback,
             step: 1.0 / 60.0,
         })
     }
@@ -970,6 +988,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn scheduler_report(&self) -> serde_json::Value { self.scheduler.settings().report() }
+
+    pub fn loadout_report(&self) -> serde_json::Value { self.loadout.settings().report() }
+
+    pub fn feedback_report(&self) -> serde_json::Value {
+        let mut report = self.feedback.report();
+        report["max_events"] = self.feedback.settings().report()["max_events"].clone();
+        report
+    }
 
     pub fn tween_report(&self) -> serde_json::Value { self.tweens.settings().report() }
 

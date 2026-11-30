@@ -260,6 +260,9 @@ in-tree.
 | `tween_engine` | animation | Replayable eased value transitions |
 | `spatial_hash` | utility | Replayable 2D spatial index with radius queries |
 | `frame_budget` | profiling | Replayable per-tick frame budget accounting |
+| `event_scheduler` | gameplay | Replayable delayed event clock with cancellation |
+| `loadout` | gameplay | Replayable named item presets |
+| `hit_feedback` | gameplay | Replayable hit classification with multipliers |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
