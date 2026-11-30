@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796017684.11221,
-    "completed_head": "9f7aa58d26bcb899e340b767f191403d1a09646e",
-    "completed_tree": "560022aa0592e3fb46ed364d022b89fc067dacee",
+    "completed_at": 1796017695.56731,
+    "completed_head": "135294a0badaedac06617055e754bd081f5fa118",
+    "completed_tree": "2eecd110321bafb045143219ea5e6206b48b6df1",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796024883.91853,
+    "lease_until": 1796024894.51359,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-ambient-audio-v1",
-    "updated_at": 1796017683.91853
+    "task_id": "keystone-footstep-surfaces-v1",
+    "updated_at": 1796017694.51359
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-patrol-path-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-visibility-budget-v1",
-      "timestamp": 1796017099.50352,
-      "timestamp_str": "2026-11-30 08:38:19"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Patrol paths landed in aa0c98a: serializable waypoints with fixed-step traversal, waits and JSON replay, engine patrol_report; 3 replay contracts plus a wrap/wait test and 2 module tests; full suite 1496 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-patrol-path-v1",
-      "timestamp": 1796017099.50352,
-      "timestamp_str": "2026-11-30 08:38:19"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-footstep-surfaces-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-ambient-audio-v1",
-      "timestamp": 1796017184.62095,
-      "timestamp_str": "2026-11-30 08:39:44"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing footstep surface classifier",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-footstep-surfaces-v1",
+      "timestamp": 1796017184.62095,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-footstep-surfaces-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-ambient-audio-v1",
       "timestamp": 1796017184.62095,
       "timestamp_str": "2026-11-30 08:39:44"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-lag-compensation-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-footstep-surfaces-v1",
+      "timestamp": 1796017672.31988,
+      "timestamp_str": "2026-11-30 08:47:52"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] Lag compensation landed in 8a4e788: serializable snapshot history with bounded rewind and JSON replay, engine lag_report; 3 replay contracts plus rewind/cap test and 2 module tests; full suite 1514 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-lag-compensation-v1",
-      "timestamp": 1796017672.31988,
-      "timestamp_str": "2026-11-30 08:47:52"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-lag-compensation-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-footstep-surfaces-v1",
       "timestamp": 1796017672.31988,
       "timestamp_str": "2026-11-30 08:47:52"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-ambient-audio-v1",
       "timestamp": 1796017684.11221,
       "timestamp_str": "2026-11-30 08:48:04"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Footstep surfaces landed in 8a4e788: serializable material regions with lowest-id selection and bounded step history, engine surfaces_report; 3 replay contracts plus region/multiplier test and 2 module tests; full suite 1514 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-footstep-surfaces-v1",
+      "timestamp": 1796017694.51359,
+      "timestamp_str": "2026-11-30 08:48:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-footstep-surfaces-v1' completed successfully.",
+      "head": "135294a0badaedac06617055e754bd081f5fa118",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-footstep-surfaces-v1",
+      "timestamp": 1796017695.56731,
+      "timestamp_str": "2026-11-30 08:48:15"
     }
   ],
   "version": 1
