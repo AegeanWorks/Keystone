@@ -1,125 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796025636.82736,
-    "completed_head": "942e904c332cf8459159863aea20cfbeda807043",
-    "completed_tree": "d4c60da3b9bd1c5ca4d6840ed99eeec3b159bdda",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796032836.45839,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires inventory weight accounting"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796032922.51534,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-wave36-review-hardening-v1",
-    "updated_at": 1796025636.45839
+    "status": "in_progress",
+    "task_id": "keystone-inventory-weight-v1",
+    "updated_at": 1796025722.51534
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-crafting-station-v1' completed successfully.",
-      "head": "89bfa1ba0ee5212f209669e2b34c8c1ce8d5cf06",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-crafting-station-v1",
-      "timestamp": 1796021120.88508,
-      "timestamp_str": "2026-11-30 09:45:20"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing particle emitter shapes",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-particle-emitter-shapes-v1",
-      "timestamp": 1796021182.59972,
-      "timestamp_str": "2026-11-30 09:46:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires particle emitter shapes"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-particle-emitter-shapes-v1",
-      "timestamp": 1796021182.82827,
-      "timestamp_str": "2026-11-30 09:46:22"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing replay speed control",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-replay-speed-v1",
-      "timestamp": 1796021183.07214,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-replay-speed-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-particle-emitter-shapes-v1",
-      "timestamp": 1796021183.07214,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires replay speed control"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-replay-speed-v1",
-      "timestamp": 1796021183.35519,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing terrain erosion",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-terrain-erosion-v1",
-      "timestamp": 1796021183.5403,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-terrain-erosion-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-replay-speed-v1",
-      "timestamp": 1796021183.5403,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
@@ -292,6 +189,113 @@
       "task_id": "keystone-wave36-review-hardening-v1",
       "timestamp": 1796025636.82736,
       "timestamp_str": "2026-11-30 11:00:36"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing projectile ballistics",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-projectile-ballistics-v1",
+      "timestamp": 1796025720.2914,
+      "timestamp_str": "2026-11-30 11:02:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires projectile ballistics"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-projectile-ballistics-v1",
+      "timestamp": 1796025720.63866,
+      "timestamp_str": "2026-11-30 11:02:00"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing weather zones",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-weather-zones-v1",
+      "timestamp": 1796025721.12806,
+      "timestamp_str": "2026-11-30 11:02:01"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-weather-zones-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-projectile-ballistics-v1",
+      "timestamp": 1796025721.12806,
+      "timestamp_str": "2026-11-30 11:02:01"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires weather zones"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-weather-zones-v1",
+      "timestamp": 1796025721.86197,
+      "timestamp_str": "2026-11-30 11:02:01"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing inventory weight accounting",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-inventory-weight-v1",
+      "timestamp": 1796025722.13391,
+      "timestamp_str": "2026-11-30 11:02:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-inventory-weight-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-weather-zones-v1",
+      "timestamp": 1796025722.13391,
+      "timestamp_str": "2026-11-30 11:02:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires inventory weight accounting"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-inventory-weight-v1",
+      "timestamp": 1796025722.51534,
+      "timestamp_str": "2026-11-30 11:02:02"
     }
   ],
   "version": 1
