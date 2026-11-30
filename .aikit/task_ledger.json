@@ -1,52 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1796027660.17827,
+    "completed_head": "e98b3f05653cf5c02db1154b925ac3490709fe2b",
+    "completed_tree": "b87db51089355e418b1e265ceaf05e1084193a45",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Finite bounded state and validated restore",
-      "mitigation": "Add failing-first tests then rerun all gates",
-      "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Peer review may surface validated-input bounds and restore-invariant gaps"
-    },
-    "last_phase": "planning",
-    "lease_until": 1796033985.10819,
+    "last_phase": "verification",
+    "lease_until": 1796034858.89422,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-wave38-review-hardening-v1",
-    "updated_at": 1796026785.10819
+    "updated_at": 1796027658.89422
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Finite bounded state and validated restore",
-        "mitigation": "Add failing-first tests then rerun all gates",
-        "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Peer review may surface validated-input liveness, bounds and restore-invariant gaps"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "1b4f9cefb58e2f994a64d74a679a58c982cb9b4736488c20b1304052fcfd63d9",
-      "status": "in_progress",
-      "task_id": "keystone-wave36-review-hardening-v1",
-      "timestamp": 1796024184.47429,
-      "timestamp_str": "2026-11-30 10:36:24"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Wave 36 hardening landed in 942e904: unique monotonic station ids with validated restores, exact camera serialization, complete blackboard validation, bounded atomic erosion, capped emitter batches, required speed max_keys and richer engine reports; 9 failing-first contracts and all 16 wave 34-35 contracts pass; full suite 1595 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-wave36-review-hardening-v1",
-      "timestamp": 1796025636.45839,
-      "timestamp_str": "2026-11-30 11:00:36"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -296,6 +263,35 @@
       "task_id": "keystone-wave38-review-hardening-v1",
       "timestamp": 1796026785.10819,
       "timestamp_str": "2026-11-30 11:19:45"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Wave 38 hardening landed in e98b3f0: atomic ballistics steps, hypot speed caps, contiguous restored ids, radius-normalized weather containment and complete engine reports; 4 failing-first contracts and all 12 wave 37 contracts pass; full suite 1617 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-wave38-review-hardening-v1",
+      "timestamp": 1796027658.89422,
+      "timestamp_str": "2026-11-30 11:34:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-wave38-review-hardening-v1' completed successfully.",
+      "head": "e98b3f05653cf5c02db1154b925ac3490709fe2b",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-wave38-review-hardening-v1",
+      "timestamp": 1796027660.17827,
+      "timestamp_str": "2026-11-30 11:34:20"
     }
   ],
   "version": 1
