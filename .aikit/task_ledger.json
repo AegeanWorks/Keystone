@@ -1,51 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1796025636.82736,
+    "completed_head": "942e904c332cf8459159863aea20cfbeda807043",
+    "completed_tree": "d4c60da3b9bd1c5ca4d6840ed99eeec3b159bdda",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Finite bounded state and validated restore",
-      "mitigation": "Add failing-first tests then rerun all gates",
-      "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Peer review may surface validated-input liveness, bounds and restore-invariant gaps"
-    },
-    "last_phase": "planning",
-    "lease_until": 1796031384.47429,
+    "last_phase": "verification",
+    "lease_until": 1796032836.45839,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "keystone-wave36-review-hardening-v1",
-    "updated_at": 1796024184.47429
+    "updated_at": 1796025636.45839
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-camera-target-lock-v1' completed successfully.",
-      "head": "8ec6572b1dc3aed81cbbab5d3d65f142063bc6cb",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-camera-target-lock-v1",
-      "timestamp": 1796021119.52346,
-      "timestamp_str": "2026-11-30 09:45:19"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] crafting_station landed in ad6525f: subagent-authored deterministic state with JSON replay and engine station_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1568 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-crafting-station-v1",
-      "timestamp": 1796021120.63735,
-      "timestamp_str": "2026-11-30 09:45:20"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -295,6 +263,35 @@
       "task_id": "keystone-wave36-review-hardening-v1",
       "timestamp": 1796024184.47429,
       "timestamp_str": "2026-11-30 10:36:24"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Wave 36 hardening landed in 942e904: unique monotonic station ids with validated restores, exact camera serialization, complete blackboard validation, bounded atomic erosion, capped emitter batches, required speed max_keys and richer engine reports; 9 failing-first contracts and all 16 wave 34-35 contracts pass; full suite 1595 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-wave36-review-hardening-v1",
+      "timestamp": 1796025636.45839,
+      "timestamp_str": "2026-11-30 11:00:36"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-wave36-review-hardening-v1' completed successfully.",
+      "head": "942e904c332cf8459159863aea20cfbeda807043",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-wave36-review-hardening-v1",
+      "timestamp": 1796025636.82736,
+      "timestamp_str": "2026-11-30 11:00:36"
     }
   ],
   "version": 1
