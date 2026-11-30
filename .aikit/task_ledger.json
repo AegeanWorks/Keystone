@@ -1,47 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796019427.06108,
-    "completed_head": "c44793104943ec6b6f2ab8da132a101db16581aa",
-    "completed_tree": "e44c6dc54d2f7e0a6811251b17be51127fe191be",
+    "completed_at": 1796019439.53733,
+    "completed_head": "a544f7a2ba16bb18ae2ec3ca0d9644e7d8352564",
+    "completed_tree": "f791bce5fe2683da63d78e02e6ed12d8b29abf77",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796026626.6328,
+    "lease_until": 1796026639.28792,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-skill-tree-v1",
-    "updated_at": 1796019426.6328
+    "task_id": "keystone-entity-labels-v1",
+    "updated_at": 1796019439.28792
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-settings-registry-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-save-migration-v1",
-      "timestamp": 1796017754.48383,
-      "timestamp_str": "2026-11-30 08:49:14"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires settings registry"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-settings-registry-v1",
-      "timestamp": 1796017754.68713,
-      "timestamp_str": "2026-11-30 08:49:14"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-audio-playlist-v1' without --complete or --reset",
@@ -170,22 +142,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-entity-labels-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-skill-tree-v1",
-      "timestamp": 1796018565.43969,
-      "timestamp_str": "2026-11-30 09:02:45"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing entity labels",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-entity-labels-v1",
+      "timestamp": 1796018565.43969,
+      "timestamp_str": "2026-11-30 09:02:45"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-entity-labels-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-skill-tree-v1",
       "timestamp": 1796018565.43969,
       "timestamp_str": "2026-11-30 09:02:45"
     },
@@ -209,22 +181,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-replay-bookmarks-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-entity-labels-v1",
+      "timestamp": 1796018566.41699,
+      "timestamp_str": "2026-11-30 09:02:46"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing replay bookmarks",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-replay-bookmarks-v1",
-      "timestamp": 1796018566.41699,
-      "timestamp_str": "2026-11-30 09:02:46"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-replay-bookmarks-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-entity-labels-v1",
       "timestamp": 1796018566.41699,
       "timestamp_str": "2026-11-30 09:02:46"
     },
@@ -284,6 +256,35 @@
       "task_id": "keystone-skill-tree-v1",
       "timestamp": 1796019427.06108,
       "timestamp_str": "2026-11-30 09:17:07"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Entity labels landed in c447931: serializable metadata with bounded events and sorted queries, engine labels_report; 3 replay contracts plus query ordering and 2 module tests; full suite 1550 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-entity-labels-v1",
+      "timestamp": 1796019439.28792,
+      "timestamp_str": "2026-11-30 09:17:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-entity-labels-v1' completed successfully.",
+      "head": "a544f7a2ba16bb18ae2ec3ca0d9644e7d8352564",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-entity-labels-v1",
+      "timestamp": 1796019439.53733,
+      "timestamp_str": "2026-11-30 09:17:19"
     }
   ],
   "version": 1
