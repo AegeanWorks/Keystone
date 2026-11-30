@@ -248,6 +248,9 @@ renderer statistics.
   `projectile_ballistics` simulates replayable drag/gravity trajectories.
   `weather_zones` blends replayable localized rain and wind.
   `inventory_weight` tracks replayable inventory capacity.
+  `cover_system` selects replayable AI cover points.
+  `damage_zones` accumulates replayable volume damage.
+  `lightning_system` schedules replayable lightning strikes.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

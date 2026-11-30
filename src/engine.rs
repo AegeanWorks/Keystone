@@ -274,6 +274,12 @@ pub struct Engine<G: GameModule> {
     pub weather: crate::weather_zones::WeatherRuntime,
     /// Inventory weight accounting.
     pub weight: crate::inventory_weight::WeightRuntime,
+    /// AI cover point selection.
+    pub cover: crate::cover_system::CoverRuntime,
+    /// Damage volume accumulation.
+    pub damage: crate::damage_zones::DamageRuntime,
+    /// Lightning strike scheduler.
+    pub lightning: crate::lightning_system::LightningRuntime,
     step: f64,
 }
 
@@ -543,6 +549,18 @@ impl<G: GameModule> Engine<G> {
         let weight = crate::inventory_weight::WeightRuntime::new(
             crate::inventory_weight::WeightSettings::new(16, 100.0)
                 .expect("default weight settings are valid"),
+        );
+        let cover = crate::cover_system::CoverRuntime::new(
+            crate::cover_system::CoverSettings::new(16, 0.25)
+                .expect("default cover settings are valid"),
+        ).expect("default cover runtime is valid");
+        let damage = crate::damage_zones::DamageRuntime::new(
+            crate::damage_zones::DamageSettings::new(16, 0.25, 64)
+                .expect("default damage settings are valid"),
+        ).expect("default damage runtime is valid");
+        let lightning = crate::lightning_system::LightningRuntime::new(
+            crate::lightning_system::LightningSettings::new(32, 7, 2)
+                .expect("default lightning settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -836,7 +854,7 @@ impl<G: GameModule> Engine<G> {
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
             lag, ambient, surfaces, playlist, migration, settings_registry,
             skills, labels, bookmarks, blackboard, lock, station, emitter, replay_speed,
-            erosion_runtime, ballistics, weather, weight,
+            erosion_runtime, ballistics, weather, weight, cover, damage, lightning,
             step: 1.0 / 60.0,
         })
     }
@@ -1119,6 +1137,30 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn cover_report(&self) -> serde_json::Value {
+        let mut report = self.cover.report();
+        for (key, value) in self.cover.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
+
+    pub fn damage_report(&self) -> serde_json::Value {
+        let mut report = self.damage.report();
+        for (key, value) in self.damage.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
+
+    pub fn lightning_report(&self) -> serde_json::Value {
+        let mut report = self.lightning.report();
+        for (key, value) in self.lightning.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
 
     pub fn ballistics_report(&self) -> serde_json::Value {
         let mut report = self.ballistics.report();

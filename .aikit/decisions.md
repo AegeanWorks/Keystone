@@ -3918,3 +3918,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Peer review found partial mutations on rejected steps, squared-magnitude under/overflow and false containment for extreme radii.
 - **Consequences**: Four failing-first contracts in `wave38_hardening_parity.rs` pin each defect; all 12 wave 37 parity contracts plus the new four pass. Snapshots are owned copies.
 
+### ADR-519: Add deterministic AI cover system
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `cover_system` module (authored by a subagent) with serializable cover points, quality/distance/facing scoring, lowest-id tie-break and strict JSON replay. Engine exposes `cover_report()`. CPU-only.
+- **Context**: AI had perception and steering but no deterministic replayable cover-point selection.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins selection quality and distance. Two module tests pin invalid quality and best-cover selection. Snapshots are owned copies.
+
+### ADR-520: Add deterministic damage zones
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `damage_zones` module (authored by a subagent) with serializable radial damage volumes, resistance-scaled accumulation, bounded entity state and strict JSON replay. Engine exposes `damage_report()`. CPU-only.
+- **Context**: Health existed but no replayable volume-based damage accumulation with resistance.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins resistance and replay equality. Two module tests pin invalid resistance and determinism. Snapshots are owned copies.
+
+### ADR-521: Add deterministic lightning system
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `lightning_system` module (authored by a subagent) with a seeded LCG strike scheduler, interval gating, bounded FIFO strike history and strict JSON replay. Engine exposes `lightning_report()`. CPU-only.
+- **Context**: Atmosphere and weather existed but no deterministic replayable lightning strike timeline.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins interval firing and replay equality. Two module tests pin invalid interval and determinism. Snapshots are owned copies.
+

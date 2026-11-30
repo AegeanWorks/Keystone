@@ -227,3 +227,6 @@ mod projectile_ballistics_parity;
 mod weather_zones_parity;
 mod inventory_weight_parity;
 mod wave38_hardening_parity;
+mod cover_system_parity;
+mod damage_zones_parity;
+mod lightning_system_parity;
