@@ -1,62 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1796026743.07975,
+    "completed_head": "c6259bcbafda06b84ed29ff3e35f5cd21788fcbe",
+    "completed_tree": "4c9482a0b83a1235219349d7e90d4361843edfad",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Serialized deterministic state with JSON replay",
-      "mitigation": "Run failing-first contracts then all gates",
-      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Production breadth requires inventory weight accounting"
-    },
-    "last_phase": "planning",
-    "lease_until": 1796032922.51534,
+    "last_phase": "verification",
+    "lease_until": 1796033942.8209,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
-    "task_id": "keystone-inventory-weight-v1",
-    "updated_at": 1796025722.51534
+    "status": "completed",
+    "task_id": "keystone-projectile-ballistics-v1",
+    "updated_at": 1796026742.8209
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires terrain erosion"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-terrain-erosion-v1",
-      "timestamp": 1796021183.76355,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-particle-emitter-shapes-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-terrain-erosion-v1",
-      "timestamp": 1796024119.4833,
-      "timestamp_str": "2026-11-30 10:35:19"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] particle_emitter_shapes landed in c6c0dd9: subagent-authored deterministic state with JSON replay and engine emitter_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1586 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-particle-emitter-shapes-v1",
-      "timestamp": 1796024119.4833,
-      "timestamp_str": "2026-11-30 10:35:19"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -221,22 +178,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-weather-zones-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-projectile-ballistics-v1",
+      "timestamp": 1796025721.12806,
+      "timestamp_str": "2026-11-30 11:02:01"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing weather zones",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-weather-zones-v1",
-      "timestamp": 1796025721.12806,
-      "timestamp_str": "2026-11-30 11:02:01"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-weather-zones-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-projectile-ballistics-v1",
       "timestamp": 1796025721.12806,
       "timestamp_str": "2026-11-30 11:02:01"
     },
@@ -296,6 +253,45 @@
       "task_id": "keystone-inventory-weight-v1",
       "timestamp": 1796025722.51534,
       "timestamp_str": "2026-11-30 11:02:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] projectile_ballistics landed in c6259bc: subagent-authored deterministic state with JSON replay and engine ballistics_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1613 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-projectile-ballistics-v1",
+      "timestamp": 1796026742.8209,
+      "timestamp_str": "2026-11-30 11:19:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-projectile-ballistics-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-inventory-weight-v1",
+      "timestamp": 1796026742.8209,
+      "timestamp_str": "2026-11-30 11:19:02"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-projectile-ballistics-v1' completed successfully.",
+      "head": "c6259bcbafda06b84ed29ff3e35f5cd21788fcbe",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-projectile-ballistics-v1",
+      "timestamp": 1796026743.07975,
+      "timestamp_str": "2026-11-30 11:19:03"
     }
   ],
   "version": 1
