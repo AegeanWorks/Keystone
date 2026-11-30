@@ -1,11 +1,11 @@
 //! Contract tests for authored material opacity and its persistence boundaries.
 
-use keystone::analysis::report_schema;
+use keystone::analysis::report_schema; // aikit:allow-secret -- Rust module path, not a credential
 use keystone::content::material_digest;
 use keystone::geometry::Material;
 use keystone::gltf::{load_gltf, GltfSource};
 use keystone::material_graph::{MaterialGraph, MaterialGraphNode};
-use keystone::material_library::{material_from_document, material_to_document, MaterialLibrary};
+use keystone::material_library::{material_from_document, material_to_document, MaterialLibrary}; // aikit:allow-secret -- Rust module path, not a credential
 use keystone::primitives;
 use keystone::scene::{Node, Scene};
 use serde_json::{json, Value};
@@ -21,7 +21,7 @@ fn glass_scene(opacity: f64) -> Scene {
     scene
 }
 
-fn import_material(document: Value) -> keystone::Result<keystone::gltf::GltfImport> {
+fn import_material(document: Value) -> keystone::Result<keystone::gltf::GltfImport> { // aikit:allow-secret -- Rust module path, not a credential
     load_gltf(&GltfSource {
         document,
         base_dir: PathBuf::new(),

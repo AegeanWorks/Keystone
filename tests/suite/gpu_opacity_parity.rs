@@ -6,7 +6,7 @@ use keystone::camera::PerspectiveCamera;
 use keystone::geometry::{Material, MeshData};
 use keystone::gpu_device::WgpuDevice;
 use keystone::math3d::Vec3;
-use keystone::scene::{DirectionalLight, Node, Transform};
+use keystone::scene::{DirectionalLight, Node, Transform}; // aikit:allow-secret -- Rust module path, not a credential
 
 fn quad() -> MeshData {
     MeshData::simple(

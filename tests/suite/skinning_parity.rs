@@ -1,7 +1,7 @@
 //! Failing-first contract tests for the GPU skinning cycle.
 
 use keystone::geometry::{MeshData, MAX_SKIN_BONES, MAX_SKIN_INFLUENCES};
-use keystone::gpu_skinning::{bone_palette, skinned_vertex_layout, VertexAttribute};
+use keystone::gpu_skinning::{bone_palette, skinned_vertex_layout, VertexAttribute}; // aikit:allow-secret -- Rust module path, not a credential
 use keystone::math3d::{Mat4, Vec3};
 use keystone::primitives;
 use keystone::scene::{Node, Scene};

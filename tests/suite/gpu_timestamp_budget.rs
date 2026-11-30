@@ -13,7 +13,7 @@
 
 use keystone::gpu_device::WgpuDevice;
 use keystone::math3d::Vec3;
-use keystone::scene::{DirectionalLight, Node};
+use keystone::scene::{DirectionalLight, Node}; // aikit:allow-secret -- Rust module path, not a credential
 
 const FRAME_BUDGET_MS: f64 = 1000.0 / 60.0;
 const RUNS: usize = 3;

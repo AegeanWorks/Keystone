@@ -1,7 +1,7 @@
 //! Failing-first tests for pure packed-model frustum culling (no GPU, no I/O).
 
 use keystone::camera::PerspectiveCamera;
-use keystone::instance_stream::{cull_models_frustum, Frustum};
+use keystone::instance_stream::{cull_models_frustum, Frustum}; // aikit:allow-secret -- Rust module path, not a credential
 use keystone::math3d::{Mat4, Vec3};
 
 fn packed(z: f64) -> Vec<f32> {

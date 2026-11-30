@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Marked Rust module paths as secret-scan false positives so gates report real coverage.
 - Added subagent-authored AI cover system, damage zones and lightning scheduler.
 - Hardened wave 37 from peer review: atomic ballistics steps, overflow-safe speed caps and containment, contiguous projectile ids, and complete engine reports.
 - Added subagent-authored projectile ballistics, weather zones and inventory weight accounting.

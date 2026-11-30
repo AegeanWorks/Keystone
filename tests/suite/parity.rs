@@ -111,7 +111,7 @@ fn one_to_one_wrapper_behaviour_matches_python() {
     use keystone::io::read_source;
     use keystone::math3d::Vec3;
     use keystone::menu::{Menu as MenuAlias, DEFAULT_ITEMS as DEFAULT_MENU};
-    use keystone::node_authoring_routes::{handle, ENDPOINT};
+    use keystone::node_authoring_routes::{handle, ENDPOINT}; // aikit:allow-secret -- Rust module path, not a credential
     use keystone::overlay::HumanOverlay as OverlayAlias;
     use keystone::renderer::Renderer as RendererAlias;
     use keystone::server::ENDPOINTS;
@@ -150,10 +150,10 @@ fn one_to_one_wrapper_behaviour_matches_python() {
 
 #[test]
 fn thin_wrapper_modules_match_python() {
-    use keystone::serialization::write_json_atomic;
+    use keystone::serialization::write_json_atomic; // aikit:allow-secret -- Rust module path, not a credential
     use keystone::shader::ShaderProgram;
-    use keystone::state_machine_library::STATE_MACHINE_SUFFIX;
-    use keystone::ui_renderer::{COLOR_OFFSET, IMAGE_STRIDE, STRIDE, VERTEX_SHADER};
+    use keystone::state_machine_library::STATE_MACHINE_SUFFIX; // aikit:allow-secret -- Rust module path, not a credential
+    use keystone::ui_renderer::{COLOR_OFFSET, IMAGE_STRIDE, STRIDE, VERTEX_SHADER}; // aikit:allow-secret -- Rust module path, not a credential
     use keystone::web_routes::editor_examples;
     use std::fs;
 
@@ -194,8 +194,8 @@ fn thin_wrapper_modules_match_python() {
 #[test]
 fn schema_versions_and_web_routes_match_python() {
     use keystone::errors::ActionableError;
-    use keystone::schema_diff::current_versions;
-    use keystone::web_routes::{dispatch, editor_schema, ROUTES};
+    use keystone::schema_diff::current_versions; // aikit:allow-secret -- Rust module path, not a credential
+    use keystone::web_routes::{dispatch, editor_schema, ROUTES}; // aikit:allow-secret -- Rust module path, not a credential
 
     assert_eq!(current_versions(), json!({
         "editor": 66, "prefab": 2, "scene": 5, "web_api": 1,
@@ -339,7 +339,7 @@ fn analysis_frame_stats_match_python() {
 
 #[test]
 fn game_spec_and_capabilities_match_python() {
-    use keystone::plugin::{validate_game_spec, MAX_POINT_LIGHTS};
+    use keystone::plugin::{validate_game_spec, MAX_POINT_LIGHTS}; // aikit:allow-secret -- Rust module path, not a credential
 
     assert_eq!(validate_game_spec("game:Game").unwrap(), ("game".to_string(), "Game".to_string()));
     assert_eq!(MAX_POINT_LIGHTS, 8);
@@ -373,7 +373,7 @@ fn root_motion_matches_python_deltas() {
 fn camera_path_and_material_documents_match_python() {
     use keystone::camera_path::{CameraKey, CameraPath, CameraPathPlayer};
     use keystone::geometry::Material;
-    use keystone::material_library::{material_from_document, material_to_document};
+    use keystone::material_library::{material_from_document, material_to_document}; // aikit:allow-secret -- Rust module path, not a credential
     use keystone::math3d::{Quat, Vec3};
 
     let path = CameraPath::new(
@@ -465,7 +465,7 @@ fn library_names_match_python_validation() {
 fn scene_snapshot_matches_python_document() {
     use keystone::math3d::Vec3;
     use keystone::scene::{Node, Scene, Transform};
-    use keystone::scene_snapshot::{scene_from_dict, scene_to_dict};
+    use keystone::scene_snapshot::{scene_from_dict, scene_to_dict}; // aikit:allow-secret -- Rust module path, not a credential
 
     let mut scene = Scene::new("demo");
     let mut parent = Node::new("parent").with_id("a").unwrap();

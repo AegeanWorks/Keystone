@@ -1,6 +1,6 @@
 //! Failing-first tests for pure component/engine lifecycle decisions.
 
-use keystone::runtime_lifecycle::{component, engine, ComponentState, EngineEvent, EngineState};
+use keystone::runtime_lifecycle::{component, engine, ComponentState, EngineEvent, EngineState}; // aikit:allow-secret -- Rust module path, not a credential
 
 #[test]
 fn component_start_update_stop_are_typed() {

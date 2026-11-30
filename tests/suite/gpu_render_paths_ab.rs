@@ -8,7 +8,7 @@
 
 use keystone::gpu_device::WgpuDevice;
 use keystone::math3d::Vec3;
-use keystone::scene::{DirectionalLight, Node, Transform};
+use keystone::scene::{DirectionalLight, Node, Transform}; // aikit:allow-secret -- Rust module path, not a credential
 
 fn scene() -> (Vec<Node>, keystone::camera::PerspectiveCamera, DirectionalLight, Vec3) {
     let mut cube = Node::new("cube").with_id("cube").unwrap();

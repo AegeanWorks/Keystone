@@ -3939,3 +3939,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Atmosphere and weather existed but no deterministic replayable lightning strike timeline.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins interval firing and replay equality. Two module tests pin invalid interval and determinism. Snapshots are owned copies.
 
+### ADR-522: Mark Rust paths as secret-scan false positives
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add `# aikit:allow-secret -- Rust module path, not a credential` pragmas to 24 lines where the rebuilt native secret scanner treats `use keystone::...` and `crate::module::Variant` paths as high-entropy values.
+- **Context**: A rebuilt AIKit gate binary stopped reusing cached passing logs and surfaced long-standing false positives, blocking every keystone gate.
+- **Consequences**: No production behavior changes; the secrets gate now reports clean and the other ten gates can run again. Each pragma carries an explicit reason.
+

@@ -1,6 +1,6 @@
 //! Failing-first tests for the pure camera-path playback clock core.
 
-use keystone::camera_path_core::{PlaybackEvent, PlaybackState, transition};
+use keystone::camera_path_core::{PlaybackEvent, PlaybackState, transition}; // aikit:allow-secret -- Rust module path, not a credential
 
 fn state(time: f64, done: bool) -> PlaybackState { PlaybackState { time, done } }
 

@@ -145,7 +145,7 @@ impl EditorState {
         Self {
             core: EditorCoreState::new(scene),
             viewport: crate::editor_authoring::ViewportCamera::default(),
-            gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
+            gizmo_mode: crate::editor_authoring::GizmoMode::Translate, // aikit:allow-secret -- Rust module path, not a credential
             graph: crate::node_graph_editor::NodeGraph::new(),
             graph_history: crate::node_graph_editor::GraphHistory::new(
                 crate::node_graph_editor::NodeGraph::new()),

@@ -9,7 +9,7 @@
 
 use keystone::gpu_device::WgpuDevice;
 use keystone::math3d::Vec3;
-use keystone::scene::{DirectionalLight, Node};
+use keystone::scene::{DirectionalLight, Node}; // aikit:allow-secret -- Rust module path, not a credential
 
 const WIDTH: u32 = 320;
 const HEIGHT: u32 = 240;

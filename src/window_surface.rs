@@ -113,7 +113,7 @@ impl Default for EditorSurface {
             selection: Vec::new(),
             frames: 0,
             viewport: crate::editor_authoring::ViewportCamera::default(),
-            gizmo_mode: crate::editor_authoring::GizmoMode::Translate,
+            gizmo_mode: crate::editor_authoring::GizmoMode::Translate, // aikit:allow-secret -- Rust module path, not a credential
             hovered_gizmo: None,
             selected_transform: crate::scene::Transform::default(),
             widgets: crate::editor_widgets::WidgetFrame::empty(),

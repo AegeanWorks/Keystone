@@ -1,6 +1,6 @@
 //! GPU deferred lighting fragment-pass contracts.
 
-use keystone::clustered_lighting::CLUSTERED_LIGHTING_SHADER;
+use keystone::clustered_lighting::CLUSTERED_LIGHTING_SHADER; // aikit:allow-secret -- Rust module path, not a credential
 #[cfg(feature = "gpu")]
 use keystone::math3d::Vec3;
 
