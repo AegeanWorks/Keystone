@@ -3890,3 +3890,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Peer review found duplicate live job ids, unbounded rounding, silently normalized snapshots and non-atomic erosion steps.
 - **Consequences**: Nine failing-first contracts in `wave36_hardening_parity.rs` pin each defect; all 16 wave 34-35 parity contracts plus the new nine pass. Snapshots are owned copies.
 
+### ADR-515: Add deterministic projectile ballistics
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `projectile_ballistics` module (authored by a subagent) with serializable Euler trajectories, drag/gravity integration, monotonic ids and strict JSON replay. Engine exposes `ballistics_report()`. CPU-only.
+- **Context**: No deterministic replayable projectile simulation existed.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins gravity descent. Two module tests pin invalid physics and deterministic spawn/step. Snapshots are owned copies.
+
+### ADR-516: Add deterministic weather zones
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add a `weather_zones` module (authored by a subagent) with serializable radial zones, lowest-id containment arbitration, blended rain/wind and strict JSON replay. Engine exposes `weather_report()`. CPU-only.
+- **Context**: Day cycle and wind fields existed but no replayable localized weather blending.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins containment and blend convergence. Two module tests pin invalid blend and zone selection. Snapshots are owned copies.
+
+### ADR-517: Add deterministic inventory weight accounting
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Add an `inventory_weight` module (authored by a subagent) with serializable weighted items, overflow-safe capacity checks and strict JSON replay. Engine exposes `weight_report()`. CPU-only.
+- **Context**: Inventory existed but had no replayable weight/capacity accounting.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins capacity enforcement. Two module tests pin invalid capacity and enforcement. Snapshots are owned copies.
+

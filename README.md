@@ -245,6 +245,9 @@ renderer statistics.
   `particle_emitter_shapes` samples seeded, replayable emitter shapes.
   `replay_speed` drives a replayable playback-speed timeline.
   `terrain_erosion` applies replayable Jacobi erosion to heightmaps.
+  `projectile_ballistics` simulates replayable drag/gravity trajectories.
+  `weather_zones` blends replayable localized rain and wind.
+  `inventory_weight` tracks replayable inventory capacity.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

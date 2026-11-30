@@ -268,6 +268,12 @@ pub struct Engine<G: GameModule> {
     pub replay_speed: crate::replay_speed::SpeedRuntime,
     /// Terrain erosion field.
     pub erosion_runtime: crate::terrain_erosion::ErosionRuntime,
+    /// Projectile ballistics.
+    pub ballistics: crate::projectile_ballistics::BallisticRuntime,
+    /// Weather zone blending.
+    pub weather: crate::weather_zones::WeatherRuntime,
+    /// Inventory weight accounting.
+    pub weight: crate::inventory_weight::WeightRuntime,
     step: f64,
 }
 
@@ -526,6 +532,18 @@ impl<G: GameModule> Engine<G> {
             crate::terrain_erosion::ErosionSettings::new(16, 16, 4, 0.2, 0.05)
                 .expect("default erosion settings are valid"),
         ).expect("default erosion runtime is valid");
+        let ballistics = crate::projectile_ballistics::BallisticRuntime::new(
+            crate::projectile_ballistics::BallisticSettings::new(32, -9.81, 0.01, 100.0)
+                .expect("default ballistics settings are valid"),
+        );
+        let weather = crate::weather_zones::WeatherRuntime::new(
+            crate::weather_zones::WeatherSettings::new(16, 0.5)
+                .expect("default weather settings are valid"),
+        ).expect("default weather runtime is valid");
+        let weight = crate::inventory_weight::WeightRuntime::new(
+            crate::inventory_weight::WeightSettings::new(16, 100.0)
+                .expect("default weight settings are valid"),
+        );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
                 .expect("default fluid settings are valid"),
@@ -818,7 +836,7 @@ impl<G: GameModule> Engine<G> {
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
             lag, ambient, surfaces, playlist, migration, settings_registry,
             skills, labels, bookmarks, blackboard, lock, station, emitter, replay_speed,
-            erosion_runtime,
+            erosion_runtime, ballistics, weather, weight,
             step: 1.0 / 60.0,
         })
     }
@@ -1101,6 +1119,16 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn ballistics_report(&self) -> serde_json::Value { self.ballistics.settings().report() }
+
+    pub fn weather_report(&self) -> serde_json::Value {
+        let mut report = self.weather.report();
+        report["max_zones"] = self.weather.settings().report()["max_zones"].clone();
+        report
+    }
+
+    pub fn weight_report(&self) -> serde_json::Value { self.weight.settings().report() }
 
     pub fn emitter_report(&self) -> serde_json::Value { self.emitter.report() }
 

@@ -281,6 +281,9 @@ in-tree.
 | `particle_emitter_shapes` | particles | Replayable seeded shape sampling |
 | `replay_speed` | replay | Replayable playback-speed timeline |
 | `terrain_erosion` | terrain | Replayable Jacobi erosion field |
+| `projectile_ballistics` | gameplay | Replayable drag/gravity trajectories |
+| `weather_zones` | world | Replayable localized weather blending |
+| `inventory_weight` | gameplay | Replayable inventory weight accounting |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |

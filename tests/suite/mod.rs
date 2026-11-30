@@ -223,3 +223,6 @@ mod particle_emitter_shapes_parity;
 mod replay_speed_parity;
 mod terrain_erosion_parity;
 mod wave36_hardening_parity;
+mod projectile_ballistics_parity;
+mod weather_zones_parity;
+mod inventory_weight_parity;
