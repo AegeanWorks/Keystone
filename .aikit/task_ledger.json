@@ -1,129 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796017122.64456,
-    "completed_head": "3239097dd837c0191222e143d93c2d7e4f70435b",
-    "completed_tree": "ff1bb6e42bd1091e718fc123fc74b633db9a5b4f",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796024322.39576,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires footstep surface classifier"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796024384.8833,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-visibility-budget-v1",
-    "updated_at": 1796017122.39576
+    "status": "in_progress",
+    "task_id": "keystone-footstep-surfaces-v1",
+    "updated_at": 1796017184.8833
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] hit_feedback landed in ea16e26: subagent-authored hit classification with engine feedback_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1478 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796014731.65783,
-      "timestamp_str": "2026-11-30 07:58:51"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Loadout presets verified after wave 28 delivery gate repair",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796015804.74202,
-      "timestamp_str": "2026-11-30 08:16:44"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-loadout-v1' completed successfully.",
-      "head": "e9e9f9147721bfb9c5538eace601308d4c2c7dca",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796015806.78405,
-      "timestamp_str": "2026-11-30 08:16:46"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Hit feedback verified after wave 28 delivery gate repair",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796015833.85754,
-      "timestamp_str": "2026-11-30 08:17:13"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-hit-feedback-v1' completed successfully.",
-      "head": "794281e0df027678349d43069dc4ccb7c825d2f0",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796015835.03464,
-      "timestamp_str": "2026-11-30 08:17:15"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing patrol path progress",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-patrol-path-v1",
-      "timestamp": 1796016012.22446,
-      "timestamp_str": "2026-11-30 08:20:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires patrol path progress"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-patrol-path-v1",
-      "timestamp": 1796016012.58644,
-      "timestamp_str": "2026-11-30 08:20:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing harvestable resource nodes",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-resource-node-v1",
-      "timestamp": 1796016012.94853,
-      "timestamp_str": "2026-11-30 08:20:12"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-resource-node-v1' without --complete or --reset",
@@ -287,6 +180,113 @@
       "task_id": "keystone-visibility-budget-v1",
       "timestamp": 1796017122.64456,
       "timestamp_str": "2026-11-30 08:38:42"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing lag compensation history",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-lag-compensation-v1",
+      "timestamp": 1796017183.87236,
+      "timestamp_str": "2026-11-30 08:39:43"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires lag compensation history"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-lag-compensation-v1",
+      "timestamp": 1796017184.0156,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing ambient audio zones",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-ambient-audio-v1",
+      "timestamp": 1796017184.2033,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-ambient-audio-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-lag-compensation-v1",
+      "timestamp": 1796017184.2033,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires ambient audio zones"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-ambient-audio-v1",
+      "timestamp": 1796017184.43538,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing footstep surface classifier",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-footstep-surfaces-v1",
+      "timestamp": 1796017184.62095,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-footstep-surfaces-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-ambient-audio-v1",
+      "timestamp": 1796017184.62095,
+      "timestamp_str": "2026-11-30 08:39:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires footstep surface classifier"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-footstep-surfaces-v1",
+      "timestamp": 1796017184.8833,
+      "timestamp_str": "2026-11-30 08:39:44"
     }
   ],
   "version": 1
