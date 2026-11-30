@@ -30,8 +30,8 @@ impl ErosionSettings {
         if !(2..=128).contains(&width)
             || !(2..=128).contains(&height)
             || !(1..=64).contains(&iterations)
-            || !strength.is_finite() || strength <= 0.0
-            || !capacity.is_finite() || capacity <= 0.0 {
+            || !strength.is_finite() || strength <= 0.0 || strength > 100.0
+            || !capacity.is_finite() || capacity <= 0.0 || capacity > 100.0 {
             return Err(KeystoneError::invalid("erosion settings are invalid"));
         }
         Ok(Self { width, height, iterations, strength, capacity })
@@ -112,6 +112,7 @@ impl ErosionRuntime {
         let capacity = self.settings.capacity;
         for _ in 0..self.settings.iterations {
             let snapshot = self.heights.clone();
+            let mut next_heights = snapshot.clone();
             for y in 1..height - 1 {
                 for x in 1..width - 1 {
                     let index = y * width + x;
@@ -121,13 +122,14 @@ impl ErosionRuntime {
                         + snapshot[index + width] as f64) * 0.25;
                     let current = snapshot[index] as f64;
                     let delta = ((average - current) * strength).clamp(-capacity, capacity);
-                    let next = (current + delta).max(0.0) as f32;
-                    if !next.is_finite() {
-                        return Err(KeystoneError::state("erosion produced a non-finite height"));
-                    }
-                    self.heights[index] = next;
+                    let next = (current + delta).max(0.0).min(1.0) as f32;
+                    next_heights[index] = next;
                 }
             }
+            if next_heights.iter().any(|height| !height.is_finite()) {
+                return Err(KeystoneError::state("erosion produced a non-finite height"));
+            }
+            self.heights = next_heights;
         }
         self.tick += 1;
         Ok(self.report())
@@ -143,6 +145,11 @@ impl ErosionRuntime {
     }
 
     pub fn from_json(value: &Value) -> Result<Self> {
+        let schema = value.get("schema").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("erosion snapshot needs a schema"))?;
+        if schema != 1 {
+            return Err(KeystoneError::invalid(format!("unsupported erosion schema: {schema}")));
+        }
         let settings = ErosionSettings::from_json(
             value.get("settings")
                 .ok_or_else(|| KeystoneError::invalid("erosion settings required"))?,
@@ -156,7 +163,7 @@ impl ErosionRuntime {
         for (target, source) in runtime.heights.iter_mut().zip(heights.iter()) {
             let height = source.as_f64()
                 .ok_or_else(|| KeystoneError::invalid("erosion height must be numeric"))?;
-            if !height.is_finite() || height < 0.0 {
+            if !height.is_finite() || height < 0.0 || height > f32::MAX as f64 {
                 return Err(KeystoneError::invalid(
                     "erosion height must be finite and non-negative"));
             }

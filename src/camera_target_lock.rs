@@ -13,8 +13,6 @@ use std::collections::BTreeMap;
 /// Schema version shared by the settings document and the runtime state.
 pub const CAMERA_TARGET_LOCK_SCHEMA: i32 = 1;
 
-fn r(value: f64) -> f64 { (value * 1e6).round() / 1e6 }
-
 fn finite(label: &str, value: f64) -> Result<f64> {
     if !value.is_finite() {
         return Err(KeystoneError::invalid(format!("camera target lock {label} must be finite")));
@@ -40,7 +38,7 @@ impl LockTarget {
     }
 
     fn to_json(&self) -> Value {
-        json!({"id": self.id, "x": r(self.x), "y": r(self.y), "z": r(self.z)})
+        json!({"id": self.id, "x": self.x, "y": self.y, "z": self.z})
     }
 
     fn from_json(value: &Value) -> Result<Self> {
@@ -82,14 +80,13 @@ impl LockSettings {
     pub fn to_json(&self) -> Value {
         json!({
             "max_targets": self.max_targets,
-            "switch_cost": r(self.switch_cost),
-            "max_distance": r(self.max_distance),
+            "switch_cost": self.switch_cost,
+            "max_distance": self.max_distance,
         })
     }
 
-    /// Missing `switch_cost` defaults to zero; the two documented keys are
-    /// always accepted, while a serialized `to_json` document round-trips the
-    /// hysteresis tuning exactly.
+    /// Missing `switch_cost` defaults to zero; all serialized numbers are
+    /// preserved exactly, so a `to_json` document round-trips losslessly.
     pub fn from_json(value: &Value) -> Result<Self> {
         let max_targets = value.get("max_targets").and_then(Value::as_u64)
             .ok_or_else(|| KeystoneError::invalid("camera target lock settings need max_targets"))?;
@@ -109,7 +106,7 @@ impl LockSettings {
     pub fn report(&self) -> Value {
         json!({
             "max_targets": self.max_targets,
-            "max_distance": r(self.max_distance),
+            "max_distance": self.max_distance,
         })
     }
 }

@@ -64,7 +64,7 @@ impl SpeedSettings {
             .ok_or_else(|| KeystoneError::invalid("speed settings need max_speed"))?;
         let max_keys = value.get("max_keys").and_then(Value::as_u64)
             .and_then(|count| usize::try_from(count).ok())
-            .unwrap_or(32);
+            .ok_or_else(|| KeystoneError::invalid("speed settings need max_keys"))?;
         Self::new(min_speed, max_speed, max_keys)
     }
 

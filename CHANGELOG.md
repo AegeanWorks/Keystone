@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Hardened waves 34-35 from peer review: unique station job ids, exact camera serialization, validated blackboard/station/emitter/speed restores, bounded atomic erosion and richer engine reports.
 - Added subagent-authored particle emitter shapes, replay speed control and terrain erosion.
 - Added subagent-authored AI blackboard, camera target lock and crafting station queue.
 - Hardened waves 30-32 from peer review: playlist liveness/bounds and event caps, validated skill/bookmark restores, bounded migration steps, surface gain clamp and ambient schema checks.

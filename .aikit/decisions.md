@@ -3883,3 +3883,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Terrain clipmaps existed but no deterministic replayable erosion field.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins bounded heights and strength sensitivity. Two module tests pin invalid dimensions and determinism. Snapshots are owned copies.
 
+### ADR-514: Harden waves 34-35 from peer review
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Fix reviewed defects: station uses monotonic job ids and validates duplicate ids/output capacity on restore; camera serialization is exact and never emits null for validated finite values; blackboard restore requires complete arrays, unique keys and sane event ticks; erosion bounds strength/capacity, clamps heights, commits passes atomically and validates schema/f32 range; emitter caps particle batches and requires complete snapshots; speed settings require `max_keys`; engine reports expose runtime state for all wave 34-35 modules.
+- **Context**: Peer review found duplicate live job ids, unbounded rounding, silently normalized snapshots and non-atomic erosion steps.
+- **Consequences**: Nine failing-first contracts in `wave36_hardening_parity.rs` pin each defect; all 16 wave 34-35 parity contracts plus the new nine pass. Snapshots are owned copies.
+

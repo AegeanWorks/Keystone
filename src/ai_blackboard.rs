@@ -232,25 +232,37 @@ impl BlackboardRuntime {
             value.get("settings").ok_or_else(|| KeystoneError::invalid("blackboard state needs settings"))?
         )?;
         let mut runtime = Self::new(settings);
-        if let Some(items) = value.get("values").and_then(Value::as_array) {
-            if items.len() > runtime.settings.max_entries {
-                return Err(KeystoneError::invalid("blackboard entries exceed capacity"));
-            }
-            for item in items {
-                let entry = BlackboardEntry::from_json(item)?;
-                runtime.values.insert(entry.key.clone(), entry);
-            }
-        }
-        if let Some(items) = value.get("events").and_then(Value::as_array) {
-            if items.len() > runtime.settings.max_history {
-                return Err(KeystoneError::invalid("blackboard event history exceeds capacity"));
-            }
-            for item in items {
-                runtime.events.push(BlackboardEvent::from_json(item)?);
-            }
-        }
         runtime.tick = value.get("tick").and_then(Value::as_u64)
             .ok_or_else(|| KeystoneError::invalid("blackboard state needs a tick"))?;
+        let items = value.get("values").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("blackboard values must be an array"))?;
+        if items.len() > runtime.settings.max_entries {
+            return Err(KeystoneError::invalid("blackboard entries exceed capacity"));
+        }
+        for item in items {
+            let entry = BlackboardEntry::from_json(item)?;
+            if runtime.values.insert(entry.key.clone(), entry).is_some() {
+                return Err(KeystoneError::invalid("blackboard snapshot has duplicate keys"));
+            }
+        }
+        let events = value.get("events").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("blackboard events must be an array"))?;
+        if events.len() > runtime.settings.max_history {
+            return Err(KeystoneError::invalid("blackboard event history exceeds capacity"));
+        }
+        for item in events {
+            let event = BlackboardEvent::from_json(item)?;
+            if event.tick > runtime.tick {
+                return Err(KeystoneError::invalid("blackboard event is from a future tick"));
+            }
+            if !matches!(event.kind.as_str(), "write" | "forget" | "expire") {
+                return Err(KeystoneError::invalid("blackboard event has an unknown kind"));
+            }
+            if !event.value.is_finite() {
+                return Err(KeystoneError::invalid("blackboard event value must be finite"));
+            }
+            runtime.events.push(event);
+        }
         Ok(runtime)
     }
 }

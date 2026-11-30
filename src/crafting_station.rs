@@ -112,6 +112,7 @@ pub struct StationRuntime {
     settings: StationSettings,
     jobs: Vec<StationJob>,
     outputs: Vec<(String, u32)>,
+    next_id: u32,
     tick: u64,
 }
 
@@ -121,6 +122,7 @@ impl StationRuntime {
             settings,
             jobs: Vec::new(),
             outputs: Vec::new(),
+            next_id: 0,
             tick: 0,
         }
     }
@@ -147,7 +149,9 @@ impl StationRuntime {
         if self.jobs.len() >= self.settings.max_jobs {
             return Err(KeystoneError::state("station job capacity reached"));
         }
-        let id = (self.tick as usize).saturating_add(self.jobs.len()) as u32;
+        let id = self.next_id;
+        self.next_id = self.next_id.checked_add(1)
+            .ok_or_else(|| KeystoneError::state("station job id space exhausted"))?;
         self.jobs.push(StationJob {
             id,
             recipe,
@@ -215,6 +219,7 @@ impl StationRuntime {
                 .map(|(item, count)| json!({ "item": item, "count": count }))
                 .collect::<Vec<_>>(),
             "tick": self.tick,
+            "next_id": self.next_id,
         })
     }
 
@@ -237,6 +242,12 @@ impl StationRuntime {
         if runtime.jobs.len() > runtime.settings.max_jobs {
             return Err(KeystoneError::invalid("station snapshot exceeds job capacity"));
         }
+        let mut seen = std::collections::BTreeSet::new();
+        for job in &runtime.jobs {
+            if !seen.insert(job.id) {
+                return Err(KeystoneError::invalid("station job ids must be unique"));
+            }
+        }
 
         let outputs = value.get("outputs").and_then(Value::as_array)
             .ok_or_else(|| KeystoneError::invalid("station outputs must be an array"))?;
@@ -248,11 +259,20 @@ impl StationRuntime {
             if item.trim().is_empty() || count == 0 || count > u32::MAX as u64 {
                 return Err(KeystoneError::invalid("station output entry has invalid fields"));
             }
-            runtime.push_output(item.to_string(), count as u32);
+            if runtime.outputs.len() >= runtime.settings.max_outputs {
+                return Err(KeystoneError::invalid("station snapshot exceeds output capacity"));
+            }
+            runtime.outputs.push((item.to_string(), count as u32));
         }
 
         runtime.tick = value.get("tick").and_then(Value::as_u64)
             .ok_or_else(|| KeystoneError::invalid("station snapshot needs a tick"))?;
+        runtime.next_id = value.get("next_id").and_then(Value::as_u64)
+            .and_then(|raw| u32::try_from(raw).ok())
+            .ok_or_else(|| KeystoneError::invalid("station snapshot needs a valid next_id"))?;
+        if runtime.jobs.iter().any(|job| job.id >= runtime.next_id) {
+            return Err(KeystoneError::invalid("station snapshot has inconsistent job ids"));
+        }
         Ok(runtime)
     }
 }

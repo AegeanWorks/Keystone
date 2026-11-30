@@ -1104,11 +1104,20 @@ impl<G: GameModule> Engine<G> {
 
     pub fn emitter_report(&self) -> serde_json::Value { self.emitter.report() }
 
-    pub fn replay_speed_report(&self) -> serde_json::Value { self.replay_speed.settings().report() }
+    pub fn replay_speed_report(&self) -> serde_json::Value {
+        let mut report = self.replay_speed.report();
+        for (key, value) in self.replay_speed.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
 
     pub fn erosion_report(&self) -> serde_json::Value {
         let mut report = self.erosion_runtime.report();
-        report["width"] = self.erosion_runtime.settings().report()["width"].clone();
+        let settings = self.erosion_runtime.settings().report();
+        for key in ["width", "height", "iterations"] {
+            report[key] = settings[key].clone();
+        }
         report
     }
 
@@ -1120,9 +1129,21 @@ impl<G: GameModule> Engine<G> {
         report
     }
 
-    pub fn lock_report(&self) -> serde_json::Value { self.lock.settings().report() }
+    pub fn lock_report(&self) -> serde_json::Value {
+        let mut report = self.lock.report();
+        for (key, value) in self.lock.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
 
-    pub fn station_report(&self) -> serde_json::Value { self.station.settings().report() }
+    pub fn station_report(&self) -> serde_json::Value {
+        let mut report = self.station.report();
+        for (key, value) in self.station.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
 
     pub fn skills_report(&self) -> serde_json::Value {
         let mut report = self.skills.report();

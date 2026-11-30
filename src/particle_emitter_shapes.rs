@@ -66,7 +66,7 @@ impl EmitterSettings {
         if !radius.is_finite() || radius <= 0.0
             || !width.is_finite() || width <= 0.0
             || !height.is_finite() || height <= 0.0
-            || max_particles == 0
+            || max_particles == 0 || max_particles > 65536
         {
             return Err(KeystoneError::invalid(
                 "emitter needs finite positive dimensions and a positive particle cap",
@@ -101,7 +101,8 @@ impl EmitterSettings {
         )?;
         Self::new(
             shape,
-            value.get("seed").and_then(Value::as_u64).unwrap_or(0),
+            value.get("seed").and_then(Value::as_u64)
+                .ok_or_else(|| KeystoneError::invalid("emitter settings need seed"))?,
             number("radius")?,
             number("width")?,
             number("height")?,
@@ -253,7 +254,8 @@ impl EmitterRuntime {
     }
 
     pub fn from_json(value: &Value) -> Result<Self> {
-        let schema = value.get("schema").and_then(Value::as_u64).unwrap_or(1);
+        let schema = value.get("schema").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("emitter snapshot needs a schema"))?;
         if schema != 1 {
             return Err(KeystoneError::invalid("unsupported emitter snapshot schema"));
         }
@@ -261,11 +263,20 @@ impl EmitterRuntime {
             value.get("settings").ok_or_else(|| KeystoneError::invalid("emitter settings required"))?,
         )?;
         let mut runtime = Self::new(settings)?;
-        runtime.state = value.get("state").and_then(Value::as_u64).unwrap_or(runtime.state);
-        runtime.issued = value.get("issued").and_then(Value::as_u64).unwrap_or(0);
-        runtime.tick = value.get("tick").and_then(Value::as_u64).unwrap_or(0);
-        if let Some(samples) = value.get("samples").and_then(Value::as_array) {
-            runtime.samples = samples.iter().map(EmitSample::from_json).collect::<Result<Vec<_>>>()?;
+        runtime.state = value.get("state").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("emitter snapshot needs state"))?;
+        runtime.issued = value.get("issued").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("emitter snapshot needs issued"))?;
+        runtime.tick = value.get("tick").and_then(Value::as_u64)
+            .ok_or_else(|| KeystoneError::invalid("emitter snapshot needs tick"))?;
+        let samples = value.get("samples").and_then(Value::as_array)
+            .ok_or_else(|| KeystoneError::invalid("emitter snapshot needs samples"))?;
+        if samples.len() > runtime.settings.max_particles {
+            return Err(KeystoneError::invalid("emitter snapshot exceeds sample capacity"));
+        }
+        runtime.samples = samples.iter().map(EmitSample::from_json).collect::<Result<Vec<_>>>()?;
+        if runtime.samples.iter().any(|sample| sample.id >= runtime.issued) {
+            return Err(KeystoneError::invalid("emitter snapshot has inconsistent sample ids"));
         }
         Ok(runtime)
     }
