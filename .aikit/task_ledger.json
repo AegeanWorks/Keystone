@@ -1,61 +1,19 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 5,
+    "completed_at": 1796017099.75408,
+    "completed_head": "aa0c98ae93dd8097c305ace4aa3924aaf8d2ec98",
+    "completed_tree": "9fe46a8fe173c9c0ef44c9cc569191f5496222bf",
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Serialized deterministic state with JSON replay",
-      "mitigation": "Run failing-first contracts then all gates",
-      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-      "why": "Production breadth requires visibility budget scheduler"
-    },
-    "last_phase": "planning",
-    "lease_until": 1796023215.47436,
+    "last_phase": "verification",
+    "lease_until": 1796024299.50352,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "in_progress",
-    "task_id": "keystone-visibility-budget-v1",
-    "updated_at": 1796016015.47436
+    "status": "completed",
+    "task_id": "keystone-patrol-path-v1",
+    "updated_at": 1796017099.50352
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing hit feedback tracker",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796012958.25049,
-      "timestamp_str": "2026-11-30 07:29:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-hit-feedback-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796012958.25049,
-      "timestamp_str": "2026-11-30 07:29:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires hit feedback tracker"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796012958.46826,
-      "timestamp_str": "2026-11-30 07:29:18"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-event-scheduler-v1' without --complete or --reset",
@@ -208,22 +166,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-resource-node-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-patrol-path-v1",
+      "timestamp": 1796016012.94853,
+      "timestamp_str": "2026-11-30 08:20:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing harvestable resource nodes",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-resource-node-v1",
-      "timestamp": 1796016012.94853,
-      "timestamp_str": "2026-11-30 08:20:12"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-resource-node-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-patrol-path-v1",
       "timestamp": 1796016012.94853,
       "timestamp_str": "2026-11-30 08:20:12"
     },
@@ -283,6 +241,45 @@
       "task_id": "keystone-visibility-budget-v1",
       "timestamp": 1796016015.47436,
       "timestamp_str": "2026-11-30 08:20:15"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Patrol paths landed in aa0c98a: serializable waypoints with fixed-step traversal, waits and JSON replay, engine patrol_report; 3 replay contracts plus a wrap/wait test and 2 module tests; full suite 1496 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-patrol-path-v1",
+      "timestamp": 1796017099.50352,
+      "timestamp_str": "2026-11-30 08:38:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-patrol-path-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-visibility-budget-v1",
+      "timestamp": 1796017099.50352,
+      "timestamp_str": "2026-11-30 08:38:19"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-patrol-path-v1' completed successfully.",
+      "head": "aa0c98ae93dd8097c305ace4aa3924aaf8d2ec98",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-patrol-path-v1",
+      "timestamp": 1796017099.75408,
+      "timestamp_str": "2026-11-30 08:38:19"
     }
   ],
   "version": 1
