@@ -207,3 +207,6 @@ mod hit_feedback_parity;
 mod patrol_path_parity;
 mod resource_node_parity;
 mod visibility_budget_parity;
+mod lag_compensation_parity;
+mod ambient_audio_parity;
+mod footstep_surfaces_parity;

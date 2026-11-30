@@ -238,6 +238,12 @@ pub struct Engine<G: GameModule> {
     pub nodes: crate::resource_node::NodeRuntime,
     /// Visibility budget scheduler.
     pub visibility: crate::visibility_budget::VisibilityRuntime,
+    /// Lag compensation history.
+    pub lag: crate::lag_compensation::LagRuntime,
+    /// Ambient audio zones.
+    pub ambient: crate::ambient_audio::AmbientRuntime,
+    /// Footstep surface regions.
+    pub surfaces: crate::footstep_surfaces::SurfaceRuntime,
     step: f64,
 }
 
@@ -433,6 +439,18 @@ impl<G: GameModule> Engine<G> {
         let visibility = crate::visibility_budget::VisibilityRuntime::new(
             crate::visibility_budget::VisibilitySettings::new(8, 64, 0.2)
                 .expect("default visibility settings are valid"),
+        );
+        let lag = crate::lag_compensation::LagRuntime::new(
+            crate::lag_compensation::LagSettings::new(64, 32)
+                .expect("default lag settings are valid"),
+        );
+        let ambient = crate::ambient_audio::AmbientRuntime::new(
+            crate::ambient_audio::AmbientSettings::new(16, 0.5)
+                .expect("default ambient settings are valid"),
+        ).expect("default ambient runtime is valid");
+        let surfaces = crate::footstep_surfaces::SurfaceRuntime::new(
+            crate::footstep_surfaces::SurfaceSettings::new(16, 1.0)
+                .expect("default surface settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -724,6 +742,7 @@ impl<G: GameModule> Engine<G> {
             achievements, quests, dialogue, faction_reputation, shop, fog_of_war,
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
+            lag, ambient, surfaces,
             step: 1.0 / 60.0,
         })
     }
@@ -1006,6 +1025,20 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn lag_report(&self) -> serde_json::Value { self.lag.settings().report() }
+
+    pub fn ambient_report(&self) -> serde_json::Value {
+        let mut report = self.ambient.report();
+        report["max_zones"] = self.ambient.settings().report()["max_zones"].clone();
+        report
+    }
+
+    pub fn surfaces_report(&self) -> serde_json::Value {
+        let mut report = self.surfaces.report();
+        report["max_regions"] = self.surfaces.settings().report()["max_regions"].clone();
+        report
+    }
 
     pub fn patrol_report(&self) -> serde_json::Value {
         let mut report = self.patrol.report();

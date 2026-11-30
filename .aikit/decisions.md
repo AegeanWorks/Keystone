@@ -3778,3 +3778,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: HiZ culling tested visibility but no gameplay-facing budget scheduler with hysteresis existed.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins hysteresis retention. Two module tests pin invalid budget and bounded selection. Snapshots are owned copies.
 
+### ADR-499: Add deterministic lag compensation history
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `lag_compensation` module (authored by a subagent) with serializable snapshot capacity/rewind bound, FIFO history and bounded rewind replayable via JSON. Engine exposes `lag_report()`. CPU-only.
+- **Context**: Netcode prediction existed but no bounded snapshot history for deterministic rewind.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins rewind/cap behavior. Two module tests pin invalid capacity and rewind bounds. Snapshots are owned copies.
+
+### ADR-500: Add deterministic ambient audio zones
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add an `ambient_audio` module (authored by a subagent) with serializable zone rectangles, loudest-zone selection and blended mix replayable via JSON. Engine exposes `ambient_report()`. CPU-only.
+- **Context**: Reverb zones existed but no general ambient audio zone selection with blend state.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins loudest-zone selection. Two module tests pin invalid blend and zone selection. Snapshots are owned copies.
+
+### ADR-501: Add deterministic footstep surfaces
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `footstep_surfaces` module (authored by a subagent) with serializable surface regions, lowest-id selection, material multipliers and bounded step history replayable via JSON. Engine exposes `surfaces_report()`. CPU-only.
+- **Context**: Audio had no way to classify a footstep position into a material surface.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins region selection and multiplier stability. Two module tests pin invalid gain and distinct multipliers. Snapshots are owned copies.
+

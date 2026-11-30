@@ -230,6 +230,9 @@ renderer statistics.
   `patrol_path` advances replayable waypoint patrols with waits.
   `resource_node` tracks replayable harvestable nodes with regeneration.
   `visibility_budget` ranks replayable gameplay visibility candidates.
+  `lag_compensation` stores replayable network rewind snapshots.
+  `ambient_audio` blends replayable ambient zone volumes.
+  `footstep_surfaces` classifies replayable footstep materials.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR
