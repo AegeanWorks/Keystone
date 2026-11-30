@@ -1,48 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796014743.24243,
-    "completed_head": "ea16e26d7bda7fd7345c4dc1a80c06df1a0db998",
-    "completed_tree": "6ec84fd617cba53d2cae13d1d90fd75bc28daa0e",
+    "completed_at": 1796015806.78405,
+    "completed_head": "e9e9f9147721bfb9c5538eace601308d4c2c7dca",
+    "completed_tree": "bbdb6963a7ef5eae6d91c9e9e0ad968d546069be",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796021931.65783,
+    "lease_until": 1796023004.74202,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-hit-feedback-v1",
-    "updated_at": 1796014731.65783
+    "task_id": "keystone-loadout-v1",
+    "updated_at": 1796015804.74202
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-tween-engine-v1' completed successfully.",
-      "head": "c9f13f78bad637ecf849286dff3cc0535d0eb5fc",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-tween-engine-v1",
-      "timestamp": 1795994281.90959,
-      "timestamp_str": "2026-11-30 02:18:01"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] spatial_hash landed in e960ca7: subagent-authored 2D spatial index with engine spatial_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1460 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-spatial-hash-v1",
-      "timestamp": 1795994285.01413,
-      "timestamp_str": "2026-11-30 02:18:05"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -159,22 +130,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-hit-feedback-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-loadout-v1",
+      "timestamp": 1796012958.25049,
+      "timestamp_str": "2026-11-30 07:29:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing hit feedback tracker",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-hit-feedback-v1",
-      "timestamp": 1796012958.25049,
-      "timestamp_str": "2026-11-30 07:29:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-hit-feedback-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-loadout-v1",
       "timestamp": 1796012958.25049,
       "timestamp_str": "2026-11-30 07:29:18"
     },
@@ -292,6 +263,35 @@
       "task_id": "keystone-hit-feedback-v1",
       "timestamp": 1796014743.24243,
       "timestamp_str": "2026-11-30 07:59:03"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Loadout presets verified after wave 28 delivery gate repair",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-loadout-v1",
+      "timestamp": 1796015804.74202,
+      "timestamp_str": "2026-11-30 08:16:44"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-loadout-v1' completed successfully.",
+      "head": "e9e9f9147721bfb9c5538eace601308d4c2c7dca",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-loadout-v1",
+      "timestamp": 1796015806.78405,
+      "timestamp_str": "2026-11-30 08:16:46"
     }
   ],
   "version": 1
