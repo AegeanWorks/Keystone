@@ -1,48 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796015806.78405,
-    "completed_head": "e9e9f9147721bfb9c5538eace601308d4c2c7dca",
-    "completed_tree": "bbdb6963a7ef5eae6d91c9e9e0ad968d546069be",
+    "completed_at": 1796015835.03464,
+    "completed_head": "794281e0df027678349d43069dc4ccb7c825d2f0",
+    "completed_tree": "5c17e23277f691faa469060ec26b2873b8592561",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796023004.74202,
+    "lease_until": 1796023033.85754,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-loadout-v1",
-    "updated_at": 1796015804.74202
+    "task_id": "keystone-hit-feedback-v1",
+    "updated_at": 1796015833.85754
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-spatial-hash-v1' completed successfully.",
-      "head": "903846c6bfcdbfbe7dbaa8ec2605f7b860b8aa82",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-spatial-hash-v1",
-      "timestamp": 1795994286.31576,
-      "timestamp_str": "2026-11-30 02:18:06"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] frame_budget landed in e960ca7: subagent-authored per-tick frame budget with engine budget_report; 3 failing-first replay/engine contracts plus a fourth deterministic-behavior contract and 2 module tests; full suite 1460 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-frame-budget-v1",
-      "timestamp": 1795994290.29413,
-      "timestamp_str": "2026-11-30 02:18:10"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -130,22 +101,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-hit-feedback-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796012958.25049,
-      "timestamp_str": "2026-11-30 07:29:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing hit feedback tracker",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-hit-feedback-v1",
+      "timestamp": 1796012958.25049,
+      "timestamp_str": "2026-11-30 07:29:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-hit-feedback-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-loadout-v1",
       "timestamp": 1796012958.25049,
       "timestamp_str": "2026-11-30 07:29:18"
     },
@@ -292,6 +263,35 @@
       "task_id": "keystone-loadout-v1",
       "timestamp": 1796015806.78405,
       "timestamp_str": "2026-11-30 08:16:46"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Hit feedback verified after wave 28 delivery gate repair",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-hit-feedback-v1",
+      "timestamp": 1796015833.85754,
+      "timestamp_str": "2026-11-30 08:17:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-hit-feedback-v1' completed successfully.",
+      "head": "794281e0df027678349d43069dc4ccb7c825d2f0",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-hit-feedback-v1",
+      "timestamp": 1796015835.03464,
+      "timestamp_str": "2026-11-30 08:17:15"
     }
   ],
   "version": 1
