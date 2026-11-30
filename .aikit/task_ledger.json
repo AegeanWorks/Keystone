@@ -1,47 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796024121.04828,
-    "completed_head": "c6c0dd9508535aae3adca1a8fe768a18bc97fe79",
-    "completed_tree": "e82f80af4895658fcf3056d46d7b84ce61285c09",
+    "completed_at": 1796024129.38455,
+    "completed_head": "425e25926948a18382ce8c32da71c228e4a8bfa0",
+    "completed_tree": "d9fbfb5ecc0265895d0a7af0dbb097a8f3038bdf",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796031319.4833,
+    "lease_until": 1796031328.80934,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-particle-emitter-shapes-v1",
-    "updated_at": 1796024119.4833
+    "task_id": "keystone-replay-speed-v1",
+    "updated_at": 1796024128.80934
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-crafting-station-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-camera-target-lock-v1",
-      "timestamp": 1796020290.83271,
-      "timestamp_str": "2026-11-30 09:31:30"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires crafting station queue"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-crafting-station-v1",
-      "timestamp": 1796020291.05359,
-      "timestamp_str": "2026-11-30 09:31:31"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Superseded by 'keystone-ai-blackboard-v1' without --complete or --reset",
@@ -170,22 +142,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-replay-speed-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-particle-emitter-shapes-v1",
-      "timestamp": 1796021183.07214,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing replay speed control",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796021183.07214,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-replay-speed-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-particle-emitter-shapes-v1",
       "timestamp": 1796021183.07214,
       "timestamp_str": "2026-11-30 09:46:23"
     },
@@ -209,22 +181,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-terrain-erosion-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796021183.5403,
+      "timestamp_str": "2026-11-30 09:46:23"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "description": "Missing terrain erosion",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-terrain-erosion-v1",
-      "timestamp": 1796021183.5403,
-      "timestamp_str": "2026-11-30 09:46:23"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-terrain-erosion-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-replay-speed-v1",
       "timestamp": 1796021183.5403,
       "timestamp_str": "2026-11-30 09:46:23"
     },
@@ -284,6 +256,35 @@
       "task_id": "keystone-particle-emitter-shapes-v1",
       "timestamp": 1796024121.04828,
       "timestamp_str": "2026-11-30 10:35:21"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] replay_speed landed in c6c0dd9: subagent-authored deterministic state with JSON replay and engine replay_speed_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1586 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796024128.80934,
+      "timestamp_str": "2026-11-30 10:35:28"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-replay-speed-v1' completed successfully.",
+      "head": "425e25926948a18382ce8c32da71c228e4a8bfa0",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-replay-speed-v1",
+      "timestamp": 1796024129.38455,
+      "timestamp_str": "2026-11-30 10:35:29"
     }
   ],
   "version": 1
