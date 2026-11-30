@@ -153,7 +153,7 @@ impl BallisticRuntime {
         let vx = finite(vx, "vx")?;
         let vy = finite(vy, "vy")?;
         let vz = finite(vz, "vz")?;
-        let speed = (vx * vx + vy * vy + vz * vz).sqrt();
+        let speed = vx.hypot(vy).hypot(vz);
         if !speed.is_finite() || speed > self.settings.max_speed {
             return Err(KeystoneError::invalid("projectile speed exceeds max_speed"));
         }
@@ -174,14 +174,22 @@ impl BallisticRuntime {
         }
         let drag_scale = 1.0 - self.settings.drag;
         let gravity_step = self.settings.gravity * dt;
-        for projectile in &mut self.projectiles {
-            projectile.vx = finite(projectile.vx * drag_scale, "vx")?;
-            projectile.vy = finite(projectile.vy * drag_scale + gravity_step, "vy")?;
-            projectile.vz = finite(projectile.vz * drag_scale, "vz")?;
-            projectile.x = finite(projectile.x + projectile.vx * dt, "x")?;
-            projectile.y = finite(projectile.y + projectile.vy * dt, "y")?;
-            projectile.z = finite(projectile.z + projectile.vz * dt, "z")?;
+        let mut advanced = self.projectiles.clone();
+        for projectile in &mut advanced {
+            let vx = finite(projectile.vx * drag_scale, "vx")?;
+            let vy = finite(projectile.vy * drag_scale + gravity_step, "vy")?;
+            let vz = finite(projectile.vz * drag_scale, "vz")?;
+            let x = finite(projectile.x + vx * dt, "x")?;
+            let y = finite(projectile.y + vy * dt, "y")?;
+            let z = finite(projectile.z + vz * dt, "z")?;
+            projectile.vx = vx;
+            projectile.vy = vy;
+            projectile.vz = vz;
+            projectile.x = x;
+            projectile.y = y;
+            projectile.z = z;
         }
+        self.projectiles = advanced;
         self.tick = self.tick.checked_add(1)
             .ok_or_else(|| KeystoneError::state("projectile tick overflow"))?;
         Ok(self.report())
@@ -221,6 +229,9 @@ impl BallisticRuntime {
             return Err(KeystoneError::invalid("projectile state exceeds capacity"));
         }
         let next_id = read_u32(value, "next_id")?;
+        if next_id == 0 {
+            return Err(KeystoneError::invalid("projectile next_id must start at 1"));
+        }
         let tick = read_u64(value, "tick")?;
 
         let mut seen = BTreeSet::new();
@@ -234,6 +245,11 @@ impl BallisticRuntime {
                 return Err(KeystoneError::invalid("duplicate projectile id"));
             }
             projectiles.push(projectile);
+        }
+        let mut sorted: Vec<u32> = seen.into_iter().collect();
+        sorted.sort_unstable();
+        if sorted.iter().enumerate().any(|(index, id)| *id as usize != index + 1) {
+            return Err(KeystoneError::invalid("projectile ids must form a contiguous 1-based sequence"));
         }
         Ok(Self { settings, projectiles, tick, next_id })
     }

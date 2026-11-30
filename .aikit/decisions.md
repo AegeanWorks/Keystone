@@ -3911,3 +3911,10 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Inventory existed but had no replayable weight/capacity accounting.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins capacity enforcement. Two module tests pin invalid capacity and enforcement. Snapshots are owned copies.
 
+### ADR-518: Harden wave 37 from peer review
+- **Date**: 2026-11-30
+- **Status**: Accepted
+- **Decision**: Make ballistics steps atomic and speed checks overflow-safe via `hypot`, require contiguous 1-based projectile ids on restore, normalize weather containment by radius to avoid squared overflow, and expose complete runtime/settings state in engine reports for all three wave 37 modules.
+- **Context**: Peer review found partial mutations on rejected steps, squared-magnitude under/overflow and false containment for extreme radii.
+- **Consequences**: Four failing-first contracts in `wave38_hardening_parity.rs` pin each defect; all 12 wave 37 parity contracts plus the new four pass. Snapshots are owned copies.
+

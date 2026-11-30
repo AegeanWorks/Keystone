@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Hardened wave 37 from peer review: atomic ballistics steps, overflow-safe speed caps and containment, contiguous projectile ids, and complete engine reports.
 - Added subagent-authored projectile ballistics, weather zones and inventory weight accounting.
 - Hardened waves 34-35 from peer review: unique station job ids, exact camera serialization, validated blackboard/station/emitter/speed restores, bounded atomic erosion and richer engine reports.
 - Added subagent-authored particle emitter shapes, replay speed control and terrain erosion.

@@ -1120,15 +1120,29 @@ impl<G: GameModule> Engine<G> {
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
 
-    pub fn ballistics_report(&self) -> serde_json::Value { self.ballistics.settings().report() }
-
-    pub fn weather_report(&self) -> serde_json::Value {
-        let mut report = self.weather.report();
-        report["max_zones"] = self.weather.settings().report()["max_zones"].clone();
+    pub fn ballistics_report(&self) -> serde_json::Value {
+        let mut report = self.ballistics.report();
+        for (key, value) in self.ballistics.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
         report
     }
 
-    pub fn weight_report(&self) -> serde_json::Value { self.weight.settings().report() }
+    pub fn weather_report(&self) -> serde_json::Value {
+        let mut report = self.weather.report();
+        for (key, value) in self.weather.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
+
+    pub fn weight_report(&self) -> serde_json::Value {
+        let mut report = self.weight.report();
+        for (key, value) in self.weight.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
 
     pub fn emitter_report(&self) -> serde_json::Value { self.emitter.report() }
 

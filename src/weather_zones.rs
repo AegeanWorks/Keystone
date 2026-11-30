@@ -149,7 +149,10 @@ impl WeatherRuntime {
             let dx = x - zone.x;
             let dy = y - zone.y;
             let dz = z - zone.z;
-            if dx * dx + dy * dy + dz * dz <= zone.radius * zone.radius
+            let nx = dx / zone.radius;
+            let ny = dy / zone.radius;
+            let nz = dz / zone.radius;
+            if nx * nx + ny * ny + nz * nz <= 1.0
                 && winner.map_or(true, |current| zone.id < current.id)
             {
                 winner = Some(zone);
