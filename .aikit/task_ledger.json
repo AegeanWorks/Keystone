@@ -1,104 +1,22 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796015835.03464,
-    "completed_head": "794281e0df027678349d43069dc4ccb7c825d2f0",
-    "completed_tree": "5c17e23277f691faa469060ec26b2873b8592561",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1796023033.85754,
+    "impact_assessment": {
+      "benefits": "Serialized deterministic state with JSON replay",
+      "mitigation": "Run failing-first contracts then all gates",
+      "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+      "why": "Production breadth requires visibility budget scheduler"
+    },
+    "last_phase": "planning",
+    "lease_until": 1796023215.47436,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
-    "status": "completed",
-    "task_id": "keystone-hit-feedback-v1",
-    "updated_at": 1796015833.85754
+    "status": "in_progress",
+    "task_id": "keystone-visibility-budget-v1",
+    "updated_at": 1796016015.47436
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-frame-budget-v1' completed successfully.",
-      "head": "2465ee1ed38cfe88328371200b11c0d2c50ce03a",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-frame-budget-v1",
-      "timestamp": 1795994291.81555,
-      "timestamp_str": "2026-11-30 02:18:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing scheduled event clock",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-event-scheduler-v1",
-      "timestamp": 1796012956.85916,
-      "timestamp_str": "2026-11-30 07:29:16"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires scheduled event clock"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-event-scheduler-v1",
-      "timestamp": 1796012957.45667,
-      "timestamp_str": "2026-11-30 07:29:17"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing loadout presets",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796012957.67917,
-      "timestamp_str": "2026-11-30 07:29:17"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-loadout-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-event-scheduler-v1",
-      "timestamp": 1796012957.67917,
-      "timestamp_str": "2026-11-30 07:29:17"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires loadout presets"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-loadout-v1",
-      "timestamp": 1796012957.97978,
-      "timestamp_str": "2026-11-30 07:29:17"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "description": "Missing hit feedback tracker",
@@ -258,6 +176,113 @@
       "task_id": "keystone-hit-feedback-v1",
       "timestamp": 1796015835.03464,
       "timestamp_str": "2026-11-30 08:17:15"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing patrol path progress",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-patrol-path-v1",
+      "timestamp": 1796016012.22446,
+      "timestamp_str": "2026-11-30 08:20:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires patrol path progress"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-patrol-path-v1",
+      "timestamp": 1796016012.58644,
+      "timestamp_str": "2026-11-30 08:20:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing harvestable resource nodes",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-resource-node-v1",
+      "timestamp": 1796016012.94853,
+      "timestamp_str": "2026-11-30 08:20:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-resource-node-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-patrol-path-v1",
+      "timestamp": 1796016012.94853,
+      "timestamp_str": "2026-11-30 08:20:12"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires harvestable resource nodes"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-resource-node-v1",
+      "timestamp": 1796016013.71771,
+      "timestamp_str": "2026-11-30 08:20:13"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Missing visibility budget scheduler",
+      "files_affected": [],
+      "phase": "grounded",
+      "phase_num": 1,
+      "status": "in_progress",
+      "task_id": "keystone-visibility-budget-v1",
+      "timestamp": 1796016014.61867,
+      "timestamp_str": "2026-11-30 08:20:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-visibility-budget-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-resource-node-v1",
+      "timestamp": 1796016014.61867,
+      "timestamp_str": "2026-11-30 08:20:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Serialized deterministic state with JSON replay",
+        "mitigation": "Run failing-first contracts then all gates",
+        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
+        "why": "Production breadth requires visibility budget scheduler"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
+      "status": "in_progress",
+      "task_id": "keystone-visibility-budget-v1",
+      "timestamp": 1796016015.47436,
+      "timestamp_str": "2026-11-30 08:20:15"
     }
   ],
   "version": 1
