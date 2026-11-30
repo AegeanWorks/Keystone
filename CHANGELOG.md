@@ -5,6 +5,7 @@ All notable changes to Keystone. The released version is declared in
 
 ## Unreleased
 
+- Added subagent-authored AI blackboard, camera target lock and crafting station queue.
 - Hardened waves 30-32 from peer review: playlist liveness/bounds and event caps, validated skill/bookmark restores, bounded migration steps, surface gain clamp and ambient schema checks.
 - Added subagent-authored skill tree, entity labels and replay bookmarks.
 - Added subagent-authored audio playlists, save migration planning and settings registry.

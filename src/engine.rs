@@ -256,6 +256,12 @@ pub struct Engine<G: GameModule> {
     pub labels: crate::entity_labels::LabelRuntime,
     /// Replay bookmarks.
     pub bookmarks: crate::replay_bookmarks::BookmarkRuntime,
+    /// AI blackboard.
+    pub blackboard: crate::ai_blackboard::BlackboardRuntime,
+    /// Camera target lock.
+    pub lock: crate::camera_target_lock::LockRuntime,
+    /// Crafting station queue.
+    pub station: crate::crafting_station::StationRuntime,
     step: f64,
 }
 
@@ -487,6 +493,18 @@ impl<G: GameModule> Engine<G> {
         let bookmarks = crate::replay_bookmarks::BookmarkRuntime::new(
             crate::replay_bookmarks::BookmarkSettings::new(32, 64)
                 .expect("default bookmark settings are valid"),
+        );
+        let blackboard = crate::ai_blackboard::BlackboardRuntime::new(
+            crate::ai_blackboard::BlackboardSettings::new(32, 64)
+                .expect("default blackboard settings are valid"),
+        );
+        let lock = crate::camera_target_lock::LockRuntime::new(
+            crate::camera_target_lock::LockSettings::new(16, 2.0, 50.0)
+                .expect("default lock settings are valid"),
+        );
+        let station = crate::crafting_station::StationRuntime::new(
+            crate::crafting_station::StationSettings::new(16, 2.0, 64)
+                .expect("default station settings are valid"),
         );
         let fluid_runtime = crate::fluid_field::FluidRuntime::new(
             crate::fluid_field::FluidSettings::new(16, 0.5, 1.0, 0.1, 9.8, 0.01, 4.0)
@@ -779,7 +797,7 @@ impl<G: GameModule> Engine<G> {
             noise_runtime, cooldowns, curve_evaluator, name_generator, hitstop, ducking,
             tweens, spatial, budget, scheduler, loadout, feedback, patrol, nodes, visibility,
             lag, ambient, surfaces, playlist, migration, settings_registry,
-            skills, labels, bookmarks,
+            skills, labels, bookmarks, blackboard, lock, station,
             step: 1.0 / 60.0,
         })
     }
@@ -1062,6 +1080,18 @@ impl<G: GameModule> Engine<G> {
     }
 
     pub fn progression_report(&self) -> serde_json::Value { self.progression.settings().report() }
+
+    pub fn blackboard_report(&self) -> serde_json::Value {
+        let mut report = self.blackboard.report();
+        for (key, value) in self.blackboard.settings().report().as_object().unwrap().iter() {
+            report[key.clone()] = value.clone();
+        }
+        report
+    }
+
+    pub fn lock_report(&self) -> serde_json::Value { self.lock.settings().report() }
+
+    pub fn station_report(&self) -> serde_json::Value { self.station.settings().report() }
 
     pub fn skills_report(&self) -> serde_json::Value {
         let mut report = self.skills.report();

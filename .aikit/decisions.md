@@ -3841,3 +3841,24 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 - **Context**: Replay storage existed but no deterministic bookmark index with stable ids and labels.
 - **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins mark order and jump. Two module tests pin invalid capacity and ordering. Snapshots are owned copies.
 
+### ADR-508: Add deterministic AI blackboard
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add an `ai_blackboard` module (authored by a subagent) with serializable TTL entries, bounded change history and JSON replay. Engine exposes `blackboard_report()`. CPU-only.
+- **Context**: Behavior trees had no generic TTL-scoped key/value store with replayable expiry events.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins TTL expiry. Two module tests pin invalid capacity and expiry. Snapshots are owned copies.
+
+### ADR-509: Add deterministic camera target lock
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `camera_target_lock` module (authored by a subagent) with serializable targets, heading-based scoring, switch hysteresis and JSON replay. Engine exposes `lock_report()`. CPU-only.
+- **Context**: Camera rigs existed but no deterministic target-lock selection with hysteresis.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins selection and hysteresis. Two module tests pin invalid distance and heading selection. Snapshots are owned copies.
+
+### ADR-510: Add deterministic crafting station queue
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Decision**: Add a `crafting_station` module (authored by a subagent) with serializable jobs, fixed-speed countdown, bounded FIFO outputs and JSON replay. Engine exposes `station_report()`. CPU-only.
+- **Context**: Crafting recipes existed but no timed station queue with deterministic completion order.
+- **Consequences**: Three failing-first contracts pin settings round-trip, replay and engine wiring; a fourth pins FIFO output bounds. Two module tests pin invalid speed and completion. Snapshots are owned copies.
+

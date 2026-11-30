@@ -239,6 +239,9 @@ renderer statistics.
   `skill_tree` spends points through replayable prerequisites.
   `entity_labels` indexes replayable entity metadata.
   `replay_bookmarks` marks deterministic replay ticks.
+  `ai_blackboard` stores TTL-scoped AI facts with expiry events.
+  `camera_target_lock` selects targets by heading with hysteresis.
+  `crafting_station` runs timed recipe queues with FIFO outputs.
   See `GPU_PARITY.md` for the mapping from
   the former OpenGL backend to the headless renderer.
 - `audio_voice` adds equal-power mono-to-stereo panning, discrete ADSR

@@ -216,3 +216,6 @@ mod settings_registry_parity;
 mod skill_tree_parity;
 mod entity_labels_parity;
 mod replay_bookmarks_parity;
+mod ai_blackboard_parity;
+mod camera_target_lock_parity;
+mod crafting_station_parity;

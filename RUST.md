@@ -275,6 +275,9 @@ in-tree.
 | `skill_tree` | gameplay | Replayable skill prerequisites and refunds |
 | `entity_labels` | gameplay | Replayable entity metadata with sorted queries |
 | `replay_bookmarks` | replay | Replayable tick-stamped bookmarks |
+| `ai_blackboard` | AI | Replayable TTL-scoped fact store |
+| `camera_target_lock` | camera | Replayable heading-based target selection |
+| `crafting_station` | gameplay | Replayable timed crafting queues |
 | `shadow_map` | new engine architecture | Light-space depth rasterization with a ground-plane receiver |
 | `behavior_tree` | new engine architecture | JSON behavior trees ticked as an ECS system or from perception facts |
 | `profiler` | new engine architecture | Opt-in per-system timings recorded by the schedule |
