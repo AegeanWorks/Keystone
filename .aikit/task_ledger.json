@@ -1,41 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1796018490.83167,
-    "completed_head": "47f7489585b43fcb1e0d2f35d9cf82cb65105647",
-    "completed_tree": "fc7ec451212923a9438604c0d1eaded2b0120840",
+    "completed_at": 1796018507.0899,
+    "completed_head": "49723f958eaa291e98ab28a85a95732a1cbb9f11",
+    "completed_tree": "70a488574f6d3894d03222d9f4617b0c51ebbba0",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1796025689.28367,
+    "lease_until": 1796025706.74084,
     "owner": "opencode:hy4-flash-free",
     "started_by": "opencode:hy4-flash-free",
     "status": "completed",
-    "task_id": "keystone-save-migration-v1",
-    "updated_at": 1796018489.28367
+    "task_id": "keystone-settings-registry-v1",
+    "updated_at": 1796018506.74084
   },
   "checkpoints": [
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-lag-compensation-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-footstep-surfaces-v1",
-      "timestamp": 1796017672.31988,
-      "timestamp_str": "2026-11-30 08:47:52"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Lag compensation landed in 8a4e788: serializable snapshot history with bounded rewind and JSON replay, engine lag_report; 3 replay contracts plus rewind/cap test and 2 module tests; full suite 1514 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-lag-compensation-v1",
-      "timestamp": 1796017672.31988,
-      "timestamp_str": "2026-11-30 08:47:52"
-    },
     {
       "agent": "opencode:hy4-flash-free",
       "delivery": {
@@ -181,22 +159,22 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-settings-registry-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-save-migration-v1",
-      "timestamp": 1796017754.48383,
-      "timestamp_str": "2026-11-30 08:49:14"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing settings registry",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-settings-registry-v1",
+      "timestamp": 1796017754.48383,
+      "timestamp_str": "2026-11-30 08:49:14"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-settings-registry-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-save-migration-v1",
       "timestamp": 1796017754.48383,
       "timestamp_str": "2026-11-30 08:49:14"
     },
@@ -220,6 +198,16 @@
     },
     {
       "agent": "opencode:hy4-flash-free",
+      "description": "Superseded by 'keystone-audio-playlist-v1' without --complete or --reset",
+      "phase": "superseded",
+      "phase_num": 2,
+      "status": "superseded",
+      "task_id": "keystone-settings-registry-v1",
+      "timestamp": 1796018478.88212,
+      "timestamp_str": "2026-11-30 09:01:18"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
       "description": "[milestone 3/3] Audio playlist landed in f205c56: serializable tracks with sequential/loop/shuffle modes and seeded shuffle replay, engine playlist_report; 3 replay contracts plus mode divergence and 2 module tests; full suite 1532 tests, 11/11 gates pass",
       "files_affected": [],
@@ -227,16 +215,6 @@
       "phase_num": 4,
       "status": "in_progress",
       "task_id": "keystone-audio-playlist-v1",
-      "timestamp": 1796018478.88212,
-      "timestamp_str": "2026-11-30 09:01:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-audio-playlist-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-settings-registry-v1",
       "timestamp": 1796018478.88212,
       "timestamp_str": "2026-11-30 09:01:18"
     },
@@ -285,6 +263,35 @@
       "task_id": "keystone-save-migration-v1",
       "timestamp": 1796018490.83167,
       "timestamp_str": "2026-11-30 09:01:30"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[milestone 3/3] Settings registry landed in f205c56: serializable records with bounded change history and JSON replay, engine settings_report; 3 replay contracts plus FIFO history and 2 module tests; full suite 1532 tests, 11/11 gates pass",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "keystone-settings-registry-v1",
+      "timestamp": 1796018506.74084,
+      "timestamp_str": "2026-11-30 09:01:46"
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'keystone-settings-registry-v1' completed successfully.",
+      "head": "49723f958eaa291e98ab28a85a95732a1cbb9f11",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "keystone-settings-registry-v1",
+      "timestamp": 1796018507.0899,
+      "timestamp_str": "2026-11-30 09:01:47"
     }
   ],
   "version": 1
