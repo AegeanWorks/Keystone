@@ -446,8 +446,7 @@ keystone/
 ├── README.md
 ├── REUSE.toml
 ├── RUST.md
-├── rust-toolchain.toml
-└── verify_baseline.py
+└── rust-toolchain.toml
 ```
 
 The former Foundry Python tooling was removed after the Rust port; its authored

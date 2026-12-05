@@ -25,8 +25,7 @@ keystone/
 ├── README.md
 ├── REUSE.toml
 ├── RUST.md
-├── rust-toolchain.toml
-└── verify_baseline.py
+└── rust-toolchain.toml
 ```
 
 ## Main entry points
