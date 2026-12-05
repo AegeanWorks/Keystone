@@ -1,4 +1,9 @@
-# Keystone (Rust)
+# Keystone
+
+<!-- aegean:media:start -->
+<p align="center"><img src="assets/social-preview.svg" alt="Keystone social preview" width="100%"></p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-AL--1.1-2f9e44" alt="License"></a> <a href="https://github.com/AegeanWorks/AIKit"><img src="https://img.shields.io/badge/AIKit-integrated-6f42c1" alt="AIKit Integrated"></a></p>
+<!-- aegean:media:end -->
 
 Keystone is a game-agnostic 3D engine core rewritten entirely in Rust. The
 Python package has been removed; the Rust implementation in `src/` is the only
@@ -10,7 +15,7 @@ engine. Python-derived values are pinned as parity vectors in `tests/parity.rs`.
   Windows because the MSVC linker is not installed in this environment).
 - No display or GPU is required: rendering is deterministic and headless.
 
-## Cold-Start Quick Reference
+## ⚡ 30-Second Cold-Start Quick Reference
 
 - **Runtime Prerequisites**: Rust 1.100+ with the GNU toolchain selected by `rust-toolchain.toml`; no display or GPU is required for the default engine.
 - **Canonical Regression Shield Gate**:

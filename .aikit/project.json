@@ -12,7 +12,9 @@
     "3d-engine",
     "game-engine",
     "rust",
-    "wgpu"
+    "wgpu",
+    "deterministic",
+    "headless-rendering"
   ],
   "gates": {
     "describe": "cargo run --quiet -- --describe",

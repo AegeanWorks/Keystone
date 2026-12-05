@@ -7,13 +7,14 @@
 
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `1`
+- **Total Rust Modules**: `353`
 - **Total Classes**: `0`
 - **Total Top-Level Functions**: `1`
 - **Total Class Methods**: `0`
 - **Total Source Lines**: `32`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`1` module(s))
+- **Indexed**: python (`1` module(s)), rust (`353` module(s))
 - **Not indexed by this map**: rust (`587` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
