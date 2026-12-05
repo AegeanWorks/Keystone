@@ -453,6 +453,14 @@ keystone/
 The former Foundry Python tooling was removed after the Rust port; its authored
 packs, schemas and target manifests are preserved under `assets/foundry/`.
 
+## Legacy Python engine (archived games)
+
+This repository is Python-free: the engine here is Rust (`src/`). The former
+Python engine lives on only as frozen compatibility snapshots vendored into
+the archived games that need it — `vendor/keystone/` inside Shooter,
+Neon-Dash, Beaconfall, and Vaultbreak, plus Foundry's vendored copy — so those
+games stay runnable without this checkout. New work goes in Rust here.
+
 ## License
 
 AL-1.1 — see `LICENSE`.
