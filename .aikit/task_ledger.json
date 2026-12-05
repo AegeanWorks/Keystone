@@ -16,165 +16,12 @@
   "checkpoints": [
     {
       "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-inventory-weight-v1' completed successfully.",
-      "head": "b1d8518920aadbfe2790895f8baa489c093c14b0",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-inventory-weight-v1",
-      "timestamp": 1796026748.98073,
-      "timestamp_str": "2026-11-30 11:19:08"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Peer review of wave 37 subsystems",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-wave38-review-hardening-v1",
-      "timestamp": 1796026784.93309,
-      "timestamp_str": "2026-11-30 11:19:44"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Failing-first hardening contracts; [2/3] fix modules; [3/3] full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Finite bounded state and validated restore",
-        "mitigation": "Add failing-first tests then rerun all gates",
-        "risks": "contract: module edits only; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Peer review may surface validated-input bounds and restore-invariant gaps"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "1b4f9cefb58e2f994a64d74a679a58c982cb9b4736488c20b1304052fcfd63d9",
-      "status": "in_progress",
-      "task_id": "keystone-wave38-review-hardening-v1",
-      "timestamp": 1796026785.10819,
-      "timestamp_str": "2026-11-30 11:19:45"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] Wave 38 hardening landed in e98b3f0: atomic ballistics steps, hypot speed caps, contiguous restored ids, radius-normalized weather containment and complete engine reports; 4 failing-first contracts and all 12 wave 37 contracts pass; full suite 1617 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-wave38-review-hardening-v1",
-      "timestamp": 1796027658.89422,
-      "timestamp_str": "2026-11-30 11:34:18"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-wave38-review-hardening-v1' completed successfully.",
-      "head": "e98b3f05653cf5c02db1154b925ac3490709fe2b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-wave38-review-hardening-v1",
-      "timestamp": 1796027660.17827,
-      "timestamp_str": "2026-11-30 11:34:20"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing cover system",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-cover-system-v1",
-      "timestamp": 1796027710.64183,
-      "timestamp_str": "2026-11-30 11:35:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires cover system"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-cover-system-v1",
-      "timestamp": 1796027710.91535,
-      "timestamp_str": "2026-11-30 11:35:10"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Missing damage zones",
-      "files_affected": [],
-      "phase": "grounded",
-      "phase_num": 1,
-      "status": "in_progress",
-      "task_id": "keystone-damage-zones-v1",
-      "timestamp": 1796027711.13012,
-      "timestamp_str": "2026-11-30 11:35:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-damage-zones-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-cover-system-v1",
-      "timestamp": 1796027711.13012,
-      "timestamp_str": "2026-11-30 11:35:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/3] Subagent-authored failing-first contracts; [2/3] wire engine report; [3/3] ADR docs full suite and strict gates",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Serialized deterministic state with JSON replay",
-        "mitigation": "Run failing-first contracts then all gates",
-        "risks": "contract: subagent CPU module plus engine wiring; dependency: none; concurrency: none; state: snapshots are owned copies",
-        "why": "Production breadth requires damage zones"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "ba6a99c86182cf7515dd4f365ed1586c2809cf165f6e5b5f809201cf0c57d8cd",
-      "status": "in_progress",
-      "task_id": "keystone-damage-zones-v1",
-      "timestamp": 1796027711.61521,
-      "timestamp_str": "2026-11-30 11:35:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
       "description": "Missing lightning system",
       "files_affected": [],
       "phase": "grounded",
       "phase_num": 1,
       "status": "in_progress",
       "task_id": "keystone-lightning-system-v1",
-      "timestamp": 1796027711.83063,
-      "timestamp_str": "2026-11-30 11:35:11"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "Superseded by 'keystone-lightning-system-v1' without --complete or --reset",
-      "phase": "superseded",
-      "phase_num": 2,
-      "status": "superseded",
-      "task_id": "keystone-damage-zones-v1",
       "timestamp": 1796027711.83063,
       "timestamp_str": "2026-11-30 11:35:11"
     },
@@ -209,64 +56,6 @@
     {
       "agent": "opencode:hy4-flash-free",
       "checklists": "passed",
-      "description": "[milestone 3/3] cover_system landed in 0187c17 (fixed in 198bf19): subagent-authored deterministic state with JSON replay and engine cover_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1635 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-cover-system-v1",
-      "timestamp": 1796029659.80765,
-      "timestamp_str": "2026-11-30 12:07:39"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-cover-system-v1' completed successfully.",
-      "head": "e3133ad54a31b75cb033fe7bb077333ca3ad3942",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-cover-system-v1",
-      "timestamp": 1796029660.11426,
-      "timestamp_str": "2026-11-30 12:07:40"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[milestone 3/3] damage_zones landed in 0187c17 (fixed in 198bf19): subagent-authored deterministic state with JSON replay and engine damage_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1635 tests, 11/11 gates pass",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "keystone-damage-zones-v1",
-      "timestamp": 1796029661.7182,
-      "timestamp_str": "2026-11-30 12:07:41"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'keystone-damage-zones-v1' completed successfully.",
-      "head": "214c33fc158501d897dd8b7264de9507e0ebc112",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "keystone-damage-zones-v1",
-      "timestamp": 1796029662.24713,
-      "timestamp_str": "2026-11-30 12:07:42"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
       "description": "[milestone 3/3] lightning_system landed in 0187c17 (fixed in 198bf19): subagent-authored deterministic state with JSON replay and engine lightning_report; 3 replay contracts plus a behavior test and 2 module tests; full suite 1635 tests, 11/11 gates pass",
       "files_affected": [],
       "phase": "verification",
@@ -292,6 +81,193 @@
       "task_id": "keystone-lightning-system-v1",
       "timestamp": 1796029669.03361,
       "timestamp_str": "2026-11-30 12:07:49"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 25: stage 25 host review reviewed; run active; coverage 153/153",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 25",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796503755.96398,
+      "timestamp_str": "2026-12-05 23:49:15"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 26: run-1 stage 26: window 628, 25 commit(s), 28 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 26",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796503782.13669,
+      "timestamp_str": "2026-12-05 23:49:42"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 26: stage 26 host review reviewed; run active; coverage 152/152",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 26",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796503946.72394,
+      "timestamp_str": "2026-12-05 23:52:26"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 27: run-1 stage 27: window 653, 25 commit(s), 233 file(s) reviewed (unreviewed), 2 finding(s), 0 repaired, empty — nothing to commit, 4 binary not analysed (defect=1, reliability=1)",
+      "files_affected": [
+        "verify_baseline.py",
+        "assets/foundry/targets/keystone.json",
+        "assets/foundry/packs/keystone/starter/textures/texture_checker.png",
+        "assets/foundry/packs/keystone/starter/textures/texture_gradient.png",
+        "foundry/packs/keystone/starter/textures/texture_checker.png",
+        "foundry/packs/keystone/starter/textures/texture_gradient.png"
+      ],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 27",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796504030.3184,
+      "timestamp_str": "2026-12-05 23:53:50"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 27: stage 27 host review reviewed; run active; coverage 211/211",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 27",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505308.77702,
+      "timestamp_str": "2026-12-06 00:15:08"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 28: run-1 stage 28: window 678, 25 commit(s), 4 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 28",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505444.58972,
+      "timestamp_str": "2026-12-06 00:17:24"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 28: stage 28 host review reviewed; run active; coverage 21/21",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 28",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505480.64918,
+      "timestamp_str": "2026-12-06 00:18:00"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 29: run-1 stage 29: window 703, 25 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 29",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505495.96408,
+      "timestamp_str": "2026-12-06 00:18:15"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 29: stage 29 host review reviewed; run active; coverage 34/34",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 29",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505527.86076,
+      "timestamp_str": "2026-12-06 00:18:47"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 30: run-1 stage 30: window 728, 25 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 30",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505542.93658,
+      "timestamp_str": "2026-12-06 00:19:02"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 30: stage 30 host review reviewed; run active; coverage 35/35",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 30",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505576.17933,
+      "timestamp_str": "2026-12-06 00:19:36"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 31: run-1 stage 31: window 753, 25 commit(s), 5 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 31",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505589.90293,
+      "timestamp_str": "2026-12-06 00:19:49"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 31: stage 31 host review reviewed; run active; coverage 40/40",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 31",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505623.35283,
+      "timestamp_str": "2026-12-06 00:20:23"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 32: run-1 stage 32: window 778, 25 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 32",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505636.63434,
+      "timestamp_str": "2026-12-06 00:20:36"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 32: stage 32 host review reviewed; run active; coverage 32/32",
+      "files_affected": [],
+      "operator_task": "keystone-lightning-system-v1",
+      "phase": "reforge stage 32",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1796505719.11406,
+      "timestamp_str": "2026-12-06 00:21:59"
     }
   ],
   "version": 1
