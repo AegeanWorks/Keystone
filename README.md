@@ -9,6 +9,8 @@ Keystone is a game-agnostic 3D engine core rewritten entirely in Rust. The
 Python package has been removed; the Rust implementation in `src/` is the only
 engine. Python-derived values are pinned as parity vectors in `tests/parity.rs`.
 
+> **Archived**: No further development planned (archived 2026-12-06). This project is read-only; its GitHub repository is archived.
+
 ## Prerequisites
 
 - Rust 1.100+ (the pinned `rust-toolchain.toml` selects the GNU toolchain on
